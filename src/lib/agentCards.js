@@ -22,6 +22,7 @@ import { wEngineMaterials } from '../data/levelMats.js';
 import { wEngineArtStem } from '../components/WEngineArt.jsx';
 import { DISCS_WITH_ART } from '../components/DiscArt.jsx';
 import { BANGBOO_WITH_ART } from '../components/BangbooArt.jsx';
+import { BANGBOO_SKILLS } from '../data/bangbooSkills.js';
 import { setColor } from '../components/DiscWheel.jsx';
 import { STAT_TARGETS } from '../data/statTargets.js';
 import { materialIcon } from './materialIcons.js';
@@ -64,7 +65,7 @@ import {
 export { AGENT_CARDS, MY_BUILD_CARD } from './exportSettings.js';
 const SIZES = { build: [1200, 675], farm: [1200, 675], guide: [1080, 1350], mine: [1200, 675] };
 const TALL = [1080, 1250];
-// My build's tall card is Instagram's full 4:5, for the stats panel.
+// My build's and the Build card's tall shape is Instagram's full 4:5 (room for stats and teams).
 const TALL_MINE = [1080, 1350];
 
 const K = {
@@ -438,7 +439,7 @@ function engineList(a, b) {
   return { ids, tags };
 }
 
-function drawEngineRows(ctx, ids, icons, x, y, w, rowH, count, tags = {}) {
+function drawEngineRows(ctx, ids, icons, x, y, w, rowH, count, tags = {}, effects = false) {
   ids.slice(0, count).forEach((id, i) => {
     const e = W_ENGINE_BY_ID[id];
     if (!e) return;
@@ -456,6 +457,16 @@ function drawEngineRows(ctx, ids, icons, x, y, w, rowH, count, tags = {}) {
       ry + rowH / 2 + 18,
     );
     rankBadge(ctx, e.rank, x + w - 18, ry + rowH / 2 - 4, 14);
+    // Wide rows (tall card): the passive's first effect in the space on the right.
+    const eff = effects && e.passive?.effect?.[0];
+    if (eff) {
+      const ex = x + Math.round(w * 0.46);
+      const ew = x + w - 48 - ex;
+      ctx.fillStyle = K.muted;
+      ctx.font = `500 14px ${FONT}`;
+      const lines = wrap(ctx, eff, ew, 2);
+      lines.forEach((l, k) => ctx.fillText(l, ex, ry + rowH / 2 + 4 - (lines.length - 1) * 9 + k * 18));
+    }
   });
 }
 
@@ -535,7 +546,7 @@ function drawSets(ctx, ids, x, y, w, count, gap = 30, discs = {}, two = false, s
   });
 }
 
-function drawMains(ctx, b, x, y, w) {
+function drawMains(ctx, b, x, y, w, { chips = false } = {}) {
   let ry = y;
   [4, 5, 6].forEach((s) => {
     ctx.fillStyle = K.dim;
@@ -553,6 +564,32 @@ function drawMains(ctx, b, x, y, w) {
   ctx.fillText('SUBSTATS', x, sy);
   ctx.fillStyle = K.text;
   ctx.font = `500 17px ${FONT}`;
+  if (chips) {
+    // Ranked chips, best first: "1 CRIT Rate / CRIT DMG", "2 ATK %", …
+    const groups = b.substats.split(/\s*>\s*/).map((g) => g.replace(/\bER\b/g, 'Energy Regen'));
+    let cx = x;
+    let cy = sy + 14;
+    groups.forEach((g, i) => {
+      ctx.font = `600 16px ${FONT}`;
+      const tw = ctx.measureText(g).width;
+      const cw = Math.min(w, tw + 50);
+      if (cx > x && cx + cw > x + w) {
+        cx = x;
+        cy += 40;
+      }
+      ctx.fillStyle = i === 0 ? 'rgba(245,181,68,0.16)' : 'rgba(255,255,255,0.07)';
+      roundRect(ctx, cx, cy, cw, 32, 16);
+      ctx.fill();
+      ctx.fillStyle = i === 0 ? '#f5b544' : K.dim;
+      ctx.font = `800 14px ${MONO}`;
+      ctx.fillText(String(i + 1), cx + 13, cy + 21);
+      ctx.fillStyle = K.fg;
+      ctx.font = `600 16px ${FONT}`;
+      ctx.fillText(fit(ctx, g, cw - 46), cx + 34, cy + 22);
+      cx += cw + 8;
+    });
+    return cy + 32;
+  }
   const subLines = wrap(ctx, b.substats.replace(/\bER\b/g, 'Energy Regen'), w, 3);
   subLines.forEach((l, i) => ctx.fillText(l, x, sy + 26 + i * 22));
   return sy + 26 + (subLines.length - 1) * 22;
@@ -629,6 +666,15 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
 }
 
 /** Bangboo and skill levelling order in one row of panels; returns the row height. */
+/** A Bangboo's Additional Ability in one sentence, numbers at max level ("+60% DMG"). */
+function bangbooAbility(id) {
+  const ab = BANGBOO_SKILLS[id]?.ability;
+  if (!ab) return null;
+  const cols = Object.values(ab[3] ?? {});
+  const text = ab[2].replace(/\{(\d+)\}/g, (_, n) => cols[n]?.at(-1) ?? '');
+  return { name: ab[0], text };
+}
+
 async function bangbooAndPriority(ctx, a, b, base, x, y, w, h = 104) {
   const bg = b.bangboo.map((id) => BANGBOO_BY_ID[id]).filter(Boolean)[0];
   const order = skillOrder(a, b);
@@ -641,13 +687,20 @@ async function bangbooAndPriority(ctx, a, b, base, x, y, w, h = 104) {
     ctx.fillStyle = K.fg;
     ctx.font = `700 22px ${FONT}`;
     const tx = x + 20 + (bArt ? (bArt.width / bArt.height) * 50 + 16 : 0);
-    ctx.fillText(fit(ctx, bg.name, x + bw - 20 - tx), tx, y + 76);
+    const ab = h >= 128 ? bangbooAbility(bg.id) : null;
+    ctx.fillText(fit(ctx, bg.name, x + bw - 20 - tx), tx, y + (ab ? 66 : 76));
+    if (ab) {
+      // Taller panel: its Additional Ability under the name.
+      ctx.fillStyle = K.muted;
+      ctx.font = `500 13.5px ${FONT}`;
+      wrap(ctx, ab.text, x + bw - 20 - tx, 2).forEach((l, k) => ctx.fillText(l, tx, y + 88 + k * 18));
+    }
   }
   if (order) {
     const px = bg ? x + bw + 16 : x;
     const pw = x + w - px;
     panel(ctx, px, y, pw, h, 'Skill priority', a.upcoming ? 'subject to change' : 'level first →');
-    drawPriority(ctx, order, await loadSkillIcons(order, base), px + 12, y + 44, pw - 24, bg ? 28 : 32);
+    drawPriority(ctx, order, await loadSkillIcons(order, base), px + 12, y + 44 + Math.max(0, (h - 116) / 2), pw - 24, bg ? 28 : 32);
   }
   return h;
 }
@@ -657,7 +710,7 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
   const iw = W - 80;
   let y = 286;
   panel(ctx, 40, y, iw, 362, 'W-Engines', 'best to budget');
-  drawEngineRows(ctx, eng.ids, icons, 60, y + 48, iw - 40, 60, 5, eng.tags);
+  drawEngineRows(ctx, eng.ids, icons, 60, y + 48, iw - 40, 60, 5, eng.tags, true);
   y += 362 + 16;
   const sw = 500;
   const ph = 330;
@@ -666,16 +719,39 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
   ctx.font = `500 13px ${MONO}`;
   ctx.fillText('4-PIECE', 60, y + 60);
   const n4 = Math.min(3, b.fourPiece.length);
-  drawSets(ctx, b.fourPiece, 60, y + 98, sw - 40, 3, 36, discs);
-  const y2 = y + 98 + n4 * 36 + 10;
+  // Fewer sets: roomier rows, so the panel doesn't end in a gap.
+  const gap = n4 + Math.min(3, b.twoPiece.length) < 6 ? 44 : 36;
+  drawSets(ctx, b.fourPiece, 60, y + 98, sw - 40, 3, gap, discs);
+  const y2 = y + 98 + n4 * gap + 10;
   ctx.fillStyle = K.dim;
   ctx.font = `500 13px ${MONO}`;
   ctx.fillText('2-PIECE', 60, y2);
-  drawSets(ctx, b.twoPiece, 60, y2 + 36, sw - 40, 3, 34, discs, true);
+  drawSets(ctx, b.twoPiece, 60, y2 + 36, sw - 40, 3, gap - 2, discs, true);
   panel(ctx, 40 + sw + 16, y, iw - sw - 16, ph, 'Main stats');
-  drawMains(ctx, b, 40 + sw + 36, y + 66, iw - sw - 56);
+  const mx = 40 + sw + 36;
+  const mw = iw - sw - 56;
+  drawMains(ctx, b, mx, y + 66, mw, { chips: true });
   y += ph + 16;
-  await bangbooAndPriority(ctx, a, b, base, 40, y, iw, 116);
+  y += (await bangbooAndPriority(ctx, a, b, base, 40, y, iw, 128)) + 16;
+  // Best teams: as many as fit across, the lead varied where the list allows.
+  const lead = (t) => t[0];
+  const varied = b.teams.filter((t, i) => b.teams.findIndex((u) => lead(u) === lead(t)) === i);
+  const teams = [...varied, ...b.teams.filter((t) => !varied.includes(t))].slice(0, 2);
+  const th = H - 58 - y;
+  if (teams.length && th >= 120) {
+    const ids = [...new Set(teams.flat())];
+    const arts = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await loadAgentArt(id, base)])));
+    panel(ctx, 40, y, iw, th, 'Best teams', a.upcoming ? 'subject to change' : null);
+    const tw = iw / teams.length;
+    teams.forEach((t, i) => teamRow(ctx, t, arts, 40 + 16 + i * tw + (tw - 16 - 420) / 2, y + 38 + Math.max(0, (th - 130) / 2), tw - 32, a.id));
+    if (teams.length > 1) {
+      ctx.strokeStyle = K.line;
+      ctx.beginPath();
+      ctx.moveTo(40 + tw, y + 48);
+      ctx.lineTo(40 + tw, y + th - 14);
+      ctx.stroke();
+    }
+  }
   foot(ctx, W, H);
 }
 
@@ -1787,7 +1863,7 @@ export async function renderAgentCard(
   await document.fonts?.ready;
   const id = DRAW[kind] ? kind : 'build';
   const tall = shape === 'tall' && id !== 'guide';
-  const [W, H] = tall ? (id === 'mine' ? TALL_MINE : TALL) : SIZES[id];
+  const [W, H] = tall ? (id === 'mine' || id === 'build' ? TALL_MINE : TALL) : SIZES[id];
   // Drawn at `scale`× (same layout, more pixels; 2× by default) so text and icons stay sharp
   // when the image is zoomed, shared at full size or shown on high-DPI screens.
   const canvas = document.createElement('canvas');
