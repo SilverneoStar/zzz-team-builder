@@ -23,6 +23,10 @@ import { wEngineArtStem } from '../components/WEngineArt.jsx';
 import { DISCS_WITH_ART } from '../components/DiscArt.jsx';
 import { BANGBOO_WITH_ART } from '../components/BangbooArt.jsx';
 import { BANGBOO_SKILLS } from '../data/bangbooSkills.js';
+import { PASSIVES } from '../data/passives.js';
+import { passiveStatus } from './analyze.js';
+// Agents' skill files (for the Additional Ability text), loaded when a card needs one.
+const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 import { setColor } from '../components/DiscWheel.jsx';
 import { STAT_TARGETS } from '../data/statTargets.js';
 import { materialIcon } from './materialIcons.js';
@@ -687,7 +691,7 @@ async function bangbooAndPriority(ctx, a, b, base, x, y, w, h = 104) {
     ctx.fillStyle = K.fg;
     ctx.font = `700 22px ${FONT}`;
     const tx = x + 20 + (bArt ? (bArt.width / bArt.height) * 50 + 16 : 0);
-    const ab = h >= 128 ? bangbooAbility(bg.id) : null;
+    const ab = h >= 120 ? bangbooAbility(bg.id) : null;
     ctx.fillText(fit(ctx, bg.name, x + bw - 20 - tx), tx, y + (ab ? 66 : 76));
     if (ab) {
       // Taller panel: its Additional Ability under the name.
@@ -709,11 +713,11 @@ async function bangbooAndPriority(ctx, a, b, base, x, y, w, h = 104) {
 async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
   const iw = W - 80;
   let y = 286;
-  panel(ctx, 40, y, iw, 362, 'W-Engines', 'best to budget');
-  drawEngineRows(ctx, eng.ids, icons, 60, y + 48, iw - 40, 60, 5, eng.tags, true);
-  y += 362 + 16;
+  panel(ctx, 40, y, iw, 340, 'W-Engines', 'best to budget');
+  drawEngineRows(ctx, eng.ids, icons, 60, y + 46, iw - 40, 56, 5, eng.tags, true);
+  y += 340 + 14;
   const sw = 500;
-  const ph = 330;
+  const ph = 322;
   panel(ctx, 40, y, sw, ph, 'Drive Disc sets', 'best, then alternatives');
   ctx.fillStyle = K.dim;
   ctx.font = `500 13px ${MONO}`;
@@ -721,36 +725,117 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
   const n4 = Math.min(3, b.fourPiece.length);
   // Fewer sets: roomier rows, so the panel doesn't end in a gap.
   const gap = n4 + Math.min(3, b.twoPiece.length) < 6 ? 44 : 36;
-  drawSets(ctx, b.fourPiece, 60, y + 98, sw - 40, 3, gap, discs);
-  const y2 = y + 98 + n4 * gap + 10;
+  drawSets(ctx, b.fourPiece, 60, y + 94, sw - 40, 3, gap, discs);
+  const y2 = y + 94 + n4 * gap + 6;
   ctx.fillStyle = K.dim;
   ctx.font = `500 13px ${MONO}`;
   ctx.fillText('2-PIECE', 60, y2);
-  drawSets(ctx, b.twoPiece, 60, y2 + 36, sw - 40, 3, gap - 2, discs, true);
+  drawSets(ctx, b.twoPiece, 60, y2 + 32, sw - 40, 3, gap - 2, discs, true);
   panel(ctx, 40 + sw + 16, y, iw - sw - 16, ph, 'Main stats');
   const mx = 40 + sw + 36;
   const mw = iw - sw - 56;
   drawMains(ctx, b, mx, y + 66, mw, { chips: true });
-  y += ph + 16;
-  y += (await bangbooAndPriority(ctx, a, b, base, 40, y, iw, 128)) + 16;
-  // Best teams: as many as fit across, the lead varied where the list allows.
-  const lead = (t) => t[0];
-  const varied = b.teams.filter((t, i) => b.teams.findIndex((u) => lead(u) === lead(t)) === i);
-  const teams = [...varied, ...b.teams.filter((t) => !varied.includes(t))].slice(0, 2);
+  y += ph + 14;
+  y += (await bangbooAndPriority(ctx, a, b, base, 40, y, iw, 124)) + 14;
+  // Teams: the Additional Ability and what turns it on (left), an example team showing it (right).
   const th = H - 58 - y;
-  if (teams.length && th >= 120) {
-    const ids = [...new Set(teams.flat())];
-    const arts = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await loadAgentArt(id, base)])));
-    panel(ctx, 40, y, iw, th, 'Best teams', a.upcoming ? 'subject to change' : null);
-    const tw = iw / teams.length;
-    teams.forEach((t, i) => teamRow(ctx, t, arts, 40 + 16 + i * tw + (tw - 16 - 420) / 2, y + 38 + Math.max(0, (th - 130) / 2), tw - 32, a.id));
-    if (teams.length > 1) {
-      ctx.strokeStyle = K.line;
-      ctx.beginPath();
-      ctx.moveTo(40 + tw, y + 48);
-      ctx.lineTo(40 + tw, y + th - 14);
+  const team = b.teams.find((t) => t.includes(a.id)) ?? b.teams[0];
+  if (team && th >= 120) {
+    const p = PASSIVES[a.id];
+    const ex = [a.id, ...team.filter((id) => id !== a.id)];
+    const status = passiveStatus(ex).byId[a.id];
+    const skillFile = SKILL_FILES[`../data/skills/${a.id}.json`];
+    const abText = skillFile ? (await skillFile())?.ability?.text?.replace(/\s*\(.*?(wiki|numbers).*?\)\s*$/i, '') : null;
+    const specs = p?.specialties ?? [];
+    const [arts, specIcons, attrIcon, factionImg] = await Promise.all([
+      Promise.all(ex.map(async (id) => [id, await loadAgentArt(id, base)])).then(Object.fromEntries),
+      Promise.all(specs.map(async (sp) => [sp, await loadImage(`${base}specialties/${sp}.png`)])).then(Object.fromEntries),
+      p?.attribute ? loadRoleIcons(base, [a]).then((r) => Object.values(r.attr)[0]) : null,
+      p?.faction ? loadFactionLogo(a, base) : null,
+    ]);
+    panel(ctx, 40, y, iw, th, 'Team & Additional Ability', a.upcoming ? 'subject to change' : null);
+    const half = Math.round(iw * 0.52);
+    const lx = 60;
+    const lw = half - 40;
+    // Ability name, then "Turns on with" chips: each specialty, same attribute, same faction.
+    ctx.fillStyle = K.fg;
+    ctx.font = `700 18px ${FONT}`;
+    ctx.fillText(fit(ctx, p?.name ?? 'Additional Ability', lw), lx, y + 64);
+    let cx = lx;
+    const cy = y + 76;
+    ctx.fillStyle = K.dim;
+    ctx.font = `500 12px ${MONO}`;
+    ctx.fillText('ON WITH', cx, cy + 18);
+    cx += ctx.measureText('ON WITH').width + 10;
+    const chip = (img, label) => {
+      ctx.font = `600 14px ${FONT}`;
+      const w = (img ? 26 : 0) + ctx.measureText(label).width + 20;
+      if (cx + w > lx + lw) return;
+      ctx.fillStyle = 'rgba(92,201,138,0.14)';
+      roundRect(ctx, cx, cy, w, 28, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(92,201,138,0.55)';
       ctx.stroke();
+      if (img) ctx.drawImage(img, cx + 7, cy + 3, 22, 22);
+      ctx.fillStyle = K.fg;
+      ctx.fillText(label, cx + (img ? 32 : 10), cy + 19);
+      cx += w + 6;
+    };
+    const SPEC = { attack: 'Attack', anomaly: 'Anomaly', rupture: 'Rupture', stun: 'Stun', armorer: 'Armorer', defense: 'Defense', support: 'Support' };
+    if (p?.note) chip(null, p.note.replace(/^Any Agent who can /, ''));
+    else specs.forEach((sp) => chip(specIcons[sp], SPEC[sp] ?? sp));
+    if (p?.attribute) chip(attrIcon, 'Same attribute');
+    if (p?.faction) chip(factionImg, 'Same faction');
+    if (!p) {
+      ctx.fillStyle = K.muted;
+      ctx.font = `500 14px ${FONT}`;
+      ctx.fillText('Condition not published yet', cx, cy + 19);
     }
+    if (abText) {
+      ctx.fillStyle = K.muted;
+      ctx.font = `500 14px ${FONT}`;
+      wrap(ctx, abText, lw, Math.max(1, Math.floor((y + th - 14 - (cy + 50)) / 18) + 1)).forEach((l, k) =>
+        ctx.fillText(l, lx, cy + 50 + k * 18),
+      );
+    }
+    ctx.strokeStyle = K.line;
+    ctx.beginPath();
+    ctx.moveTo(40 + half, y + 48);
+    ctx.lineTo(40 + half, y + th - 14);
+    ctx.stroke();
+    // Example team: whoever turns the ability on gets a green tick.
+    const via = new Set(status?.via ?? []);
+    const ew = iw - half - 20;
+    ctx.fillStyle = K.dim;
+    ctx.font = `500 12px ${MONO}`;
+    ctx.fillText('EXAMPLE', 40 + half + 20, y + 26);
+    const estep = ew / 3;
+    const ey = y + 38 + Math.max(0, (th - 130) / 2);
+    ex.forEach((id, i) => {
+      const m = AGENT_BY_ID[id];
+      const ccx = 40 + half + 10 + estep * i + estep / 2;
+      const on = via.has(m?.name);
+      circleImage(ctx, arts[id], ccx, ey + 32, 32, id === a.id ? '#f2f2f2' : on ? '#5cc98a' : '#4a4a4a');
+      if (on) {
+        ctx.beginPath();
+        ctx.arc(ccx + 24, ey + 56, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#3f9a64';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ccx + 19.5, ey + 56);
+        ctx.lineTo(ccx + 23, ey + 59.5);
+        ctx.lineTo(ccx + 28.5, ey + 52.5);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      ctx.fillStyle = id === a.id ? K.fg : K.text;
+      ctx.font = `600 15px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(fit(ctx, shortName(m), estep - 6), ccx, ey + 84);
+      ctx.textAlign = 'left';
+    });
   }
   foot(ctx, W, H);
 }
