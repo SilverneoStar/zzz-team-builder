@@ -603,11 +603,13 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['HP 17,000–20,000+ with an HP main-stat W-Engine, 15,000–17,000+ otherwise', 'CRIT Rate 68–88%', 'CRIT DMG 130%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 57.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT DMG', value: 200.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'HP', value: 18444, hint: 'HoYoLAB Agent Upgrade Guide' },
+      // HoYoLAB's plan for her (57.8% / 200.4% / 18,444) is an M1–6 + W1
+      // build, so these are the community guide's M0 floors instead.
+      { stat: 'CRIT Rate', value: 68, pct: true, hint: 'Community guide, M0 (68–88%)' },
+      { stat: 'CRIT DMG', value: 130, pct: true, hint: 'Community guide, M0 (130%+)' },
+      { stat: 'HP', value: 15000, hint: 'Community guide, M0 (17,000+ with an HP main-stat W-Engine)' },
     ],
-    goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
+    goalsFrom: 'the community Agent Build Guide, for M0 (HoYoLAB’s plan is for M1–6 + W1)',
   },
   'vivian-banshee': {
     version: '2.8',
