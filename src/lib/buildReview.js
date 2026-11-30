@@ -70,6 +70,49 @@ export function goalPenalties(agentId, loadout) {
 }
 
 
+// Goal stats as the substat that raises them (ATK goal → ATK% rolls first).
+const GOAL_SUB = { ATK: ['ATK%', 'ATK'], HP: ['HP%', 'HP'], DEF: ['DEF%', 'DEF'], 'Sheer Force': ['HP%', 'ATK%'], 'PEN Ratio': ['PEN'], 'Energy Regen': [], Impact: [] };
+
+/**
+ * The one disc most worth re-rolling for substats: the most rolls on stats the Agent
+ * doesn't use, among discs whose main stat is right (a wrong main stat means a new
+ * disc, not a re-roll). Returns { slot, wasted, total, off, main, aim } or null.
+ * `aim` is what to hope for: substats for the goals still short first, then their
+ * top substats.
+ */
+export function bestReroll(agentId, loadout, penalties = goalPenalties(agentId, loadout)) {
+  const b = BUILDS[agentId];
+  const discs = loadout?.discs ?? [];
+  const fav = activeStats(agentId);
+  const okMain = (d, slot) => slot <= 3 || !d.main || !b?.main?.[slot] || (MAIN_PATTERNS[d.main]?.test(b.main[slot]) ?? false);
+  const ranked = discs
+    .map((d, i) => ({ d, slot: i + 1, total: totalRolls(d), wasted: totalRolls(d) - activeRolls(d, fav) }))
+    .filter((x) => (x.d.subs ?? []).length && okMain(x.d, x.slot) && x.wasted >= 2)
+    .sort((x, y) => y.wasted - x.wasted || x.total - y.total);
+  const pick = ranked[0];
+  if (!pick) return null;
+  const aim = [];
+  for (const p of penalties.filter((p) => p.kind === 'short'))
+    for (const st of GOAL_SUB[p.stat] ?? [p.stat]) if (fav.has(st) && !aim.includes(st)) aim.push(st);
+  for (const t of [0, 1]) for (const [st, tier] of subPriority(agentId)) if (tier === t && !aim.includes(st)) aim.push(st);
+  // A disc can't roll its own main stat as a substat.
+  const can = aim.filter((st) => st !== pick.d.main).slice(0, 3);
+  return {
+    slot: pick.slot,
+    wasted: pick.wasted,
+    total: pick.total,
+    off: (pick.d.subs ?? []).filter((x) => !fav.has(x.stat)).map((x) => x.stat),
+    main: pick.d.main,
+    aim: can,
+    then: ranked[1]?.wasted >= 4 ? ranked[1].slot : null,
+  };
+}
+
+/** The re-roll pick in one sentence. */
+export function rerollText(r) {
+  return `Re-roll slot ${r.slot}: ${r.wasted} of ${r.total} rolls are on ${r.off.join(', ')}${r.slot > 3 && r.main ? `, but its ${r.main} main stat is right` : ''}. Aim for ${r.aim.join(', ')}.${r.then ? ` Slot ${r.then} next.` : ''}`;
+}
+
 /** Returns { score, rank, notes: [{ tone: 'good'|'warn'|'bad', text }], hasSubs } or null. */
 export function reviewBuild(agentId, loadout) {
   const a = AGENT_BY_ID[agentId];
@@ -135,15 +178,9 @@ export function reviewBuild(agentId, loadout) {
       subScore = rolls ? active / rolls : 0;
       notes.push({ tone: 'warn', text: `Active modifiers: ${active} of ${rolls}. For Supports this says less: buffs and Energy Regen matter more.` });
     }
-    // Discs that wasted the most upgrades.
-    const weak = discs
-      .map((d, i) => ({ slot: i + 1, d, wasted: totalRolls(d) - activeRolls(d, fav) }))
-      .filter((x) => x.wasted >= 4)
-      .sort((x, y) => y.wasted - x.wasted);
-    weak.slice(0, 2).forEach(({ slot, d, wasted }) => {
-      const off = (d.subs ?? []).filter((x) => !fav.has(x.stat)).map((x) => `${x.stat}${x.up ? ` +${x.up}` : ''}`);
-      notes.push({ tone: 'bad', text: `Slot ${slot}: ${wasted} of ${totalRolls(d)} rolls on ${off.join(', ')}. Worth replacing.` });
-    });
+    // The best disc to re-roll, then any other with a wrong main stat and wasted rolls (a new disc).
+    const rr = bestReroll(agentId, loadout);
+    if (rr) notes.push({ tone: 'bad', reroll: true, text: rerollText(rr) });
     if (best.length && !discs.some((d) => (d.subs ?? []).some((x) => best.includes(x.stat))))
       notes.push({ tone: 'warn', text: `None of their top substats (${best.join(', ')}) yet.` });
   } else {
@@ -168,6 +205,9 @@ export function reviewBuild(agentId, loadout) {
   const firstSub = notes.findIndex((n) => /^Active modifiers/.test(n.text));
   notes.splice(firstSub < 0 ? notes.length : firstSub, 0, ...goalNotes);
 
+  // The re-roll pick leads: it's the clearest next step.
+  const ri = notes.findIndex((n) => n.reroll);
+  if (ri > 0) notes.unshift(...notes.splice(ri, 1));
   const score = Math.max(0, base - penalty);
   const rank = SYNERGY_RANKS.find((r) => score >= r.min).rank;
   return { score, rank, notes, hasSubs, base, penalty, penalties };

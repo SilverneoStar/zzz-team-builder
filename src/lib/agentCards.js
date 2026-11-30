@@ -36,7 +36,7 @@ import { fmt as fmtStat, goalsOf, loadMyStats, suggestions } from './statGoals.j
 import { estimateStats } from './statEstimate.js';
 import { buildCode } from './myBuilds.js';
 import { activeStats } from './builds.js';
-import { reviewBuild } from './buildReview.js';
+import { bestReroll, reviewBuild } from './buildReview.js';
 import { shownFaction } from './memberArt.js';
 import { ROMAN, hasPotential } from '../data/potentials.js';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
@@ -1182,7 +1182,9 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     return;
   }
   // Cortado's build review: the rank on his face screen, the score beside him.
-  const review = reviewBuild(a.id, lo);
+  const review0 = reviewBuild(a.id, lo);
+  // The re-roll pick is the card's NEXT line, so the notes skip it.
+  const review = review0 && { ...review0, notes: review0.notes.filter((n) => !n.reroll) };
   if (review?.rank && review.score != null) {
     rankFace(ctx, review.rank, W - 130, 46, 90);
     const right = W - 142;
@@ -1328,8 +1330,8 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   }
 
   const fav = activeStats(a.id);
-  // Drive Discs: six tiles in wheel order, 3 × 2 (2 × 3 on a tall image, each
-  // tile one row: disc, set and main stat, then its substats in a column).
+  // Drive Discs: six tiles, 3 × 2 (2 × 3 on a tall image, each tile one row:
+  // disc, set and main stat, then its substats in a column).
   const dx = tall ? 40 : 356;
   const dw = tall ? W - 80 : 530;
   const dtop = tall ? 332 : top;
@@ -1341,8 +1343,11 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   const ic = tall ? 56 : 46;
   lo.discs.forEach((d, i) => {
     const slot = i + 1;
-    const tx = dx + 20 + (i % cols) * (tw + 8);
-    const ty = dtop + 46 + Math.floor(i / cols) * (th + 10);
+    // Tall: slots 1–3 down the left, 4–6 down the right. Wide: 1–3 on top, 4–6 below.
+    const col = tall ? Math.floor(i / 3) : i % cols;
+    const row = tall ? i % 3 : Math.floor(i / cols);
+    const tx = dx + 20 + col * (tw + 8);
+    const ty = dtop + 46 + row * (th + 10);
     if (tall) {
       drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic);
       return;
@@ -1631,7 +1636,11 @@ function buildStats(a, lo, core) {
   // What to work on next: the biggest gap to a goal, as the Build tab's "What to work on" says it.
   const tips = suggestions(goalsOf(a.id), Object.fromEntries(goals.map((g) => [g.stat, g.have])));
   const focus = tips.find((t) => t.kind === 'focus');
-  const next = focus
+  // Best disc to re-roll first; otherwise the biggest gap to a goal.
+  const rr = bestReroll(a.id, lo);
+  const next = rr
+    ? { stat: `Re-roll slot ${rr.slot}`, text: `${rr.wasted} of ${rr.total} rolls on ${rr.off.join(', ')}. Aim for ${rr.aim.join(', ')}.${rr.then ? ` Slot ${rr.then} next.` : ''}` }
+    : focus
     ? { stat: focus.stat, text: focus.text }
     : goals.length
       ? { stat: null, text: 'All stat goals reached.' }
