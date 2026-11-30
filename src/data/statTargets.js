@@ -11,7 +11,7 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['HP 17,000–20,000+ with an HP main-stat W-Engine, 15,000–17,000+ otherwise', 'CRIT Rate 64–88%', 'CRIT DMG 130%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 67.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 67.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 99, from: '+20% from his signature W-Engine, +12% from Yunkui Tales 4-pc' } },
       { stat: 'CRIT DMG', value: 142.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'HP', value: 19530, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -32,7 +32,7 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['ATK 3,200–3,400+ with an ATK main-stat W-Engine, 2,700–3,000+ otherwise', 'CRIT Rate 50%', 'CRIT DMG 160–200%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 50.6, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50.6, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 101, from: '+30% from her Core Passive, +20% from White Water Ballad 4-pc' } },
       { stat: 'CRIT DMG', value: 238.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 2711, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -64,7 +64,7 @@ export const STAT_TARGETS = {
     targets: ['CRIT Rate 100% in combat: about 80% from gear, +20% from his signature W-Engine'],
     goals: [
       { stat: 'ATK', value: 2800, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 79.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 79.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 99, from: '+20% from his signature W-Engine' } },
       { stat: 'CRIT DMG', value: 150, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -196,7 +196,7 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['HP 17,000–20,000+ with an HP main-stat W-Engine, 15,000–17,000+ otherwise', 'CRIT Rate 68–88%', 'CRIT DMG 130%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 58, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 68, pct: true, hint: 'Agent screen; about 100% in combat', combat: { value: 100, from: '+20% from his signature W-Engine, +12% from Yunkui Tales 4-pc' } },
       { stat: 'CRIT DMG', value: 160, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'Sheer Force', value: 2400, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -208,7 +208,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 2,200–2,500+', 'CRIT Rate 38–63% · CRIT DMG 120–150%+', 'Energy Regen about 3.66 to cap Zeroed In (+700 squad ATK) and fire more off-field EX Specials'],
     goals: [
       { stat: 'Energy Regen', value: 3.7, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 43.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 43.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 100, from: '+25% from her Core Passive, +20% from her signature W-Engine, +12% from Shadow Harmony 4-pc' } },
       { stat: 'CRIT DMG', value: 174.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 2254, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -230,7 +230,7 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['ATK 3,200–3,400+ with an ATK main-stat W-Engine, 2,700–3,000+ otherwise', 'CRIT Rate 55–75%', 'CRIT DMG 130–160%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 75.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 75.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 100, from: '+25% from her Core Passive in Binding Seal' } },
       { stat: 'CRIT DMG', value: 186, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 2973, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -265,7 +265,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 3,100–3,300+ with an ATK main-stat W-Engine, 2,600–3,000+ otherwise', 'CRIT Rate 70–100%', 'CRIT DMG 100–160%+'],
     goals: [
       { stat: 'ATK', value: 3000, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 52, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 72, pct: true, hint: 'Agent screen; about 100% in combat', combat: { value: 100, from: '+28% from Inferno Metal 4-pc on Burning enemies' } },
       { stat: 'CRIT DMG', value: 160, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -285,7 +285,7 @@ export const STAT_TARGETS = {
     targets: ['HP 17,000–20,000+ with an HP main-stat W-Engine, 15,000–17,000+ otherwise', 'CRIT Rate 54–78%', 'CRIT DMG 130–150%+'],
     goals: [
       { stat: 'CRIT DMG', value: 142.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 62.6, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 62.6, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 100, from: '+10% from his Core Passive, +15% from his signature W-Engine when his HP drops, +12% from Yunkui Tales 4-pc' } },
       { stat: 'HP', value: 19092, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -317,7 +317,7 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['ATK 3,000–3,400+ with an ATK main-stat W-Engine, 2,800–3,200+ otherwise', 'CRIT Rate 34%', 'CRIT DMG 170–210%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 33.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 33.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 100, from: '+66% from her Core Passive' } },
       { stat: 'CRIT DMG', value: 160, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 3500, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -348,7 +348,7 @@ export const STAT_TARGETS = {
     role: 'On-Field DPS',
     targets: ['HP 17,000–20,000+ with an HP main-stat W-Engine, 15,000–17,000+ otherwise', 'CRIT Rate 64–88%', 'CRIT DMG 130%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 68, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 68, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 100, from: '+20% from her signature W-Engine at 50% HP or below, +12% from Yunkui Tales 4-pc' } },
       { stat: 'CRIT DMG', value: 150, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'Sheer Force', value: 2500, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -359,7 +359,7 @@ export const STAT_TARGETS = {
     role: 'Burst DPS',
     targets: ['ATK 2,800–3,400+ with an ATK main-stat W-Engine, 2,700–3,200+ otherwise', 'CRIT Rate 68–88%', 'CRIT DMG 120–150%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 85, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 88, pct: true, hint: 'Agent screen; about 100% in combat', combat: { value: 100, from: '+12% from his Core Passive' } },
       { stat: 'CRIT DMG', value: 150, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 2800, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -382,7 +382,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 2,750–3,450+ with an ATK main-stat W-Engine, 2,700–3,000+ otherwise', 'CRIT Rate 80–100%', 'CRIT DMG 120%+'],
     goals: [
       { stat: 'ATK', value: 3100, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 70, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 80, pct: true, hint: 'Agent screen; about 100% in combat', combat: { value: 100, from: '+20% from her signature W-Engine after a Basic Attack and an Ice Dash Attack' } },
       { stat: 'CRIT DMG', value: 180, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -438,7 +438,7 @@ export const STAT_TARGETS = {
     role: 'Quick-Swap DPS',
     targets: ['ATK 2,800–3,000+ with an ATK main-stat W-Engine, 2,500–2,700+ otherwise', 'CRIT Rate 60–100%', 'CRIT DMG 120%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 85, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 85, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 100, from: '+15% from her signature W-Engine' } },
       { stat: 'CRIT DMG', value: 170, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 3100, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -607,7 +607,7 @@ export const STAT_TARGETS = {
     goals: [
       // HoYoLAB's plan for her (57.8% / 200.4% / 18,444) is an M1–6 + W1
       // build, so these are the community guide's M0 floors instead.
-      { stat: 'CRIT Rate', value: 68, pct: true, hint: 'Community guide, M0 (68–88%)' },
+      { stat: 'CRIT Rate', value: 68, pct: true, hint: 'Community guide, M0 (68–88%)', combat: { value: 100, from: '+20% from her signature W-Engine, +12% from Yunkui Tales 4-pc' } },
       { stat: 'CRIT DMG', value: 130, pct: true, hint: 'Community guide, M0 (130%+)' },
       { stat: 'HP', value: 15000, hint: 'Community guide, M0 (17,000+ with an HP main-stat W-Engine)' },
     ],
