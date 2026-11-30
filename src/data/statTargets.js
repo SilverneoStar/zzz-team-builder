@@ -460,7 +460,9 @@ export const STAT_TARGETS = {
     targets: ['ATK 2,800–3,100+ with an ATK main-stat W-Engine, 2,700–3,000+ otherwise', 'CRIT Rate 58–78%', 'CRIT DMG 120–160%+'],
     goals: [
       { stat: 'ATK', value: 2800, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 58, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      // She needs 78% in combat; Shadow Harmony 4-pc (+12%) and her
+      // Additional Ability (+10%) cover 22% of it, so 56% on the Agent screen.
+      { stat: 'CRIT Rate', value: 56, pct: true, hint: '78% in combat', combat: { value: 78, from: '+12% from Shadow Harmony 4-pc, +10% from her Additional Ability' } },
       { stat: 'CRIT DMG', value: 180, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',

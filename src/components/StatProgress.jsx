@@ -111,6 +111,13 @@ export default function StatProgress({ agent, compact = false, loadout, core }) 
         );
       })}
 
+      {goals
+        .filter((g) => g.combat)
+        .map((g) => (
+          <p key={`c-${g.stat}`} className="muted small statprog__hint">
+            {g.stat} {fmt(g.value, g.pct)} on the Agent screen ≈ {fmt(g.combat.value, g.pct)} in combat ({g.combat.from}).
+          </p>
+        ))}
       {goals.some((g) => fromBuild(g.stat)) && (
         <p className="muted small statprog__hint">
           <span className="statprog__estdot" aria-hidden="true" /> Faded numbers are worked out from your build (Lv.60,
