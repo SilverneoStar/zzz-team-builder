@@ -10,7 +10,8 @@ import { activeStats, subPriority } from './builds.js';
 import { activeRolls, discBonuses, totalRolls } from './discs.js';
 import { ACTIVE_FULL, MAIN_PATTERNS, SYNERGY_RANKS, slot5Close } from './synergy.js';
 import { fmt, goalsOf, loadMyStats, suggestions } from './statGoals.js';
-import { critRateGoalMet, estimateStats } from './statEstimate.js';
+import { estimateStats, statLookup } from './statEstimate.js';
+import { mainSwapOk } from './mainSwap.js';
 import { myExtrasOf } from './myBuilds.js';
 
 // Stat goal penalty, kept gentle: within 5% of a goal counts as reached. Past
@@ -122,7 +123,8 @@ export function reviewBuild(agentId, loadout) {
   const notes = [];
 
   // Main stats, slots 4–6.
-  let crGoal = null;
+  let have = null;
+  let swap = null;
   let mainOk = 0;
   let mainSet = 0;
   [4, 5, 6].forEach((slot) => {
@@ -132,11 +134,12 @@ export function reviewBuild(agentId, loadout) {
     mainSet += 1;
     const ok = MAIN_PATTERNS[m]?.test(rec) ?? false;
     if (ok) mainOk += 1;
-    else if (slot === 4 && m === 'CRIT DMG' && /CRIT Rate/.test(rec) && (crGoal ??= critRateGoalMet(agentId, loadout, myExtrasOf(agentId).core))) {
-      // CRIT Rate already at its goal without the slot 4 main stat: CRIT DMG
-      // there is the better pick, not a mistake.
+    else if ((swap = mainSwapOk(agentId, slot, m, (have ??= statLookup(agentId, loadout, myExtrasOf(agentId).core))))) {
+      // The recommendation is there for a capped stat's goal the build already
+      // reaches without it: a main stat they also use is the better pick here.
       mainOk += 1;
-      notes.push({ tone: 'good', text: `Slot 4: CRIT DMG works, since CRIT Rate already reaches its ${fmt(crGoal, true)} goal.` });
+      const list = swap.map((g) => `${g.stat} ${fmt(g.value, g.pct)}`).join(' and ');
+      notes.push({ tone: 'good', text: `Slot ${slot}: ${m} works, since ${list} ${swap.length > 1 ? 'are' : 'is'} already reached without it.` });
     } else if (slot === 5 && slot5Close(a, m, rec)) {
       // Close enough: counts as right, with a word on when it's better or worse.
       mainOk += 1;

@@ -49,7 +49,8 @@ import {
 import { BUILDS } from '../data/builds.js';
 import { activeStats, subPriority } from './builds.js';
 import { activeRolls, totalRolls } from './discs.js';
-import { critRateGoalMet } from './statEstimate.js';
+import { statLookup } from './statEstimate.js';
+import { mainSwapOk } from './mainSwap.js';
 
 // Active Modifier Count at which an Agent's substats count as fully built, by
 // specialty. Anomaly Agents reach a top build at about 20 (they want fewer
@@ -303,12 +304,13 @@ function buildFit(squad, loadouts) {
       }
     });
     const b = BUILDS[a.id];
+    let have = null;
     [4, 5, 6].forEach((slot) => {
       const m = discs[slot - 1]?.main;
       const rec = b?.main[slot];
       if (!m || !rec || !MAIN_PATTERNS[m]) return;
       checked += 1;
-      if (!MAIN_PATTERNS[m].test(rec) && !(slot === 5 && slot5Close(a, m, rec)) && !(slot === 4 && m === 'CRIT DMG' && /CRIT Rate/.test(rec) && critRateGoalMet(a.id, loadouts[a.id]))) {
+      if (!MAIN_PATTERNS[m].test(rec) && !(slot === 5 && slot5Close(a, m, rec)) && !mainSwapOk(a.id, slot, m, (have ??= statLookup(a.id, loadouts[a.id])))) {
         penalty += 2;
         bits.push(`${shortName(a)}: ${m} on slot ${slot} doesn’t suit them (recommended: ${rec})`);
       }

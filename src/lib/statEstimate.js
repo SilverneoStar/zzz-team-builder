@@ -87,20 +87,21 @@ export function buildGoals(agentId, loadout, core) {
 }
 
 /**
- * The CRIT Rate goal's value when the build reaches it (the typed number, else
- * worked out from the discs), or 0. Used to let a slot 4 CRIT DMG main stat
- * count as right once CRIT Rate is already covered without it.
+ * A lookup for the build's number on one stat: the number typed on the Build tab
+ * first, else worked out from the discs (once, on first use).
  */
-export function critRateGoalMet(agentId, loadout, core) {
-  const g = goalsOf(agentId).find((x) => x.stat === 'CRIT Rate');
-  if (!g) return 0;
-  let h = loadMyStats(agentId)['CRIT Rate'];
-  if (!Number.isFinite(h)) {
-    try {
-      h = estimateStats(agentId, loadout, core)?.['CRIT Rate'];
-    } catch {
-      h = null;
+export function statLookup(agentId, loadout, core) {
+  const typed = loadMyStats(agentId);
+  let est;
+  return (stat) => {
+    if (Number.isFinite(typed[stat])) return typed[stat];
+    if (est === undefined) {
+      try {
+        est = estimateStats(agentId, loadout, core) ?? null;
+      } catch {
+        est = null;
+      }
     }
-  }
-  return Number.isFinite(h) && h >= g.value * 0.95 ? g.value : 0;
+    return est?.[stat];
+  };
 }
