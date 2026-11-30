@@ -152,7 +152,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 2,700–3,000+ with an ATK main-stat W-Engine, 2,600–2,800+ otherwise', 'CRIT Rate 60–70%+', 'CRIT DMG 125–150%+'],
     goals: [
       { stat: 'ATK', value: 2400, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 65, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 70, pct: true, hint: 'Guides: 70–80% (no in-combat CRIT Rate in his kit)' },
       { stat: 'CRIT DMG', value: 160, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -563,7 +563,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 3,200–3,700+', 'CRIT Rate 72%', 'CRIT DMG 120–140%+'],
     goals: [
       { stat: 'ATK', value: 3200, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 72.2, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 80, pct: true, hint: 'Agent screen, M0; 72% from M1 (+8%)', combat: { value: 100, from: '+20% from his signature W-Engine; at M1 another +8%, so 72% is enough' } },
       { stat: 'CRIT DMG', value: 152.4, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
