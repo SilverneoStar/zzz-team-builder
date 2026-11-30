@@ -428,7 +428,7 @@ export const STAT_TARGETS = {
     goals: [
       { stat: 'Energy Regen', value: 3.7, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 2618, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 57.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 57.8, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 101, from: '+18% from her Core Passive (3 Corrode Bone stacks), +25% from her signature W-Engine' } },
       { stat: 'CRIT DMG', value: 107.6, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -640,7 +640,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 2,800–3,300+ with an ATK main-stat W-Engine, 2,700–3,300+ otherwise', 'CRIT Rate 28–70%', 'CRIT DMG 150–200%+'],
     goals: [
       { stat: 'ATK', value: 2700, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 44, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 55, pct: true, hint: 'Agent screen; about 100% in combat', combat: { value: 100, from: '+30% from her Additional Ability after an EX Special, Chain or Ultimate, +15% from her signature W-Engine' } },
       { stat: 'CRIT DMG', value: 250, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
