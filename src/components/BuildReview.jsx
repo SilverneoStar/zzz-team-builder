@@ -33,18 +33,30 @@ export default function BuildReview({ agentId, loadout }) {
             <span className="syn__mood">
               {r.hasSubs ? `Cortado is ${SYNERGY_MOODS[r.rank].word.toLowerCase()}` : 'Main stats only so far'}
             </span>
+            {r.penalty > 0 && (
+              <span className="review__penalty" title="Points off for stat goals not reached">
+                {r.base} − {r.penalty} for stat goals
+              </span>
+            )}
           </span>
         )}
         <ul className="review__notes">
           {r.notes.map((n) => (
             <li key={n.text} className={`review__note review__note--${n.tone}`}>
-              {n.text}
+              {n.points ? (
+                <>
+                  <b className="review__minus">−{n.points}</b> {n.text.replace(/^−\d+ · /, '')}
+                </>
+              ) : (
+                n.text
+              )}
             </li>
           ))}
         </ul>
         <p className="muted small">
-          Main stats count 40% and substats 60%{r.hasSubs ? '' : ' once you add them'}. Rates the stats, not the
-          W-Engine or your levels.
+          Main stats count 40% and substats 60%{r.hasSubs ? '' : ' once you add them'}. Points come off for HoYoLAB stat
+          goals missed by more than 5%, or passed by a lot on stats where extra does nothing (up to −20 in all),
+          once all six discs are entered or you type your in-game numbers below. Rates the stats, not your levels.
         </p>
       </div>
       {goals && (

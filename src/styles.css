@@ -10290,6 +10290,24 @@ details.disc-guide + details.disc-guide {
 .review__note--good::before { background: #3fbf7a; }
 .review__note--warn::before { background: #ffb547; }
 .review__note--bad::before { background: #e0623a; }
+/* Points off for a stat goal not reached, and the total next to the score. */
+.review__minus {
+  display: inline-block;
+  min-width: 2.4em;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(224 98 58 / 0.16);
+  color: #e0623a;
+  font-weight: 800;
+  text-align: center;
+}
+.review__penalty {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
 .subguide { margin: 12px 0 4px; }
 .subguide__tiers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 10px; }
 .subguide__tier { display: inline-flex; gap: 4px; }
