@@ -139,7 +139,7 @@ export const STAT_TARGETS = {
     role: 'Off-Field Stunner · Support',
     targets: ['Impact 168–193', 'CRIT Rate 50%+ (needed for the 4-piece King of the Summit)', 'CRIT DMG 100%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 58, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
       { stat: 'CRIT DMG', value: 75, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'Impact', value: 189, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 1900, hint: 'HoYoLAB Agent Upgrade Guide' },
@@ -220,7 +220,7 @@ export const STAT_TARGETS = {
     targets: ['ATK 3,100–3,300+ without the signature W-Engine, 3,400 with it (maximizes the teamwide CD%)', 'CRIT Rate 50% (50% maximizes the 4-piece King of the Summit)'],
     goals: [
       { stat: 'ATK', value: 3400, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 60, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
       { stat: 'CRIT DMG', value: 120, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -242,7 +242,7 @@ export const STAT_TARGETS = {
     targets: ['CRIT Rate 50%+ (50% maximizes the 4-piece King of the Summit)', 'CRIT DMG 100%+'],
     goals: [
       { stat: 'ATK', value: 1900, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 30, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
       { stat: 'CRIT DMG', value: 140, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'Impact', value: 194, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
@@ -275,7 +275,7 @@ export const STAT_TARGETS = {
     role: 'Burst Stunner',
     targets: ['CRIT Rate 50%+ (50% maximizes the 4-piece King of the Summit)', 'CRIT DMG 100%+'],
     goals: [
-      { stat: 'CRIT Rate', value: 50, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
   },
@@ -393,7 +393,7 @@ export const STAT_TARGETS = {
     targets: ['CRIT Rate 50%+ (50% maximizes the 4-piece King of the Summit)', 'Anomaly Proficiency 250+'],
     goals: [
       { stat: 'Impact', value: 190, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 60, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
       { stat: 'CRIT DMG', value: 120, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -495,7 +495,7 @@ export const STAT_TARGETS = {
     goals: [
       { stat: 'ATK', value: 2000, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'Impact', value: 193, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 61, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
       { stat: 'CRIT DMG', value: 122, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
@@ -552,7 +552,7 @@ export const STAT_TARGETS = {
     goals: [
       { stat: 'Impact', value: 168, hint: 'HoYoLAB Agent Upgrade Guide' },
       { stat: 'ATK', value: 2200, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 40, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 50, pct: true, hint: '50% turns on King of the Summit’s extra squad CRIT DMG' },
       { stat: 'CRIT DMG', value: 80, pct: true, hint: 'HoYoLAB Agent Upgrade Guide' },
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
