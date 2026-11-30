@@ -85,3 +85,22 @@ export function buildGoals(agentId, loadout, core) {
   if (!known.length) return null;
   return { met: known.filter((g) => vals[g.stat] >= g.value).length, total: goals.length };
 }
+
+/**
+ * The CRIT Rate goal's value when the build reaches it (the typed number, else
+ * worked out from the discs), or 0. Used to let a slot 4 CRIT DMG main stat
+ * count as right once CRIT Rate is already covered without it.
+ */
+export function critRateGoalMet(agentId, loadout, core) {
+  const g = goalsOf(agentId).find((x) => x.stat === 'CRIT Rate');
+  if (!g) return 0;
+  let h = loadMyStats(agentId)['CRIT Rate'];
+  if (!Number.isFinite(h)) {
+    try {
+      h = estimateStats(agentId, loadout, core)?.['CRIT Rate'];
+    } catch {
+      h = null;
+    }
+  }
+  return Number.isFinite(h) && h >= g.value * 0.95 ? g.value : 0;
+}

@@ -10,7 +10,7 @@ import { activeStats, subPriority } from './builds.js';
 import { activeRolls, discBonuses, totalRolls } from './discs.js';
 import { ACTIVE_FULL, MAIN_PATTERNS, SYNERGY_RANKS, slot5Close } from './synergy.js';
 import { fmt, goalsOf, loadMyStats, suggestions } from './statGoals.js';
-import { estimateStats } from './statEstimate.js';
+import { critRateGoalMet, estimateStats } from './statEstimate.js';
 import { myExtrasOf } from './myBuilds.js';
 
 // Stat goal penalty, kept gentle: within 5% of a goal counts as reached. Past
@@ -122,6 +122,7 @@ export function reviewBuild(agentId, loadout) {
   const notes = [];
 
   // Main stats, slots 4–6.
+  let crGoal = null;
   let mainOk = 0;
   let mainSet = 0;
   [4, 5, 6].forEach((slot) => {
@@ -131,7 +132,12 @@ export function reviewBuild(agentId, loadout) {
     mainSet += 1;
     const ok = MAIN_PATTERNS[m]?.test(rec) ?? false;
     if (ok) mainOk += 1;
-    else if (slot === 5 && slot5Close(a, m, rec)) {
+    else if (slot === 4 && m === 'CRIT DMG' && /CRIT Rate/.test(rec) && (crGoal ??= critRateGoalMet(agentId, loadout, myExtrasOf(agentId).core))) {
+      // CRIT Rate already at its goal without the slot 4 main stat: CRIT DMG
+      // there is the better pick, not a mistake.
+      mainOk += 1;
+      notes.push({ tone: 'good', text: `Slot 4: CRIT DMG works, since CRIT Rate already reaches its ${fmt(crGoal, true)} goal.` });
+    } else if (slot === 5 && slot5Close(a, m, rec)) {
       // Close enough: counts as right, with a word on when it's better or worse.
       mainOk += 1;
       notes.push({
