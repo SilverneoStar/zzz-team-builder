@@ -21,7 +21,7 @@ export const ATTRIBUTES = [
   { id: 'ice', name: 'Ice', color: '#3cd8d8' },
   { id: 'frost', name: 'Frost', color: '#8fe6ee', base: 'ice' },
   // Sunbringer's own blue Fire as a Void Hunter. The name is from the beta.
-  { id: 'sunbringer-fire', name: 'Genesis Flare', color: '#3f6fe0', base: 'fire', beta: true },
+  { id: 'sunbringer-fire', name: 'Genesis Flare', color: '#3f6fe0', base: 'fire' },
   { id: 'electric', name: 'Electric', color: '#1e8ef0' },
   { id: 'ether', name: 'Ether', color: '#a956d8' },
   { id: 'auric-ink', name: 'Auric Ink', color: '#c99a3f', base: 'ether' },

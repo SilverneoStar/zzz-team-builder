@@ -75,11 +75,11 @@ export const UPCOMING = {
       { members: ['sunbringer', 'robin-hsr', 'trigger'], source: 'Official' },
       // Beta test teams, best score first. Robin's and Sunbringer's abilities both switch on
       // with the third member, so the third member and their setup decide the order.
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta', setup: 'Ju Fufu with her Potential unlocked and Norma’s Chief Sidekick', potential: ['ju-fufu'], gear: { 'ju-fufu': 'chief-sidekick' } },
-      { members: ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'], source: 'Beta', setup: 'Roxy with her signature Crimson Moon Casket and the new 3.4 Drive Disc set Bloodwing Nocturne', setupArt: 'discs/crimson-wing-nocturne.webp', gear: { 'roxy-ifrita-pryce': 'crimson-moon-casket' } },
-      { members: ['sunbringer', 'norma-hollowell', 'robin-hsr'], source: 'Beta', setup: 'Norma with her signature Chief Sidekick (also seen in 3.4 gameplay)', gear: { 'norma-hollowell': 'chief-sidekick' } },
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta', setup: 'Ju Fufu with her Potential unlocked and her signature Roaring Fur-nace', potential: ['ju-fufu'], gear: { 'ju-fufu': 'roaring-fur-nace' } },
-      { members: ['sunbringer', 'claret-flint', 'robin-hsr'], source: 'Beta' },
+      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and Norma’s Chief Sidekick', potential: ['ju-fufu'], gear: { 'ju-fufu': 'chief-sidekick' } },
+      { members: ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'], source: 'Beta test', setup: 'Roxy with her signature Crimson Moon Casket and the new 3.4 Drive Disc set Bloodwing Nocturne', setupArt: 'discs/crimson-wing-nocturne.webp', gear: { 'roxy-ifrita-pryce': 'crimson-moon-casket' } },
+      { members: ['sunbringer', 'norma-hollowell', 'robin-hsr'], source: 'Beta test', setup: 'Norma with her signature Chief Sidekick (also seen in 3.4 gameplay)', gear: { 'norma-hollowell': 'chief-sidekick' } },
+      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and her signature Roaring Fur-nace', potential: ['ju-fufu'], gear: { 'ju-fufu': 'roaring-fur-nace' } },
+      { members: ['sunbringer', 'claret-flint', 'robin-hsr'], source: 'Beta test' },
     ],
   },
 
@@ -123,11 +123,11 @@ export const UPCOMING = {
       { members: ['robin-hsr', 'claret-flint', 'roxy-ifrita-pryce'], source: 'Official' },
       // Beta test teams, best score first. Robin's and Sunbringer's abilities both switch on
       // with the third member, so the third member and their setup decide the order.
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta', setup: 'Ju Fufu with her Potential unlocked and Norma’s Chief Sidekick', potential: ['ju-fufu'], gear: { 'ju-fufu': 'chief-sidekick' } },
-      { members: ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'], source: 'Beta', setup: 'Roxy with her signature Crimson Moon Casket and the new 3.4 Drive Disc set Bloodwing Nocturne', setupArt: 'discs/crimson-wing-nocturne.webp', gear: { 'roxy-ifrita-pryce': 'crimson-moon-casket' } },
-      { members: ['sunbringer', 'norma-hollowell', 'robin-hsr'], source: 'Beta', setup: 'Norma with her signature Chief Sidekick (also seen in 3.4 gameplay)', gear: { 'norma-hollowell': 'chief-sidekick' } },
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta', setup: 'Ju Fufu with her Potential unlocked and her signature Roaring Fur-nace', potential: ['ju-fufu'], gear: { 'ju-fufu': 'roaring-fur-nace' } },
-      { members: ['sunbringer', 'claret-flint', 'robin-hsr'], source: 'Beta' },
+      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and Norma’s Chief Sidekick', potential: ['ju-fufu'], gear: { 'ju-fufu': 'chief-sidekick' } },
+      { members: ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'], source: 'Beta test', setup: 'Roxy with her signature Crimson Moon Casket and the new 3.4 Drive Disc set Bloodwing Nocturne', setupArt: 'discs/crimson-wing-nocturne.webp', gear: { 'roxy-ifrita-pryce': 'crimson-moon-casket' } },
+      { members: ['sunbringer', 'norma-hollowell', 'robin-hsr'], source: 'Beta test', setup: 'Norma with her signature Chief Sidekick (also seen in 3.4 gameplay)', gear: { 'norma-hollowell': 'chief-sidekick' } },
+      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and her signature Roaring Fur-nace', potential: ['ju-fufu'], gear: { 'ju-fufu': 'roaring-fur-nace' } },
+      { members: ['sunbringer', 'claret-flint', 'robin-hsr'], source: 'Beta test' },
       { members: ['kafka', 'nangong-yu', 'robin-hsr'], source: 'Estimate · collab pair' },
     ],
   },

@@ -8,9 +8,12 @@ export const POTENTIAL_AGENTS = new Set([
   'ellen-joe',
   'grace-howard',
   'jane-doe',
+  'ju-fufu',
   'koleda-belobog',
+  'nekomiya-mana',
   'soldier-0-anby',
   'soldier-11',
+  'vivian-banshee',
   'von-lycaon',
 ]);
 export const MAX_POTENTIAL = 6;
@@ -24,8 +27,8 @@ export const POTENTIAL_PASSIVE = {
   'von-lycaon': { specialties: ['anomaly'] },
 };
 export const hasPotential = (id) => POTENTIAL_AGENTS.has(id);
-// Agents with an officially announced Potential that isn't out yet (Ju Fufu and
-// Vivian, announced December 2026, numbers unpublished): it can be set in the
-// team builder only while beta info is shown.
-export const BETA_POTENTIAL = new Set(['ju-fufu', 'vivian-banshee']);
+// Agents with an announced Potential that isn't out yet: it can be set in the
+// team builder only while beta info is shown. (Ju Fufu's and Vivian's release
+// with 3.4 on Dec 2, 2026.)
+export const BETA_POTENTIAL = new Set([]);
 export const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI'];

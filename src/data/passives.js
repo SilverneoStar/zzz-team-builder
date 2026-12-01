@@ -52,8 +52,8 @@ export const PASSIVES = {
   'seth-lowell': {"name": "High Spirit", "attribute": true, "faction": true},
   // Severian: confirmed from his kit (3.3). (Was estimated from the livestream, like Sigrid and
   // other Attack Agents, plus his faction). Replace once his reveal is out.
-  'sunbringer': {"name": "Mark of a Leader", "specialties": ["stun", "defense", "armorer"], "beta": true},
-  'robin-hsr': {"specialties": ["armorer", "stun"], "beta": true},
+  'sunbringer': {"name": "Mark of a Leader", "specialties": ["stun", "defense", "armorer"]},
+  'robin-hsr': {"specialties": ["armorer", "stun"]},
   'kafka': {"specialties": ["support", "anomaly"], "beta": true},
   'severian-lowell': {"specialties": ["stun", "support"], "faction": true},
   'sigrid-de-lazur': {"name": "Legion of the Skies", "specialties": ["stun", "support"]},
