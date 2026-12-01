@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BUILDS } from '../data/builds.js';
+import { gearBuildOf } from '../lib/builds.js';
 import { AGENTS, AGENT_BY_ID } from '../data/game.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { navigate } from '../lib/route.js';
@@ -13,7 +13,7 @@ import SetCompare from './SetCompare.jsx';
 export default function ToolsPage({ agentId }) {
   const showBeta = useShowBeta();
   const agents = useMemo(
-    () => AGENTS.filter((a) => BUILDS[a.id] && (!a.beta || showBeta)).sort((x, y) => x.name.localeCompare(y.name)),
+    () => AGENTS.filter((a) => gearBuildOf(a.id) && (!a.beta || showBeta)).sort((x, y) => x.name.localeCompare(y.name)),
     [showBeta],
   );
   const a = AGENT_BY_ID[agentId] && agents.includes(AGENT_BY_ID[agentId]) ? AGENT_BY_ID[agentId] : null;

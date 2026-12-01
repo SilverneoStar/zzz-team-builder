@@ -30,7 +30,11 @@ export function mainStatFrom(text, slot) {
 
 /** The recommended gear for an Agent as a loadout, or null if there's no build. */
 export function recommendedLoadout(agentId) {
-  const b = BUILDS[agentId];
+  return loadoutFromBuild(BUILDS[agentId]);
+}
+
+/** A build (BUILDS' shape) as a loadout. */
+export function loadoutFromBuild(b) {
   if (!b) return null;
   const four = b.fourPiece[0] ?? null;
   const two = b.twoPiece.find((s) => s !== four) ?? null;
@@ -113,7 +117,14 @@ const SUB_TOKENS = [
 const subCache = new Map();
 export function subPriority(agentId) {
   if (subCache.has(agentId)) return subCache.get(agentId);
-  const text = (BUILDS[agentId]?.substats ?? '').replace(/\([^)]*\)/g, '');
+  const out = subPriorityOf(BUILDS[agentId]?.substats);
+  subCache.set(agentId, out);
+  return out;
+}
+
+/** The same reading for any substat line. */
+export function subPriorityOf(line) {
+  const text = (line ?? '').replace(/\([^)]*\)/g, '');
   const out = new Map();
   text
     .split(/\s*(?:>+|>=|≥)\s*/)
@@ -123,8 +134,27 @@ export function subPriority(agentId) {
         if (hit && !out.has(hit[1])) out.set(hit[1], i);
       }),
     );
-  subCache.set(agentId, out);
   return out;
+}
+
+/**
+ * The full build in BUILDS' shape, or for an upcoming Agent the estimated or
+ * beta one from upcoming.js (with their signature first). Null when neither.
+ */
+export function gearBuildOf(agentId) {
+  if (BUILDS[agentId]) return BUILDS[agentId];
+  const t = UPCOMING[agentId]?.trial;
+  if (!t?.fourPiece) return null;
+  const sig = signatureOf(agentId)?.id;
+  const engines = UPCOMING[agentId].engines ?? [];
+  return {
+    wEngines: [...new Set([sig, ...engines].filter(Boolean))],
+    fourPiece: t.fourPiece,
+    twoPiece: t.twoPiece ?? [],
+    main: t.main ?? {},
+    substats: t.substats ?? '',
+    upcoming: true,
+  };
 }
 
 // The substats the game counts as active modifiers (coloured orange): the

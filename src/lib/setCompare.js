@@ -15,12 +15,11 @@
 // - Fit: 0–100 from the community build's ranking of the W-Engine and sets (40), stat
 //   goals reached (30) and Output against the other side (30). Support and
 //   Defense swap Output for squad buffs; Stun splits it 18 Daze, 12 squad buffs.
-import { BUILDS } from '../data/builds.js';
 import { SET_FIT } from '../data/discFit.js';
 import { SET_COMBAT } from '../data/setCombat.js';
 import { AGENT_BY_ID, DRIVE_DISC_BY_ID, W_ENGINE_BY_ID, baseAttribute, shortName } from '../data/game.js';
 import { kitBuffs, wPassiveBuffs } from './wPassive.js';
-import { recommendedLoadout, subPriority } from './builds.js';
+import { gearBuildOf, loadoutFromBuild, subPriorityOf } from './builds.js';
 import { normaliseDiscs } from './discs.js';
 import { estimateStats } from './statEstimate.js';
 import { goalsOf } from './statGoals.js';
@@ -40,9 +39,10 @@ export function compareBase(agentId, mine) {
   // No saved discs: the recommended main stats plus typical substats (each
   // disc gets the build's top four that aren't its main stat, with two
   // upgrades on the top two), so crit and ATK land near a real build.
-  const lo = recommendedLoadout(agentId);
+  const gb = gearBuildOf(agentId);
+  const lo = loadoutFromBuild(gb);
   if (!lo) return { loadout: null, own: false };
-  const order = [...subPriority(agentId)].sort((x, y) => x[1] - y[1]).map(([st]) => st);
+  const order = [...subPriorityOf(gb.substats)].sort((x, y) => x[1] - y[1]).map(([st]) => st);
   const discs = lo.discs.map((d) => ({
     ...d,
     subs: order.filter((st) => st !== d.main).slice(0, 4).map((stat, i) => ({ stat, up: [1, 1, 0, 0][i] })),
@@ -88,7 +88,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
       if (e.squad && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
       combat[e.stat] += v;
     }
-    const label = `${e.stat === 'DMG%' ? 'DMG' : e.stat === 'Daze%' ? 'Daze' : e.stat === 'ATK%' ? 'ATK' : e.stat} +${e.value}${e.stat === 'Anomaly Proficiency' ? '' : '%'}`;
+    const label = `${e.stat === 'DMG%' ? 'DMG' : e.stat === 'Daze%' ? 'Daze' : e.stat === 'ATK%' ? 'ATK' : e.stat === 'PEN Ratio' ? 'DEF ignored' : e.stat} +${e.value}${e.stat === 'Anomaly Proficiency' ? '' : '%'}`;
     effects.push({ set: four, text: `${fourName} 4-pc: ${label}${e.note ? ` (${e.note})` : ''}${e.squad ? ' · squad' : ''}`, on: ok, why: ok ? null : e.why, part: e.part });
   }
   if (!(SET_COMBAT[four] ?? []).length && four) {
@@ -126,7 +126,8 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
   const fight = combat['ATK%'] || combat['Impact%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'], 'Impact%': combat['Impact%'] }) : screen;
   const atk = fight.ATK + combat.ATK;
   const impact = fight.Impact + combat.Impact;
-  const cr = Math.min(100, screen['CRIT Rate'] + combat['CRIT Rate']);
+  // Armorers roll CRIT twice, so their CRIT Rate counts up to 200%.
+  const cr = Math.min(a.specialty === 'armorer' ? 200 : 100, screen['CRIT Rate'] + combat['CRIT Rate']);
   const cd = screen['CRIT DMG'] + combat['CRIT DMG'];
   const ap = screen['Anomaly Proficiency'] + combat['Anomaly Proficiency'];
   // DMG% adds to the same bucket as team and W-Engine buffs, so a typical
@@ -141,7 +142,11 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
   if (base.specialty === 'rupture') {
     output = (atk * 0.3 + screen.HP * 0.1 + combat['Sheer Force']) * crit * dmg * pen;
     outputName = 'Damage';
-  } else if (base.specialty === 'attack' || base.specialty === 'armorer') {
+  } else if (base.specialty === 'armorer') {
+    // Armorers' Sharp DMG scales with DEF.
+    output = screen.DEF * crit * dmg * pen;
+    outputName = 'Damage';
+  } else if (base.specialty === 'attack') {
     output = atk * crit * dmg * pen;
     outputName = 'Damage';
   } else if (base.specialty === 'anomaly') {
@@ -156,7 +161,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
   const known = goals.filter((g) => Number.isFinite(g.have));
   const goalScore = known.length ? known.reduce((s, g) => s + Math.min(1, g.have / g.value), 0) / known.length : null;
 
-  const b = BUILDS[agentId];
+  const b = gearBuildOf(agentId);
   const r4 = b?.fourPiece.indexOf(four) ?? -1;
   const r2 = b?.twoPiece.indexOf(two) ?? -1;
   const rw = b?.wEngines.indexOf(lo.wEngine) ?? -1;

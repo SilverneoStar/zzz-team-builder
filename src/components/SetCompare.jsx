@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BUILDS } from '../data/builds.js';
+import { gearBuildOf } from '../lib/builds.js';
 import { DRIVE_DISC_BY_ID, W_ENGINES, W_ENGINE_BY_ID, discSets, shortName } from '../data/game.js';
 import { showBeta, useShowBeta } from '../lib/betaInfo.js';
 import { BETA_POTENTIAL, ROMAN, hasPotential } from '../data/potentials.js';
@@ -22,7 +22,7 @@ const fmtStat = (k, v) => {
 };
 
 function defaults(agentId, mine) {
-  const b = BUILDS[agentId];
+  const b = gearBuildOf(agentId);
   const four = b?.fourPiece ?? [];
   const two = b?.twoPiece ?? [];
   const pickTwo = (f, skip) => two.find((id) => id !== f && id !== skip) ?? discSets().find((d) => d.id !== f)?.id;
@@ -43,7 +43,7 @@ function defaults(agentId, mine) {
 
 function SetPicker({ label, value, onChange, agent }) {
   const agentId = agent.id;
-  const b = BUILDS[agentId];
+  const b = gearBuildOf(agentId);
   const recW = b?.wEngines ?? [];
   const engines = W_ENGINES.filter((w) => !w.beta || showBeta());
   const sameType = engines.filter((w) => !recW.includes(w.id) && w.specialty === agent.specialty);

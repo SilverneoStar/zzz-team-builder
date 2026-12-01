@@ -4,7 +4,8 @@
 // screen }), `why` is shown when it can't. `squad` marks buffs for the whole
 // squad, `part` buffs that only cover some hits (counted at half).
 //
-// Stats: 'ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'Anomaly Proficiency', 'Daze%'.
+// Stats: 'ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'Anomaly Proficiency', 'Daze%',
+// 'PEN Ratio' (ignored DEF).
 const is = (...attrs) => (c) => attrs.includes(c.attr);
 const spec = (...s) => (c) => s.includes(c.specialty);
 
@@ -59,7 +60,10 @@ export const SET_COMBAT = {
     { stat: 'DMG%', value: 20, part: true, note: 'Ultimates' },
     { stat: 'ATK%', value: 15, note: 'after an Ultimate' },
   ],
-  'rank-stele': [{ stat: 'CRIT Rate', value: 12 }],
+  'rank-stele': [
+    { stat: 'CRIT Rate', value: 12 },
+    { stat: 'PEN Ratio', value: 16, when: is('fire'), why: 'Fire Sharp DMG only', note: 'DEF ignored on Fire Sharp DMG' },
+  ],
   'shadow-harmony': [
     { stat: 'ATK%', value: 12, note: '3 stacks from Aftershocks or Dash Attacks' },
     { stat: 'CRIT Rate', value: 12, note: '3 stacks' },
