@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { BUILDS } from '../data/builds.js';
-import { DRIVE_DISC_BY_ID, discSets, shortName } from '../data/game.js';
+import { DRIVE_DISC_BY_ID, W_ENGINES, W_ENGINE_BY_ID, discSets, shortName } from '../data/game.js';
+import { showBeta } from '../lib/betaInfo.js';
+import WEngineArt from './WEngineArt.jsx';
 import { discBonuses, normaliseDiscs } from '../lib/discs.js';
 import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 import { compareBase, compareSets } from '../lib/setCompare.js';
@@ -21,6 +23,7 @@ function defaults(agentId, mine) {
   const four = b?.fourPiece ?? [];
   const two = b?.twoPiece ?? [];
   const pickTwo = (f, skip) => two.find((id) => id !== f && id !== skip) ?? discSets().find((d) => d.id !== f)?.id;
+  const w0 = (mine?.wEngine && W_ENGINE_BY_ID[mine.wEngine] ? mine.wEngine : null) ?? b?.wEngines?.[0] ?? null;
   let A = four[0] ? { four: four[0], two: pickTwo(four[0]) } : null;
   if (mine) {
     const { four: f, twos } = discBonuses(normaliseDiscs(mine.discs ?? []));
@@ -28,13 +31,19 @@ function defaults(agentId, mine) {
     if (f && t) A = { four: f, two: t };
   }
   A ??= { four: discSets()[0].id, two: discSets()[1].id };
+  A = { w: w0, ...A };
   const altFour = four.find((id) => id !== A.four);
-  const B = altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) };
+  const B = { w: w0, ...(altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) }) };
   return { A, B };
 }
 
-function SetPicker({ label, value, onChange, agentId }) {
+function SetPicker({ label, value, onChange, agent }) {
+  const agentId = agent.id;
   const b = BUILDS[agentId];
+  const recW = b?.wEngines ?? [];
+  const engines = W_ENGINES.filter((w) => !w.beta || showBeta());
+  const sameType = engines.filter((w) => !recW.includes(w.id) && w.specialty === agent.specialty);
+  const otherW = engines.filter((w) => !recW.includes(w.id) && w.specialty !== agent.specialty);
   const rec4 = b?.fourPiece ?? [];
   const rec2 = b?.twoPiece ?? [];
   const all = discSets();
@@ -64,12 +73,42 @@ function SetPicker({ label, value, onChange, agentId }) {
     <div className="setcmp__side" data-side={label}>
       <span className="setcmp__badge">{label}</span>
       <div className="setcmp__art">
+        {value.w && <WEngineArt w={W_ENGINE_BY_ID[value.w]} size={40} />}
         <DiscArt id={value.four} size={40} />
         <DiscArt id={value.two} size={26} />
       </div>
       <label className="setcmp__field">
+        <span>W-Engine</span>
+        <select value={value.w ?? ''} onChange={(e) => onChange({ ...value, w: e.target.value })}>
+          {recW.length > 0 && (
+            <optgroup label="In the recommended build">
+              {recW.map((id) => (
+                <option key={id} value={id}>
+                  {W_ENGINE_BY_ID[id].name}
+                  {W_ENGINE_BY_ID[id].signatureOf === agentId ? ' (signature)' : ''}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label="Same type">
+            {sameType.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name} ({w.rank})
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Other types">
+            {otherW.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name} ({w.rank})
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </label>
+      <label className="setcmp__field">
         <span>4-piece</span>
-        <select value={value.four} onChange={(e) => onChange({ four: e.target.value, two: value.two === e.target.value ? '' : value.two })}>
+        <select value={value.four} onChange={(e) => onChange({ ...value, four: e.target.value, two: value.two === e.target.value ? '' : value.two })}>
           {options(rec4)}
         </select>
       </label>
@@ -133,17 +172,17 @@ export default function SetCompare({ agent: a }) {
 
   return (
     <section className="setcmp">
-      <h4 className="micro-title">Compare sets</h4>
+      <h4 className="micro-title">Compare gear</h4>
       <p className="muted small">
         Both sides use {base.own ? 'the discs in your saved build' : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}, with only the
-        sets swapped.
+        W-Engine and sets swapped.
       </p>
       <div className="setcmp__picks">
-        <SetPicker label="A" value={A} agentId={a.id} onChange={(v) => setPair({ A: v, B })} />
+        <SetPicker label="A" value={A} agent={a} onChange={(v) => setPair({ A: v, B })} />
         <span className="setcmp__vs" aria-hidden="true">
           vs
         </span>
-        <SetPicker label="B" value={B} agentId={a.id} onChange={(v) => setPair({ A, B: v })} />
+        <SetPicker label="B" value={B} agent={a} onChange={(v) => setPair({ A, B: v })} />
       </div>
 
       {!res && <p className="muted small">Pick a 2-piece set on both sides to compare.</p>}
@@ -183,6 +222,10 @@ export default function SetCompare({ agent: a }) {
                       </dd>
                     </div>
                   )}
+                  <div>
+                    <dt>W-Engine</dt>
+                    <dd>{rankText(s.rankW, 'pick')}</dd>
+                  </div>
                   <div>
                     <dt>4-piece</dt>
                     <dd>{s.needOk ? rankText(s.rank4, 'pick') : 'Can’t turn on'}</dd>
@@ -249,8 +292,8 @@ export default function SetCompare({ agent: a }) {
             ))}
           </details>
           <p className="muted small">
-            Fit: 40 from where the sets sit in the recommended build, 30 from stat goals on the Agent screen, 30 from{' '}
-            {res.outputName ? `${res.outputName} in combat` : 'squad buffs'}. Buffs are at full stacks, so real fights land a bit lower for both.
+            Fit: 40 from where the W-Engine and sets sit in the recommended build, 30 from stat goals on the Agent screen, 30 from{' '}
+            {res.outputName === 'Daze' ? 'Daze (18) and squad buffs (12)' : res.outputName ? `${res.outputName} in combat` : 'squad buffs'}. Buffs are at full stacks (W-Engines at Refinement 1), so real fights land a bit lower for both.
           </p>
         </>
       )}

@@ -1,22 +1,24 @@
-// Compares two Drive Disc set pairs (a 4-piece + a 2-piece) on one Agent, for
-// the Build tab. Both sides use the same discs (the player's saved build, or
-// the recommended main stats when there's none) with only the sets swapped, so
-// any difference comes from the sets.
+// Compares two gear picks (a W-Engine, a 4-piece and a 2-piece) on one Agent,
+// for the Build tab. Both sides use the same discs (the player's saved build, or
+// the recommended main stats when there's none) with only the gear swapped, so
+// any difference comes from the gear.
 //
 // Numbers:
 // - Agent screen: the game's out-of-combat stats (lib/statEstimate.js).
 // - In combat: plus each 4-piece's buffs at full stacks that this Agent can
-//   turn on (data/setCombat.js); buffs that only cover some hits count at half.
+//   turn on (data/setCombat.js) and the W-Engine's passive (lib/wPassive.js);
+//   buffs that only cover some hits count at half.
 // - Output: a relative number for what the Agent does most. Damage dealers:
 //   ATK (Sheer Force for Rupture) × crit × DMG% × PEN; Anomaly: ATK × Anomaly
 //   Proficiency × DMG% × PEN; Stun: Impact × Daze. Support and Defense have none.
-// - Fit: 0–100 from the community build's ranking of the sets (40), stat
+// - Fit: 0–100 from the community build's ranking of the W-Engine and sets (40), stat
 //   goals reached (30) and Output against the other side (30). Support and
-//   Defense swap Output for squad buffs.
+//   Defense swap Output for squad buffs; Stun splits it 18 Daze, 12 squad buffs.
 import { BUILDS } from '../data/builds.js';
 import { SET_FIT } from '../data/discFit.js';
 import { SET_COMBAT } from '../data/setCombat.js';
-import { AGENT_BY_ID, DRIVE_DISC_BY_ID, baseAttribute } from '../data/game.js';
+import { AGENT_BY_ID, DRIVE_DISC_BY_ID, W_ENGINE_BY_ID, baseAttribute } from '../data/game.js';
+import { wPassiveBuffs } from './wPassive.js';
 import { recommendedLoadout, subPriority } from './builds.js';
 import { normaliseDiscs } from './discs.js';
 import { estimateStats } from './statEstimate.js';
@@ -47,14 +49,14 @@ export function compareBase(agentId, mine) {
   return { loadout: { ...lo, discs }, own: false };
 }
 
-function sideOf(agentId, loadout, four, two, core) {
+function sideOf(agentId, loadout, { w, four, two }, core) {
   const a = AGENT_BY_ID[agentId];
-  const lo = withSets(loadout, four, two);
+  const lo = { ...withSets(loadout, four, two), wEngine: w ?? loadout?.wEngine ?? null };
   const screen = estimateStats(agentId, lo, core);
   if (!screen) return null;
   const ctx = { attr: baseAttribute(a.attribute), specialty: a.specialty, screen };
 
-  const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'Anomaly Proficiency': 0, 'Daze%': 0 };
+  const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'Anomaly Proficiency': 0, 'Daze%': 0, 'Impact%': 0, Impact: 0, 'Sheer Force': 0, 'PEN Ratio': 0 };
   const squad = { 'DMG%': 0, 'CRIT DMG': 0 };
   const effects = [];
 
@@ -85,16 +87,38 @@ function sideOf(agentId, loadout, four, two, core) {
       if (e.squad && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
       combat[e.stat] += v;
     }
-    const label = `${e.stat === 'DMG%' ? 'DMG' : e.stat} +${e.value}${e.stat === 'Anomaly Proficiency' ? '' : '%'}`;
+    const label = `${e.stat === 'DMG%' ? 'DMG' : e.stat === 'Daze%' ? 'Daze' : e.stat} +${e.value}${e.stat === 'Anomaly Proficiency' ? '' : '%'}`;
     effects.push({ set: four, text: `${fourName} 4-pc: ${label}${e.note ? ` (${e.note})` : ''}${e.squad ? ' · squad' : ''}`, on: ok, why: ok ? null : e.why, part: e.part });
   }
   if (!(SET_COMBAT[four] ?? []).length && four) {
     effects.push({ set: four, text: `${fourName} 4-pc: ${DRIVE_DISC_BY_ID[four].fourShort}`, on: true, other: true });
   }
 
+  // W-Engine passive, read from its text.
+  const we = W_ENGINE_BY_ID[lo.wEngine];
+  if (we) {
+    const unit = (st) => (st === 'Anomaly Proficiency' || st === 'Impact' || st === 'Sheer Force' ? '' : '%');
+    const nice = { 'DMG%': 'DMG', 'Daze%': 'Daze', 'Impact%': 'Impact', 'ATK%': 'ATK', 'PEN Ratio': 'DEF ignored' };
+    for (const e of wPassiveBuffs(we)) {
+      let why = null;
+      if (e.only && e.only !== ctx.attr && e.only !== a.specialty) why = `${e.only[0].toUpperCase()}${e.only.slice(1)} Agents only`;
+      else if (e.attr && e.attr !== ctx.attr) why = `${e.attr[0].toUpperCase()}${e.attr.slice(1)} hits only`;
+      else if (e.anomalyOnly && a.specialty !== 'anomaly') why = 'Anomaly DMG only';
+      else if (e.others) why = 'for the other squad members';
+      const ok = !why;
+      if (e.squad && (ok || e.others) && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
+      if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
+      const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
+      const label = e.res ? `ignores ${e.value}% of${e.attr ? ` ${cap(e.attr)}` : ''} RES` : `${nice[e.stat] ?? e.stat} +${e.value}${unit(e.stat)}${e.attr ? ` (${cap(e.attr)})` : ''}`;
+      effects.push({ set: 'w', text: `${we.name}: ${label}${e.squad ? ' · squad' : ''}`, on: ok, why, part: e.part });
+    }
+    if (!wPassiveBuffs(we).length) effects.push({ set: 'w', text: `${we.name}: nothing this comparison counts (${we.passive?.name ?? 'passive'})`, on: true, other: true });
+  }
+
   const base = AGENT_BY_ID[agentId];
-  const fight = combat['ATK%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'] }) : screen;
+  const fight = combat['ATK%'] || combat['Impact%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'], 'Impact%': combat['Impact%'] }) : screen;
   const atk = fight.ATK;
+  const impact = fight.Impact + combat.Impact;
   const cr = Math.min(100, screen['CRIT Rate'] + combat['CRIT Rate']);
   const cd = screen['CRIT DMG'] + combat['CRIT DMG'];
   const ap = screen['Anomaly Proficiency'] + combat['Anomaly Proficiency'];
@@ -103,11 +127,12 @@ function sideOf(agentId, loadout, four, two, core) {
   const dmg = 1 + (40 + combat['DMG%']) / 100;
   const crit = 1 + (cr / 100) * (cd / 100);
   // PEN Ratio against a typical endgame enemy's DEF: about half its value as DMG.
-  const pen = 1 + (screen['PEN Ratio'] ?? 0) / 200;
+  const penRatio = (screen['PEN Ratio'] ?? 0) + combat['PEN Ratio'];
+  const pen = 1 + penRatio / 200;
   let output = null;
   let outputName = null;
   if (base.specialty === 'rupture') {
-    output = (atk * 0.3 + screen.HP * 0.1) * crit * dmg * pen;
+    output = (atk * 0.3 + screen.HP * 0.1 + combat['Sheer Force']) * crit * dmg * pen;
     outputName = 'Damage';
   } else if (base.specialty === 'attack' || base.specialty === 'armorer') {
     output = atk * crit * dmg * pen;
@@ -116,7 +141,7 @@ function sideOf(agentId, loadout, four, two, core) {
     output = atk * (ap / 100) * dmg * pen;
     outputName = 'Anomaly DMG';
   } else if (base.specialty === 'stun') {
-    output = screen.Impact * (1 + combat['Daze%'] / 100);
+    output = impact * (1 + combat['Daze%'] / 100);
     outputName = 'Daze';
   }
 
@@ -127,6 +152,7 @@ function sideOf(agentId, loadout, four, two, core) {
   const b = BUILDS[agentId];
   const r4 = b?.fourPiece.indexOf(four) ?? -1;
   const r2 = b?.twoPiece.indexOf(two) ?? -1;
+  const rw = b?.wEngines.indexOf(lo.wEngine) ?? -1;
   const needs = SET_FIT[four]?.needs;
   const needOk = !needs || (needs === 'ether' ? ctx.attr === 'ether' : needs === base.specialty);
 
@@ -134,34 +160,42 @@ function sideOf(agentId, loadout, four, two, core) {
     four,
     two,
     screen,
-    inCombat: { ATK: Math.round(atk), 'Sheer Force': base.specialty === 'rupture' ? Math.round(atk * 0.3 + screen.HP * 0.1) : undefined, 'CRIT Rate': Math.round(cr * 10) / 10, 'CRIT DMG': Math.round(cd * 10) / 10, 'DMG%': Math.round(combat['DMG%'] * 10) / 10, 'Anomaly Proficiency': ap, 'Daze%': combat['Daze%'], Impact: screen.Impact, 'PEN Ratio': screen['PEN Ratio'] },
+    inCombat: { ATK: Math.round(atk), 'Sheer Force': base.specialty === 'rupture' ? Math.round(atk * 0.3 + screen.HP * 0.1 + combat['Sheer Force']) : undefined, 'CRIT Rate': Math.round(cr * 10) / 10, 'CRIT DMG': Math.round(cd * 10) / 10, 'DMG%': Math.round(combat['DMG%'] * 10) / 10, 'Anomaly Proficiency': ap, 'Daze%': combat['Daze%'], Impact: impact, 'PEN Ratio': Math.round(penRatio * 10) / 10 },
     squad,
     effects,
     output,
     outputName,
     goals: known,
     goalScore,
+    w: lo.wEngine,
+    rankW: rw,
     rank4: r4,
     rank2: r2,
     needOk,
   };
 }
 
-const recPoints = (r4, r2, needOk) =>
-  (needOk ? (r4 === 0 ? 28 : r4 === 1 ? 23 : r4 > 1 ? 18 : 8) : 0) + (r2 === 0 ? 12 : r2 > 0 ? 9 : 3);
+const recPoints = (rw, r4, r2, needOk) =>
+  (rw === 0 ? 12 : rw === 1 ? 10 : rw > 1 ? 8 : 3) +
+  (needOk ? (r4 === 0 ? 20 : r4 === 1 ? 16 : r4 > 1 ? 12 : 5) : 0) +
+  (r2 === 0 ? 8 : r2 > 0 ? 6 : 2);
 
 /** Both sides, scored against each other. Null when the Agent can't be worked out. */
 export function compareSets(agentId, loadout, a, b, core) {
-  const A = sideOf(agentId, loadout, a.four, a.two, core);
-  const B = sideOf(agentId, loadout, b.four, b.two, core);
+  const A = sideOf(agentId, loadout, a, core);
+  const B = sideOf(agentId, loadout, b, core);
   if (!A || !B) return null;
   const best = Math.max(A.output ?? 0, B.output ?? 0);
   const squadBest = Math.max(A.squad['DMG%'] + A.squad['CRIT DMG'], B.squad['DMG%'] + B.squad['CRIT DMG']);
   for (const s of [A, B]) {
-    const rec = recPoints(s.rank4, s.rank2, s.needOk);
+    const rec = recPoints(s.rankW, s.rank4, s.rank2, s.needOk);
     const goals = s.goalScore == null ? 22 : 30 * s.goalScore;
     let out;
-    if (s.output != null && best > 0) out = 30 * (s.output / best) ** 4; // a 5% gap ≈ 6 points
+    const sq = s.squad['DMG%'] + s.squad['CRIT DMG'];
+    if (s.output != null && best > 0 && s.outputName === 'Daze')
+      // Stun Agents: Daze and what they give the squad both count.
+      out = 18 * (s.output / best) ** 4 + (squadBest > 0 ? 12 * (sq / squadBest) : 12);
+    else if (s.output != null && best > 0) out = 30 * (s.output / best) ** 4; // a 5% gap ≈ 6 points
     else out = squadBest > 0 ? 30 * ((s.squad['DMG%'] + s.squad['CRIT DMG']) / squadBest) : 22;
     s.fit = Math.round(rec + goals + out);
     s.parts = { rec, goals: Math.round(goals), out: Math.round(out) };

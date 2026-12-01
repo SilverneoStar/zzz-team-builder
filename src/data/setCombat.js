@@ -23,6 +23,7 @@ export const SET_COMBAT = {
   'crimson-wing-nocturne': [
     { stat: 'CRIT DMG', value: 30 },
     { stat: 'Daze%', value: 5 },
+    { stat: 'DMG%', value: 8, squad: true, part: true, when: (c) => c.specialty === 'stun' && (c.screen?.['CRIT Rate'] ?? 0) >= 50, why: 'Stun Agents at 50%+ CRIT Rate', note: 'squad Sharp DMG, so Armorer hits' },
   ],
   'dawns-bloom': [
     { stat: 'DMG%', value: 20, part: true, note: 'Basic Attacks' },
