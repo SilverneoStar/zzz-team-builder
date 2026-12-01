@@ -181,5 +181,46 @@
     "Abloom’s DMG ratio rises by a further 50% of the original DMG."
    ]
   ]
+ },
+ "potential": {
+  "name": "Potential Vision",
+  "official": true,
+  "note": "Officially announced, still in development: numbers aren't published yet.",
+  "levels": [
+   "Unlocks two new EX Special Attacks, upgrades her Core Passive and Basic Attack.",
+   "Unlocks Awakened Potential: Ballad of Stars and Moonlight.",
+   "Ballad of Stars and Moonlight upgraded.",
+   "Ballad of Stars and Moonlight upgraded.",
+   "Ballad of Stars and Moonlight upgraded.",
+   "Ballad of Stars and Moonlight upgraded to its maximum."
+  ],
+  "skills": [
+   [
+    "EX Special Attack",
+    "Fluttering Frock - Plunge",
+    "After Violet Requiem or Noblewoman - Twirl, with enough Energy: an area Ether attack. Recovers 1 Flight Feather, then spends Flight Feathers to fill Guard Feathers. Also triggers her Core Passive on enemies with an Attribute Anomaly."
+   ],
+   [
+    "EX Special Attack",
+    "Noblewoman - Twirl",
+    "After Fluttering Frock - Plunge, with enough Energy: a forward rush dealing Ether DMG. Gives 1 Flight Feather and enters Fluttering Frock; a Perfect Dodge during the rush gives 1 more."
+   ],
+   [
+    "Core Passive",
+    "Dirge of Destiny",
+    "Flight Feathers past the cap become Flight Feather - Overflow (up to 3), refilling Flight Feathers when they drop below 5. Squadmates' Perfect Assists give Flight Feathers. When a squadmate uses an EX Special while an enemy has an Attribute Anomaly, she spends Flight Feathers for Guard Feathers (with at least 1 Flight Feather and under 5 Guard Feathers)."
+   ],
+   [
+    "Basic Attack",
+    "Fluttering Frock - Suspension",
+    "Afterwards, spends Flight Feathers to refill Guard Feathers to the max."
+   ]
+  ],
+  "awakened": {
+   "name": "Ballad of Stars and Moonlight",
+   "text": "Basic Attack: Featherbloom builds Anomaly faster, and each use raises the squad's DMG and her own Anomaly Mastery. She deals more Abloom DMG and the whole squad deals more Disorder DMG.",
+   "from": 2,
+   "values": []
+  }
  }
 }

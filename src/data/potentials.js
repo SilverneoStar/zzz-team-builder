@@ -22,11 +22,10 @@ export const POTENTIAL_PASSIVE = {
   'grace-howard': { specialties: ['anomaly'] },
   'koleda-belobog': { specialties: ['armorer'] },
   'von-lycaon': { specialties: ['anomaly'] },
-  // Expected, not confirmed: her upcoming Potential should widen it to Armorer like Koleda's.
-  'ju-fufu': { specialties: ['armorer'], expected: true },
 };
 export const hasPotential = (id) => POTENTIAL_AGENTS.has(id);
-// Agents with an announced Potential that isn't out yet (beta): it can be set in
-// the team builder only while beta info is shown.
+// Agents with an officially announced Potential that isn't out yet (Ju Fufu and
+// Vivian, announced December 2026, numbers unpublished): it can be set in the
+// team builder only while beta info is shown.
 export const BETA_POTENTIAL = new Set(['ju-fufu', 'vivian-banshee']);
 export const ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI'];

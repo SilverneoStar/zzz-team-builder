@@ -132,8 +132,39 @@
  ],
  "potentialBeta": {
   "name": "Upcoming Potential",
-  "note": "She’s getting a Potential and buffs; the details aren’t shared yet. Her Additional Ability is expected to widen to Armorer squadmates, like Koleda’s did with her Potential.",
+  "note": "Numbers aren't shared yet. The official announcement shows her Additional Ability getting stronger (a Stun DMG Multiplier boost), not widening to Armorer squadmates as first expected.",
   "source": "Subject to change: from beta information shared by fan sites. Always check the official ZZZ pages.",
   "changes": []
+ },
+ "potential": {
+  "name": "Potential Vision",
+  "official": true,
+  "note": "Officially announced, still in development: numbers aren't published yet.",
+  "levels": [
+   "Upgrades her Core Passive and Additional Ability.",
+   "Unlocks Awakened Potential: Righteous Soul.",
+   "Righteous Soul upgraded.",
+   "Righteous Soul upgraded.",
+   "Righteous Soul upgraded.",
+   "Righteous Soul upgraded to its maximum."
+  ],
+  "skills": [
+   [
+    "Core Passive",
+    "Fu-rocious Might",
+    "Initial ATK above 2,800 also raises her Impact in proportion. Entering combat with under 60 Energy refills it to 60. Any squad hit on a Stunned boss gives her 100 Might, and Suppressing Tiger Cauldron hitting a Stunned boss restores Might."
+   ],
+   [
+    "Additional Ability",
+    "Aura of Authority",
+    "Agents in Tiger's Roar raise the enemy's Stun DMG Multiplier when they hit it."
+   ]
+  ],
+  "awakened": {
+   "name": "Righteous Soul",
+   "text": "In Tiger's Roar, Agents' Chain Attacks and Ultimates deal more final DMG. Basic Attack: Hu Wei and Dash Attack: Tiger Seven Forms - Mountain King's Game - Hu Wei deal more Daze.",
+   "from": 2,
+   "values": []
+  }
  }
 }
