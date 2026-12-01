@@ -1,0 +1,259 @@
+import { useMemo, useState } from 'react';
+import { BUILDS } from '../data/builds.js';
+import { DRIVE_DISC_BY_ID, discSets, shortName } from '../data/game.js';
+import { discBonuses, normaliseDiscs } from '../lib/discs.js';
+import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
+import { compareBase, compareSets } from '../lib/setCompare.js';
+import DiscArt from './DiscArt.jsx';
+
+// Build tab: pick two 4-piece + 2-piece pairs and see which suits the Agent
+// better, on the same discs (the player's saved build, or the recommended
+// main stats). How it scores is in lib/setCompare.js.
+
+const fmtStat = (k, v) => {
+  if (v == null) return '—';
+  if (k === 'ATK' || k === 'Sheer Force' || k === 'Impact' || k === 'Anomaly Proficiency') return Math.round(v).toLocaleString('en');
+  return `${Math.round(v * 10) / 10}%`;
+};
+
+function defaults(agentId, mine) {
+  const b = BUILDS[agentId];
+  const four = b?.fourPiece ?? [];
+  const two = b?.twoPiece ?? [];
+  const pickTwo = (f, skip) => two.find((id) => id !== f && id !== skip) ?? discSets().find((d) => d.id !== f)?.id;
+  let A = four[0] ? { four: four[0], two: pickTwo(four[0]) } : null;
+  if (mine) {
+    const { four: f, twos } = discBonuses(normaliseDiscs(mine.discs ?? []));
+    const t = twos.find((id) => id !== f);
+    if (f && t) A = { four: f, two: t };
+  }
+  A ??= { four: discSets()[0].id, two: discSets()[1].id };
+  const altFour = four.find((id) => id !== A.four);
+  const B = altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) };
+  return { A, B };
+}
+
+function SetPicker({ label, value, onChange, agentId }) {
+  const b = BUILDS[agentId];
+  const rec4 = b?.fourPiece ?? [];
+  const rec2 = b?.twoPiece ?? [];
+  const all = discSets();
+  const options = (rec, skip) => (
+    <>
+      {rec.length > 0 && (
+        <optgroup label="In the recommended build">
+          {rec.filter((id) => id !== skip).map((id) => (
+            <option key={id} value={id}>
+              {DRIVE_DISC_BY_ID[id].name}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label="Other sets">
+        {all
+          .filter((d) => !rec.includes(d.id) && d.id !== skip)
+          .map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+      </optgroup>
+    </>
+  );
+  return (
+    <div className="setcmp__side" data-side={label}>
+      <span className="setcmp__badge">{label}</span>
+      <div className="setcmp__art">
+        <DiscArt id={value.four} size={40} />
+        <DiscArt id={value.two} size={26} />
+      </div>
+      <label className="setcmp__field">
+        <span>4-piece</span>
+        <select value={value.four} onChange={(e) => onChange({ four: e.target.value, two: value.two === e.target.value ? '' : value.two })}>
+          {options(rec4)}
+        </select>
+      </label>
+      <label className="setcmp__field">
+        <span>2-piece</span>
+        <select value={value.two} onChange={(e) => onChange({ ...value, two: e.target.value })}>
+          {!value.two && <option value="">Pick a set</option>}
+          {options(rec2, value.four)}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function rankText(r, kind) {
+  if (r === 0) return `#1 ${kind}`;
+  if (r > 0) return `#${r + 1} ${kind}`;
+  return `Not in the build`;
+}
+
+export default function SetCompare({ agent: a }) {
+  const mine = useMemo(() => myBuildOf(a.id), [a.id]);
+  const [{ A, B }, setPair] = useState(() => defaults(a.id, mine));
+  const base = useMemo(() => compareBase(a.id, mine), [a.id, mine]);
+  const core = myExtrasOf(a.id).core;
+  const res = useMemo(
+    () => (A.two && B.two && base.loadout ? compareSets(a.id, base.loadout, A, B, core) : null),
+    [a.id, A, B, base, core],
+  );
+  const name = shortName(a);
+
+  let verdict = null;
+  if (res) {
+    const d = res.B.fit - res.A.fit;
+    const g = res.gain;
+    const out = res.outputName && g != null ? `${res.outputName} in combat: B is ${Math.abs(g) < 0.05 ? 'level with' : `${Math.abs(g).toFixed(1)}% ${g > 0 ? 'higher than' : 'lower than'}`} A.` : 'From the recommended build, stat goals and squad buffs.';
+    verdict = Math.abs(d) <= 2 ? { text: `About even for ${name}`, sub: `${out} Pick whichever you have better discs in.` } : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${name} better`, sub: out };
+  }
+
+  const rows = res
+    ? (() => {
+        const sp = a.specialty;
+        const keys =
+          sp === 'anomaly'
+            ? ['ATK', 'Anomaly Proficiency', 'DMG%', 'PEN Ratio']
+            : sp === 'stun'
+              ? ['Impact', 'Daze%', 'ATK', 'CRIT Rate']
+              : sp === 'support' || sp === 'defense'
+                ? ['ATK', 'CRIT Rate', 'DMG%']
+                : sp === 'rupture'
+                  ? ['Sheer Force', 'CRIT Rate', 'CRIT DMG', 'DMG%']
+                  : ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'PEN Ratio'];
+        return keys.map((k) => {
+          const va = res.A.inCombat[k] ?? 0;
+          const vb = res.B.inCombat[k] ?? 0;
+          const max = Math.max(va, vb, k === 'CRIT Rate' ? 100 : k === 'PEN Ratio' || k === 'DMG%' || k === 'Daze%' ? 30 : 1);
+          return { k, va, vb, max };
+        });
+      })()
+    : [];
+
+  return (
+    <section className="setcmp">
+      <h4 className="micro-title">Compare sets</h4>
+      <p className="muted small">
+        Both sides use {base.own ? 'the discs in your saved build' : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}, with only the
+        sets swapped.
+      </p>
+      <div className="setcmp__picks">
+        <SetPicker label="A" value={A} agentId={a.id} onChange={(v) => setPair({ A: v, B })} />
+        <span className="setcmp__vs" aria-hidden="true">
+          vs
+        </span>
+        <SetPicker label="B" value={B} agentId={a.id} onChange={(v) => setPair({ A, B: v })} />
+      </div>
+
+      {!res && <p className="muted small">Pick a 2-piece set on both sides to compare.</p>}
+      {res && (
+        <>
+          <div className={`setcmp__verdict${verdict.win ? ` is-${verdict.win}` : ''}`} role="status">
+            <b>{verdict.text}</b>
+            <span>{verdict.sub}</span>
+          </div>
+
+          <div className="setcmp__kpis">
+            {[
+              ['A', res.A],
+              ['B', res.B],
+            ].map(([k, s]) => (
+              <div key={k} className={`setcmp__kpi${verdict.win === k ? ' is-win' : ''}`}>
+                <div className="setcmp__fit">
+                  <span className="setcmp__badge">{k}</span>
+                  <b>{s.fit}</b>
+                  <span className="muted small">/100 fit</span>
+                </div>
+                <div className="setcmp__meter" aria-hidden="true">
+                  <i style={{ width: `${s.fit}%` }} />
+                </div>
+                <dl>
+                  {res.outputName && (
+                    <div>
+                      <dt>{res.outputName}</dt>
+                      <dd>{k === 'A' ? '100' : (100 + res.gain).toFixed(1)}</dd>
+                    </div>
+                  )}
+                  {s.goals.length > 0 && (
+                    <div>
+                      <dt>Stat goals</dt>
+                      <dd>
+                        {s.goals.filter((g) => g.have >= g.value * 0.95).length}/{s.goals.length}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>4-piece</dt>
+                    <dd>{s.needOk ? rankText(s.rank4, 'pick') : 'Can’t turn on'}</dd>
+                  </div>
+                  <div>
+                    <dt>2-piece</dt>
+                    <dd>{rankText(s.rank2, 'pick')}</dd>
+                  </div>
+                  {(s.squad['DMG%'] > 0 || s.squad['CRIT DMG'] > 0) && (
+                    <div>
+                      <dt>Squad buff</dt>
+                      <dd>
+                        {[s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`, s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`].filter(Boolean).join(', ')}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            ))}
+          </div>
+
+          <h5 className="setcmp__chart-title">In combat, at full stacks</h5>
+          <div className="setcmp__chart">
+            {rows.map((r) => (
+              <div key={r.k} className="setcmp__row">
+                <span className="setcmp__label">{r.k === 'DMG%' ? 'DMG bonus' : r.k === 'Daze%' ? 'Daze bonus' : r.k === 'PEN Ratio' ? 'PEN%' : r.k}</span>
+                <div className="setcmp__bars">
+                  {[
+                    ['A', r.va],
+                    ['B', r.vb],
+                  ].map(([k, v]) => (
+                    <div key={k} className={`setcmp__bar setcmp__bar--${k}`}>
+                      <span className="setcmp__track">
+                        <i style={{ width: `${Math.max(2, (v / r.max) * 100)}%` }} />
+                      </span>
+                      <span className="setcmp__val">
+                        <b>{k}</b> {fmtStat(r.k, v)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <details className="setcmp__effects">
+            <summary>What each side turns on</summary>
+            {[
+              ['A', res.A],
+              ['B', res.B],
+            ].map(([k, s]) => (
+              <ul key={k}>
+                <li className="setcmp__effects-head">
+                  <span className="setcmp__badge">{k}</span>
+                </li>
+                {s.effects.map((e, i) => (
+                  <li key={i} className={e.on ? 'is-on' : 'is-off'}>
+                    <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
+                    {e.part && <em> · counted at half, only some hits</em>}
+                    {!e.on && e.why && <em> · {e.why}</em>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </details>
+          <p className="muted small">
+            Fit: 40 from where the sets sit in the recommended build, 30 from stat goals on the Agent screen, 30 from{' '}
+            {res.outputName ? `${res.outputName} in combat` : 'squad buffs'}. Buffs are at full stacks, so real fights land a bit lower for both.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

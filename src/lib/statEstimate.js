@@ -19,8 +19,9 @@ const TWO = { atk: 'ATK%', hp: 'HP%', def: 'DEF%', critRate: 'CRIT Rate', critDm
  * { ATK, HP, DEF, 'CRIT Rate', 'CRIT DMG', 'Anomaly Proficiency', 'Anomaly Mastery',
  *   'Energy Regen', Impact, 'PEN Ratio' } or null when there's nothing to go on.
  * core: 0 none … 6 F; unknown counts as F (what most guides assume).
+ * extra: { stat: value } added on top, e.g. { 'ATK%': 25 } for an in-combat buff.
  */
-export function estimateStats(agentId, loadout, core) {
+export function estimateStats(agentId, loadout, core, extra = null) {
   const s = AGENT_STATS[agentId];
   if (!s || !loadout) return null;
   const discs = normaliseDiscs(loadout.discs ?? []);
@@ -51,6 +52,8 @@ export function estimateStats(agentId, loadout, core) {
     const m = DRIVE_DISC_BY_ID[id]?.twoPiece?.match(/\+([\d.]+)/);
     if (k && m) plus(k, Number(m[1]));
   }
+  // In-combat extras the caller adds (the set comparison's 4-piece buffs).
+  for (const [k, v] of Object.entries(extra ?? {})) plus(k, v);
   const g = (k) => add[k] ?? 0;
   const pctOf = (base, k, extra = 0) => base * (1 + (g(k) + extra) / 100);
   const hp = Math.floor(pctOf(b.hp ?? 0, 'HP%', (b.hpPct ?? 0) / 100)) + g('HP');

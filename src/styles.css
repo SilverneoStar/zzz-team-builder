@@ -15097,3 +15097,71 @@ details.disc-guide + details.disc-guide {
     animation: none;
   }
 }
+
+/* Build tab: compare two Drive Disc set pairs. A is solid, B is striped so
+   the two read apart in the monochrome theme. */
+.setcmp {
+  --cmp-a: var(--fg);
+  --cmp-b: repeating-linear-gradient(135deg, var(--muted) 0 6px, color-mix(in srgb, var(--muted) 55%, transparent) 6px 10px);
+  margin: 18px 0 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--band-fill);
+}
+.setcmp > p { margin: 4px 0 10px; }
+.setcmp__picks { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.setcmp__vs { align-self: center; font: 700 14px var(--font-mono); color: var(--muted); letter-spacing: 0.1em; }
+.setcmp__side { position: relative; display: grid; gap: 8px; padding: 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.setcmp__badge { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 700 13px var(--font-mono); background: var(--fg); color: var(--bg); flex: none; }
+.setcmp__side[data-side='B'] .setcmp__badge, .setcmp__kpi:nth-child(2) .setcmp__badge, .setcmp__effects ul:nth-of-type(2) .setcmp__badge { background: var(--cmp-b); color: var(--fg); outline: 1px solid var(--muted); }
+.setcmp__side > .setcmp__badge { position: absolute; top: 10px; right: 10px; }
+.setcmp__art { display: flex; align-items: flex-end; gap: 4px; min-height: 40px; }
+.setcmp__field { display: grid; gap: 3px; font: 600 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.setcmp__field select { width: 100%; min-width: 0; font: 500 14px var(--font-body); color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; text-transform: none; letter-spacing: 0; }
+.setcmp__verdict { display: grid; gap: 2px; margin: 12px 0 10px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.setcmp__verdict b { font: 700 18px var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
+.setcmp__verdict span { font-size: 13px; color: var(--muted); }
+.setcmp__verdict.is-A, .setcmp__verdict.is-B { border-color: var(--good); }
+.setcmp__verdict.is-A b, .setcmp__verdict.is-B b { color: var(--good); }
+.setcmp__kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.setcmp__kpi { padding: 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.setcmp__kpi.is-win { border-color: var(--good); }
+.setcmp__fit { display: flex; align-items: baseline; gap: 8px; }
+.setcmp__fit .setcmp__badge { align-self: center; }
+.setcmp__fit b { font: 800 34px/1 var(--font-display); }
+.setcmp__meter { height: 6px; margin: 8px 0 10px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.setcmp__meter i { display: block; height: 100%; background: var(--cmp-a); border-radius: 3px; }
+.setcmp__kpi:nth-child(2) .setcmp__meter i { background: var(--cmp-b); }
+.setcmp__kpi.is-win .setcmp__meter i { background: var(--good); }
+.setcmp__kpi dl { display: grid; gap: 5px; margin: 0; }
+.setcmp__kpi dl > div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.setcmp__kpi dt { color: var(--muted); }
+.setcmp__kpi dd { margin: 0; font-weight: 600; text-align: right; }
+.setcmp__chart-title { margin: 14px 0 6px; font: 600 11px var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.setcmp__chart { display: grid; gap: 8px; }
+.setcmp__row { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
+.setcmp__label { font-size: 13px; color: var(--muted); }
+.setcmp__bars { display: grid; gap: 3px; }
+.setcmp__bar { display: grid; grid-template-columns: 1fr 92px; gap: 8px; align-items: center; }
+.setcmp__track { position: relative; height: 14px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.setcmp__track i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.setcmp__bar--A .setcmp__track i { background: var(--cmp-a); opacity: 0.85; }
+.setcmp__bar--B .setcmp__track i { background: var(--cmp-b); }
+.setcmp__val { display: flex; justify-content: space-between; align-items: center; font: 600 12px var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.setcmp__val b { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border-radius: 4px; font-size: 10px; background: var(--fg); color: var(--bg); }
+.setcmp__bar--B .setcmp__val b { background: var(--cmp-b); color: var(--fg); outline: 1px solid var(--muted); }
+.setcmp__effects { margin-top: 12px; font-size: 13px; }
+.setcmp__effects summary { cursor: pointer; font-weight: 600; }
+.setcmp__effects ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.setcmp__effects li.is-off { color: var(--muted); }
+.setcmp__effects li.is-on > span { color: var(--good); }
+.setcmp__effects em { font-style: normal; color: var(--muted); }
+.setcmp > p:last-child { margin: 10px 0 0; }
+@media (max-width: 560px) {
+  .setcmp__picks { grid-template-columns: 1fr; }
+  .setcmp__vs { justify-self: center; }
+  .setcmp__kpis { gap: 8px; }
+  .setcmp__fit b { font-size: 28px; }
+  .setcmp__row { grid-template-columns: 74px 1fr; }
+}
