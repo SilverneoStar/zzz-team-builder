@@ -15180,3 +15180,6 @@ details.disc-guide + details.disc-guide {
 
 .setcmp__wrow { display: grid; grid-template-columns: 1fr 72px; gap: 8px; }
 .setcmp__ms { max-width: 260px; margin: 0 0 12px; }
+.setcmp__agentrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 12px; }
+.setcmp__agentrow .setcmp__field { width: 110px; }
+.setcmp__agentrow > span { padding-bottom: 8px; }

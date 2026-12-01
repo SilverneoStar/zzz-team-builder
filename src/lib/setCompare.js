@@ -50,7 +50,7 @@ export function compareBase(agentId, mine) {
   return { loadout: { ...lo, discs }, own: false };
 }
 
-function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindscape) {
+function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindscape, potential) {
   const a = AGENT_BY_ID[agentId];
   const lo = { ...withSets(loadout, four, two), wEngine: w ?? loadout?.wEngine ?? null };
   const screen = estimateStats(agentId, lo, core);
@@ -88,7 +88,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
       if (e.squad && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
       combat[e.stat] += v;
     }
-    const label = `${e.stat === 'DMG%' ? 'DMG' : e.stat === 'Daze%' ? 'Daze' : e.stat} +${e.value}${e.stat === 'Anomaly Proficiency' ? '' : '%'}`;
+    const label = `${e.stat === 'DMG%' ? 'DMG' : e.stat === 'Daze%' ? 'Daze' : e.stat === 'ATK%' ? 'ATK' : e.stat} +${e.value}${e.stat === 'Anomaly Proficiency' ? '' : '%'}`;
     effects.push({ set: four, text: `${fourName} 4-pc: ${label}${e.note ? ` (${e.note})` : ''}${e.squad ? ' · squad' : ''}`, on: ok, why: ok ? null : e.why, part: e.part });
   }
   if (!(SET_COMBAT[four] ?? []).length && four) {
@@ -120,7 +120,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
     apply(list, () => `${we.name} P${phase}`, 'w');
     if (!list.length) effects.push({ set: 'w', text: `${we.name}: nothing this comparison counts (${we.passive?.name ?? 'passive'})`, on: true, other: true });
   }
-  apply(kitBuffs(kit, core, mindscape), (e) => `${shortName(a)}’s ${e.from}`, 'kit');
+  apply(kitBuffs(kit, core, mindscape, potential), (e) => `${shortName(a)}’s ${e.from}`, 'kit');
 
   const base = AGENT_BY_ID[agentId];
   const fight = combat['ATK%'] || combat['Impact%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'], 'Impact%': combat['Impact%'] }) : screen;
@@ -188,9 +188,9 @@ const recPoints = (rw, r4, r2, needOk) =>
   (r2 === 0 ? 8 : r2 > 0 ? 6 : 2);
 
 /** Both sides, scored against each other. Null when the Agent can't be worked out. */
-export function compareSets(agentId, loadout, a, b, core, kit = null, mindscape = 0) {
-  const A = sideOf(agentId, loadout, a, core, kit, mindscape);
-  const B = sideOf(agentId, loadout, b, core, kit, mindscape);
+export function compareSets(agentId, loadout, a, b, core, kit = null, mindscape = 0, potential = 0) {
+  const A = sideOf(agentId, loadout, a, core, kit, mindscape, potential);
+  const B = sideOf(agentId, loadout, b, core, kit, mindscape, potential);
   if (!A || !B) return null;
   const best = Math.max(A.output ?? 0, B.output ?? 0);
   const squadBest = Math.max(A.squad['DMG%'] + A.squad['CRIT DMG'], B.squad['DMG%'] + B.squad['CRIT DMG']);

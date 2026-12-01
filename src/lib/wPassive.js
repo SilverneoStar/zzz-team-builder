@@ -15,6 +15,7 @@ function stacksOf(sentence) {
     sentence.match(/up to (\d+)(?! meters)(?!%)/i) ??
     sentence.match(/max (\d+)/i) ??
     sentence.match(/stacking (\d+) times/i) ??
+    sentence.match(/At (\d+) stacks/i) ??
     (/(stacks|stacking) twice/i.test(sentence) ? [0, '2'] : null);
   const k = m ? n(m[1]) : 1;
   // "+3% for 1s per stack, up to 15 stacks" style: cap silly products.
@@ -41,10 +42,12 @@ export function parseBuffs(effects) {
     for (const raw of block.split(/(?<=\.)\s+(?=[A-Z])/)) {
       const s = raw.trim();
       if (!s || /Energy (Regen|Generation)|gain [\d.]+ Energy|less DMG|DMG taken|attacker's DMG/i.test(s)) continue;
-      const squad = /all squad members|every squad member|all Agents|whole squad|all friendly|squad’s|squad's|the squad gets|the squad gains|squad gets/i.test(s) && !/other squad members/i.test(s);
-      const others = /other squad members/i.test(s);
+      const squad = /all squad members|every squad member|all Agents|whole squad|all friendly|squad’s|squad's|the squad gets|the squad gains|squad gets/i.test(s) && !/other squad members|everyone else/i.test(s);
+      const others = /other squad members|everyone else/i.test(s);
       const multi = /stack|each|stacking/i.test(s);
-      const k = multi ? stacksOf(s) : 1;
+      let k = multi ? stacksOf(s) : 1;
+      // "Each X stack gives …" with the cap in the next sentence.
+      if (k === 1 && /each [\w\s]*stack/i.test(s)) k = stacksOf(block);
       const push = (stat, value, extra = {}) =>
         out.push({ stat, value: Math.round(value * k * 10) / 10, squad: squad || others, others, only, note: s, ...extra });
       let rest = s;
@@ -95,10 +98,10 @@ export function parseBuffs(effects) {
 
 /**
  * An Agent's own buffs from their skills JSON (data/skills/<id>.json): Core
- * Passive at a Core level (0 none … 6 F), Additional Ability, and Mindscapes
- * up to `mindscape`. Each buff carries `from` for the comparison's list.
+ * Passive at a Core level (0 none … 6 F), Additional Ability, Mindscapes
+ * up to `mindscape`, and Potential Vision (0–6) upgrades and Awakened Potential. Each buff carries `from` for the comparison's list.
  */
-export function kitBuffs(kit, core = 6, mindscape = 0) {
+export function kitBuffs(kit, core = 6, mindscape = 0, potential = 0) {
   if (!kit) return [];
   const lvl = Math.min(6, Math.max(0, core ?? 6));
   const fill = (c) => {
@@ -109,5 +112,18 @@ export function kitBuffs(kit, core = 6, mindscape = 0) {
   const tag = (list, from) => list.filter((b) => b.value <= 100).map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
   const out = [...tag(parseBuffs([fill(kit.core)]), 'Core Passive'), ...tag(parseBuffs([kit.ability?.text ?? '']), 'Additional Ability')];
   (kit.mindscapes ?? []).slice(0, mindscape).forEach((t, i) => out.push(...tag(parseBuffs([t]), `M${i + 1}`)));
+  // Potential Vision: level I upgrades skills; the Awakened Potential unlocks
+  // at its `from` level and grows each level after.
+  const pot = kit.potential;
+  if (pot && potential >= 1) {
+    const ups = (pot.skills ?? []).filter((x) => /Core Passive|Additional Ability/.test(x[0])).map((x) => x[2]);
+    out.push(...tag(parseBuffs(ups), 'Potential I'));
+    const aw = pot.awakened;
+    if (aw && potential >= (aw.from ?? 2)) {
+      const i = Math.min(potential - (aw.from ?? 2), (aw.values?.[0]?.length ?? 1) - 1);
+      const text = (aw.text ?? '').replace(/\{(\d+)\}/g, (_, j) => aw.values?.[Number(j)]?.[i] ?? '');
+      out.push(...tag(parseBuffs([text]), `Awakened Potential ${aw.name}`));
+    }
+  }
   return out;
 }

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BUILDS } from '../data/builds.js';
 import { DRIVE_DISC_BY_ID, W_ENGINES, W_ENGINE_BY_ID, discSets, shortName } from '../data/game.js';
-import { showBeta } from '../lib/betaInfo.js';
+import { showBeta, useShowBeta } from '../lib/betaInfo.js';
+import { BETA_POTENTIAL, ROMAN, hasPotential } from '../data/potentials.js';
 import WEngineArt from './WEngineArt.jsx';
 import { discBonuses, normaliseDiscs } from '../lib/discs.js';
 import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
@@ -150,6 +151,9 @@ export default function SetCompare({ agent: a, bare = false }) {
   const base = useMemo(() => compareBase(a.id, mine), [a.id, mine]);
   const core = myExtrasOf(a.id).core;
   const [mindscape, setMindscape] = useState(() => mine?.mindscape ?? 0);
+  const [potential, setPotential] = useState(() => mine?.potential ?? 0);
+  const beta = useShowBeta();
+  const canPotential = hasPotential(a.id) || (BETA_POTENTIAL.has(a.id) && beta);
   const [kit, setKit] = useState(null);
   useEffect(() => {
     let live = true;
@@ -160,8 +164,8 @@ export default function SetCompare({ agent: a, bare = false }) {
     };
   }, [a.id]);
   const res = useMemo(
-    () => (A.two && B.two && base.loadout ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape) : null),
-    [a.id, A, B, base, core, kit, mindscape],
+    () => (A.two && B.two && base.loadout ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape, canPotential ? potential : 0) : null),
+    [a.id, A, B, base, core, kit, mindscape, potential, canPotential],
   );
   const name = shortName(a);
 
@@ -200,18 +204,33 @@ export default function SetCompare({ agent: a, bare = false }) {
       {!bare && <h4 className="micro-title">Compare gear</h4>}
       <p className="muted small">
         Both sides use {base.own ? 'the discs in your saved build' : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}, with only the
-        W-Engine and sets swapped. Their Core Passive, Additional Ability and Mindscapes count on both sides.
+        W-Engine and sets swapped. Their Core Passive, Additional Ability, Mindscapes and Potential count on both sides.
       </p>
-      <label className="setcmp__field setcmp__ms">
-        <span>{name}’s Mindscape (both sides)</span>
-        <select value={mindscape} onChange={(e) => setMindscape(Number(e.target.value))}>
-          {[0, 1, 2, 3, 4, 5, 6].map((m) => (
-            <option key={m} value={m}>
-              M{m}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="setcmp__agentrow">
+        <label className="setcmp__field">
+          <span>Mindscape</span>
+          <select value={mindscape} onChange={(e) => setMindscape(Number(e.target.value))}>
+            {[0, 1, 2, 3, 4, 5, 6].map((m) => (
+              <option key={m} value={m}>
+                M{m}
+              </option>
+            ))}
+          </select>
+        </label>
+        {canPotential && (
+          <label className="setcmp__field">
+            <span>Potential</span>
+            <select value={potential} onChange={(e) => setPotential(Number(e.target.value))}>
+              {[0, 1, 2, 3, 4, 5, 6].map((p) => (
+                <option key={p} value={p}>
+                  {p === 0 ? 'None' : ROMAN[p]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <span className="muted small">{name}’s own, the same on both sides.</span>
+      </div>
       <div className="setcmp__picks">
         <SetPicker label="A" value={A} agent={a} onChange={(v) => setPair({ A: v, B })} />
         <span className="setcmp__vs" aria-hidden="true">
