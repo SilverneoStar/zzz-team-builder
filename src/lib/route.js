@@ -12,8 +12,8 @@ export const VIEWS = [
   { id: 'drive-discs', label: 'Drive Discs' },
   { id: 'bangboo', label: 'Bangboo' },
   { id: 'ethereals', label: 'Ethereals' },
-  { id: 'glossary', label: 'Glossary' },
   { id: 'tools', label: 'Tools' },
+  { id: 'glossary', label: 'Glossary' },
 ];
 
 export function parseHash(hash) {
