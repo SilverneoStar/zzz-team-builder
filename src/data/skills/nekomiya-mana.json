@@ -31,22 +31,23 @@
     "Chain or Ultimate gives +18% CRIT DMG (max 3) until combat ends; defeating an enemy fills all 3."
   ],
   "potential": {
-    "name": "Potential Vision",
-    "note": "From the 3.1 buff announcement; the exact numbers and the Awakened Potential aren't on the site yet.",
+    "name": "Cat's Gratitude",
     "levels": [
-      "Upgrades her Core Passive, Additional Ability and Basic Attack; unlocks Dodge: Disappearing Tail and Dodge Counter: Fluffy Piercing Claw.",
-      "Unlocks her Awakened Potential.",
-      "Awakened Potential upgraded.",
-      "Awakened Potential upgraded.",
-      "Awakened Potential upgraded.",
-      "Awakened Potential upgraded to its maximum."
+      "Upgrades Basic Attack: Kitty Slash and Crimson Blade, Special Attack: Surprise Attack and EX Special Attack: Super Surprise Attack!, her Core Passive and Additional Ability; unlocks Dodge: Disappearing Tail and Dodge Counter: Fluffy Piercing Claw.",
+      "Unlocks Awakened Potential: Nightborne Instinct.",
+      "Nightborne Instinct upgraded.",
+      "Nightborne Instinct upgraded.",
+      "Nightborne Instinct upgraded.",
+      "Nightborne Instinct upgraded to its maximum."
     ],
     "skills": [
       ["Dodge", "Disappearing Tail", "A new dodge, paired with Dodge Counter: Fluffy Piercing Claw."],
       ["Dodge Counter", "Fluffy Piercing Claw", "Puts her in Pawpad Ambush: all her attacks count as hitting from behind and deal more CRIT DMG."],
-      ["Basic Attack", "Kitty's Slash / Crimson Blade", "The last slash repeats three times when it hits a Stunned enemy."],
+      ["Basic Attack", "Kitty Slash / Crimson Blade", "The last slash repeats three times when it hits a Stunned enemy."],
+      ["Special Attack", "Surprise Attack / Super Surprise Attack!", "Enhanced (details not published on the wiki yet)."],
       ["Core Passive", "Stealthy Paws", "Adds Purr Energy: she gains some on entering the field and more in combat, with different skills restoring different amounts on hit."],
-      ["Additional Ability", "Catwalk", "After Disappearing Tail, or after any squad member inflicts Assault, her EX Special Attack and Dodge Counter deal more DMG."]
-    ]
+      ["Additional Ability", "Catwalk", "Wider range: after Disappearing Tail, or after any squad member inflicts Assault, her EX Special Attack and Dodge Counter deal more DMG."]
+    ],
+    "awakened": {"name": "Nightborne Instinct", "text": "While she's in Pawpad Ambush, her CRIT DMG +{0}%.", "values": [["20", "30", "40", "50", "60"]], "from": 2}
   }
 }
