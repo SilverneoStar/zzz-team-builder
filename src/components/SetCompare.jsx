@@ -288,11 +288,11 @@ export default function SetCompare({ agent: a, bare = false }) {
                     <dt>2-piece</dt>
                     <dd>{rankText(s.rank2, 'pick')}</dd>
                   </div>
-                  {(s.squad['DMG%'] > 0 || s.squad['CRIT DMG'] > 0) && (
+                  {(s.squad['DMG%'] > 0 || s.squad['CRIT DMG'] > 0 || s.squad.ATK > 0) && (
                     <div>
                       <dt>Squad buff</dt>
                       <dd>
-                        {[s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`, s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`].filter(Boolean).join(', ')}
+                        {[s.squad.ATK && `ATK +${s.squad.ATK}`, s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`, s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`].filter(Boolean).join(', ')}
                       </dd>
                     </div>
                   )}

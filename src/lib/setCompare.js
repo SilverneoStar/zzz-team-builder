@@ -57,8 +57,8 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
   if (!screen) return null;
   const ctx = { attr: baseAttribute(a.attribute), specialty: a.specialty, screen };
 
-  const combat = { 'ATK%': 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'Anomaly Proficiency': 0, 'Daze%': 0, 'Impact%': 0, Impact: 0, 'Sheer Force': 0, 'PEN Ratio': 0 };
-  const squad = { 'DMG%': 0, 'CRIT DMG': 0 };
+  const combat = { 'ATK%': 0, ATK: 0, 'CRIT Rate': 0, 'CRIT DMG': 0, 'DMG%': 0, 'Anomaly Proficiency': 0, 'Daze%': 0, 'Impact%': 0, Impact: 0, 'Sheer Force': 0, 'PEN Ratio': 0 };
+  const squad = { 'DMG%': 0, 'CRIT DMG': 0, ATK: 0 };
   const effects = [];
 
   // 2-piece bonuses that aren't on the Agent screen: Attribute and move DMG, Daze.
@@ -97,7 +97,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
 
   // W-Engine passive at its Phase, and the Agent's own kit (Core Passive,
   // Additional Ability, Mindscapes), both read from their texts.
-  const unit = (st) => (st === 'Anomaly Proficiency' || st === 'Impact' || st === 'Sheer Force' ? '' : '%');
+  const unit = (st) => (st === 'Anomaly Proficiency' || st === 'Impact' || st === 'Sheer Force' || st === 'ATK' ? '' : '%');
   const nice = { 'DMG%': 'DMG', 'Daze%': 'Daze', 'Impact%': 'Impact', 'ATK%': 'ATK', 'PEN Ratio': 'DEF ignored' };
   const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
   const apply = (list, label, set) => {
@@ -108,7 +108,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
       else if (e.anomalyOnly && a.specialty !== 'anomaly') why = 'Anomaly DMG only';
       else if (e.others) why = 'for the other squad members';
       const ok = !why;
-      if (e.squad && (ok || e.others) && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
+      if (e.squad && (ok || e.others) && e.stat in squad) squad[e.stat] += e.value;
       if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
       const text = e.res ? `ignores ${e.value}% of${e.attr ? ` ${cap(e.attr)}` : ''} RES` : `${nice[e.stat] ?? e.stat} +${e.value}${unit(e.stat)}${e.attr ? ` (${cap(e.attr)})` : ''}`;
       effects.push({ set, text: `${label(e)}: ${text}${e.squad ? ' · squad' : ''}`, on: ok, why, part: e.part });
@@ -124,7 +124,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
 
   const base = AGENT_BY_ID[agentId];
   const fight = combat['ATK%'] || combat['Impact%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'], 'Impact%': combat['Impact%'] }) : screen;
-  const atk = fight.ATK;
+  const atk = fight.ATK + combat.ATK;
   const impact = fight.Impact + combat.Impact;
   const cr = Math.min(100, screen['CRIT Rate'] + combat['CRIT Rate']);
   const cd = screen['CRIT DMG'] + combat['CRIT DMG'];
@@ -193,17 +193,19 @@ export function compareSets(agentId, loadout, a, b, core, kit = null, mindscape 
   const B = sideOf(agentId, loadout, b, core, kit, mindscape, potential);
   if (!A || !B) return null;
   const best = Math.max(A.output ?? 0, B.output ?? 0);
-  const squadBest = Math.max(A.squad['DMG%'] + A.squad['CRIT DMG'], B.squad['DMG%'] + B.squad['CRIT DMG']);
+  // Flat squad ATK counted as about 1% per 30 ATK (a ~3,000 ATK damage dealer).
+  const sqOf = (s) => s.squad['DMG%'] + s.squad['CRIT DMG'] + s.squad.ATK / 30;
+  const squadBest = Math.max(sqOf(A), sqOf(B));
   for (const s of [A, B]) {
     const rec = recPoints(s.rankW, s.rank4, s.rank2, s.needOk);
     const goals = s.goalScore == null ? 22 : 30 * s.goalScore;
     let out;
-    const sq = s.squad['DMG%'] + s.squad['CRIT DMG'];
+    const sq = sqOf(s);
     if (s.output != null && best > 0 && s.outputName === 'Daze')
       // Stun Agents: Daze and what they give the squad both count.
       out = 18 * (s.output / best) ** 4 + (squadBest > 0 ? 12 * (sq / squadBest) : 12);
     else if (s.output != null && best > 0) out = 30 * (s.output / best) ** 4; // a 5% gap ≈ 6 points
-    else out = squadBest > 0 ? 30 * ((s.squad['DMG%'] + s.squad['CRIT DMG']) / squadBest) : 22;
+    else out = squadBest > 0 ? 30 * (sq / squadBest) : 22;
     s.fit = Math.round(rec + goals + out);
     s.parts = { rec, goals: Math.round(goals), out: Math.round(out) };
   }

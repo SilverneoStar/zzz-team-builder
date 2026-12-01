@@ -96,6 +96,21 @@ export function parseBuffs(effects) {
   return out.filter((b) => b.value > 0);
 }
 
+// Awakened Potentials the text reader can't turn into numbers on its own,
+// written out by hand. `i` is 0 at the unlock level (II) … 4 at VI.
+const AWAKENED_BUFFS = {
+  // S0 Anby: Voltage Surge's squad Aftershock bonus rises from 25% to 34–50%.
+  Electropulse: (i) => [{ stat: 'DMG%', value: [34, 38, 42, 46, 50][i] - 25, squad: true, part: true, note: 'squad Aftershock DMG, on top of the 25% before' }],
+  // Burnice: +1–2% DMG per 0.1 initial Energy Regen past 1.8, up to +20%.
+  'Boiling Point Party': (i) => [{ stat: 'DMG%', value: Math.min(20, [1, 1.25, 1.5, 1.75, 2][i] * 10), note: 'with 2.8+ Energy Regen' }],
+  // Rina: each 1% of her PEN Ratio gives the squad 3–8 ATK (up to 576),
+  // counted at a typical 70% PEN Ratio.
+  'Perfect Service': (i) => [
+    { stat: 'PEN Ratio', value: 1.6 },
+    { stat: 'ATK', value: Math.min(576, Math.round([3, 4.2, 5.5, 6.7, 8][i] * 70)), squad: true, note: 'flat, at about 70% PEN Ratio' },
+  ],
+};
+
 /**
  * An Agent's own buffs from their skills JSON (data/skills/<id>.json): Core
  * Passive at a Core level (0 none … 6 F), Additional Ability, Mindscapes
@@ -109,7 +124,7 @@ export function kitBuffs(kit, core = 6, mindscape = 0, potential = 0) {
     return (c?.text ?? '').replace(/\{(\d+)\}/g, (_, i) => String(vals[Number(i)]?.[lvl] ?? '').split(' / ')[0].replace(/,/g, ''));
   };
   // Kit numbers over +60% are nearly always for one skill or hit type.
-  const tag = (list, from) => list.filter((b) => b.value <= 100).map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
+  const tag = (list, from) => list.filter((b) => b.stat === 'ATK' || b.value <= 100).map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
   const out = [...tag(parseBuffs([fill(kit.core)]), 'Core Passive'), ...tag(parseBuffs([kit.ability?.text ?? '']), 'Additional Ability')];
   (kit.mindscapes ?? []).slice(0, mindscape).forEach((t, i) => out.push(...tag(parseBuffs([t]), `M${i + 1}`)));
   // Potential Vision: level I upgrades skills; the Awakened Potential unlocks
@@ -122,7 +137,8 @@ export function kitBuffs(kit, core = 6, mindscape = 0, potential = 0) {
     if (aw && potential >= (aw.from ?? 2)) {
       const i = Math.min(potential - (aw.from ?? 2), (aw.values?.[0]?.length ?? 1) - 1);
       const text = (aw.text ?? '').replace(/\{(\d+)\}/g, (_, j) => aw.values?.[Number(j)]?.[i] ?? '');
-      out.push(...tag(parseBuffs([text]), `Awakened Potential ${aw.name}`));
+      const hand = AWAKENED_BUFFS[aw.name];
+      out.push(...tag(hand ? hand(i) : parseBuffs([text]), `Awakened Potential ${aw.name}`));
     }
   }
   return out;
