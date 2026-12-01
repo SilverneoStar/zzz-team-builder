@@ -21,9 +21,18 @@ function stacksOf(sentence) {
   return Math.min(k, 15);
 }
 
-export function wPassiveBuffs(w) {
+/**
+ * W-Engine passive at a Phase (1–5). Most W-Engines' passive numbers grow
+ * by 15% of their Phase 1 value per Phase (Phase 5 = 1.6×).
+ */
+export function wPassiveBuffs(w, phase = 1) {
+  const k = 1 + 0.15 * (Math.min(5, Math.max(1, phase || 1)) - 1);
+  return parseBuffs(w?.passive?.effect ?? []).map((b) => ({ ...b, value: Math.round(b.value * k * 10) / 10 }));
+}
+
+/** The same reading for any list of effect texts (Agent kits, Mindscapes). */
+export function parseBuffs(effects) {
   const out = [];
-  const effects = w?.passive?.effect ?? [];
   for (const block of effects) {
     // Conditions on who can use it, for the whole block.
     let only = null;
@@ -32,7 +41,7 @@ export function wPassiveBuffs(w) {
     for (const raw of block.split(/(?<=\.)\s+(?=[A-Z])/)) {
       const s = raw.trim();
       if (!s || /Energy (Regen|Generation)|gain [\d.]+ Energy|less DMG|DMG taken|attacker's DMG/i.test(s)) continue;
-      const squad = /all squad members|every squad member|all Agents|whole squad|all friendly|squad’s|squad's/i.test(s) && !/other squad members/i.test(s);
+      const squad = /all squad members|every squad member|all Agents|whole squad|all friendly|squad’s|squad's|the squad gets|the squad gains|squad gets/i.test(s) && !/other squad members/i.test(s);
       const others = /other squad members/i.test(s);
       const multi = /stack|each|stacking/i.test(s);
       const k = multi ? stacksOf(s) : 1;
@@ -71,7 +80,9 @@ export function wPassiveBuffs(w) {
       take(/Impact \+(\d+)(?!%)/g, (m) => push('Impact', n(m[1])));
       take(/Sheer Force \+(\d+)/g, (m) => push('Sheer Force', n(m[1])));
       take(/Anomaly Proficiency \+(\d+)|\+(\d+) Anomaly Proficiency/g, (m) => push('Anomaly Proficiency', n(m[1] ?? m[2])));
+      take(/([\d.]+)% more Daze/g, (m) => push('Daze%', n(m[1])));
       take(/Daze[^+.]*?\+([\d.]+)%|\+([\d.]+)% Daze/g, (m) => push('Daze%', n(m[1] ?? m[2]), { part: /Basic|Dash|Dodge|Aftershock|Assist/.test(s) && !/EX Special Attack, Chain/.test(s) }));
+      take(/([\d.]+)% more DMG/g, (m) => push('DMG%', n(m[1]), { part: true }));
       // Plain DMG last, so the ones above don't count twice.
       take(/(?:DMG|DMG dealt) \+([\d.]+)%|\+([\d.]+)% (?:DMG|to that skill's DMG)|deal \+?([\d.]+)% DMG|DMG by ([\d.]+)%|DMG \+([\d.]+)% per stack/g, (m) => {
         const v = n(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5]);
@@ -80,4 +91,23 @@ export function wPassiveBuffs(w) {
     }
   }
   return out.filter((b) => b.value > 0);
+}
+
+/**
+ * An Agent's own buffs from their skills JSON (data/skills/<id>.json): Core
+ * Passive at a Core level (0 none … 6 F), Additional Ability, and Mindscapes
+ * up to `mindscape`. Each buff carries `from` for the comparison's list.
+ */
+export function kitBuffs(kit, core = 6, mindscape = 0) {
+  if (!kit) return [];
+  const lvl = Math.min(6, Math.max(0, core ?? 6));
+  const fill = (c) => {
+    const vals = Object.values(c?.values ?? {});
+    return (c?.text ?? '').replace(/\{(\d+)\}/g, (_, i) => String(vals[Number(i)]?.[lvl] ?? '').split(' / ')[0].replace(/,/g, ''));
+  };
+  // Kit numbers over +60% are nearly always for one skill or hit type.
+  const tag = (list, from) => list.filter((b) => b.value <= 100).map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
+  const out = [...tag(parseBuffs([fill(kit.core)]), 'Core Passive'), ...tag(parseBuffs([kit.ability?.text ?? '']), 'Additional Ability')];
+  (kit.mindscapes ?? []).slice(0, mindscape).forEach((t, i) => out.push(...tag(parseBuffs([t]), `M${i + 1}`)));
+  return out;
 }

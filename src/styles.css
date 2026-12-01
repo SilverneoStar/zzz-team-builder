@@ -15177,3 +15177,6 @@ details.disc-guide + details.disc-guide {
 .build__tool { margin: 8px 0 14px; }
 .setcmp--bare { padding: 0; border: 0; background: none; }
 .tool .setcmp--bare { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); border-radius: 0; }
+
+.setcmp__wrow { display: grid; grid-template-columns: 1fr 72px; gap: 8px; }
+.setcmp__ms { max-width: 260px; margin: 0 0 12px; }

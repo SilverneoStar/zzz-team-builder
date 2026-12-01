@@ -6,7 +6,8 @@
 // Numbers:
 // - Agent screen: the game's out-of-combat stats (lib/statEstimate.js).
 // - In combat: plus each 4-piece's buffs at full stacks that this Agent can
-//   turn on (data/setCombat.js) and the W-Engine's passive (lib/wPassive.js);
+//   turn on (data/setCombat.js), the W-Engine's passive at its Phase and the
+//   Agent's Core Passive, Additional Ability and Mindscapes (lib/wPassive.js);
 //   buffs that only cover some hits count at half.
 // - Output: a relative number for what the Agent does most. Damage dealers:
 //   ATK (Sheer Force for Rupture) × crit × DMG% × PEN; Anomaly: ATK × Anomaly
@@ -17,8 +18,8 @@
 import { BUILDS } from '../data/builds.js';
 import { SET_FIT } from '../data/discFit.js';
 import { SET_COMBAT } from '../data/setCombat.js';
-import { AGENT_BY_ID, DRIVE_DISC_BY_ID, W_ENGINE_BY_ID, baseAttribute } from '../data/game.js';
-import { wPassiveBuffs } from './wPassive.js';
+import { AGENT_BY_ID, DRIVE_DISC_BY_ID, W_ENGINE_BY_ID, baseAttribute, shortName } from '../data/game.js';
+import { kitBuffs, wPassiveBuffs } from './wPassive.js';
 import { recommendedLoadout, subPriority } from './builds.js';
 import { normaliseDiscs } from './discs.js';
 import { estimateStats } from './statEstimate.js';
@@ -49,7 +50,7 @@ export function compareBase(agentId, mine) {
   return { loadout: { ...lo, discs }, own: false };
 }
 
-function sideOf(agentId, loadout, { w, four, two }, core) {
+function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindscape) {
   const a = AGENT_BY_ID[agentId];
   const lo = { ...withSets(loadout, four, two), wEngine: w ?? loadout?.wEngine ?? null };
   const screen = estimateStats(agentId, lo, core);
@@ -94,26 +95,32 @@ function sideOf(agentId, loadout, { w, four, two }, core) {
     effects.push({ set: four, text: `${fourName} 4-pc: ${DRIVE_DISC_BY_ID[four].fourShort}`, on: true, other: true });
   }
 
-  // W-Engine passive, read from its text.
-  const we = W_ENGINE_BY_ID[lo.wEngine];
-  if (we) {
-    const unit = (st) => (st === 'Anomaly Proficiency' || st === 'Impact' || st === 'Sheer Force' ? '' : '%');
-    const nice = { 'DMG%': 'DMG', 'Daze%': 'Daze', 'Impact%': 'Impact', 'ATK%': 'ATK', 'PEN Ratio': 'DEF ignored' };
-    for (const e of wPassiveBuffs(we)) {
+  // W-Engine passive at its Phase, and the Agent's own kit (Core Passive,
+  // Additional Ability, Mindscapes), both read from their texts.
+  const unit = (st) => (st === 'Anomaly Proficiency' || st === 'Impact' || st === 'Sheer Force' ? '' : '%');
+  const nice = { 'DMG%': 'DMG', 'Daze%': 'Daze', 'Impact%': 'Impact', 'ATK%': 'ATK', 'PEN Ratio': 'DEF ignored' };
+  const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
+  const apply = (list, label, set) => {
+    for (const e of list) {
       let why = null;
-      if (e.only && e.only !== ctx.attr && e.only !== a.specialty) why = `${e.only[0].toUpperCase()}${e.only.slice(1)} Agents only`;
-      else if (e.attr && e.attr !== ctx.attr) why = `${e.attr[0].toUpperCase()}${e.attr.slice(1)} hits only`;
+      if (e.only && e.only !== ctx.attr && e.only !== a.specialty) why = `${cap(e.only)} Agents only`;
+      else if (e.attr && e.attr !== ctx.attr) why = `${cap(e.attr)} hits only`;
       else if (e.anomalyOnly && a.specialty !== 'anomaly') why = 'Anomaly DMG only';
       else if (e.others) why = 'for the other squad members';
       const ok = !why;
       if (e.squad && (ok || e.others) && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
       if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
-      const cap = (x) => `${x[0].toUpperCase()}${x.slice(1)}`;
-      const label = e.res ? `ignores ${e.value}% of${e.attr ? ` ${cap(e.attr)}` : ''} RES` : `${nice[e.stat] ?? e.stat} +${e.value}${unit(e.stat)}${e.attr ? ` (${cap(e.attr)})` : ''}`;
-      effects.push({ set: 'w', text: `${we.name}: ${label}${e.squad ? ' · squad' : ''}`, on: ok, why, part: e.part });
+      const text = e.res ? `ignores ${e.value}% of${e.attr ? ` ${cap(e.attr)}` : ''} RES` : `${nice[e.stat] ?? e.stat} +${e.value}${unit(e.stat)}${e.attr ? ` (${cap(e.attr)})` : ''}`;
+      effects.push({ set, text: `${label(e)}: ${text}${e.squad ? ' · squad' : ''}`, on: ok, why, part: e.part });
     }
-    if (!wPassiveBuffs(we).length) effects.push({ set: 'w', text: `${we.name}: nothing this comparison counts (${we.passive?.name ?? 'passive'})`, on: true, other: true });
+  };
+  const we = W_ENGINE_BY_ID[lo.wEngine];
+  if (we) {
+    const list = wPassiveBuffs(we, phase);
+    apply(list, () => `${we.name} P${phase}`, 'w');
+    if (!list.length) effects.push({ set: 'w', text: `${we.name}: nothing this comparison counts (${we.passive?.name ?? 'passive'})`, on: true, other: true });
   }
+  apply(kitBuffs(kit, core, mindscape), (e) => `${shortName(a)}’s ${e.from}`, 'kit');
 
   const base = AGENT_BY_ID[agentId];
   const fight = combat['ATK%'] || combat['Impact%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'], 'Impact%': combat['Impact%'] }) : screen;
@@ -181,9 +188,9 @@ const recPoints = (rw, r4, r2, needOk) =>
   (r2 === 0 ? 8 : r2 > 0 ? 6 : 2);
 
 /** Both sides, scored against each other. Null when the Agent can't be worked out. */
-export function compareSets(agentId, loadout, a, b, core) {
-  const A = sideOf(agentId, loadout, a, core);
-  const B = sideOf(agentId, loadout, b, core);
+export function compareSets(agentId, loadout, a, b, core, kit = null, mindscape = 0) {
+  const A = sideOf(agentId, loadout, a, core, kit, mindscape);
+  const B = sideOf(agentId, loadout, b, core, kit, mindscape);
   if (!A || !B) return null;
   const best = Math.max(A.output ?? 0, B.output ?? 0);
   const squadBest = Math.max(A.squad['DMG%'] + A.squad['CRIT DMG'], B.squad['DMG%'] + B.squad['CRIT DMG']);

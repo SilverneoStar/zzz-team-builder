@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BUILDS } from '../data/builds.js';
 import { DRIVE_DISC_BY_ID, W_ENGINES, W_ENGINE_BY_ID, discSets, shortName } from '../data/game.js';
 import { showBeta } from '../lib/betaInfo.js';
@@ -7,6 +7,8 @@ import { discBonuses, normaliseDiscs } from '../lib/discs.js';
 import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 import { compareBase, compareSets } from '../lib/setCompare.js';
 import DiscArt from './DiscArt.jsx';
+
+const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 
 // Build tab: pick two 4-piece + 2-piece pairs and see which suits the Agent
 // better, on the same discs (the player's saved build, or the recommended
@@ -31,9 +33,10 @@ function defaults(agentId, mine) {
     if (f && t) A = { four: f, two: t };
   }
   A ??= { four: discSets()[0].id, two: discSets()[1].id };
-  A = { w: w0, ...A };
+  const ph = mine?.refinement ?? 1;
+  A = { w: w0, phase: ph, ...A };
   const altFour = four.find((id) => id !== A.four);
-  const B = { w: w0, ...(altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) }) };
+  const B = { w: w0, phase: ph, ...(altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) }) };
   return { A, B };
 }
 
@@ -77,6 +80,7 @@ function SetPicker({ label, value, onChange, agent }) {
         <DiscArt id={value.four} size={40} />
         <DiscArt id={value.two} size={26} />
       </div>
+      <div className="setcmp__wrow">
       <label className="setcmp__field">
         <span>W-Engine</span>
         <select value={value.w ?? ''} onChange={(e) => onChange({ ...value, w: e.target.value })}>
@@ -106,6 +110,17 @@ function SetPicker({ label, value, onChange, agent }) {
           </optgroup>
         </select>
       </label>
+      <label className="setcmp__field setcmp__phase">
+        <span>Phase</span>
+        <select value={value.phase ?? 1} onChange={(e) => onChange({ ...value, phase: Number(e.target.value) })}>
+          {[1, 2, 3, 4, 5].map((p) => (
+            <option key={p} value={p}>
+              P{p}
+            </option>
+          ))}
+        </select>
+      </label>
+      </div>
       <label className="setcmp__field">
         <span>4-piece</span>
         <select value={value.four} onChange={(e) => onChange({ ...value, four: e.target.value, two: value.two === e.target.value ? '' : value.two })}>
@@ -134,9 +149,19 @@ export default function SetCompare({ agent: a, bare = false }) {
   const [{ A, B }, setPair] = useState(() => defaults(a.id, mine));
   const base = useMemo(() => compareBase(a.id, mine), [a.id, mine]);
   const core = myExtrasOf(a.id).core;
+  const [mindscape, setMindscape] = useState(() => mine?.mindscape ?? 0);
+  const [kit, setKit] = useState(null);
+  useEffect(() => {
+    let live = true;
+    setKit(null);
+    SKILL_FILES[`../data/skills/${a.id}.json`]?.().then((k) => live && setKit(k));
+    return () => {
+      live = false;
+    };
+  }, [a.id]);
   const res = useMemo(
-    () => (A.two && B.two && base.loadout ? compareSets(a.id, base.loadout, A, B, core) : null),
-    [a.id, A, B, base, core],
+    () => (A.two && B.two && base.loadout ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape) : null),
+    [a.id, A, B, base, core, kit, mindscape],
   );
   const name = shortName(a);
 
@@ -175,8 +200,18 @@ export default function SetCompare({ agent: a, bare = false }) {
       {!bare && <h4 className="micro-title">Compare gear</h4>}
       <p className="muted small">
         Both sides use {base.own ? 'the discs in your saved build' : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}, with only the
-        W-Engine and sets swapped.
+        W-Engine and sets swapped. Their Core Passive, Additional Ability and Mindscapes count on both sides.
       </p>
+      <label className="setcmp__field setcmp__ms">
+        <span>{name}’s Mindscape (both sides)</span>
+        <select value={mindscape} onChange={(e) => setMindscape(Number(e.target.value))}>
+          {[0, 1, 2, 3, 4, 5, 6].map((m) => (
+            <option key={m} value={m}>
+              M{m}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="setcmp__picks">
         <SetPicker label="A" value={A} agent={a} onChange={(v) => setPair({ A: v, B })} />
         <span className="setcmp__vs" aria-hidden="true">
@@ -274,14 +309,16 @@ export default function SetCompare({ agent: a, bare = false }) {
           <details className="setcmp__effects">
             <summary>What each side turns on</summary>
             {[
-              ['A', res.A],
-              ['B', res.B],
-            ].map(([k, s]) => (
+              ['A', res.A.effects.filter((e) => e.set !== 'kit')],
+              ['B', res.B.effects.filter((e) => e.set !== 'kit')],
+              [`${name} (both sides)`, res.A.effects.filter((e) => e.set === 'kit')],
+            ].map(([k, list]) => (
               <ul key={k}>
                 <li className="setcmp__effects-head">
-                  <span className="setcmp__badge">{k}</span>
+                  {k.length === 1 ? <span className="setcmp__badge">{k}</span> : <b>{k}</b>}
                 </li>
-                {s.effects.map((e, i) => (
+                {k.length > 1 && !list.length && <li className="is-off">Nothing in their kit this comparison counts.</li>}
+                {list.map((e, i) => (
                   <li key={i} className={e.on ? 'is-on' : 'is-off'}>
                     <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
                     {e.part && <em> · counted at half, only some hits</em>}
@@ -293,7 +330,7 @@ export default function SetCompare({ agent: a, bare = false }) {
           </details>
           <p className="muted small">
             Fit: 40 from where the W-Engine and sets sit in the recommended build, 30 from stat goals on the Agent screen, 30 from{' '}
-            {res.outputName === 'Daze' ? 'Daze (18) and squad buffs (12)' : res.outputName ? `${res.outputName} in combat` : 'squad buffs'}. Buffs are at full stacks (W-Engines at Refinement 1), so real fights land a bit lower for both.
+            {res.outputName === 'Daze' ? 'Daze (18) and squad buffs (12)' : res.outputName ? `${res.outputName} in combat` : 'squad buffs'}. Buffs are at full stacks, with W-Engine passives grown 15% per Phase, so real fights land a bit lower for both.
           </p>
         </>
       )}
