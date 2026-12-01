@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 // Agents played as several people at once (Sunbringer: Eldreda, Lindverne and
 // Dracaene) list them in `members`, each with art at
 // public/agents/<agentId>-<member.key>.webp. By default their cards show all
-// of them as a collage (index -1); the reader can pick one instead. The choice
+// of them as a collage (index -1, strips; -2, a triangle); the reader can pick one instead. The choice
 // is remembered on this device and shared by every portrait.
 const KEY = 'zzz-team-builder:memberArt';
 const BASE = import.meta.env.BASE_URL;
@@ -19,10 +19,14 @@ function read() {
 }
 let picks = read();
 
-/** Index of the member shown for this Agent, or -1 for all of them (the default). */
+/**
+ * Index of the member shown for this Agent, or -1 for all of them in strips
+ * (the default), or -2 for all of them in a triangle.
+ */
 export const memberIndex = (agent) => {
   const n = agent?.members?.length ?? 0;
   const i = picks[agent?.id] ?? -1;
+  if (n && i === -2) return -2;
   return n && i >= 0 && i < n ? i : -1;
 };
 

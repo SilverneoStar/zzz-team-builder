@@ -8819,6 +8819,56 @@ details.disc-guide + details.disc-guide {
   transform: skewX(var(--unlean)) scale(var(--zoom, 1.1));
 }
 
+/* The Triangle look (index -2): the art splits from the centre into three
+   wedges, like a triangle's three corners: one member on top, two below.
+   Each face is moved into its wedge. */
+.frame__collage--tri,
+.portrait__collage--tri {
+  position: absolute;
+  inset: 0;
+  background: #121212;
+  overflow: hidden;
+}
+.frame__collage--tri::after,
+.portrait__collage--tri::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 50V100M50 50L0 21M50 50L100 21' stroke='%23121212' stroke-width='3' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.frame__collage--tri .frame__collage-cell,
+.portrait__collage--tri .portrait__collage-cell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.frame__collage--tri .frame__collage-cell:nth-child(1),
+.portrait__collage--tri .portrait__collage-cell:nth-child(1) {
+  clip-path: polygon(50% 50%, 0 21%, 0 0, 100% 0, 100% 21%);
+  --dx: 0%;
+  --dy: -10%;
+}
+.frame__collage--tri .frame__collage-cell:nth-child(2),
+.portrait__collage--tri .portrait__collage-cell:nth-child(2) {
+  clip-path: polygon(50% 50%, 50% 100%, 0 100%, 0 21%);
+  --dx: -25%;
+  --dy: 18%;
+}
+.frame__collage--tri .frame__collage-cell:nth-child(3),
+.portrait__collage--tri .portrait__collage-cell:nth-child(3) {
+  clip-path: polygon(50% 50%, 100% 21%, 100% 100%, 50% 100%);
+  --dx: 25%;
+  --dy: 18%;
+}
+.frame__collage--tri .frame__collage-cell img,
+.portrait__collage--tri .portrait__collage-cell img {
+  transform: translate(var(--dx), var(--dy)) scale(var(--zoom, 1.1));
+}
+.frame__collage--tri .frame__collage-cell img {
+  transform: translate(var(--dx), var(--dy)) skewX(var(--unlean)) scale(var(--zoom, 1.1));
+}
+
 .member-pick {
   display: flex;
   flex-wrap: wrap;

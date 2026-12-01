@@ -42,7 +42,7 @@ export default function AgentFrame({ agent, sub, tag, tall = false, passive, fac
           <span className="frame__faction-bg" style={{ backgroundImage: `url(${factionBg})` }} aria-hidden="true" />
         )}
         {collage ? (
-          <span className="frame__collage">
+          <span className={`frame__collage${member === -2 ? ' frame__collage--tri' : ''}`}>
             {agent.members.map((m, i) => (
               <span key={m.key} className="frame__collage-cell">
                 <img

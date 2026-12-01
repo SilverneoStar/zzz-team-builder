@@ -7,21 +7,27 @@ export default function MemberPicker({ agent: a }) {
   const cur = useMemberIndex(a);
   return (
     <div className="member-pick" role="group" aria-label="Show member">
-      <button
-        className="member-pick__btn member-pick__btn--all"
-        aria-pressed={cur < 0}
-        onClick={() => setMemberIndex(a.id, -1)}
-      >
-        <span className="member-pick__trio" aria-hidden="true">
-          {a.members.map((m, i) => (
-            <img key={m.key} src={memberArt(a, i)} alt="" width={16} height={16} loading="lazy" decoding="async" />
-          ))}
-        </span>
-        <span>
-          <b>All three</b>
-          <small>Collage</small>
-        </span>
-      </button>
+      {[
+        [-1, 'Strips'],
+        [-2, 'Triangle'],
+      ].map(([v, look]) => (
+        <button
+          key={v}
+          className={`member-pick__btn member-pick__btn--all${v === -2 ? ' member-pick__btn--tri' : ''}`}
+          aria-pressed={cur === v}
+          onClick={() => setMemberIndex(a.id, v)}
+        >
+          <span className="member-pick__trio" aria-hidden="true">
+            {a.members.map((m, i) => (
+              <img key={m.key} src={memberArt(a, i)} alt="" width={16} height={16} loading="lazy" decoding="async" />
+            ))}
+          </span>
+          <span>
+            <b>All three</b>
+            <small>{look}</small>
+          </span>
+        </button>
+      ))}
       {a.members.map((m, i) => (
         <button
           key={m.key}

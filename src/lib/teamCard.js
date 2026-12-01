@@ -92,6 +92,36 @@ export async function loadAgentArt(agentOrId, base, { stack = [480, 600] } = {})
   g.imageSmoothingQuality = 'high';
   g.fillStyle = '#121212';
   g.fillRect(0, 0, W, H);
+  if (i === -2) {
+    // Triangle: three wedges from the centre, one member on top and two below
+    // (the same cut as the site's .frame__collage--tri).
+    const P = (x, y) => [(x / 100) * W, (y / 100) * H];
+    const wedges = [
+      { poly: [P(50, 50), P(0, 21), P(0, 0), P(100, 0), P(100, 21)], dx: 0, dy: -0.1 },
+      { poly: [P(50, 50), P(50, 100), P(0, 100), P(0, 21)], dx: -0.25, dy: 0.18 },
+      { poly: [P(50, 50), P(100, 21), P(100, 100), P(50, 100)], dx: 0.25, dy: 0.18 },
+    ];
+    a.members.slice(0, 3).forEach((m, k) => {
+      if (!imgs[k]) return;
+      const w = wedges[k];
+      g.save();
+      g.beginPath();
+      w.poly.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.clip();
+      coverAt(g, imgs[k], w.dx * W, w.dy * H, W, H, m.stackFocus ?? m.focus, m.stackZoom ?? 1.1);
+      g.restore();
+    });
+    g.strokeStyle = '#121212';
+    g.lineWidth = gap;
+    g.beginPath();
+    [P(50, 100), P(0, 21), P(100, 21)].forEach(([x, y]) => {
+      g.moveTo(W / 2, H / 2);
+      g.lineTo(x, y);
+    });
+    g.stroke();
+    return c;
+  }
   const rowH = (H - gap * 2) / 3;
   a.members.slice(0, 3).forEach((m, k) => {
     // A light zoom keeps each face (eyes to chin) filling its strip.
