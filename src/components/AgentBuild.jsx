@@ -8,7 +8,6 @@ import { BUILDS } from '../data/builds.js';
 import { UPCOMING } from '../data/upcoming.js';
 import { GUIDE_URL, STAT_TARGETS } from '../data/statTargets.js';
 import StatProgress from './StatProgress.jsx';
-import SetCompare from './SetCompare.jsx';
 import { SKILL_TYPES } from '../data/skillPriority.js';
 import { passiveStatus, kitLinks } from '../lib/analyze.js';
 import { recommendedLoadout, recommendedTeam, subPriority } from '../lib/builds.js';
@@ -66,7 +65,9 @@ export function AgentBuild({ agent: a, inActiveTeam, onApply }) {
         </div>
       </div>
 
-      <SetCompare agent={a} />
+      <p className="small build__tool">
+        <a href={`#tools-${a.id}`}>Compare W-Engines and sets for {shortName(a)} in Tools →</a>
+      </p>
 
       <h4 className="micro-title">Main stats</h4>
       <dl className="build__stats">

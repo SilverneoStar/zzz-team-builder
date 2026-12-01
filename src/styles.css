@@ -15165,3 +15165,15 @@ details.disc-guide + details.disc-guide {
   .setcmp__fit b { font-size: 28px; }
   .setcmp__row { grid-template-columns: 74px 1fr; }
 }
+
+/* Tools page */
+.tool { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.tool > p { margin: 4px 0 12px; }
+.tool__agent { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.tool__agent .setcmp__field { flex: 1 1 220px; max-width: 360px; }
+.tool__agent-empty { width: 44px; height: 44px; border-radius: 50%; border: 1px dashed var(--line); }
+.tool__link { align-self: center; }
+.tool .setcmp { margin-top: 14px; }
+.build__tool { margin: 8px 0 14px; }
+.setcmp--bare { padding: 0; border: 0; background: none; }
+.tool .setcmp--bare { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); border-radius: 0; }

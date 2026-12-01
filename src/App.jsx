@@ -38,6 +38,7 @@ const PAGE_CODE = {
   'drive-discs': () => import('./components/DriveDiscsPage.jsx'),
   ethereals: () => import('./components/EtherealsPage.jsx'),
   glossary: () => import('./components/GlossaryPage.jsx'),
+  tools: () => import('./components/ToolsPage.jsx'),
   'w-engines': () => import('./components/WEnginesPage.jsx'),
 };
 const AgentsPage = lazyPage(PAGE_CODE.agents);
@@ -48,6 +49,7 @@ const DriveDiscsPage = lazyPage(PAGE_CODE['drive-discs']);
 const EtherealsPage = lazyPage(PAGE_CODE.ethereals);
 const ExportDialog = lazyPage(() => import('./components/ExportDialog.jsx'));
 const GlossaryPage = lazyPage(PAGE_CODE.glossary);
+const ToolsPage = lazyPage(PAGE_CODE.tools);
 const WEnginesPage = lazyPage(PAGE_CODE['w-engines']);
 
 /** Starts downloading a page's code (the browser caches it), e.g. on hover. */
@@ -239,6 +241,7 @@ export default function App() {
           />
         )}
         {route.view === 'glossary' && <GlossaryPage />}
+        {route.view === 'tools' && <ToolsPage agentId={route.agentId} />}
       </Suspense>
       </ErrorBoundary>
 

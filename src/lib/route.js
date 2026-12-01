@@ -2,7 +2,7 @@ import { startTransition, useEffect, useState } from 'react';
 
 // Tiny hash router: #builder, #my-agents, #agents, #agent-<id>, #w-engines,
 // #w-engines-<specialty>, #w-engine-<id>, #drive-discs, #drive-disc-<id>,
-// #bangboo, #ethereals, #glossary. Hashes stay plain tokens so links work wherever the
+// #bangboo, #ethereals, #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
 // app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },
@@ -13,6 +13,7 @@ export const VIEWS = [
   { id: 'bangboo', label: 'Bangboo' },
   { id: 'ethereals', label: 'Ethereals' },
   { id: 'glossary', label: 'Glossary' },
+  { id: 'tools', label: 'Tools' },
 ];
 
 export function parseHash(hash) {
@@ -28,6 +29,7 @@ export function parseHash(hash) {
   if (h.startsWith('w-engine-')) return { view: 'w-engines', wEngineId: h.slice(9) };
   if (h.startsWith('drive-disc-')) return { view: 'drive-discs', discId: h.slice(11) };
   if (h.startsWith('bangboo-')) return { view: 'bangboo', bangbooId: h.slice(8) };
+  if (h.startsWith('tools-')) return { view: 'tools', agentId: h.slice(6) };
   if (VIEWS.some((v) => v.id === h)) return { view: h };
   return { view: 'builder' };
 }

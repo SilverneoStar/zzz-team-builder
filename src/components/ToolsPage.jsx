@@ -1,0 +1,56 @@
+import { useMemo } from 'react';
+import { BUILDS } from '../data/builds.js';
+import { AGENTS, AGENT_BY_ID } from '../data/game.js';
+import { useShowBeta } from '../lib/betaInfo.js';
+import { navigate } from '../lib/route.js';
+import MatchaPeek from './MatchaPeek.jsx';
+import Portrait from './Portrait.jsx';
+import SetCompare from './SetCompare.jsx';
+
+// Tools: bigger helpers that would crowd an Agent's page. For now, Compare
+// gear (two W-Engine + Drive Disc picks on one Agent). #tools-<agentId> opens
+// it on that Agent.
+export default function ToolsPage({ agentId }) {
+  const showBeta = useShowBeta();
+  const agents = useMemo(
+    () => AGENTS.filter((a) => BUILDS[a.id] && (!a.beta || showBeta)).sort((x, y) => x.name.localeCompare(y.name)),
+    [showBeta],
+  );
+  const a = AGENT_BY_ID[agentId] && agents.includes(AGENT_BY_ID[agentId]) ? AGENT_BY_ID[agentId] : null;
+  return (
+    <div className="page">
+      <header className="page__head page__head--peek">
+        <MatchaPeek />
+        <h2 className="page__title">Tools</h2>
+        <p className="muted">Helpers for planning gear, kept here so Agent pages stay tidy.</p>
+      </header>
+      <section className="tool">
+        <h3 className="mini-title">Compare gear</h3>
+        <p className="muted small">
+          Pick an Agent, then two W-Engine and Drive Disc combinations to see which suits them better: a fit score, in-combat stats and what each
+          piece turns on.
+        </p>
+        <label className="tool__agent">
+          {a ? <Portrait agent={a} size="sm" /> : <span className="tool__agent-empty" aria-hidden="true" />}
+          <span className="setcmp__field">
+            <span>Agent</span>
+            <select value={a?.id ?? ''} onChange={(e) => navigate(e.target.value ? `tools-${e.target.value}` : 'tools')}>
+              <option value="">Pick an Agent</option>
+              {agents.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </span>
+          {a && (
+            <a className="muted small tool__link" href={`#agent-${a.id}~build`}>
+              {a.name}’s build →
+            </a>
+          )}
+        </label>
+        {a && <SetCompare key={a.id} agent={a} bare />}
+      </section>
+    </div>
+  );
+}

@@ -129,7 +129,7 @@ function rankText(r, kind) {
   return `Not in the build`;
 }
 
-export default function SetCompare({ agent: a }) {
+export default function SetCompare({ agent: a, bare = false }) {
   const mine = useMemo(() => myBuildOf(a.id), [a.id]);
   const [{ A, B }, setPair] = useState(() => defaults(a.id, mine));
   const base = useMemo(() => compareBase(a.id, mine), [a.id, mine]);
@@ -171,8 +171,8 @@ export default function SetCompare({ agent: a }) {
     : [];
 
   return (
-    <section className="setcmp">
-      <h4 className="micro-title">Compare gear</h4>
+    <section className={`setcmp${bare ? ' setcmp--bare' : ''}`}>
+      {!bare && <h4 className="micro-title">Compare gear</h4>}
       <p className="muted small">
         Both sides use {base.own ? 'the discs in your saved build' : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}, with only the
         W-Engine and sets swapped.
