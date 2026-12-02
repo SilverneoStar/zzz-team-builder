@@ -900,25 +900,6 @@ function bestEngineMats(a) {
   return { w, items: items.map((it) => ({ ...it, source: short(it) })) };
 }
 
-// One compact row under the guide's W-Engines: what the best one needs for level 60.
-async function drawEngineMats(ctx, a, base, x, y, w) {
-  const eng = bestEngineMats(a);
-  if (!eng) return;
-  const items = eng.items.filter((it) => it.kind !== 'denny');
-  const icons = await loadMatIcons(items, base);
-  ctx.fillStyle = K.dim;
-  ctx.font = `500 12px ${MONO}`;
-  ctx.fillText(`${fit(ctx, eng.w.name.toUpperCase(), w - 110)} · LV 60`, x, y);
-  const cw = w / items.length;
-  items.forEach((it, i) => {
-    const ix = x + i * cw;
-    if (icons[it.name]) ctx.drawImage(icons[it.name], ix, y + 10, 28, 28);
-    ctx.fillStyle = K.text;
-    ctx.font = `600 15px ${FONT}`;
-    ctx.fillText(`×${fmt(it.qty)}`, ix + 32, y + 30);
-  });
-}
-
 // A short panel of tiles side by side: icon, amount, then the name (wide farm card).
 function drawMatTiles(ctx, x, y, w, h, title, note, items, icons = {}) {
   panel(ctx, x, y, w, h, title, note);
@@ -1040,6 +1021,111 @@ function teamRow(ctx, members, arts, x, y, w, current) {
   });
 }
 
+/**
+ * How an Agent turns on their Additional Ability, as icons: their portrait +
+ * a teammate of one of these specialties, or their attribute, or their
+ * faction (guide card, under the W-Engines). Returns the height used.
+ */
+async function drawAbilityFormula(ctx, a, base, art, x, y, w) {
+  const p = PASSIVES[a.id];
+  ctx.fillStyle = K.dim;
+  ctx.font = `500 12px ${MONO}`;
+  ctx.fillText('ADDITIONAL ABILITY', x, y);
+  ctx.fillStyle = K.fg;
+  ctx.font = `700 17px ${FONT}`;
+  ctx.fillText(fit(ctx, p?.name ?? 'Not published yet', w), x, y + 24);
+  if (!p) return 30;
+  const SPEC = { attack: 'Attack', anomaly: 'Anomaly', rupture: 'Rupture', stun: 'Stun', armorer: 'Armorer', defense: 'Defense', support: 'Support' };
+  const specs = p.specialties ?? [];
+  const [specIcons, roles, factionImg] = await Promise.all([
+    Promise.all(specs.map(async (sp) => [sp, await loadImage(`${base}specialties/${sp}.png`)])).then(Object.fromEntries),
+    p.attribute ? loadRoleIcons(base, [a]) : null,
+    p.faction ? loadFactionLogo(a, base) : null,
+  ]);
+  // Options, each one icon with a label: a specialty, same attribute, same faction.
+  const opts = [
+    ...specs.map((sp) => ({ img: specIcons[sp], label: SPEC[sp] ?? sp })),
+    ...(p.attribute ? [{ img: Object.values(roles?.attr ?? {})[0], label: 'Same attribute' }] : []),
+    ...(p.faction ? [{ img: factionImg, label: 'Same faction' }] : []),
+  ];
+  const cy = y + 62;
+  let cx = x + 24;
+  circleImage(ctx, art, cx, cy, 22, '#f2f2f2');
+  cx += 32;
+  ctx.fillStyle = K.fg;
+  ctx.font = `700 24px ${FONT}`;
+  ctx.fillText('+', cx, cy + 8);
+  cx += 26;
+  if (p.note) {
+    ctx.fillStyle = K.text;
+    ctx.font = `600 14px ${FONT}`;
+    wrap(ctx, p.note, x + w - cx, 2).forEach((l, k) => ctx.fillText(l, cx, cy - 2 + k * 18));
+    return 92;
+  }
+  opts.forEach((o, i) => {
+    if (i) {
+      ctx.fillStyle = K.dim;
+      ctx.font = `500 13px ${MONO}`;
+      ctx.fillText('or', cx, cy + 5);
+      cx += ctx.measureText('or').width + 10;
+    }
+    const tw = (() => {
+      ctx.font = `600 12px ${FONT}`;
+      return Math.max(44, ctx.measureText(o.label).width + 4);
+    })();
+    const ix = cx + tw / 2;
+    ctx.fillStyle = 'rgba(92,201,138,0.14)';
+    ctx.beginPath();
+    ctx.arc(ix, cy - 4, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(92,201,138,0.55)';
+    ctx.stroke();
+    if (o.img) ctx.drawImage(o.img, ix - 14, cy - 18, 28, 28);
+    ctx.fillStyle = K.text;
+    ctx.font = `600 12px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(o.label, ix, cy + 32);
+    ctx.textAlign = 'left';
+    cx += tw + 10;
+  });
+  return 104;
+}
+
+/** A compact materials table: icon, name, source, amount. */
+function drawMatTable(ctx, x, y, w, title, items, icons, rh = 46) {
+  ctx.fillStyle = K.dim;
+  ctx.font = `500 12px ${MONO}`;
+  ctx.fillText(fit(ctx, title.toUpperCase(), w), x, y);
+  items.forEach((it, i) => {
+    const ry = y + 14 + i * rh;
+    if (i) {
+      ctx.strokeStyle = K.line;
+      ctx.beginPath();
+      ctx.moveTo(x, ry - 4);
+      ctx.lineTo(x + w, ry - 4);
+      ctx.stroke();
+    }
+    // Short rows (a full card) drop the source line.
+    const roomy = rh >= 40;
+    const is = roomy ? 32 : 24;
+    if (icons[it.name]) ctx.drawImage(icons[it.name], x, ry + 2, is, is);
+    const tx = x + is + 10;
+    ctx.fillStyle = K.text;
+    ctx.font = `600 15px ${FONT}`;
+    ctx.fillText(fit(ctx, cardName(it.name), w - is - 10 - 70), tx, ry + (roomy ? 17 : 19));
+    if (roomy) {
+      ctx.fillStyle = K.dim;
+      ctx.font = `500 12px ${FONT}`;
+      ctx.fillText(fit(ctx, it.source, w - 42 - 70), tx, ry + 34);
+    }
+    ctx.fillStyle = K.fg;
+    ctx.font = `700 15px ${FONT}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`×${fmt(it.qty)}`, x + w, ry + (roomy ? 24 : 19));
+    ctx.textAlign = 'left';
+  });
+}
+
 async function drawGuide(ctx, W, H, a, base) {
   const b = cardBuild(a);
   const m = materialsFor(a.id);
@@ -1063,9 +1149,19 @@ async function drawGuide(ctx, W, H, a, base) {
   infoBlock(ctx, a, 234, 206, 760, 2, await loadFactionLogo(a, base));
   let y = 322;
   if (b) {
-    panel(ctx, 40, y, 1000, 282, 'Build');
-    drawEngineRows(ctx, b.wEngines, icons, 58, y + 46, 360, 56, 3);
-    await drawEngineMats(ctx, a, base, 58, y + 236, 380);
+    // Build: W-Engines with how the Additional Ability turns on under them,
+    // the disc sets in the middle, main stats and substats on the right.
+    const bh = 338;
+    panel(ctx, 40, y, 1000, bh, 'Build');
+    const ne = Math.min(3, b.wEngines.length);
+    drawEngineRows(ctx, b.wEngines, icons, 58, y + 44, 360, 48, 3);
+    const fy = y + 44 + ne * 48 + 12;
+    ctx.strokeStyle = K.line;
+    ctx.beginPath();
+    ctx.moveTo(58, fy - 8);
+    ctx.lineTo(418, fy - 8);
+    ctx.stroke();
+    await drawAbilityFormula(ctx, a, base, art, 58, fy + 12, 360);
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
     ctx.fillText('4-PIECE', 452, y + 58);
@@ -1077,74 +1173,52 @@ async function drawGuide(ctx, W, H, a, base) {
     ctx.fillText('2-PIECE', 452, y2g);
     drawSets(ctx, b.twoPiece, 452, y2g + 32, 250, n4g > 1 ? 2 : 3, 48, discs, true, true);
     drawMains(ctx, b, 724, y + 70, 296);
-    y += 298;
+    y += bh + 16;
     // Up to four teams, two per row: a different lead each where the list has
     // them (so one damage dealer doesn't fill the card), then the rest in order.
     const lead = (t) => t[0];
     const varied = b.teams.filter((t, i) => b.teams.findIndex((u) => lead(u) === lead(t)) === i);
     const teams = [...varied, ...b.teams.filter((t) => !varied.includes(t))].slice(0, 4);
     const tn = Math.ceil(teams.length / 2);
-    panel(ctx, 40, y, 1000, 60 + tn * 100, 'Best teams');
-    teams.forEach((t, i) => teamRow(ctx, t, arts, 56 + (i % 2) * 500, y + 44 + Math.floor(i / 2) * 100, 470, a.id));
-    if (teams.length > 1) {
-      ctx.strokeStyle = K.line;
-      ctx.beginPath();
-      ctx.moveTo(540, y + 50);
-      ctx.lineTo(540, y + 40 + tn * 100);
-      ctx.stroke();
-    }
-    y += 60 + tn * 100 + 18;
-    // Bangboo and skill levelling order share one row.
-    const bg = b.bangboo.map((id) => BANGBOO_BY_ID[id]).filter(Boolean)[0];
-    const order = skillOrder(a, b);
-    if (bg || order) {
-      const bw = bg && order ? 400 : 1000;
-      if (bg) {
-        const bArt = await loadImage(`${base}bangboo/${BANGBOO_WITH_ART.has(bg.id) ? bg.id : 'placeholder'}.webp`);
-        panel(ctx, 40, y, bw, 104, 'Bangboo');
-        if (bArt) ctx.drawImage(bArt, 60, y + 42, (bArt.width / bArt.height) * 50, 50);
-        ctx.fillStyle = K.fg;
-        ctx.font = `700 22px ${FONT}`;
-        const tx = 60 + (bArt ? (bArt.width / bArt.height) * 50 + 16 : 0);
-        ctx.fillText(fit(ctx, bg.name, 40 + bw - 20 - tx), tx, y + 76);
+    if (tn) {
+      panel(ctx, 40, y, 1000, 52 + tn * 92, 'Best teams');
+      teams.forEach((t, i) => teamRow(ctx, t, arts, 56 + (i % 2) * 500, y + 40 + Math.floor(i / 2) * 92, 470, a.id));
+      if (teams.length > 1) {
+        ctx.strokeStyle = K.line;
+        ctx.beginPath();
+        ctx.moveTo(540, y + 48);
+        ctx.lineTo(540, y + 38 + tn * 92);
+        ctx.stroke();
       }
-      if (order) {
-        const px = bg ? 40 + bw + 16 : 40;
-        const pw = 1040 - px;
-        panel(ctx, px, y, pw, 104, 'Skill priority', a.upcoming ? 'subject to change' : 'level first →');
-        drawPriority(ctx, order, await loadSkillIcons(order, base), px + 12, y + 44, pw - 24, bg ? 28 : 32);
-      }
-      y += 120;
+      y += 52 + tn * 92 + 14;
     }
+    // Bangboo (with its ability) and skill levelling order share one row.
+    y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, 124)) + 14;
   }
   if (!b && a.quote) y += drawQuote(ctx, a.quote, 40, y, 1000, 420) + 18;
-  if (m) {
-    const items = [m.promotion[1], m.skill[2], m.core[0], m.core[1]].filter(Boolean);
-    const rh = 56;
-    panel(ctx, 40, y, 1000, 56 + items.length * rh, 'Farm first');
-    const micons = await loadMatIcons(items, base);
-    items.forEach((it, i) => {
-      const ry = y + 46 + i * rh;
-      if (micons[it.name]) {
-        ctx.drawImage(micons[it.name], 54, ry, 38, 38);
-      } else {
-        ctx.fillStyle = KIND[it.kind];
-        roundRect(ctx, 60, ry + 4, 6, rh - 20, 3);
-        ctx.fill();
-      }
-      const tx = micons[it.name] ? 102 : 80;
-      ctx.fillStyle = K.text;
-      ctx.font = `600 17px ${FONT}`;
-      ctx.fillText(fit(ctx, cardName(it.name), 520), tx, ry + 20);
-      ctx.fillStyle = K.dim;
-      ctx.font = `500 13px ${FONT}`;
-      ctx.fillText(fit(ctx, it.source, 620), tx, ry + 40);
-      ctx.fillStyle = K.text;
-      ctx.font = `600 17px ${FONT}`;
-      ctx.textAlign = 'right';
-      ctx.fillText(`×${fmt(it.qty * (it.kind === 'chip' ? SKILL_COUNT : 1))}`, 1020, ry + 24);
-      ctx.textAlign = 'left';
-    });
+  // Materials: one container, the Agent's and the best W-Engine's side by side.
+  const agentItems = m ? [m.promotion[1], m.skill[2], m.core[0], m.core[1]].filter(Boolean).map((it) => ({ ...it, qty: it.qty * (it.kind === 'chip' ? SKILL_COUNT : 1) })) : [];
+  const eng = bestEngineMats(a);
+  const engItems = eng ? eng.items.filter((it) => it.kind !== 'denny') : [];
+  if (agentItems.length || engItems.length) {
+    const rows = Math.max(agentItems.length, engItems.length);
+    const rh = Math.max(30, Math.min(46, Math.floor((H - 58 - y - 78) / rows)));
+    const mh = 78 + rows * rh;
+    panel(ctx, 40, y, 1000, mh, 'Farm first', 'Lv 60, skills and Core');
+    const micons = await loadMatIcons([...agentItems, ...engItems], base);
+    const cols = [
+      agentItems.length && { title: shortName(a), items: agentItems },
+      engItems.length && { title: `${eng.w.name} · W-Engine`, items: engItems },
+    ].filter(Boolean);
+    const cw = cols.length > 1 ? 466 : 960;
+    cols.forEach((c, i) => drawMatTable(ctx, 60 + i * (cw + 28), y + 56, cw, c.title, c.items, micons, rh));
+    if (cols.length > 1) {
+      ctx.strokeStyle = K.line;
+      ctx.beginPath();
+      ctx.moveTo(540, y + 46);
+      ctx.lineTo(540, y + mh - 14);
+      ctx.stroke();
+    }
   }
   foot(ctx, W, H);
 }
