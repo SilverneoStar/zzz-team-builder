@@ -201,9 +201,9 @@ async function loadDiscs(ids, base) {
 /** Agent name block with portrait, used at the top of every card. */
 function agentBlock(ctx, a, art, x, y, { w = 150, h = 190, lean = 28, nameSize = 52, nameW = 760, roles = null, minSize = 32 } = {}) {
   const color = ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888';
-  slantedArt(ctx, { x, y, w, h, lean, art, agent: a, color, radius: 10 });
-  // Bottom-right, inside the slanted frame, like the site's Agent cards.
-  rankBadge(ctx, a.rank, x + w - lean - 22, y + h - 22, 14);
+  slantedArt(ctx, { x, y, w, h, lean, art, agent: a, color, radius: 10, border: 8, metal: true });
+  // In the open corner beside the frame's slanted bottom-right edge.
+  rankBadge(ctx, a.rank, x + w - lean + 24, y + h - 16, 16);
   const tx = x + w + 28;
   ctx.fillStyle = K.fg;
   // Shrink a long name to fit before cutting it short.

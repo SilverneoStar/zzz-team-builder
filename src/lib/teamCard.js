@@ -363,7 +363,7 @@ function footer(ctx, W, H, team, { qr = true } = {}) {
 }
 
 /** A slanted, rounded-ish frame with the art straightened inside it. */
-export function slantedArt(ctx, { x, y, w, h, lean, art, agent, color, border = 3, radius = 0 }) {
+export function slantedArt(ctx, { x, y, w, h, lean, art, agent, color, border = 3, radius = 0, metal = false }) {
   const path = () => {
     ctx.beginPath();
     if (radius) {
@@ -404,6 +404,43 @@ export function slantedArt(ctx, { x, y, w, h, lean, art, agent, color, border = 
     ctx.textAlign = 'left';
   }
   ctx.restore();
+  if (metal) {
+    // A thick glossy metal frame with a thin line of the attribute colour inside it.
+    ctx.save();
+    path();
+    ctx.clip();
+    path();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = border + 6;
+    ctx.stroke();
+    ctx.restore();
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    [
+      [0, '#5d626b'],
+      [0.18, '#f4f6f9'],
+      [0.34, '#8d939d'],
+      [0.52, '#e3e6eb'],
+      [0.7, '#6b7079'],
+      [0.86, '#d6dae0'],
+      [1, '#4f545c'],
+    ].forEach(([o, c]) => g.addColorStop(o, c));
+    path();
+    ctx.strokeStyle = g;
+    ctx.lineWidth = border;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    // Gloss: a soft light along the top of the frame.
+    ctx.save();
+    path();
+    const shine = ctx.createLinearGradient(0, y - border, 0, y + h * 0.45);
+    shine.addColorStop(0, 'rgba(255,255,255,0.55)');
+    shine.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = shine;
+    ctx.lineWidth = border * 0.45;
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   path();
   ctx.strokeStyle = color;
   ctx.lineWidth = border;
