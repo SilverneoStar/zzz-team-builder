@@ -19,7 +19,7 @@ export default function Portrait({ agent, size = 'md' }) {
   return (
     <span className={`portrait portrait--${size}`} style={{ '--el': color }}>
       {agent.members && member < 0 && (size === 'lg' || size === 'xl') ? (
-        <span className="portrait__collage">
+        <span className={`portrait__collage${member === -2 ? ' portrait__collage--tri' : ''}`}>
           {agent.members.map((m, i) => (
             <span key={m.key} className="portrait__collage-cell">
               <img
