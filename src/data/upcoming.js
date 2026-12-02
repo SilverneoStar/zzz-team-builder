@@ -5,15 +5,18 @@ export const UPCOMING = {
 
   cecilia: {
     // Kit from the 3.5 beta shared by fan sites (hidden with beta info off).
-    // Build and teams are estimates from her kit.
+    // Build and teams are estimates modelled on Sunna and Lucia, the off-field
+    // Supports she plays most like, plus her CRIT Rate-based ATK buff.
     beta: true,
     bangboo: ['biggest-fan', 'booressure'],
     style:
-      'Wind Support who boosts the squad’s ATK and CRIT DMG and follows up from off-field. Her squad ATK buff grows with her initial CRIT Rate, so build CRIT Rate to 100% on the Agent screen.',
+      'Wind Support who boosts the squad’s ATK and CRIT DMG and follows up from off-field, like Sunna and Lucia. Her squad ATK buff grows with her initial CRIT Rate, so build CRIT Rate to 100% on the Agent screen.',
+    // Sunna's and Lucia's shared picks; their signatures are left out.
+    engines: ['weeping-cradle', 'kaboom-the-cannon', 'unfettered-game-ball', 'the-vault'],
     trial: {
-      source: 'Beta + estimate',
+      source: 'Beta + estimate · like Sunna and Lucia',
       fourPiece: ['moonlight-lullaby', 'swing-jazz'],
-      twoPiece: ['woodpecker-electro', 'swing-jazz', 'hormone-punk'],
+      twoPiece: ['woodpecker-electro', 'swing-jazz', 'astral-voice'],
       main: { 4: 'CRIT Rate', 5: 'ATK % > Wind DMG', 6: 'Energy Regen > ATK %' },
       substats: 'CRIT Rate > ATK % > Energy Regen > ATK (estimate)',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
@@ -21,23 +24,49 @@ export const UPCOMING = {
         'Initial CRIT Rate 100% (Agent screen): each 1% above 50% gives the squad +24 ATK, up to +1,200 on top of the base +400',
       ],
       notes: [
-        'Her Core Skill already gives +14.4% CRIT Rate; Woodpecker Electro 2-piece and a CRIT Rate disc 4 cover most of the rest.',
+        'Discs and W-Engines follow Sunna and Lucia: Moonlight Lullaby 4-piece (or Swing Jazz) and Energy Regen on slot 6, so her EX Specials keep coming.',
+        'Where they build ATK or HP, she builds CRIT Rate instead: her Core Skill gives +14.4%, and Woodpecker Electro 2-piece and a CRIT Rate disc 4 cover most of the rest.',
         'EX Special Attack 01 gives the squad the Brigade Buff (CRIT DMG +30% for 30s) and sends her off-field to follow up when the on-field Agent Perfect Dodges, uses an Assist Follow-Up or attacks.',
         'With an Attack or Stun squadmate (or another Angel of Delusion), her EX Specials raise the target’s Stun DMG Multiplier by 25%.',
       ],
     },
     teams: [
-      { members: ['cecilia', 'aria', 'nangong-yu'], source: 'Estimate · Angels of Delusion' },
-      { members: ['cecilia', 'severian-lowell', 'nangong-yu'], source: 'Estimate · Wind Attack Agent and Stunner' },
-      { members: ['cecilia', 'ye-shunguang', 'dialyn'], source: 'Estimate · CRIT-heavy Attack Agent and Stunner' },
+      { members: ['cecilia', 'aria', 'nangong-yu'], source: 'Estimate · Angels of Delusion, like Sunna' },
+      { members: ['cecilia', 'ye-shunguang', 'dialyn'], source: 'Estimate · like Sunna' },
+      { members: ['cecilia', 'sigrid-de-lazur', 'norma-hollowell'], source: 'Estimate · like Sunna' },
+      { members: ['cecilia', 'yixuan', 'ju-fufu'], source: 'Estimate · like Lucia' },
+      { members: ['cecilia', 'yidhari-murphy', 'dialyn'], source: 'Estimate · like Lucia' },
+      { members: ['cecilia', 'severian-lowell', 'nangong-yu'], source: 'Estimate · Wind Attack Agent' },
     ],
   },
 
   'hugie-hermond': {
-    // Only her Agent Record (New Eridu Archives) is out so far.
-    style: 'Ice Rupture Agent from the Ridu Times. Her kit hasn’t been shown yet.',
+    // Only her Agent Record (New Eridu Archives) is out so far. Until her kit
+    // is shown, build and teams follow Yidhari, the other Ice Rupture Agent.
+    bangboo: ['miss-esme', 'penguinboo'],
+    style:
+      'Ice Rupture Agent from the Ridu Times. Her kit hasn’t been shown yet, so this build follows Yidhari, the other Ice Rupture Agent, until it is.',
+    // Yidhari's Rupture picks without her signature.
+    engines: ['qingming-birdcage', 'cauldron-of-clarity', 'radiowave-journey', 'puzzle-sphere'],
+    trial: {
+      source: 'Estimate · like Yidhari',
+      fourPiece: ['yunkui-tales'],
+      twoPiece: ['branch-and-blade-song', 'woodpecker-electro', 'polar-metal'],
+      main: { 4: 'CRIT DMG / CRIT Rate', 5: 'Ice DMG / HP %', 6: 'HP %' },
+      substats: 'CRIT Rate > CRIT DMG > HP % > HP > ATK % (estimate, like Yidhari)',
+      skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
+      notes: [
+        'Everything here is Yidhari’s build for now: Rupture Agents deal Sheer DMG, and Yidhari is the closest match as an Ice Rupture Agent. It will be replaced once Hugie’s kit is shown.',
+      ],
+    },
+    teams: [
+      { members: ['hugie-hermond', 'dialyn', 'lucia-elowen'], source: 'Estimate · like Yidhari' },
+      { members: ['hugie-hermond', 'ju-fufu', 'lucia-elowen'], source: 'Estimate · like Yidhari' },
+      { members: ['hugie-hermond', 'lucia-elowen', 'astra-yao'], source: 'Estimate · like Yidhari' },
+      { members: ['hugie-hermond', 'von-lycaon', 'lucia-elowen'], source: 'Estimate · like Yidhari' },
+      { members: ['hugie-hermond', 'lighter', 'lucia-elowen'], source: 'Estimate · like Yidhari' },
+    ],
   },
-
 
   kafka: {
     // Default Bangboo for her teams until a better fit is known.
