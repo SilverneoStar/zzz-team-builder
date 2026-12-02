@@ -71,8 +71,15 @@ function toF2P(team, self) {
   return out;
 }
 
-/** [{ tier, label, team }] for the Guide card, up to four. */
-export function teamTiers(self, teams) {
+const LABEL = {
+  premium: 'Premium · limited S-Ranks',
+  solid: 'Solid · limited + standard S',
+  f2p: 'F2P · standard S / A-Ranks',
+};
+
+/** [{ tier, label, team }] for the Guide card, up to four. `pinned` ([{ tier, team }]) sets them by hand. */
+export function teamTiers(self, teams, pinned) {
+  if (pinned?.length) return pinned.slice(0, 4).map((p) => ({ tier: p.tier, label: LABEL[p.tier], team: p.team }));
   if (!teams?.length) return [];
   const key = (t) => [...t].sort().join();
   const used = new Set();

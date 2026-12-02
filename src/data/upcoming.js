@@ -135,6 +135,13 @@ export const UPCOMING = {
         'With Claret as the third member, Claret’s Maim feeds Sunbringer’s Wishfire, and Sunbringer’s All Wishes United (Laceration DMG +25%) boosts Claret back.',
       ],
     },
+    // The Guide card's teams, set by hand. Robin counts as F2P: a free copy is given.
+    cardTeams: [
+      { tier: 'premium', team: ['sunbringer', 'robin-hsr', 'roxy-ifrita-pryce'] },
+      { tier: 'solid', team: ['sunbringer', 'robin-hsr', 'claret-flint'] },
+      { tier: 'solid', team: ['sunbringer', 'ju-fufu', 'robin-hsr'] },
+      { tier: 'f2p', team: ['sunbringer', 'robin-hsr', 'koleda-belobog'] },
+    ],
     teams: [
       // HoYoverse's own picks from the Sunbringer drip marketing (Nov 26, 2026).
       { members: ['sunbringer', 'robin-hsr', 'roxy-ifrita-pryce'], source: 'Official' },

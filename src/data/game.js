@@ -44,7 +44,8 @@ export const STANDARD_S_RANKS = new Set([
   'soldier-11',
   'von-lycaon',
 ]);
-export const FREE_AGENTS = new Set(['pyrois']);
+// Pyrois, and Robin (a free copy is given in 3.4).
+export const FREE_AGENTS = new Set(['pyrois', 'robin-hsr']);
 
 /** 'free', 'a-rank', 'standard' or 'limited': how hard extra copies are to get. */
 export function acquisition(agent) {

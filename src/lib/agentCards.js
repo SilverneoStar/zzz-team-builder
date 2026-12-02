@@ -202,7 +202,8 @@ async function loadDiscs(ids, base) {
 function agentBlock(ctx, a, art, x, y, { w = 150, h = 190, lean = 28, nameSize = 52, nameW = 760, roles = null, minSize = 32 } = {}) {
   const color = ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888';
   slantedArt(ctx, { x, y, w, h, lean, art, agent: a, color, radius: 10 });
-  rankBadge(ctx, a.rank, x + 20, y + h - 20, 14);
+  // Bottom-right, inside the slanted frame, like the site's Agent cards.
+  rankBadge(ctx, a.rank, x + w - lean - 22, y + h - 22, 14);
   const tx = x + w + 28;
   ctx.fillStyle = K.fg;
   // Shrink a long name to fit before cutting it short.
@@ -416,6 +417,7 @@ function cardBuild(a) {
         (up.teams ?? []).filter((x) => showBeta() || x.source !== 'Beta').map((x) => [x.members.join(), x.members]),
       ).values(),
     ],
+    cardTeams: up.cardTeams,
     bangboo: up.bangboo ?? [],
     skills: t.skills?.every((k) => typeof k === 'string') ? t.skills : null,
   };
@@ -1155,7 +1157,7 @@ async function drawGuide(ctx, W, H, a, base) {
   const b = cardBuild(a);
   const m = materialsFor(a.id);
   await head(ctx, W, a, base, b?.upcoming ? `Agent guide · ${b.label}` : 'Agent guide');
-  const ids = [...new Set(teamTiers(a.id, b?.teams ?? []).flatMap((t) => t.team))];
+  const ids = [...new Set(teamTiers(a.id, b?.teams ?? [], b?.cardTeams).flatMap((t) => t.team))];
   const [art, icons, discs, ...rest] = await Promise.all([
     loadAgentArt(a, base),
     loadEngines(b?.wEngines.slice(0, 3) ?? [], base),
@@ -1201,7 +1203,7 @@ async function drawGuide(ctx, W, H, a, base) {
     y += bh + 16;
     // Four teams by how easy the teammates are to get: Premium, two Solid
     // (standard S-Ranks or A-Ranks) and F2P (A-Ranks only), two per row.
-    const tiers = teamTiers(a.id, b.teams);
+    const tiers = teamTiers(a.id, b.teams, b.cardTeams);
     const tn = Math.ceil(tiers.length / 2);
     if (tn) {
       const rowH = 132;

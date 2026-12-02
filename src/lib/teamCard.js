@@ -743,7 +743,7 @@ async function drawSquad(ctx, W, H, team, base) {
     }
     const color = ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888';
     slantedArt(ctx, { x, y: top, w: cardW, h: artH, lean, art: arts[i], agent: a, color, border: 2.5, radius: 14 });
-    rankBadge(ctx, a.rank, x + 22, top + artH - 22, 15);
+    rankBadge(ctx, a.rank, x + cardW - lean - 24, top + artH - 24, 15);
 
     // Footer: name and specialty, italic like the game.
     const fy = top + artH + 30;
@@ -871,7 +871,7 @@ async function drawSquare(ctx, W, H, team, base) {
     roundRect(ctx, 40, y, 6, rowH, 3);
     ctx.fill();
     slantedArt(ctx, { x: 64, y: y + 18, w: 170, h: rowH - 36, lean: 30, art: arts[i], agent: a, color, radius: 10 });
-    rankBadge(ctx, a.rank, 82, y + rowH - 38, 14);
+    rankBadge(ctx, a.rank, 64 + 170 - 30 - 22, y + rowH - 40, 14);
 
     const tx = 262;
     ctx.fillStyle = '#f2f2f2';
