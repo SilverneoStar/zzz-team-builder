@@ -53,6 +53,8 @@ const WITH_ICON = new Set([
   'energy-transfer-fluid',
   'higher-dimensional-data-imitation-core',
   'timeworn-husk',
+  'doomsday-blade',
+  'higher-dimensional-data-tattered-dreamveil',
   'higher-dimensional-data-bloodstained-miasma-feather',
   'counterfeit-nucleus',
   'scarlet-engine',

@@ -39,8 +39,7 @@ export const AGENT_MATS = {
   'phoenix-reffaella': ["Anomaly", "Burn", "Bloodstained Miasma Feather", "Counterfeit Nucleus"],
   // 3.3 phase 2 (data in the game already).
   'severian-lowell': ["Attack", "Windbite", "Imitation Core", "Timeworn Husk"],
-  // Armorer seals and Fire (Burn) chips follow from her specialty and attribute;
-  // Core Skill drops aren't announced yet.
+  // 3.4: Core Skill drops from HoYoLAB's Agent Upgrade Guide and in-game icons.
   'sunbringer': ["Armorer", "Burn", "Tattered Dreamveil", "Doomsday Blade"],
   'kafka': ["Anomaly", "Shock", "Toxic Edge", "Marrow-Draining Thorn"],
   'robin-hsr': ["Defense", "Ether", "Tattered Dreamveil", "Doomsday Blade"],
