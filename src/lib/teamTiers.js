@@ -77,8 +77,14 @@ export function teamTiers(self, teams) {
   const key = (t) => [...t].sort().join();
   const used = new Set();
   const out = [];
+  // A team only counts when the Agent's own Additional Ability is on in it
+  // (a shared attribute or faction alone doesn't turn most of them on).
+  const on = (team) => {
+    const st = passiveStatus(team).byId[self];
+    return !st?.known || st.active;
+  };
   const add = (tier, label, team) => {
-    if (!team || used.has(key(team)) || !TIER[tier](mates(team, self))) return false;
+    if (!team || used.has(key(team)) || !TIER[tier](mates(team, self)) || !on(team)) return false;
     used.add(key(team));
     out.push({ tier, label, team });
     return true;
@@ -93,6 +99,7 @@ export function teamTiers(self, teams) {
     if (make) for (const t of teams) if (got < n && add(tier, label, make(t, self))) got += 1;
   }
   // No limited teammates anywhere (a budget-only list): its first team leads.
-  if (!out.some((t) => t.tier === 'premium') && teams[0] && !used.has(key(teams[0]))) out.unshift({ tier: 'premium', label: 'Premium', team: teams[0] });
+  const lead = teams.find((t) => on(t) && !used.has(key(t)));
+  if (!out.some((t) => t.tier === 'premium') && lead) out.unshift({ tier: 'premium', label: 'Premium', team: lead });
   return out.slice(0, 4);
 }

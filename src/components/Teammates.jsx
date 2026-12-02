@@ -81,12 +81,18 @@ export default function Teammates({ agent: a }) {
       {bySpecialty.map((g) => (
         <Group key={g.id} title={`${SPECIALTY_BY_ID[g.id]?.name} Agents${turnsOn}`} list={g.list} tags={tags} />
       ))}
-      <Group title={`Same faction · ${a.faction}${passive?.faction ? turnsOn : ''}`} list={sameFaction} tags={tags} />
-      <Group
-        title={`Same attribute · ${ATTRIBUTE_BY_ID[baseAttribute(a.attribute)]?.name}${passive?.attribute ? turnsOn : ''}`}
-        list={sameAttr}
-        tags={tags}
-      />
+      {/* Faction and attribute only count when the Additional Ability uses them;
+          otherwise sharing one doesn't make a good teammate. */}
+      {(!passive || passive.faction) && (
+        <Group title={`Same faction · ${a.faction}${passive?.faction ? turnsOn : ''}`} list={sameFaction} tags={tags} />
+      )}
+      {(!passive || passive.attribute) && (
+        <Group
+          title={`Same attribute · ${ATTRIBUTE_BY_ID[baseAttribute(a.attribute)]?.name}${passive?.attribute ? turnsOn : ''}`}
+          list={sameAttr}
+          tags={tags}
+        />
+      )}
     </section>
   );
 }
