@@ -44,6 +44,9 @@ export const AGENT_MATS = {
   'sunbringer': ["Armorer", "Burn", "Tattered Dreamveil", "Doomsday Blade"],
   'kafka': ["Anomaly", "Shock", "Toxic Edge", "Marrow-Draining Thorn"],
   'robin-hsr': ["Defense", "Ether", "Tattered Dreamveil", "Doomsday Blade"],
+  // 3.5: seals and chips follow specialty and attribute; Core Skill drops not known yet.
+  'cecilia': ["Support", "Windbite", null, null],
+  'hugie-hermond': ["Rupture", "Freeze", null, null],
   'nangong-yu': ["Stun", "Ether", "Spiked Corruption Core", "Marrow-Draining Thorn"],
   'nekomiya-mana': ["Attack", "Physical", "Crimson Awe", "Ferocious Grip"],
   'nicole-demara': ["Support", "Ether", "Murderous Obituary", "Ferocious Grip"],

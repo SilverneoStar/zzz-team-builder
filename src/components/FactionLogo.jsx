@@ -25,6 +25,7 @@ const WITH_LOGO = new Set([
   'central-computing-department',
   'roscaelifer',
   'unknown-realm',
+  'ridu-times',
 ]);
 const BASE = import.meta.env.BASE_URL;
 export const factionSlug = (name) =>

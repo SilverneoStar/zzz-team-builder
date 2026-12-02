@@ -24,7 +24,7 @@ export const OFF_FIELD = {
   'orphie-magnusson-and-magus': { text: 'fires Crimson Vortex lasers off-field during squadmates’ attacks' },
   'luciana-de-montefio': { text: 'keeps her guard boars attacking with her stats while she’s off-field' },
   'vivian-banshee': { text: 'her Featherbloom strikes land even off-field' },
-  'robin-hsr': { text: 'her Off-Field Guard keeps shielding the squad' },
+  'robin-hsr': { text: 'her Backstage Concerto keeps shielding the squad' },
 };
 
 // Agents whose Assist is an Evasive Assist (dodge, then Vital View) instead of

@@ -1,124 +1,124 @@
 {
-  "source": "Subject to change: from the latest beta (v3.4.3) shared by fan sites. Always check the official ZZZ pages.",
+  "source": "From fan datamine sites (Dec 2026), with the names the released game uses. Always check the official ZZZ pages.",
   "skills": [
     [
       "Basic Attack",
       "Basic Attack",
-      "Thornbreaker (Lindverne)",
+      "Thornbreak (Lindverne)",
       "A 4-hit combo. The heavy hit uses up to 3 Gash stacks, setting off one Maim per stack. Hits 3–4 have higher Anti-Interrupt and 40% less DMG taken; hit 4 is invulnerable."
     ],
     [
       "Basic Attack",
       "Basic Attack",
-      "Bannerbearer (Eldreda)",
+      "Flagbearer (Eldreda)",
       "Eldreda's 4-hit combo, with the same Gash and Maim finisher and hit 3–4 bonuses."
     ],
     [
       "Basic Attack",
       "Basic Attack",
-      "Converging Edge",
-      "Hold Basic Attack with enough Kinetic Energy (costs 120 Wishfire): switches to Eldreda for an invulnerable Genesis Flare attack."
+      "Flagbearer – Gathering Blades",
+      "With 120+ Wishfire and no Chain Teeth, Flag Order or Wishcore, hold Basic Attack: uses 120 Wishfire for an invulnerable Genesis Flare attack, then gives Chain Teeth and Flag Order."
     ],
     [
       "Dodge",
       "Dodge",
-      "Phase Fold / Spatial Reconstruction",
-      "Lindverne's and Eldreda's invulnerable dodges. Basic Attack during the dodge gives a dash attack (Void Slash Rush / Reality Reversal)."
+      "Phase Collapse / Spatial Reconstruction",
+      "Lindverne's and Eldreda's invulnerable dodges. Basic Attack during the dodge gives a dash attack (Void Cleave / Reality Reversal)."
     ],
     [
       "Dodge",
       "Dash Attack",
-      "Patrol (Eldreda)",
-      "Hold Dodge with a direction to enter Nightglide; Basic Attack then triggers Shadow Realm Raid, a Tail Swipe."
+      "Expedition (Eldreda)",
+      "Hold Dodge with a direction to glide; Basic Attack then triggers Expedition – Shadowrealm Assault."
     ],
     [
       "Dodge",
       "Dodge Counter",
-      "Smoldering Fire Reignition / Cold Flame Returning Edge",
+      "Rising Embers / Frostflame Edge",
       "Lindverne's and Eldreda's Dodge Counters after a Perfect Dodge. Invulnerable."
     ],
     [
       "Assist",
       "Quick Assist",
-      "Dauntless Aid / Path of the Gleaming Edge",
+      "Fearless Aid / Blade's Path",
       "Brings in Lindverne or Eldreda for an invulnerable attack."
     ],
     [
       "Assist",
       "Defensive Assist",
-      "Oath of Steadfastness",
+      "Vow of Protection",
       "Dracaene parries the attack for heavy Daze. Invulnerable."
     ],
     [
       "Assist",
       "Counter Assist",
-      "Fortress of Hope",
+      "Bastion of Hope",
       "Dracaene grapples certain Control Skills, cancelling them and dealing Genesis Flare DMG."
     ],
     [
       "Assist",
       "Assist Follow-Up",
-      "Lighthouse / Undying Passion / Faith Unwavering",
+      "Lighthouse in the Sky / Unfaltering Zeal / Unwavering Devotion",
       "Follow-ups by Dracaene (applies 1 Gash on the heavy hit), Lindverne and Eldreda."
     ],
     [
       "Special Attack",
       "Special Attack",
-      "Night Blaze / Kindled Lamp",
+      "Nightburn / Kindled Light",
       "Switches to Lindverne or Eldreda for Genesis Flare DMG."
     ],
     [
       "Special Attack",
       "EX Special Attack",
-      "Night Blaze – Dawnrise / Dawnborn",
-      "Lindverne and Eldreda attack together, finishing with Gash and Maim. Dawnborn can follow certain skills and uses every Gash on the target (up to 3) for one AoE Maim each. Invulnerable."
+      "Nightburn – Dawnrise / Dawnrise (Modified)",
+      "Lindverne and Eldreda attack together, finishing with Gash and Maim. The Modified version can follow certain skills and uses every Gash on the target (up to 3) for one AoE Maim each. Invulnerable."
     ],
     [
       "Special Attack",
       "EX Special Attack",
-      "Kindled Lamp – Gloom's End",
-      "Eldreda's linked attack with the Gash and Maim finisher; a Revised version follows certain skills."
+      "Kindled Light – Fading Darkness",
+      "Eldreda's linked attack with the Gash and Maim finisher; a Modified version follows certain skills."
     ],
     [
       "Special Attack",
       "EX Special Attack",
-      "End of the Long Dark / Torch of Eternal Day",
+      "Nightburn – Eternal Darkness's Demise / Kindled Light – Torch of Eternal Day",
       "Needs Chain Teeth (Lindverne) or a held Flag Order (Eldreda): massive Genesis Flare DMG."
     ],
     [
       "Chain Attack",
       "Chain Attack",
-      "Building Dreams for All / In the Name of Sunbringer",
+      "“A Dream for All” / “In the Name of Sunbringer”",
       "Joint attacks of Lindverne and Eldreda, finishing with Gash and Maim. Invulnerable."
     ],
     [
       "Chain Attack",
       "Ultimate",
-      "“Onward, Together”",
-      "At max Decibels: all three sisters attack together. A held Flag Order becomes a Wish Core. Invulnerable."
+      "“Face the Road Ahead, Together”",
+      "At max Decibels: all three sisters attack together. A held Flag Order becomes a Wishcore. Invulnerable."
     ],
     [
       "Chain Attack",
       "Ultimate",
-      "“By This Wish, All Things Remade”",
-      "Needs a Wish Core: an airborne attack that removes all Ember Scar and deals the same amount as direct HP loss. Invulnerable."
+      "“This Wish, Shall Reshape the World”",
+      "Needs a Wishcore: an airborne attack that removes all Embermark and deals the same amount as direct HP loss (Emberburst). Invulnerable."
     ]
   ],
   "core": {
     "name": "Dream Manifestation = Genesis Reconstruction",
     "values": {},
-    "text": "Her skills deal Sharp DMG, which scales with DEF, and build Gash (up to 3 stacks). Sharp CRITs use a Laceration DMG Bonus instead of CRIT DMG; CRIT Rate above 100% gives an extra Laceration check, and each 1% initial CRIT DMG adds 0.35% initial CRIT Rate.\nEntering the field restores 60 Sharpness. Entering combat gives Midnight Sun for 20s (paused while others are on field): CRIT Rate +40% and 20% enemy DEF ignored; EX Special Attacks and Converging Edge refresh it.\nDracaene's Defensive Assist deals 50% more Daze and parries build Gash; Eldreda's and Lindverne's Assist Follow-Ups get +15% Gash buildup and +20% DMG.\nEach Gash removed by a squad member's Maim gives 40 Wishfire (max 160); at 120 she can spend it on Converging Edge, and a teammate's Maim can bring her in for it as a Quick Assist (once every 3s).\nConverging Edge, some EX Special Attacks and her Ultimates mark 60% of their DMG as Ember Scar (any squad Maim adds 35% of its DMG). Ultimate: By This Wish, All Things Remade turns all Ember Scar into Ashfall, direct HP loss, and enemies whose Ember Scar covers their remaining HP are executed. An enemy's death gives 40 Wishfire (once every 60s)."
+    "text": "Her skills deal Sharp DMG, which scales with DEF, and build Gash (up to 3 stacks). Sharp CRITs use a Laceration DMG Bonus instead of CRIT DMG; CRIT Rate above 100% gives an extra Laceration check, and each 1% initial CRIT DMG adds 0.35% initial CRIT Rate.\nEntering the field restores 60 Sharpness. Entering combat gives Eternal Day for 20s (paused while others are on field): CRIT Rate +40% and 20% enemy DEF ignored; EX Special Attacks and Flagbearer – Gathering Blades refresh it.\nDracaene's Defensive Assist deals 50% more Daze and parries build Gash; Eldreda's and Lindverne's Assist Follow-Ups get +15% Gash buildup and +20% DMG.\nEach Gash removed by a squad member's Maim gives 40 Wishfire (max 160); at 120 she can spend it on Flagbearer – Gathering Blades, and a teammate's Maim can bring her in for it as a Quick Assist (once every 3s).\nFlagbearer – Gathering Blades, Eternal Darkness's Demise, Torch of Eternal Day and her Ultimates mark 60% of their DMG as Embermark (any squad Maim adds 40% of its DMG). The finishing hit of Torch of Eternal Day or “This Wish, Shall Reshape the World” turns all Embermark into Emberburst, direct HP loss, and enemies whose Embermark covers their remaining HP are executed."
   },
   "ability": {
     "name": "Mark of a Leader",
-    "text": "With a Stun, Defense or another Armorer squadmate: on entering combat, and when she uses any EX Special Attack, Basic Attack: Flagbearer – Gathering Blades, a Chain Attack or Dash Attack: Expedition – Shadowrealm Assault, all Armorer Agents in the squad enter All Wishes United, raising their Laceration DMG (+25% for 45s in the beta)."
+    "text": "With a Stun, Defense or another Armorer squadmate: on entering combat, and when she uses any EX Special Attack, Basic Attack: Flagbearer – Gathering Blades, a Chain Attack or Dash Attack: Expedition – Shadowrealm Assault, all Armorer Agents in the squad enter All Wishes United, raising their Laceration DMG by 25% for 45s."
   },
   "mindscapes": [
-    "On entering battle she gains 120 Wishfire (once every 180s in Investigation Zones). Gash Buildup Rate +10%, and her skills ignore 15% of the enemy's Fire RES.",
-    "Max Wishfire 200, and Ember Scar builds 25% faster. Her other skills also mark 18% of their DMG as Ember Scar. Converging Edge recovers 150 more Decibels.",
+    "On entering battle she gains 120 Wishfire (once every 180s in Investigation Zones), and an enemy's defeat gives 80 Wishfire (once every 60s). Gash Buildup Rate +10%, and her skills ignore 15% of the enemy's Fire RES.",
+    "Her other skills also mark 30% of their Sharp DMG as Embermark, and all Embermark she or a squad Maim builds is 35% larger. Flagbearer – Gathering Blades recovers 200 more Decibels, and her max Decibels rise by 1,000.",
     "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2.",
-    "Her DMG +15%. After Dracaene's Assist Follow-Up: Lighthouse, press Basic or Special Attack to follow up with Night Blaze – End of the Long Dark without spending Chain Teeth.",
+    "On entering battle she gains 1,000 Decibels (once every 180s in Investigation Zones). After her first Flagbearer – Gathering Blades, the next Embermark from Torch of Eternal Day or “This Wish, Shall Reshape the World” gets another +65% from Mindscape 2. Her DMG +10%.",
     "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2.",
-    "When By This Wish, All Things Remade triggers Ashfall, the target gets Ember Scar equal to all the Ember Scar that Ultimate built, and she follows up with Kindled Lamp – Torch of Eternal Day without spending Flag Order. Her skills ignore 15% of the target's DEF."
+    "On entering battle she gains 1 extra Preparation (once every 180s in Investigation Zones). After “This Wish, Shall Reshape the World” triggers Emberburst, a special Torch of Eternal Day follows without using Flag Order: it applies Embermark equal to 80% of what the Ultimate built and triggers Emberburst again. Her skills ignore 15% of the target's DEF."
   ]
 }

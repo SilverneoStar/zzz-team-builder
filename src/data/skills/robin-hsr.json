@@ -1,10 +1,10 @@
 {
- "source": "Subject to change: from the latest beta (v3.4.3) shared by fan sites. Always check the official ZZZ pages.",
+ "source": "From fan datamine sites (Dec 2026), with the names the released game uses. Always check the official ZZZ pages.",
  "skills": [
   [
    "Basic Attack",
    "Basic Attack",
-   "Robin Attack",
+   "Gentle Notes",
    "Three hits of Ether DMG (76%, 88% and 230.7% at Lv. 12)."
   ],
   [
@@ -16,79 +16,97 @@
   [
    "Dodge",
    "Dash Attack",
-   "Dash Attack",
+   "Musical Featherstep",
    "252.6% DMG and 74.9% Daze."
   ],
   [
    "Dodge",
    "Dodge Counter",
-   "Dodge Counter",
-   "After a Perfect Dodge: 663.4% DMG and 338.9% Daze."
+   "Twinkling Rhythm",
+   "After a Perfect Dodge: 663.4% DMG and 338.9% Daze. Invulnerable."
   ],
   [
    "Assist",
    "Entry Skill",
-   "Robin Entrance",
-   "Needs 120 Entry Points: 2128.8% DMG and a squad shield of 4% of her initial Max HP for 20s."
+   "Moment of Starglow",
+   "With 120+ Starglow, hold Basic Attack or switch her in during combat: uses 120 Starglow for massive Ether DMG (2969%), counts as a Quick Assist, ends Backstage Concerto and gives the squad a Harmonic Shield of 4% of her initial Max HP for 15s. Then the next Agent's Quick Assist triggers. Invulnerable."
+  ],
+  [
+   "Assist",
+   "Quick Assist",
+   "Last-Minute Entrance",
+   "Ether DMG ahead (74.8%). Invulnerable."
   ],
   [
    "Assist",
    "Defensive Assist",
-   "Defensive Assist",
-   "Parries for heavy Daze (407.7% light, 514.4% heavy, 250.4% chain parry)."
+   "Soundwave Reverb",
+   "Parries for heavy Daze (407.7% light, 514.4% heavy, 250.4% chain parry), using fewer Assist Points under heavy attack."
+  ],
+  [
+   "Assist",
+   "Assist Follow-Up",
+   "Shining Aid",
+   "Ether DMG ahead (919.1%), then the next Agent's Quick Assist. Invulnerable."
   ],
   [
    "Assist",
    "Counter Assist",
-   "Counter Assist",
-   "Power-clashes certain enemy Control Skills to cancel them."
+   "Neverending Harmony",
+   "Power-clashes certain enemy Control Skills to cancel them, dealing Ether DMG. Gives 1 Accent Beat. Invulnerable."
+  ],
+  [
+   "Assist",
+   "Assist Follow-Up",
+   "Perfect Rhythm",
+   "When another squad member's Counter Assist succeeds: a sound wave from off-field (318.5%). Invulnerable."
   ],
   [
    "Special Attack",
    "Special Attack",
-   "Robin Exit",
-   "Ether DMG, then a Quick Assist and Off-Field Guard, with a shield of 2% of her initial Max HP for 15s."
+   "All Voices Sing With Me",
+   "An Ether shockwave (338.6%) and a Quick Assist. Switched out, she enters Backstage Concerto for 80s and the squad gets a Harmonic Shield of 2% of her initial Max HP for 15s. Backstage Concerto gives the squad Guardian Aria: each 1,000 of her initial Max HP above 16,000 gives +80 DEF (max +800), lasting 15s after it ends."
   ],
   [
    "Special Attack",
    "Special Attack",
-   "Aftershock",
-   "Off-field, once every 8s: +20 Entry Points and a 3% shield."
+   "Songs in Harmony",
+   "In Backstage Concerto, when the on-field Agent hits an enemy: an Aftershock (280.8%), +20 Starglow and a 4% Harmonic Shield. Once every 10s."
   ],
   [
    "Special Attack",
    "EX Special Attack",
-   "Enhanced Aftershock",
-   "Costs 40 Energy: adds a heavy hit worth 55% of her Max HP, +20 Entry Points and a 6% shield."
+   "Seismic Chorus",
+   "Songs in Harmony with 40+ Energy: uses 40 Energy for a powerful sound wave (1036.1%); the heavy hit adds 140% of her Max HP. +20 Starglow and an 8% Harmonic Shield."
   ],
   [
    "Chain Attack",
    "Chain Attack",
-   "Chain Attack",
-   "1379% DMG."
+   "Booming Beat",
+   "1379% DMG, then the next Agent's Quick Assist. Invulnerable."
   ],
   [
    "Chain Attack",
    "Ultimate",
-   "Ultimate",
-   "Turns 40% of each Agent's current Robin shield into HP."
+   "Stellar Concerto",
+   "A massive Ether blast (4564.6%). Gives 1 Accent Beat, Armorer squadmates recover 20 Sharpness, then the next Agent's Quick Assist. Invulnerable."
   ]
  ],
  "core": {
-  "name": "Guardian Shield and Impassioned Aria",
+  "name": "Polyphonic Resonance",
   "values": {},
-  "text": "Some of her skills give every squad member a Guardian Shield based on her initial Max HP for 15s; new shields stack the value and extend it (up to 60s, and at most 12% of her initial Max HP). Each shield puts the Agent in Impassioned Aria: DMG +25% for 20s.\nHer Special Attack: Off-Field sends her out for 80s of Off-Field Guard, where Aftershocks build Entry Points (max 140). At 120 she can come back in with her Entry Skill: Starshine Moment, which uses 120.\nThe Entry Skill, Ultimate, Counter Assist and Chain Parry each give 1 Buff Enhance Point (max 1); her next Off-Field Guard uses it to raise its DEF bonus and cap by 25%.\nShe recovers 15 Energy when a squad member triggers Maim."
+  "text": "Some of her skills give every squad member a Harmonic Shield based on her initial Max HP for 15s; new shields stack the value and extend it (up to 60s, and at most 12% of her initial Max HP). Each shield puts the Agent in Rousing Aria: DMG +20% for 20s.\nAll Voices Sing With Me sends her out for 80s of Backstage Concerto: the squad gets Guardian Aria, and her Aftershocks build Starglow (max 160). At 120 she can switch back in with Moment of Starglow, which uses 120.\nMoment of Starglow, her Ultimate, Counter Assist and Chain Parry each give 1 Accent Beat (max 1); her next Backstage Concerto uses it to raise Guardian Aria's DEF bonus and cap by 25%.\nShe recovers 15 Energy when a squad member triggers Maim."
  },
  "ability": {
   "name": "Rhythmic Resonance",
-  "text": "With an Armorer or Stun squadmate: +3,000 Decibels on entering battle (once every 600s in Investigation Zones), and ATK up for every Stun Agent in the squad, scaling with Robin's level (+80, rising by 12 per level up to +800 in the beta)."
+  "text": "With an Armorer or Stun squadmate: +3,000 Decibels on entering battle (once every 600s in Investigation Zones), and every Stun Agent in the squad gets +80 ATK, rising by 12 for each of Robin's levels (up to +800)."
  },
  "mindscapes": [
-  "Her Entry Skill gives 2 Defense Points (max 2; 2 more on entering battle): when a shielded Agent takes more DMG than the shield holds, one blocks the excess. Each Buff Enhance Point used makes the squad's DMG ignore 20% of enemy DEF for 80s.",
-  "Aftershocks make the squad's DMG ignore 15% of enemy RES for 20s.",
+  "Moment of Starglow gives 2 Harmonic Protection (max 2; 2 more on entering battle): her next shields carry a special Harmonic Shield that blocks one hit bigger than the shield. Each Accent Beat used makes the squad's DMG ignore 20% of enemy DEF for 80s.",
+  "Her Aftershocks make the squad's DMG ignore 15% of enemy All-Attribute DMG RES for 20s.",
   "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2.",
-  "Not shown in the beta yet (it involves her Aftershocks, once every 60s).",
-  "Not shown in the beta yet.",
-  "Enhanced Aftershock always CRITs and its Max HP heavy-hit bonus is doubled. Agents in Guardian Aria deal 15% more Sharp DMG."
+  "Her DMG +10%. When Songs in Harmony doesn't upgrade, it upgrades to Seismic Chorus anyway at no Energy cost (once every 60s).",
+  "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2.",
+  "Seismic Chorus always CRITs and its Max HP heavy-hit bonus is doubled. Agents in Guardian Aria deal 15% more Sharp DMG."
  ]
 }

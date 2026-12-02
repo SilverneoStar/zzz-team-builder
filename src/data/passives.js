@@ -53,8 +53,9 @@ export const PASSIVES = {
   // Severian: confirmed from his kit (3.3). (Was estimated from the livestream, like Sigrid and
   // other Attack Agents, plus his faction). Replace once his reveal is out.
   'sunbringer': {"name": "Mark of a Leader", "specialties": ["stun", "defense", "armorer"]},
-  'robin-hsr': {"specialties": ["armorer", "stun"]},
-  'kafka': {"specialties": ["support", "anomaly"], "beta": true},
+  'robin-hsr': {"name": "Rhythmic Resonance", "specialties": ["armorer", "stun"]},
+  'kafka': {"name": "Mercy Is Not Forgiveness", "specialties": ["support", "anomaly"], "beta": true},
+  'cecilia': {"specialties": ["attack", "stun"], "faction": true, "beta": true},
   'severian-lowell': {"specialties": ["stun", "support"], "faction": true},
   'sigrid-de-lazur': {"name": "Legion of the Skies", "specialties": ["stun", "support"]},
   'soldier-0-anby': {"name": "Voltage Surge", "specialties": ["stun", "support"]},

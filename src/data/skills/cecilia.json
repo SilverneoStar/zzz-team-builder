@@ -1,0 +1,107 @@
+{
+ "beta": true,
+ "source": "Subject to change: from the latest beta (v3.5.0) shared by fan sites. Always check the official ZZZ pages.",
+ "skills": [
+  [
+   "Basic Attack",
+   "Basic Attack",
+   "Basic Attack",
+   "Up to 5 hits with her wind blades, dealing Wind DMG (76.9%, 99%, 199.8%, 202.3% and 384.8% at Lv. 12)."
+  ],
+  [
+   "Basic Attack",
+   "Basic Attack",
+   "Synergy Basic Attack",
+   "In Chorus State, whenever a teammate attacks, she comes in for a coordinated Basic Attack (up to 5 hits, Wind DMG)."
+  ],
+  [
+   "Dodge",
+   "Dodge",
+   "Dodge",
+   "A quick dodge. While dashing forward she can Block attacks that can be Blocked, using 1 Block point each (max 4, 1 back every 7.5s, even off-field); each Block changes the Reveal effect of the matching wind blade."
+  ],
+  [
+   "Dodge",
+   "Dash Attack",
+   "Dash Attack",
+   "Wind DMG ahead (564.4% DMG, 179.7% Daze)."
+  ],
+  [
+   "Dodge",
+   "Dodge Counter",
+   "Dodge Counter",
+   "After a Perfect Dodge: Wind DMG (536.5% DMG, 300% Daze)."
+  ],
+  [
+   "Assist",
+   "Quick Assist",
+   "Quick Assist",
+   "Switches in and counters, dealing Wind DMG (107.1%)."
+  ],
+  [
+   "Assist",
+   "Defensive Assist",
+   "Defensive Assist",
+   "Parries the attack for Daze (407.7% light, 514.4% heavy, 250.4% chain parry)."
+  ],
+  [
+   "Assist",
+   "Assist Follow-Up",
+   "Assist Follow-Up",
+   "After a Defensive Assist: Wind DMG (738.5% DMG, 402.2% Daze)."
+  ],
+  [
+   "Special Attack",
+   "Special Attack",
+   "Special Attack",
+   "Her wind blades strike, dealing Wind DMG (126.7%)."
+  ],
+  [
+   "Special Attack",
+   "EX Special Attack",
+   "EX Special Attack 01",
+   "Costs 60 Energy: Wind DMG (833.8%), then Prelude State with 2 Aftershock charges. In Prelude she stays off-field: when the on-field Agent Perfect Dodges, uses an Assist Follow-Up or hits an enemy, she comes in with a Follow-Up EX Special Attack (1 charge each; 5s apart after a Perfect Dodge or Assist Follow-Up, 8s after a hit). Gives the squad the Brigade Buff: CRIT DMG +30% for 30s (Cecilia +15% more)."
+  ],
+  [
+   "Special Attack",
+   "EX Special Attack",
+   "EX Special Attack 02",
+   "When her Personal Resources are full, or the next time she switches in after a squad hit Dazes an Elite or tougher enemy: a wind field dealing Wind DMG (745.7%, 1029% Daze) and Chorus State, 5s plus 2.5s per Personal Resource. Also gives the Brigade Buff."
+  ],
+  [
+   "Special Attack",
+   "EX Special Attack",
+   "Follow-Up EX Special Attack",
+   "An Aftershock from Prelude State: Wind DMG (362.1%) and a Quick Assist."
+  ],
+  [
+   "Chain Attack",
+   "Chain Attack",
+   "Chain Attack",
+   "Consecutive wind-blade attacks, dealing Wind DMG (1460.1%). +1 Personal Resource."
+  ],
+  [
+   "Chain Attack",
+   "Ultimate",
+   "Ultimate",
+   "Consecutive attacks ending in an explosion, dealing Wind DMG (1825.1%), and a Quick Assist. +2 Personal Resources, and Chorus State if she isn't in it."
+  ]
+ ],
+ "core": {
+  "name": "Core Passive",
+  "values": {},
+  "text": "Squad ATK +400. Each 1% of her initial CRIT Rate above 50% gives the squad another +24 ATK (up to +1,200 more, so +1,600 in total at 100%).\nEX Special Attack 01 gives 2 Personal Resources, and each Follow-Up EX Special Attack hit gives 1.\nIn Chorus State, when the on-field Agent's heavy attack hits, she uses 1 Personal Resource for extra Wind DMG equal to 200% of that Agent's ATK (once per second); it counts as her using an EX Special Attack.\nPersonal Resources gained while full or in Chorus State are stored and given back when Chorus State ends."
+ },
+ "ability": {
+  "name": "Additional Ability",
+  "text": "With an Attack or Stun squadmate, or one from her faction: entering combat on-field, or switching in during combat, with under 60 Energy sets her Energy to 60 (once every 180s). Her EX Special Attacks raise the target's Stun DMG Multiplier by 25% for 40s."
+ },
+ "mindscapes": [
+  "Not shown in the beta yet.",
+  "Not shown in the beta yet.",
+  "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2 (expected).",
+  "Not shown in the beta yet.",
+  "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2 (expected).",
+  "Not shown in the beta yet."
+ ]
+}

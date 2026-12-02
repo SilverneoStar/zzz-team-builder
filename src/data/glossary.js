@@ -31,6 +31,7 @@ export const FACTION_NOTES = {
   'Airspace Patrol Department': 'Roscaelifer’s military and security force, led by Lindverne Sunbringer.',
   'Central Computing Department': 'Roscaelifer’s computing centre, which generates the Rosetta Data. Managed by Dracaene Sunbringer.',
   'Unknown Realm': 'Guests from beyond New Eridu, arriving in the Honkai: Star Rail collaboration. Kafka and Robin are its first members.',
+  'Ridu Times': 'A New Eridu newspaper whose motto is “Let the truth shake the entire world!” Hugie Hermond reports for it.',
 };
 
 // Extra facts shown when a faction entry is expanded. Story details are

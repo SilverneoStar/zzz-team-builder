@@ -62,6 +62,8 @@ export const TEAM_BUFFS = [
   // CRIT DMG for the squad.
   { agent: 'cissia', kind: 'crit', text: 'Festering Venom: squad CRIT DMG +40%', to: { specialties: DEALERS.concat('rupture'), others: true } },
 
+  { agent: 'cecilia', kind: 'crit', text: 'Brigade Buff: squad CRIT DMG +30%', to: { specialties: DEALERS.concat('rupture'), others: true }, beta: true },
+
   // Buffs shared between two Agents.
   { agent: 'seed', kind: 'duo', text: 'Vanguard: she and an Attack squadmate trade ATK, CRIT DMG and DMG buffs', to: { specialties: ['attack'], others: true } },
 
@@ -70,12 +72,13 @@ export const TEAM_BUFFS = [
   { agent: 'norma-hollowell', kind: 'stun', text: 'Tech Divide: higher Stun DMG Multiplier and longer Stuns', to: { specialties: DEALERS.concat('rupture'), others: true } },
   { agent: 'trigger', kind: 'stun', text: 'her Aftershocks raise the Stun DMG Multiplier', to: { specialties: DEALERS.concat('rupture'), others: true } },
   { agent: 'sunna', kind: 'stun', text: 'Delusion Reprise raises the Stun DMG Multiplier by 30%', to: { specialties: DEALERS.concat('rupture'), others: true } },
+  { agent: 'cecilia', kind: 'stun', text: 'her EX Specials raise the Stun DMG Multiplier by 25%', to: { specialties: DEALERS.concat('rupture'), others: true }, beta: true },
 
   // Anomaly teams.
   { agent: 'phoenix-reffaella', kind: 'anomaly', text: 'lets the squad’s Anomaly and Abloom DMG crit (not Disorder)', to: { specialties: ['anomaly'], others: true } },
   { agent: 'velina-airgid', kind: 'anomaly', text: 'Vortex and Abloom add Wind Anomaly DMG and lower Anomaly Buildup RES', to: { specialties: ['anomaly'], others: true } },
   { agent: 'remielle-dan', kind: 'anomaly', text: 'stronger with every Anomaly Agent in the squad', to: { specialties: ['anomaly'], others: true } },
-  { agent: 'kafka', kind: 'anomaly', text: 'the squad’s Disorder DMG can CRIT (100% CRIT Rate, +35% CRIT DMG)', to: { specialties: ['anomaly'], others: true }, beta: true },
+  { agent: 'kafka', kind: 'anomaly', text: 'the squad’s Disorder DMG gets +40% Stun DMG Multiplier on enemies that aren’t Stunned', to: { specialties: ['anomaly'], others: true }, beta: true },
 
   // Lower enemy RES to an attribute (or its Anomaly Buildup RES).
   { agent: 'von-lycaon', kind: 'res', text: 'lowers enemy Ice RES by 25%', to: { specialties: DEALERS.concat('rupture'), attributes: ['ice'], others: true } },
@@ -106,6 +109,7 @@ export const TEAM_BUFFS = [
     ['orphie-magnusson-and-magus', 'Zeroed In: squad ATK', 'atk'],
     ['remielle-dan', 'squad ATK with Anomaly Agents', 'atk'],
   ].map(([agent, text, bucket]) => ({ agent, kind: 'general', bucket, text, to: { specialties: DEALERS.concat('rupture'), others: true } })),
+  { agent: 'cecilia', kind: 'general', bucket: 'atk', text: 'squad ATK +400, up to +1,600 at 100% initial CRIT Rate', to: { specialties: DEALERS.concat('rupture'), others: true }, beta: true },
 ];
 
 // Gear that buffs the whole squad: 4-piece Drive Disc sets and W-Engine

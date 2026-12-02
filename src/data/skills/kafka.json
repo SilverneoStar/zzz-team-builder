@@ -1,18 +1,18 @@
 {
  "beta": true,
- "source": "Subject to change: from the latest beta (v3.4.3) shared by fan sites. Always check the official ZZZ pages.",
+ "source": "Subject to change: from the latest beta (v3.5.0) shared by fan sites. Always check the official ZZZ pages.",
  "skills": [
   [
    "Basic Attack",
    "Basic Attack",
-   "Torment",
-   "Up to 4 Electric hits; the 4th is invulnerable. Its final hit on an enemy with any Attribute Anomaly triggers Lightning Lash (2% of the Disorder DMG plus 360% of her Anomaly Proficiency)."
+   "Torture",
+   "Up to 4 Electric hits (140.5%, 173.7%, 314.2% and 817.5% at Lv. 12); hits 3–4 resist interruption. The 4th hit on an enemy with any Attribute Anomaly triggers Lightning Surge (1% of the Disorder DMG plus 230% of her Anomaly Proficiency)."
   ],
   [
    "Basic Attack",
    "Basic Attack",
-   "Disordered Echo",
-   "With 80+ Improvised Overture, hold to spend 80 on a massive Electric hit. On Electric Anomaly it extends the Anomaly to 10s instead of applying a new one; on any other Anomaly it triggers Polarity Disorder (60% of the Disorder DMG, and the Anomaly stays). Invulnerable."
+   "Discordant Echo",
+   "With 90+ Improvised Performance, hold to spend 90 on a massive Electric hit (2147%). On Electric Anomaly it extends the Anomaly by 3s (up to 10s) instead of applying a new one; on any other Anomaly it triggers Polarity Disorder (25% of the Disorder DMG plus 2800% of her Anomaly Proficiency, and the Anomaly stays). Invulnerable."
   ],
   [
    "Assist",
@@ -23,67 +23,67 @@
   [
    "Assist",
    "Defensive Assist",
-   "Defensive Assist",
+   "Dominance",
    "Parries the attack for massive Daze. Invulnerable."
   ],
   [
    "Assist",
    "Assist Follow-Up",
-   "Assault",
+   "Monologue",
    "After a Defensive Assist: a swift Electric slash. Invulnerable."
   ],
   [
    "Special Attack",
    "Special Attack",
-   "Nightfall Hunt",
-   "An Electric slash ahead."
+   "Nocturne Hunt",
+   "A forward Electric slash (65.7%)."
   ],
   [
    "Special Attack",
    "EX Special Attack",
-   "Nightfall Hunt – Rhapsody",
-   "With enough Energy: an Electric slash that enters Hunting Prelude and triggers Vital View. In Hunting Prelude she can use up to 3 EX Slash or EX Shot in a row; dodge or wait to leave. Leaving without using an EX Special costs 20 Energy. Invulnerable."
+   "Nocturne Hunt – Delirium",
+   "With enough Energy: an Electric slash (206.1%) that enters Hunter's Overture, where Recitative and Aria can be used in a row (up to 3 rounds; hold to end with the final round). Dodge or wait to leave; leaving without using an EX Special Attack costs 20 Energy. Invulnerable."
   ],
   [
    "Special Attack",
    "EX Special Attack",
-   "Nightfall Hunt – Recitative",
-   "In Hunting Prelude, spends Energy on an Electric slash. The final hit on an enemy with an Attribute Anomaly triggers Lightning Lash (7% of the Disorder DMG plus DMG from her Anomaly Proficiency); on Shock it applies no new Anomaly and the Arc ignores 20% Electric RES. Hold to fire the last slash early. Invulnerable."
+   "Nocturne Hunt – Recitative",
+   "In Hunter's Overture, Basic Attack: an Electric slash (838.1%). On any Attribute Anomaly the final hit triggers Lightning Surge (15% of the Disorder DMG plus 2000% of her Anomaly Proficiency); on Electric Anomaly it applies no new Anomaly. Invulnerable."
   ],
   [
    "Special Attack",
    "EX Special Attack",
-   "Nightfall Hunt – Aria",
-   "In Hunting Prelude, spends Energy on shots at surrounding enemies for Electric DMG, with +50% Anomaly Buildup Rate on enemies without Shock. Hold to fire the final round early. Invulnerable."
+   "Nocturne Hunt – Aria",
+   "In Hunter's Overture, Special Attack: Electric shots, with +50% Anomaly Buildup Rate on enemies without Electric Anomaly. Invulnerable."
   ],
   [
    "Chain Attack",
    "Chain Attack",
-   "Cruise",
+   "Moonlight Concerto",
    "Consecutive attacks for massive Electric DMG. Invulnerable."
   ],
   [
    "Chain Attack",
    "Ultimate",
-   "Elegy for Yesterday",
-   "At max Decibels: a rapid flurry of slashes for massive Electric DMG. Invulnerable."
+   "Requiem for Yesterday",
+   "A large Electric explosion. Its final hit on an enemy with any Attribute Anomaly triggers Polarity Disorder (25% of the Disorder DMG plus 2800% of her Anomaly Proficiency, and the Anomaly stays). Invulnerable."
   ]
  ],
  "core": {
-  "name": "Lightning Lash",
+  "name": "Terminating Sonata",
   "values": {},
-  "text": "Anomaly Proficiency +84. EX Special Attacks restore 10 Improvised Overture.\nWhen an enemy with an Attribute Anomaly attacks, it triggers 1 Lightning Lash: 3% of the original Disorder DMG plus 460% of her Anomaly Proficiency, bouncing to up to 3 nearby enemies with 50% less DMG per bounce (once per enemy every 10s; she recovers 3 Improvised Overture). All Lightning Lash DMG counts as Disorder DMG.\nThe whole squad's Disorder DMG can CRIT, with a base 100% CRIT Rate and 35% CRIT DMG."
+  "text": "Anomaly Proficiency +84. Recitative and Aria each give 15 Improvised Performance (max 120).\nWhen an enemy with an Attribute Anomaly attacks, it triggers Lightning Surge: 3% of the Disorder DMG plus 460% of her Anomaly Proficiency (once per enemy every 10s), bouncing to up to 3 nearby enemies with 50% less DMG per bounce. All Lightning Surge DMG counts as Disorder DMG.\nThe squad's Disorder DMG on enemies that aren't Stunned gets an extra 40% Stun DMG Multiplier; on Stunned enemies whose Stun DMG Multiplier is 140% or less, it counts as 140%."
  },
  "ability": {
-  "name": "Forgiveness Isn't Mercy",
-  "text": "With a Support or another Anomaly squadmate: Shock she applies lasts 3s longer, and Disordered Echo can extend Electric Anomaly to 13s. On entering combat or when a squadmate applies an Attribute Anomaly, each 0.12 of initial Energy Regen above 1.2 gives +10 Anomaly Mastery (max +140) for 30s."
+  "name": "Mercy Is Not Forgiveness",
+  "text": "With a Support or another Anomaly squadmate: Shock she applies lasts 3s longer, and Discordant Echo can extend Electric Anomaly to 13s. On entering combat or when a squadmate applies an Attribute Anomaly, each 0.12 of initial Energy Regen above 1.2 gives +10 Anomaly Mastery (max +140) for 30s."
  },
  "mindscapes": [
-  "Changed in the latest beta (its old effect, Disorder that can CRIT, is now part of her Core Passive); the new text isn't shown yet.",
-  "Anomaly Buildup Rate +15%. Her DMG +25% in Kafka's Domain, lasting 8s after she leaves it.",
+  "Squad Disorder DMG +25%. Her Lightning Surge ignores 15% of the target's All-Attribute DMG RES. Her Ultimate gives her 10 Energy.",
+  "In Hunter's Overture: Anomaly Proficiency +35 and her DMG +25%, lasting 20s after she leaves it.",
   "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2.",
-  "When any squad member triggers Disorder, she recovers 150 Decibels (once per 10s).",
+  "When the heavy hit of any squad member's Chain Attack strikes a Stunned enemy with an Attribute Anomaly, it triggers Lightning Surge for 60% of the Disorder DMG (once per enemy per Stun).",
   "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2.",
-  "Up to 6 EX Special Attacks per Domain; each one makes later EX Slashes and their Arcs ignore 15% DEF (max 60%). Basic Attack: Hold gives +200 ATK for 30s. After her Ultimate, the next 6 EX Special Attacks cost 50% Energy."
+  "Up to 6 EX Special Attacks per Hunter's Overture. Recitative and the Lightning Surge it triggers ignore 30% of the target's DEF. After her Ultimate, the next 6 Recitatives or Arias cost 50% Energy, and Recitative's Anomaly Buildup Rate is 45% higher."
  ]
 }
