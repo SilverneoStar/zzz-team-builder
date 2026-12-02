@@ -190,6 +190,9 @@ const fits = (payoff, provider) =>
  * members who get stronger from a squadmate's. Only links with a payoff Agent
  * and a different provider Agent are returned.
  */
+// Beta kit links count only while beta info is shown.
+const linksOf = (id) => (KIT_LINKS[id] ?? []).filter((l) => !l.beta || showBeta());
+
 export function kitLinks(memberIds) {
   const squad = memberIds.map((id) => id && AGENT_BY_ID[id]).filter(Boolean);
   return Object.entries(MECHANICS)
@@ -197,11 +200,11 @@ export function kitLinks(memberIds) {
       const payoff = [];
       const providers = new Set();
       squad.forEach((a) => {
-        (KIT_LINKS[a.id] ?? [])
+        linksOf(a.id)
           .filter((l) => l.mechanic === id && l.side === 'payoff')
           .forEach((l) => {
             const from = squad.filter(
-              (o) => o.id !== a.id && (KIT_LINKS[o.id] ?? []).some((x) => x.side === 'provider' && fits(l, x)),
+              (o) => o.id !== a.id && linksOf(o.id).some((x) => x.side === 'provider' && fits(l, x)),
             );
             if (from.length) {
               payoff.push({ agent: a, text: l.text, from: from.map((o) => o.name) });

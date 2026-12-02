@@ -68,4 +68,5 @@ export const KIT_LINKS = {
   trigger: [{ mechanic: 'aftershock', side: 'provider', text: 'Her Harmonizing Shots are Aftershocks.' }],
   'ju-fufu': [{ mechanic: 'aftershock', side: 'provider', text: 'Has an Aftershock attack.' }],
   'ukinami-yuzuha': [{ mechanic: 'aftershock', side: 'provider', text: 'Hard Candy Shot is an Aftershock.' }],
+  cecilia: [{ mechanic: 'aftershock', side: 'provider', text: 'Her Follow-Up EX Special Attacks are Aftershocks.', beta: true }],
 };

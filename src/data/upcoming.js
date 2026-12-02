@@ -10,7 +10,7 @@ export const UPCOMING = {
     beta: true,
     bangboo: ['biggest-fan', 'booressure'],
     style:
-      'Wind Support who boosts the squad’s ATK and CRIT DMG and follows up from off-field, like Sunna and Lucia. Her squad ATK buff grows with her initial CRIT Rate, so build CRIT Rate to 100% on the Agent screen.',
+      'Wind Support who boosts the squad’s ATK and CRIT DMG, like Sunna, and follows up from off-field with Aftershocks, like Lucia, so she may play as an Attack-leaning Support. Her squad ATK buff grows with her initial CRIT Rate, so build CRIT Rate to 100% on the Agent screen.',
     // Sunna's and Lucia's shared picks; their signatures are left out.
     engines: ['weeping-cradle', 'kaboom-the-cannon', 'unfettered-game-ball', 'the-vault'],
     trial: {
@@ -18,7 +18,7 @@ export const UPCOMING = {
       fourPiece: ['moonlight-lullaby', 'swing-jazz'],
       twoPiece: ['woodpecker-electro', 'swing-jazz', 'astral-voice'],
       main: { 4: 'CRIT Rate', 5: 'ATK % > Wind DMG', 6: 'Energy Regen > ATK %' },
-      substats: 'CRIT Rate > ATK % > Energy Regen > ATK (estimate)',
+      substats: 'CRIT Rate > ATK % > CRIT DMG > Energy Regen > ATK (estimate)',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
       targets: [
         'Initial CRIT Rate 100% (Agent screen): each 1% above 50% gives the squad +24 ATK, up to +1,200 on top of the base +400',
@@ -27,6 +27,7 @@ export const UPCOMING = {
         'Discs and W-Engines follow Sunna and Lucia: Moonlight Lullaby 4-piece (or Swing Jazz) and Energy Regen on slot 6, so her EX Specials keep coming.',
         'Where they build ATK or HP, she builds CRIT Rate instead: her Core Skill gives +14.4%, and Woodpecker Electro 2-piece and a CRIT Rate disc 4 cover most of the rest.',
         'EX Special Attack 01 gives the squad the Brigade Buff (CRIT DMG +30% for 30s) and sends her off-field to follow up when the on-field Agent Perfect Dodges, uses an Assist Follow-Up or attacks.',
+        'Those follow-ups are Aftershocks, like Lucia’s, so she also deals real damage of her own: if she ends up an Attack-leaning Support, ATK % on slot 5 and CRIT DMG substats matter more. Aftershock teams (Soldier 0 – Anby, Orphie) boost them.',
         'With an Attack or Stun squadmate (or another Angel of Delusion), her EX Specials raise the target’s Stun DMG Multiplier by 25%.',
       ],
     },
@@ -34,8 +35,8 @@ export const UPCOMING = {
       { members: ['cecilia', 'aria', 'nangong-yu'], source: 'Estimate · Angels of Delusion, like Sunna' },
       { members: ['cecilia', 'ye-shunguang', 'dialyn'], source: 'Estimate · like Sunna' },
       { members: ['cecilia', 'sigrid-de-lazur', 'norma-hollowell'], source: 'Estimate · like Sunna' },
-      { members: ['cecilia', 'yixuan', 'ju-fufu'], source: 'Estimate · like Lucia' },
-      { members: ['cecilia', 'yidhari-murphy', 'dialyn'], source: 'Estimate · like Lucia' },
+      { members: ['cecilia', 'soldier-0-anby', 'trigger'], source: 'Estimate · Aftershock team, like Lucia' },
+      { members: ['cecilia', 'orphie-magnusson-and-magus', 'trigger'], source: 'Estimate · Aftershock team, like Lucia' },
       { members: ['cecilia', 'severian-lowell', 'nangong-yu'], source: 'Estimate · Wind Attack Agent' },
     ],
   },
