@@ -25,6 +25,7 @@ import { BANGBOO_WITH_ART } from '../components/BangbooArt.jsx';
 import { BANGBOO_SKILLS } from '../data/bangbooSkills.js';
 import { PASSIVES } from '../data/passives.js';
 import { passiveStatus } from './analyze.js';
+import { teamTiers } from './teamTiers.js';
 // Agents' skill files (for the Additional Ability text), loaded when a card needs one.
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 import { setColor } from '../components/DiscWheel.jsx';
@@ -1048,47 +1049,45 @@ async function drawAbilityFormula(ctx, a, base, art, x, y, w) {
     ...(p.attribute ? [{ img: Object.values(roles?.attr ?? {})[0], label: 'Same attribute' }] : []),
     ...(p.faction ? [{ img: factionImg, label: 'Same faction' }] : []),
   ];
-  const cy = y + 62;
-  let cx = x + 24;
-  circleImage(ctx, art, cx, cy, 22, '#f2f2f2');
-  cx += 32;
+  const cy = y + 68;
+  let cx = x + 28;
+  circleImage(ctx, art, cx, cy - 2, 28, '#f2f2f2');
+  cx += 38;
   ctx.fillStyle = K.fg;
-  ctx.font = `700 24px ${FONT}`;
-  ctx.fillText('+', cx, cy + 8);
+  ctx.font = `700 26px ${FONT}`;
+  ctx.fillText('+', cx, cy + 7);
   cx += 26;
   if (p.note) {
     ctx.fillStyle = K.text;
     ctx.font = `600 14px ${FONT}`;
     wrap(ctx, p.note, x + w - cx, 2).forEach((l, k) => ctx.fillText(l, cx, cy - 2 + k * 18));
-    return 92;
+    return 104;
   }
   opts.forEach((o, i) => {
     if (i) {
       ctx.fillStyle = K.dim;
       ctx.font = `500 13px ${MONO}`;
-      ctx.fillText('or', cx, cy + 5);
-      cx += ctx.measureText('or').width + 10;
+      ctx.fillText('or', cx, cy + 3);
+      cx += ctx.measureText('or').width + 8;
     }
-    const tw = (() => {
-      ctx.font = `600 12px ${FONT}`;
-      return Math.max(44, ctx.measureText(o.label).width + 4);
-    })();
+    ctx.font = `600 12px ${FONT}`;
+    const tw = Math.max(56, ctx.measureText(o.label).width + 4);
     const ix = cx + tw / 2;
     ctx.fillStyle = 'rgba(92,201,138,0.14)';
     ctx.beginPath();
-    ctx.arc(ix, cy - 4, 20, 0, Math.PI * 2);
+    ctx.arc(ix, cy - 2, 25, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(92,201,138,0.55)';
     ctx.stroke();
-    if (o.img) ctx.drawImage(o.img, ix - 14, cy - 18, 28, 28);
+    if (o.img) ctx.drawImage(o.img, ix - 18, cy - 20, 36, 36);
     ctx.fillStyle = K.text;
     ctx.font = `600 12px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(o.label, ix, cy + 32);
+    ctx.fillText(o.label, ix, cy + 40);
     ctx.textAlign = 'left';
-    cx += tw + 10;
+    cx += tw + 8;
   });
-  return 104;
+  return 112;
 }
 
 /** A compact materials table: icon, name, source, amount. */
@@ -1130,7 +1129,7 @@ async function drawGuide(ctx, W, H, a, base) {
   const b = cardBuild(a);
   const m = materialsFor(a.id);
   await head(ctx, W, a, base, b?.upcoming ? `Agent guide · ${b.label}` : 'Agent guide');
-  const ids = [...new Set((b?.teams ?? []).flat())];
+  const ids = [...new Set(teamTiers(a.id, b?.teams ?? []).flatMap((t) => t.team))];
   const [art, icons, discs, ...rest] = await Promise.all([
     loadAgentArt(a, base),
     loadEngines(b?.wEngines.slice(0, 3) ?? [], base),
@@ -1151,7 +1150,7 @@ async function drawGuide(ctx, W, H, a, base) {
   if (b) {
     // Build: W-Engines with how the Additional Ability turns on under them,
     // the disc sets in the middle, main stats and substats on the right.
-    const bh = 338;
+    const bh = 314;
     panel(ctx, 40, y, 1000, bh, 'Build');
     const ne = Math.min(3, b.wEngines.length);
     drawEngineRows(ctx, b.wEngines, icons, 58, y + 44, 360, 48, 3);
@@ -1174,23 +1173,30 @@ async function drawGuide(ctx, W, H, a, base) {
     drawSets(ctx, b.twoPiece, 452, y2g + 32, 250, n4g > 1 ? 2 : 3, 48, discs, true, true);
     drawMains(ctx, b, 724, y + 70, 296);
     y += bh + 16;
-    // Up to four teams, two per row: a different lead each where the list has
-    // them (so one damage dealer doesn't fill the card), then the rest in order.
-    const lead = (t) => t[0];
-    const varied = b.teams.filter((t, i) => b.teams.findIndex((u) => lead(u) === lead(t)) === i);
-    const teams = [...varied, ...b.teams.filter((t) => !varied.includes(t))].slice(0, 4);
-    const tn = Math.ceil(teams.length / 2);
+    // Four teams by how easy the teammates are to get: Premium, two Solid
+    // (standard S-Ranks or A-Ranks) and F2P (A-Ranks only), two per row.
+    const tiers = teamTiers(a.id, b.teams);
+    const tn = Math.ceil(tiers.length / 2);
     if (tn) {
-      panel(ctx, 40, y, 1000, 52 + tn * 92, 'Best teams');
-      teams.forEach((t, i) => teamRow(ctx, t, arts, 56 + (i % 2) * 500, y + 40 + Math.floor(i / 2) * 92, 470, a.id));
-      if (teams.length > 1) {
+      const rowH = 118;
+      panel(ctx, 40, y, 1000, 50 + tn * rowH, 'Teams', 'premium → free to play');
+      tiers.forEach((t, i) => {
+        const tx = 56 + (i % 2) * 500;
+        const ty = y + 58 + Math.floor(i / 2) * rowH;
+        const color = t.tier === 'premium' ? '#e0b354' : t.tier === 'solid' ? '#8fb3e0' : '#5cc98a';
+        ctx.fillStyle = color;
+        ctx.font = `700 12px ${MONO}`;
+        ctx.fillText(t.label.toUpperCase(), tx + 8, ty + 4);
+        teamRow(ctx, t.team, arts, tx, ty + 14, 470, a.id);
+      });
+      if (tiers.length > 1) {
         ctx.strokeStyle = K.line;
         ctx.beginPath();
         ctx.moveTo(540, y + 48);
-        ctx.lineTo(540, y + 38 + tn * 92);
+        ctx.lineTo(540, y + 36 + tn * rowH);
         ctx.stroke();
       }
-      y += 52 + tn * 92 + 14;
+      y += 50 + tn * rowH + 14;
     }
     // Bangboo (with its ability) and skill levelling order share one row.
     y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, 124)) + 14;
