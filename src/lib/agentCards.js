@@ -12,6 +12,7 @@ import {
   DRIVE_DISC_BY_ID,
   SPECIALTY_BY_ID,
   W_ENGINE_BY_ID,
+  acquisition,
   shortName,
 } from '../data/game.js';
 import { BUILDS } from '../data/builds.js';
@@ -1009,15 +1010,40 @@ async function drawFarm(ctx, W, H, a, base, _lo, tall) {
 
 // ---------- guide ----------
 
-function teamRow(ctx, members, arts, x, y, w, current) {
+const KIND_TAG = {
+  limited: ['Limited', '#e0b354'],
+  standard: ['Standard', '#8fb3e0'],
+  'a-rank': ['A-Rank', '#b58fd0'],
+  free: ['Free', '#5cc98a'],
+};
+
+function teamRow(ctx, members, arts, x, y, w, current, { tags = false } = {}) {
   members.forEach((id, i) => {
     const m = AGENT_BY_ID[id];
     const cx = x + 40 + i * 140;
-    circleImage(ctx, arts[id], cx, y + 32, 32, id === current ? '#f2f2f2' : '#4a4a4a');
-    ctx.fillStyle = id === current ? K.fg : K.text;
-    ctx.font = `600 15px ${FONT}`;
+    const me = id === current;
+    // The Agent the card is about: a thicker ring in their attribute colour.
+    if (me) {
+      ctx.beginPath();
+      ctx.arc(cx, y + 32, 36, 0, Math.PI * 2);
+      ctx.strokeStyle = ATTRIBUTE_BY_ID[m.attribute]?.color ?? '#f2f2f2';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+    circleImage(ctx, arts[id], cx, y + 32, 32, me ? '#f2f2f2' : '#4a4a4a');
+    ctx.fillStyle = me ? K.fg : K.text;
+    ctx.font = `${me ? 700 : 600} 15px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(fit(ctx, shortName(m), 124), cx, y + 84);
+    ctx.fillText(fit(ctx, shortName(m), 124), cx, y + 86);
+    if (tags && m) {
+      const [label, color] = KIND_TAG[acquisition(m)] ?? [];
+      if (label) {
+        ctx.fillStyle = color;
+        ctx.font = `600 11px ${MONO}`;
+        ctx.fillText(label.toUpperCase(), cx, y + 102);
+      }
+    }
     ctx.textAlign = 'left';
   });
 }
@@ -1165,12 +1191,12 @@ async function drawGuide(ctx, W, H, a, base) {
     ctx.font = `500 13px ${MONO}`;
     ctx.fillText('4-PIECE', 452, y + 58);
     const n4g = Math.min(2, b.fourPiece.length);
-    drawSets(ctx, b.fourPiece, 452, y + 88, 250, 2, 48, discs, false, true);
-    const y2g = y + 88 + (n4g - 1) * 48 + 38;
+    drawSets(ctx, b.fourPiece, 452, y + 90, 250, 2, 54, discs, false, true);
+    const y2g = y + 90 + (n4g - 1) * 54 + 50;
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
     ctx.fillText('2-PIECE', 452, y2g);
-    drawSets(ctx, b.twoPiece, 452, y2g + 32, 250, n4g > 1 ? 2 : 3, 48, discs, true, true);
+    drawSets(ctx, b.twoPiece, 452, y2g + 32, 250, n4g > 1 ? 2 : 3, 54, discs, true, true);
     drawMains(ctx, b, 724, y + 70, 296);
     y += bh + 16;
     // Four teams by how easy the teammates are to get: Premium, two Solid
@@ -1178,7 +1204,7 @@ async function drawGuide(ctx, W, H, a, base) {
     const tiers = teamTiers(a.id, b.teams);
     const tn = Math.ceil(tiers.length / 2);
     if (tn) {
-      const rowH = 118;
+      const rowH = 132;
       panel(ctx, 40, y, 1000, 50 + tn * rowH, 'Teams', 'premium → free to play');
       tiers.forEach((t, i) => {
         const tx = 56 + (i % 2) * 500;
@@ -1187,7 +1213,7 @@ async function drawGuide(ctx, W, H, a, base) {
         ctx.fillStyle = color;
         ctx.font = `700 12px ${MONO}`;
         ctx.fillText(t.label.toUpperCase(), tx + 8, ty + 4);
-        teamRow(ctx, t.team, arts, tx, ty + 14, 470, a.id);
+        teamRow(ctx, t.team, arts, tx, ty + 14, 470, a.id, { tags: true });
       });
       if (tiers.length > 1) {
         ctx.strokeStyle = K.line;
@@ -1199,7 +1225,7 @@ async function drawGuide(ctx, W, H, a, base) {
       y += 50 + tn * rowH + 14;
     }
     // Bangboo (with its ability) and skill levelling order share one row.
-    y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, 124)) + 14;
+    y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, 120)) + 12;
   }
   if (!b && a.quote) y += drawQuote(ctx, a.quote, 40, y, 1000, 420) + 18;
   // Materials: one container, the Agent's and the best W-Engine's side by side.
@@ -1208,8 +1234,8 @@ async function drawGuide(ctx, W, H, a, base) {
   const engItems = eng ? eng.items.filter((it) => it.kind !== 'denny') : [];
   if (agentItems.length || engItems.length) {
     const rows = Math.max(agentItems.length, engItems.length);
-    const rh = Math.max(30, Math.min(46, Math.floor((H - 58 - y - 78) / rows)));
-    const mh = 78 + rows * rh;
+    const rh = Math.max(26, Math.min(46, Math.floor((H - 58 - y - 70) / rows)));
+    const mh = 70 + rows * rh;
     panel(ctx, 40, y, 1000, mh, 'Farm first', 'Lv 60, skills and Core');
     const micons = await loadMatIcons([...agentItems, ...engItems], base);
     const cols = [

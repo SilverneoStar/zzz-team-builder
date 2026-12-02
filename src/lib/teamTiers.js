@@ -1,74 +1,98 @@
-// Teams for the Guide card in four tiers: Premium (the guides' first team),
-// two Solid ones whose teammates are standard S-Ranks or A-Ranks (the ones
-// you get from losing a 50/50, or for free), and an F2P one with A-Ranks
-// only. Taken from the Agent's listed teams first; when the list has none for
-// a tier, the closest listed team has each harder-to-get teammate swapped for
-// one of the same specialty, preferring someone who turns on the Agent's
-// Additional Ability and shares an attribute.
+// Teams for the Guide card in four tiers, by how hard the teammates are to get:
+//   Premium  the Agent with limited S-Ranks only (the guides' first such team)
+//   Solid    a limited S-Rank with a standard S-Rank (two of these)
+//   F2P      standard S-Ranks and/or A-Ranks only, no limited ones
+// Standard S-Ranks come from the permanent channel (a lost 50/50); A-Ranks
+// are easy to get. Taken from the Agent's listed teams first; when the list
+// has none for a tier, a listed team has teammates swapped for ones of the
+// same specialty, preferring someone who turns on the Agent's Additional
+// Ability and shares an attribute.
 import { AGENTS, AGENT_BY_ID, acquisition, baseAttribute } from '../data/game.js';
 import { passiveStatus } from './analyze.js';
 
-const OK = {
-  solid: new Set(['standard', 'a-rank', 'free']),
-  f2p: new Set(['a-rank', 'free']),
+const kind = (id) => acquisition(AGENT_BY_ID[id] ?? {});
+const mates = (team, self) => team.filter((id) => id !== self);
+const isLimited = (id) => kind(id) === 'limited';
+const isStandard = (id) => kind(id) === 'standard';
+const isEasy = (id) => ['standard', 'a-rank', 'free'].includes(kind(id));
+
+const TIER = {
+  premium: (m) => m.length > 0 && m.every(isLimited),
+  solid: (m) => m.some(isLimited) && m.some(isStandard),
+  f2p: (m) => m.length > 0 && m.every(isEasy),
 };
 
-const fits = (team, self, tier) => team.every((id) => id === self || OK[tier].has(acquisition(AGENT_BY_ID[id] ?? {})));
-
-function swapIn(team, self, tier) {
+/** The best stand-in for `team[i]` among `pool` (same specialty). */
+function bestFor(team, i, self, accept) {
   const me = AGENT_BY_ID[self];
+  const m = AGENT_BY_ID[team[i]];
+  let best = null;
+  let bestScore = -1;
+  for (const c of AGENTS) {
+    if (c.upcoming || c.beta || c.specialty !== m.specialty || team.includes(c.id) || !accept(c.id)) continue;
+    const trial = team.map((x, j) => (j === i ? c.id : x));
+    const st = passiveStatus(trial).byId;
+    let s = 0;
+    if (st[self]?.active) s += 4;
+    if (st[c.id]?.active) s += 2;
+    if (baseAttribute(c.attribute) === baseAttribute(m.attribute)) s += 2;
+    if (baseAttribute(c.attribute) === baseAttribute(me.attribute)) s += 1;
+    if (isStandard(c.id)) s += 1;
+    if (s > bestScore) {
+      bestScore = s;
+      best = c.id;
+    }
+  }
+  return best;
+}
+
+/** Solid from a team: one limited teammate swapped for a standard S-Rank. */
+function toSolid(team, self) {
+  const out = [...team];
+  if (mates(out, self).some(isStandard)) return out;
+  // Two limited teammates: the second becomes a standard S-Rank. One limited
+  // and an easy one: the easy one does, so a limited S-Rank stays.
+  const lim = out.map((id, i) => (id !== self && isLimited(id) ? i : -1)).filter((i) => i >= 0);
+  const swapAt = lim.length >= 2 ? lim[lim.length - 1] : out.findIndex((id) => id !== self && !isLimited(id));
+  if (swapAt < 0) return out;
+  const c = bestFor(out, swapAt, self, isStandard);
+  if (c) out[swapAt] = c;
+  return out;
+}
+
+/** F2P from a team: every limited teammate swapped for a standard S-Rank or an A-Rank. */
+function toF2P(team, self) {
   const out = [...team];
   out.forEach((id, i) => {
-    if (id === self) return;
-    const m = AGENT_BY_ID[id];
-    if (!m || OK[tier].has(acquisition(m))) return;
-    const pool = AGENTS.filter(
-      (c) => !c.upcoming && !c.beta && c.specialty === m.specialty && OK[tier].has(acquisition(c)) && !out.includes(c.id),
-    );
-    let best = null;
-    let bestScore = -1;
-    for (const c of pool) {
-      const trial = out.map((x, j) => (j === i ? c.id : x));
-      let s = 0;
-      if (passiveStatus(trial).byId[self]?.active) s += 4;
-      if (passiveStatus(trial).byId[c.id]?.active) s += 2;
-      if (baseAttribute(c.attribute) === baseAttribute(m.attribute)) s += 2;
-      if (baseAttribute(c.attribute) === baseAttribute(me.attribute)) s += 1;
-      if (tier === 'solid' && acquisition(c) === 'standard') s += 3;
-      if (s > bestScore) {
-        bestScore = s;
-        best = c.id;
-      }
-    }
-    if (best) out[i] = best;
+    if (id === self || isEasy(id)) return;
+    const c = bestFor(out, i, self, isEasy);
+    if (c) out[i] = c;
   });
   return out;
 }
 
-/** [{ tier: 'premium' | 'solid' | 'f2p', label, team, swapped }] for the Guide card, up to four. */
+/** [{ tier, label, team }] for the Guide card, up to four. */
 export function teamTiers(self, teams) {
   if (!teams?.length) return [];
   const key = (t) => [...t].sort().join();
   const used = new Set();
   const out = [];
-  const add = (tier, label, team, swapped = false) => {
-    if (!team || used.has(key(team))) return false;
+  const add = (tier, label, team) => {
+    if (!team || used.has(key(team)) || !TIER[tier](mates(team, self))) return false;
     used.add(key(team));
-    out.push({ tier, label, team, swapped });
+    out.push({ tier, label, team });
     return true;
   };
-  add('premium', 'Premium', teams[0]);
-  for (const [tier, label, n] of [
-    ['solid', 'Solid · standard S / A-Ranks', 2],
-    ['f2p', 'F2P · A-Ranks', 1],
+  for (const [tier, label, n, make] of [
+    ['premium', 'Premium · limited S-Ranks', 1, null],
+    ['solid', 'Solid · limited + standard S', 2, toSolid],
+    ['f2p', 'F2P · standard S / A-Ranks', 1, toF2P],
   ]) {
     let got = 0;
-    for (const t of teams) if (got < n && fits(t, self, tier) && add(tier, label, t)) got += 1;
-    for (const t of teams) {
-      if (got >= n) break;
-      const s = swapIn(t, self, tier);
-      if (fits(s, self, tier) && add(tier, label, s, true)) got += 1;
-    }
+    for (const t of teams) if (got < n && add(tier, label, t)) got += 1;
+    if (make) for (const t of teams) if (got < n && add(tier, label, make(t, self))) got += 1;
   }
-  return out;
+  // No limited teammates anywhere (a budget-only list): its first team leads.
+  if (!out.some((t) => t.tier === 'premium') && teams[0] && !used.has(key(teams[0]))) out.unshift({ tier: 'premium', label: 'Premium', team: teams[0] });
+  return out.slice(0, 4);
 }
