@@ -149,7 +149,7 @@
    [
     "Additional Ability",
     "Aura of Authority",
-    "With an Attack or Rupture squadmate: agents in Tiger's Roar also raise the enemy's Stun DMG Multiplier when they hit it."
+    "With an Attack or Rupture squadmate: the squad's max Decibels +1,000, and Attack or Rupture Agents gain 300 Decibels when they use an Ultimate. New: when an Agent in Tiger's Roar hits an enemy, its Stun DMG Multiplier +20% until the Stun ends."
    ]
   ],
   "awakened": {
