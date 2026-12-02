@@ -410,6 +410,26 @@ export const STAT_TARGETS = {
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
   },
+  'sunbringer': {
+    version: '3.4',
+    role: 'On-Field DPS · Armorer',
+    targets: ['DEF 2,500+ (her Sharp DMG scales with DEF)', 'CRIT Rate well past 100%: Armorer Agents roll for CRIT again from 100–200%'],
+    note: 'CRIT Rate caps at 200% in combat; Armorer Agents roll for CRIT twice, once up to 100% and again from 100–200%. Each 1% of her initial CRIT DMG also adds 0.35% CRIT Rate.',
+    goals: [
+      { stat: 'DEF', value: 2500, hint: 'HoYoLAB Agent Upgrade Guide' },
+      { stat: 'CRIT Rate', value: 128, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 200, from: '+20% from her signature W-Engine, +40% from Eternal Day (her Core Passive), +12% from Monument of the Star 4-pc: exactly the 200% cap' } },
+    ],
+    goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
+  },
+  'robin-hsr': {
+    version: '3.4',
+    role: 'Defense · Off-Field Shielder',
+    targets: ['HP 26,000: Guardian Aria gives the squad +80 DEF per 1,000 HP above 16,000, up to +800 DEF at 26,000', 'Enough Energy Regen for Seismic Chorus'],
+    goals: [
+      { stat: 'HP', value: 26000, hint: 'HoYoLAB Agent Upgrade Guide · caps Guardian Aria’s +800 DEF' },
+    ],
+    goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
+  },
   'claret-flint': {
     version: '3.2',
     role: 'On-Field DPS',
