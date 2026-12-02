@@ -163,29 +163,8 @@
   "Skill levels +2.",
   "+40% Ether DMG. A Waltz Perfect Dodge or Violet Requiem gives 1 more Flight Feather. Suspension spends all Guard Feathers for a bigger area and a special Abloom, up to 5× stronger with 5 Feathers."
  ],
- "potentialBeta": {
-  "name": "Upcoming Potential",
-  "note": "Exact numbers are subject to change.",
-  "source": "Subject to change: from beta information shared by fan sites. Always check the official ZZZ pages.",
-  "changes": [
-   [
-    "Core Passive",
-    "Anomaly Mastery +30."
-   ],
-   [
-    "Basic Attack",
-    "Featherbloom’s Anomaly Buildup bonus rises from 25% to 50%."
-   ],
-   [
-    "Core Passive",
-    "Abloom’s DMG ratio rises by a further 50% of the original DMG."
-   ]
-  ]
- },
  "potential": {
   "name": "Potential Vision",
-  "official": true,
-  "note": "Officially announced, still in development: numbers aren't published yet.",
   "levels": [
    "Unlocks two new EX Special Attacks, upgrades her Core Passive and Basic Attack.",
    "Unlocks Awakened Potential: Ballad of Stars and Moonlight.",
@@ -196,31 +175,53 @@
   ],
   "skills": [
    [
+    "Basic Attack",
+    "Fluttering Frock - Suspension",
+    "Now spends Flight Feathers only until Guard Feathers are full (1 Guard Feather each), instead of all of them. Press Dodge to leave Fluttering Frock."
+   ],
+   [
     "EX Special Attack",
     "Fluttering Frock - Plunge",
-    "After Violet Requiem or Noblewoman - Twirl, with enough Energy: an area Ether attack. Recovers 1 Flight Feather, then spends Flight Feathers to fill Guard Feathers. Also triggers her Core Passive on enemies with an Attribute Anomaly."
+    "Shortly after Violet Requiem or Noblewoman - Twirl, with enough Energy: an area Ether attack ahead. Recovers 1 Flight Feather, then spends Flight Feathers to fill Guard Feathers. Invulnerable while using it."
    ],
    [
     "EX Special Attack",
     "Noblewoman - Twirl",
-    "After Fluttering Frock - Plunge, with enough Energy: a forward rush dealing Ether DMG. Gives 1 Flight Feather and enters Fluttering Frock; a Perfect Dodge during the rush gives 1 more."
+    "Shortly after Fluttering Frock - Plunge, with enough Energy: a forward rush dealing Ether DMG. Gives 1 Flight Feather (1 more on a Perfect Dodge during the rush), invulnerable, then enters Fluttering Frock."
    ],
    [
     "Core Passive",
     "Dirge of Destiny",
-    "Flight Feathers past the cap become Flight Feather - Overflow (up to 3), refilling Flight Feathers when they drop below 5. Squadmates' Perfect Assists give Flight Feathers. When a squadmate uses an EX Special while an enemy has an Attribute Anomaly, she spends Flight Feathers for Guard Feathers (with at least 1 Flight Feather and under 5 Guard Feathers)."
-   ],
-   [
-    "Basic Attack",
-    "Fluttering Frock - Suspension",
-    "Afterwards, spends Flight Feathers to refill Guard Feathers to the max."
+    "Fluttering Frock - Plunge now also inflicts Vivian's Prophecy. She enters the field with 2 Flight Feathers. Excess Flight Feathers become Flight Feather - Overflow (up to 3), refilling Flight Feathers below 5. When a squadmate uses an EX Special while an enemy has an Attribute Anomaly, she turns 1 Flight Feather into a Guard Feather (with under 5 Guard Feathers, once every 1.5s). A squadmate's Perfect Assist gives 1 Flight Feather (once every 10s)."
    ]
   ],
   "awakened": {
    "name": "Ballad of Stars and Moonlight",
-   "text": "Basic Attack: Featherbloom builds Anomaly faster, and each use raises the squad's DMG and her own Anomaly Mastery. She deals more Abloom DMG and the whole squad deals more Disorder DMG.",
    "from": 2,
-   "values": []
+   "text": "Basic Attack: Featherbloom's Anomaly Buildup Rate +{0}%. Each use gives the whole squad +7% DMG and Vivian +{1} Anomaly Mastery, stacking 3 times for 30s. Vivian's Abloom DMG ratio +{2}%. The whole squad's Disorder DMG +15%.",
+   "values": [
+    [
+     "11",
+     "17",
+     "23",
+     "29",
+     "35"
+    ],
+    [
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    [
+     "20",
+     "31",
+     "42",
+     "53",
+     "65"
+    ]
+   ]
   }
  }
 }

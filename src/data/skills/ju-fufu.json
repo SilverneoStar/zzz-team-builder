@@ -130,16 +130,8 @@
   "Skill levels +2.",
   "Chain Attack DMG +30%. Momentum hits in her spin fire 3 popcorn shots for 160% ATK each, counted as Chain Attack DMG."
  ],
- "potentialBeta": {
-  "name": "Upcoming Potential",
-  "note": "Numbers aren't shared yet. The official announcement shows her Additional Ability getting stronger (a Stun DMG Multiplier boost), not widening to Armorer squadmates as first expected.",
-  "source": "Subject to change: from beta information shared by fan sites. Always check the official ZZZ pages.",
-  "changes": []
- },
  "potential": {
   "name": "Potential Vision",
-  "official": true,
-  "note": "Officially announced, still in development: numbers aren't published yet.",
   "levels": [
    "Upgrades her Core Passive and Additional Ability.",
    "Unlocks Awakened Potential: Righteous Soul.",
@@ -152,19 +144,41 @@
    [
     "Core Passive",
     "Fu-rocious Might",
-    "Initial ATK above 2,800 also raises her Impact in proportion. Entering combat with under 60 Energy refills it to 60. Any squad hit on a Stunned boss gives her 100 Might, and Suppressing Tiger Cauldron hitting a Stunned boss restores Might."
+    "Initial ATK above 2,800 raises her Impact by 3.4 per 100 (Impact +20 at most). Entering combat with under 60 Energy refills it to 60 (once every 180s in Investigation Zones). Any squad hit on a Stunned Boss gives her 100 Might (once every 20s), and Suppressing Tiger Cauldron hitting a Stunned Boss refunds 4 Momentum."
    ],
    [
     "Additional Ability",
     "Aura of Authority",
-    "Agents in Tiger's Roar raise the enemy's Stun DMG Multiplier when they hit it."
+    "With an Attack or Rupture squadmate: agents in Tiger's Roar also raise the enemy's Stun DMG Multiplier when they hit it."
    ]
   ],
   "awakened": {
    "name": "Righteous Soul",
-   "text": "In Tiger's Roar, Agents' Chain Attacks and Ultimates deal more final DMG. Basic Attack: Hu Wei and Dash Attack: Tiger Seven Forms - Mountain King's Game - Hu Wei deal more Daze.",
    "from": 2,
-   "values": []
+   "text": "In Tiger's Roar, Agents' Chain Attack and Ultimate final DMG +{0}% and +{1}%. Daze from Basic Attack: Hu Wei and Dash Attack: Tiger Seven Forms - Mountain King's Game - Hu Wei +{2}%.",
+   "values": [
+    [
+     "3",
+     "4.7",
+     "6.4",
+     "8.1",
+     "10"
+    ],
+    [
+     "8",
+     "12",
+     "16",
+     "20",
+     "25"
+    ],
+    [
+     "16",
+     "24",
+     "32",
+     "40",
+     "50"
+    ]
+   ]
   }
  }
 }

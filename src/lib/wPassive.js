@@ -99,6 +99,19 @@ export function parseBuffs(effects) {
 // Awakened Potentials the text reader can't turn into numbers on its own,
 // written out by hand. `i` is 0 at the unlock level (II) … 4 at VI.
 const AWAKENED_BUFFS = {
+  // Vivian: squad DMG +7% ×3 from Featherbloom; Disorder +15% for the squad and
+  // her Abloom ratio count for Anomaly only.
+  'Ballad of Stars and Moonlight': (i) => [
+    { stat: 'DMG%', value: 21, squad: true, note: '3 Featherbloom stacks' },
+    { stat: 'DMG%', value: 15, squad: true, anomalyOnly: true, note: 'Disorder DMG' },
+    { stat: 'DMG%', value: [20, 31, 42, 53, 65][i], anomalyOnly: true, part: true, note: 'Abloom DMG ratio' },
+  ],
+  // Ju Fufu: Tiger's Roar Chain Attack / Ultimate final DMG for the squad, Hu Wei Daze.
+  'Righteous Soul': (i) => [
+    { stat: 'DMG%', value: [3, 4.7, 6.4, 8.1, 10][i], squad: true, part: true, note: 'Chain Attack final DMG in Tiger’s Roar' },
+    { stat: 'DMG%', value: [8, 12, 16, 20, 25][i], squad: true, part: true, note: 'Ultimate final DMG in Tiger’s Roar' },
+    { stat: 'Daze%', value: [16, 24, 32, 40, 50][i], part: true, note: 'Hu Wei Basic and Dash Attacks' },
+  ],
   // S0 Anby: Voltage Surge's squad Aftershock bonus rises from 25% to 34–50%.
   Electropulse: (i) => [{ stat: 'DMG%', value: [34, 38, 42, 46, 50][i] - 25, squad: true, part: true, note: 'squad Aftershock DMG, on top of the 25% before' }],
   // Burnice: +1–2% DMG per 0.1 initial Energy Regen past 1.8, up to +20%.
