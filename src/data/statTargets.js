@@ -413,13 +413,22 @@ export const STAT_TARGETS = {
   'sunbringer': {
     version: '3.4',
     role: 'On-Field DPS · Armorer',
-    targets: ['DEF 2,500+ (her Sharp DMG scales with DEF)', 'CRIT Rate well past 100%: Armorer Agents roll for CRIT again from 100–200%'],
-    note: 'CRIT Rate caps at 200% in combat; Armorer Agents roll for CRIT twice, once up to 100% and again from 100–200%. Each 1% of her initial CRIT DMG also adds 0.35% CRIT Rate.',
-    goals: [
-      { stat: 'DEF', value: 2500, hint: 'HoYoLAB Agent Upgrade Guide' },
-      { stat: 'CRIT Rate', value: 128, pct: true, hint: 'HoYoLAB Agent Upgrade Guide', combat: { value: 200, from: '+20% from her signature W-Engine, +40% from Eternal Day (her Core Passive), +12% from Monument of the Star 4-pc: exactly the 200% cap' } },
+    targets: [
+      'CRIT Rate 128% on the Agent screen (148% without her signature W-Engine): +72% in combat takes her to the 200% cap',
+      'DEF 2,400+ (her Sharp DMG scales with DEF)',
     ],
-    goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
+    note: 'Armorer Agents can reach 200% CRIT Rate in combat: anything over 100% rolls a second CRIT, so at 200% every hit CRITs twice, and anything past 200% is wasted. In combat she gets +40% from Eternal Day (her kit), +20% from Dragonfire Mirage and +12% from Monument of the Star 4-pc. Once CRIT Rate is there, build DEF %, then PEN, then flat DEF.',
+    goals: [
+      { stat: 'DEF', value: 2400, hint: 'Her Sharp DMG scales with DEF' },
+      {
+        stat: 'CRIT Rate',
+        value: 128,
+        pct: true,
+        hint: '148% without Dragonfire Mirage',
+        combat: { value: 200, from: '+40% from Eternal Day (her kit), +20% from Dragonfire Mirage, +12% from Monument of the Star 4-pc: the 200% Armorer cap; anything more is wasted' },
+      },
+    ],
+    goalsFrom: 'HoYoLAB’s Agent Upgrade Guide and community guides',
   },
   'robin-hsr': {
     version: '3.4',

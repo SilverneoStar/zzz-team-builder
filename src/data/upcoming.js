@@ -115,7 +115,7 @@ export const UPCOMING = {
       fourPiece: ['rank-stele', 'thorned-rose'],
       twoPiece: ['soul-rock', 'thorned-rose', 'branch-and-blade-song', 'woodpecker-electro', 'inferno-metal'],
       main: { 4: 'CRIT Rate > CRIT DMG', 5: 'Fire DMG > PEN Ratio', 6: 'DEF %' },
-      substats: 'CRIT Rate > CRIT DMG > DEF % > PEN > DEF (estimate)',
+      substats: 'CRIT Rate (to 128%) > DEF % > PEN > DEF',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
       targets: [
         'DEF about 2,200–2,400+, like Claret',
