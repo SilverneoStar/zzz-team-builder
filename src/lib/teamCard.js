@@ -357,7 +357,11 @@ export async function matchaHeart(ctx, base, right, bottom, size = 56) {
   if (!img) return;
   const h = size;
   const w = (size * img.width) / img.height;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, right - w, bottom - h, w, h);
+  ctx.restore();
 }
 
 async function footer(ctx, W, H, team, base, { qr = true } = {}) {
