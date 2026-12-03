@@ -38,7 +38,7 @@ function rollWeight(fav, stat) {
   return pct && fav.has(pct) ? FLAT_SHARE * weightOf(fav.get(pct)) : 0;
 }
 
-/** { grade, pct, notes } for the disc in `slot` (1–6), or null when it has no substats yet or the Agent has no build. */
+/** { grade, pct, notes, off, wrongMain, offSet } for the disc in `slot` (1–6), or null when it has no substats yet or the Agent has no build. */
 export function gradeDisc(agentId, slot, disc, have) {
   // Substats are most of the grade: none entered, nothing to grade yet.
   if (!(disc?.subs ?? []).length) return null;
@@ -77,5 +77,5 @@ export function gradeDisc(agentId, slot, disc, have) {
 
   pct = Math.max(0, Math.min(1, pct));
   const grade = GRADES.find(([, min]) => pct >= min)[0];
-  return { grade, pct, notes };
+  return { grade, pct, notes, off, wrongMain: notes.some((n) => n.startsWith('main stat')), offSet: notes.includes('set isn’t in the build') };
 }

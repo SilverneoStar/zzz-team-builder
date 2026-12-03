@@ -39,6 +39,7 @@ import { estimateStats } from './statEstimate.js';
 import { buildCode } from './myBuilds.js';
 import { activeStats } from './builds.js';
 import { bestReroll, reviewBuild } from './buildReview.js';
+import { discPlan, planLine } from './discPlan.js';
 import { shownFaction } from './memberArt.js';
 import { ROMAN, hasPotential } from '../data/potentials.js';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
@@ -1514,6 +1515,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   }
 
   const fav = activeStats(a.id);
+  const grades = Object.fromEntries(discPlan(a.id, lo).map((p) => [p.slot, p.grade]));
   // Drive Discs: six tiles, 3 × 2 (2 × 3 on a tall image, each tile one row:
   // disc, set and main stat, then its substats in a column).
   const dx = tall ? 40 : 356;
@@ -1533,7 +1535,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     const tx = dx + 20 + col * (tw + 8);
     const ty = dtop + 46 + row * (th + 10);
     if (tall) {
-      drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic);
+      drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic, grades[slot]);
       return;
     }
     ctx.fillStyle = 'rgba(255,255,255,0.04)';
@@ -1546,7 +1548,8 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     ctx.globalAlpha = 1;
     const img = d.set && discArt[d.set];
     if (img) ctx.drawImage(img, tx + 10, ty + 10, ic, ic);
-    else {
+    if (grades[slot]) gradeBadge(ctx, grades[slot], tx + 10 + ic - 2, ty + 14, 12);
+    if (!img) {
       ctx.beginPath();
       ctx.arc(tx + 10 + ic / 2, ty + 10 + ic / 2, ic / 2 - 2, 0, Math.PI * 2);
       ctx.strokeStyle = '#4a4a4a';
@@ -1822,7 +1825,11 @@ function buildStats(a, lo, core) {
   const focus = tips.find((t) => t.kind === 'focus');
   // Best disc to re-roll first; otherwise the biggest gap to a goal.
   const rr = bestReroll(a.id, lo);
-  const next = rr
+  // Each disc's grade and what to do with it, in one line when any needs work.
+  const plan = discPlan(a.id, lo);
+  const next = plan.some((p) => p.action === 'reroll' || p.action === 'replace')
+    ? { stat: 'Discs', text: `${planLine(plan)}.` }
+    : rr
     ? { stat: `Re-roll slot ${rr.slot}`, text: `${rr.wasted} of ${rr.total} rolls on ${rr.off.join(', ')}. Aim for ${rr.aim.join(', ')}.${rr.then ? ` Slot ${rr.then} next.` : ''}` }
     : focus
     ? { stat: focus.stat, text: focus.text }
@@ -1992,7 +1999,28 @@ function drawReviewNotes(ctx, review, x, y, w, h, perNote = 2) {
 }
 
 /** One disc as a wide row (tall image): disc, slot, set, main stat | substats. */
-function drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic) {
+/** A disc's grade (S–D) as a small round badge, coloured like the rank badges. */
+const GRADE_STOPS = { S: ['#ffe866', '#ff9d3a', '#ff3d8f'], A: ['#ff7ad9', '#e04cff', '#9c46ff'], B: ['#c35bff', '#7f7dff', '#47d9ff'], C: ['#9aa0a8', '#7a8088'], D: ['#62676e', '#4c5157'] };
+function gradeBadge(ctx, grade, cx, cy, r) {
+  const stops = GRADE_STOPS[grade];
+  if (!stops) return;
+  const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#141414';
+  ctx.stroke();
+  ctx.fillStyle = grade === 'S' || grade === 'C' ? '#141414' : '#ffffff';
+  ctx.font = `900 ${Math.round(r * 1.15)}px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(grade, cx, cy + r * 0.42);
+  ctx.textAlign = 'left';
+}
+
+function drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic, grade = null) {
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   roundRect(ctx, tx, ty, tw, th, 10);
   ctx.fill();
@@ -2012,6 +2040,7 @@ function drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+  if (grade) gradeBadge(ctx, grade, tx + 12 + ic - 2, iy + 4, 13);
   // Substats column on the right; the left part gets the rest.
   const sw = 190;
   const sx = tx + tw - sw - 12;

@@ -38,6 +38,7 @@ import MemberPicker from './MemberPicker.jsx';
 import { activeStats, gearBuildOf, recommendationFor, subPriority } from '../lib/builds.js';
 import { BUILDS } from '../data/builds.js';
 import { gradeDisc } from '../lib/discGrade.js';
+import { discPlan } from '../lib/discPlan.js';
 import { statLookup } from '../lib/statEstimate.js';
 import { setShowBeta, useShowBeta } from '../lib/betaInfo.js';
 
@@ -64,6 +65,8 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
   // A grade for each disc on this Agent's build (S to D), on the wheel and in the editor.
   const have = statLookup(agent.id, loadout);
   const grades = discs.map((d, i) => gradeDisc(agent.id, i + 1, d, have));
+  // What to do with each graded disc, under the wheel.
+  const plan = discPlan(agent.id, loadout);
   const bonuses = discBonuses(discs);
 
   const setDisc = (i, patch) => onChange({ discs: discs.map((d, k) => (k === i ? { ...d, ...patch } : d)) });
@@ -326,6 +329,26 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
             onEngine={() => engineRef.current?.focus()}
             grades={grades}
           />
+          {plan.length > 0 && !cur && (
+            <div className="discplan" aria-label="What to do with each disc">
+              <p className="discplan__title">Disc plan</p>
+              <ul>
+                {plan.map((p) => (
+                  <li key={p.slot} className={`discplan__row is-${p.action}`}>
+                    <button type="button" className="discplan__slot" onClick={() => setSlot(p.slot)} aria-label={`Open slot ${p.slot}`}>
+                      <span className={`disc-grade disc-grade--${p.grade}`}>{p.grade}</span>
+                      <span>Slot {p.slot}</span>
+                    </button>
+                    <span className="discplan__what">
+                      <b>{p.label}</b> · {p.why}
+                      {(p.action === 'reroll' || p.action === 'replace') && p.aim.length > 0 && <> · look for <b>{p.aim.join(', ')}</b></>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">Grades: S great · A good · B fine · C weak · D poor for this build. Tap a slot to edit it.</p>
+            </div>
+          )}
 
           {cur ? (
             <div className="disc-edit" style={{ '--set': setColor(cur.set) }}>
