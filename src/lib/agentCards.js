@@ -1230,8 +1230,11 @@ async function drawGuide(ctx, W, H, a, base) {
         const ty = y + 58 + Math.floor(i / 2) * rowH;
         const color = t.tier === 'premium' ? '#e0b354' : t.tier === 'solid' ? '#8fb3e0' : '#5cc98a';
         ctx.fillStyle = color;
-        ctx.font = `700 12px ${MONO}`;
-        ctx.fillText(t.label.toUpperCase(), tx + 8, ty + 4);
+        // Just the tier's name ("PREMIUM"), underlined in its colour.
+        ctx.font = `700 13px ${MONO}`;
+        const name = t.label.split(' · ')[0].toUpperCase();
+        ctx.fillText(name, tx + 8, ty + 4);
+        ctx.fillRect(tx + 8, ty + 8, ctx.measureText(name).width, 2);
         teamRow(ctx, t.team, arts, tx, ty + 14, 470, a.id, { tags: true });
       });
       if (tiers.length > 1) {
