@@ -1198,8 +1198,8 @@ async function drawGuide(ctx, W, H, a, base) {
     const bh = 314;
     panel(ctx, 40, y, 1000, bh, 'Build');
     const ne = Math.min(3, b.wEngines.length);
-    drawEngineRows(ctx, b.wEngines, icons, 58, y + 44, 360, 48, 3);
-    const fy = y + 44 + ne * 48 + 12;
+    drawEngineRows(ctx, b.wEngines, icons, 58, y + 42, 360, 44, 3);
+    const fy = y + 42 + ne * 44 + 6;
     ctx.strokeStyle = K.line;
     ctx.beginPath();
     ctx.moveTo(58, fy - 8);
@@ -1217,13 +1217,13 @@ async function drawGuide(ctx, W, H, a, base) {
     ctx.fillText('2-PIECE', 452, y2g);
     drawSets(ctx, b.twoPiece, 452, y2g + 32, 250, n4g > 1 ? 2 : 3, 54, discs, true, true);
     drawMains(ctx, b, 724, y + 70, 296);
-    y += bh + 16;
+    y += bh + 10;
     // Four teams by how easy the teammates are to get: Premium, two Solid
     // (standard S-Ranks or A-Ranks) and F2P (A-Ranks only), two per row.
     const tiers = teamTiers(a.id, b.teams, b.cardTeams);
     const tn = Math.ceil(tiers.length / 2);
     if (tn) {
-      const rowH = 132;
+      const rowH = 140;
       panel(ctx, 40, y, 1000, 50 + tn * rowH, 'Teams', 'premium → free to play');
       tiers.forEach((t, i) => {
         const tx = 56 + (i % 2) * 500;
@@ -1244,10 +1244,10 @@ async function drawGuide(ctx, W, H, a, base) {
         ctx.lineTo(540, y + 36 + tn * rowH);
         ctx.stroke();
       }
-      y += 50 + tn * rowH + 14;
+      y += 50 + tn * rowH + 8;
     }
     // Bangboo (with its ability) and skill levelling order share one row.
-    y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, 120)) + 12;
+    y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, 120)) + 8;
   }
   if (!b && a.quote) y += drawQuote(ctx, a.quote, 40, y, 1000, 420) + 18;
   // Materials: one container, the Agent's and the best W-Engine's side by side.
