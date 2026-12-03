@@ -15248,3 +15248,39 @@ details.disc-guide + details.disc-guide {
 .disc-grade--C { background: #8a8f98; }
 .disc-grade--D { background: #5a5f66; color: #eee; }
 .disc-grade__notes { margin: -4px 0 8px; }
+
+/* Equipment wheel as a metal tape reel (like the encrypted tape): a brushed
+   silver plate with machined rings, recessed sockets for the discs and a hub
+   sunk into the middle. */
+.wheel__plate {
+  background:
+    radial-gradient(circle, transparent 0 46%, rgb(0 0 0 / 0.35) 46.5% 47.5%, rgb(255 255 255 / 0.35) 48% 48.6%, transparent 49%),
+    radial-gradient(circle, transparent 0 15.5%, rgb(255 255 255 / 0.4) 16% 16.6%, rgb(0 0 0 / 0.35) 17% 18%, transparent 18.5%),
+    conic-gradient(from 20deg, #8d939c, #e9ecf0 10%, #9ea4ad 22%, #f6f7f9 34%, #868c95 47%, #d9dde2 60%, #7c828b 73%, #eef0f3 86%, #8d939c),
+    #a8adb5;
+  box-shadow:
+    inset 0 0 0 3px #5d636b,
+    inset 0 0 0 5px #c9ced5,
+    inset 0 6px 14px rgb(255 255 255 / 0.35),
+    inset 0 -10px 18px rgb(0 0 0 / 0.35),
+    0 12px 28px rgb(0 0 0 / 0.5);
+}
+.wheel__slot {
+  background: #0b0b0b;
+  box-shadow:
+    0 0 0 3px #4e545c,
+    0 0 0 5px #d5d9de,
+    inset 0 4px 10px rgb(0 0 0 / 0.8),
+    0 3px 6px rgb(0 0 0 / 0.45);
+}
+.wheel__engine {
+  background: radial-gradient(circle at 50% 38%, #2a2d33, #0c0d10 72%);
+  box-shadow:
+    inset 0 8px 16px rgb(0 0 0 / 0.85),
+    inset 0 0 0 3px #3a8ee6,
+    inset 0 0 0 5px #0d1a2a,
+    0 0 0 3px #50565e,
+    0 0 0 6px #dfe3e8,
+    0 0 0 8px #7c828b,
+    0 2px 10px rgb(0 0 0 / 0.5);
+}
