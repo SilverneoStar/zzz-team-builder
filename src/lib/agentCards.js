@@ -1196,35 +1196,45 @@ async function drawGuide(ctx, W, H, a, base) {
   if (b) {
     // Build: W-Engines with how the Additional Ability turns on under them,
     // the disc sets in the middle, main stats and substats on the right.
-    const bh = 314;
+    const bh = 330;
     panel(ctx, 40, y, 1000, bh, 'Build');
-    const ne = Math.min(3, b.wEngines.length);
-    drawEngineRows(ctx, b.wEngines, icons, 58, y + 42, 360, 44, 3);
-    const fy = y + 42 + ne * 44 + 6;
-    ctx.strokeStyle = K.line;
-    ctx.beginPath();
-    ctx.moveTo(58, fy - 8);
-    ctx.lineTo(418, fy - 8);
-    ctx.stroke();
-    await drawAbilityFormula(ctx, a, base, art, 58, fy + 12, 360);
+    // Three columns, each under its own heading on one line, split by rules.
+    const hy = y + 60;
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
-    ctx.fillText('4-PIECE', 452, y + 58);
+    ctx.fillText('W-ENGINES', 58, hy);
+    ctx.fillText('4-PIECE', 452, hy);
+    ctx.fillText('MAIN STATS', 724, hy);
+    ctx.strokeStyle = K.line;
+    ctx.beginPath();
+    [434, 706].forEach((lx) => {
+      ctx.moveTo(lx, y + 44);
+      ctx.lineTo(lx, y + bh - 18);
+    });
+    ctx.stroke();
+    const ne = Math.min(3, b.wEngines.length);
+    drawEngineRows(ctx, b.wEngines, icons, 58, hy + 8, 360, 44, 3);
+    const fy = hy + 8 + ne * 44 + 4;
+    ctx.beginPath();
+    ctx.moveTo(58, fy - 6);
+    ctx.lineTo(418, fy - 6);
+    ctx.stroke();
+    await drawAbilityFormula(ctx, a, base, art, 58, fy + 12, 360);
     const n4g = Math.min(2, b.fourPiece.length);
-    drawSets(ctx, b.fourPiece, 452, y + 90, 250, 2, 54, discs, false, true);
-    const y2g = y + 90 + (n4g - 1) * 54 + 50;
+    drawSets(ctx, b.fourPiece, 452, hy + 32, 240, 2, 54, discs, false, true);
+    const y2g = hy + 32 + (n4g - 1) * 54 + 50;
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
     ctx.fillText('2-PIECE', 452, y2g);
-    drawSets(ctx, b.twoPiece, 452, y2g + 32, 250, n4g > 1 ? 2 : 3, 54, discs, true, true);
-    drawMains(ctx, b, 724, y + 70, 296);
-    y += bh + 10;
+    drawSets(ctx, b.twoPiece, 452, y2g + 32, 240, n4g > 1 ? 2 : 3, 54, discs, true, true);
+    drawMains(ctx, b, 724, hy + 36, 296);
+    y += bh + 6;
     // Four teams by how easy the teammates are to get: Premium, two Solid
     // (standard S-Ranks or A-Ranks) and F2P (A-Ranks only), two per row.
     const tiers = teamTiers(a.id, b.teams, b.cardTeams);
     const tn = Math.ceil(tiers.length / 2);
     if (tn) {
-      const rowH = 140;
+      const rowH = 134;
       panel(ctx, 40, y, 1000, 50 + tn * rowH, 'Teams', 'premium → free to play');
       tiers.forEach((t, i) => {
         const tx = 56 + (i % 2) * 500;
