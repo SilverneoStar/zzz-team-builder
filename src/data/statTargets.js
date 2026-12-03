@@ -414,7 +414,7 @@ export const STAT_TARGETS = {
     version: '3.4',
     role: 'On-Field DPS · Armorer',
     targets: [
-      'CRIT Rate 128% on the Agent screen (148% without her signature W-Engine): +72% in combat takes her to the 200% cap',
+      'CRIT Rate 128% (148% without her signature): 200% in combat, the Armorer cap',
       'DEF 2,400+ (her Sharp DMG scales with DEF)',
     ],
     note: 'Armorer Agents can reach 200% CRIT Rate in combat: anything over 100% rolls a second CRIT, so at 200% every hit CRITs twice, and anything past 200% is wasted. In combat she gets +40% from Eternal Day (her kit), +20% from Dragonfire Mirage and +12% from Monument of the Star 4-pc. Once CRIT Rate is there, build DEF %, then PEN, then flat DEF.',
