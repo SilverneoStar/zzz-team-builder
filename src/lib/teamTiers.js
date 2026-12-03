@@ -6,7 +6,9 @@
 // are easy to get. Taken from the Agent's listed teams first; when the list
 // has none for a tier, a listed team has teammates swapped for ones of the
 // same specialty, preferring someone who turns on the Agent's Additional
-// Ability and shares an attribute.
+// Ability and shares an attribute. Stand-ins only come from teammates the
+// Agent's own listed teams already use (so no Koleda in an Anomaly team);
+// when there's none, that tier is skipped and more listed teams fill in.
 import { AGENTS, AGENT_BY_ID, acquisition, baseAttribute } from '../data/game.js';
 import { passiveStatus } from './analyze.js';
 
@@ -23,13 +25,13 @@ const TIER = {
 };
 
 /** The best stand-in for `team[i]` among `pool` (same specialty). */
-function bestFor(team, i, self, accept) {
+function bestFor(team, i, self, accept, pool) {
   const me = AGENT_BY_ID[self];
   const m = AGENT_BY_ID[team[i]];
   let best = null;
   let bestScore = -1;
   for (const c of AGENTS) {
-    if (c.upcoming || c.beta || c.specialty !== m.specialty || team.includes(c.id) || !accept(c.id)) continue;
+    if (!pool.has(c.id) || c.upcoming || c.beta || c.specialty !== m.specialty || team.includes(c.id) || !accept(c.id)) continue;
     const trial = team.map((x, j) => (j === i ? c.id : x));
     const st = passiveStatus(trial).byId;
     let s = 0;
@@ -47,7 +49,7 @@ function bestFor(team, i, self, accept) {
 }
 
 /** Solid from a team: one limited teammate swapped for a standard S-Rank. */
-function toSolid(team, self) {
+function toSolid(team, self, pool) {
   const out = [...team];
   if (mates(out, self).some(isStandard)) return out;
   // Two limited teammates: the second becomes a standard S-Rank. One limited
@@ -55,17 +57,17 @@ function toSolid(team, self) {
   const lim = out.map((id, i) => (id !== self && isLimited(id) ? i : -1)).filter((i) => i >= 0);
   const swapAt = lim.length >= 2 ? lim[lim.length - 1] : out.findIndex((id) => id !== self && !isLimited(id));
   if (swapAt < 0) return out;
-  const c = bestFor(out, swapAt, self, isStandard);
+  const c = bestFor(out, swapAt, self, isStandard, pool);
   if (c) out[swapAt] = c;
   return out;
 }
 
 /** F2P from a team: every limited teammate swapped for a standard S-Rank or an A-Rank. */
-function toF2P(team, self) {
+function toF2P(team, self, pool) {
   const out = [...team];
   out.forEach((id, i) => {
     if (id === self || isEasy(id)) return;
-    const c = bestFor(out, i, self, isEasy);
+    const c = bestFor(out, i, self, isEasy, pool);
     if (c) out[i] = c;
   });
   return out;
@@ -83,6 +85,8 @@ export function teamTiers(self, teams, pinned) {
   if (!teams?.length) return [];
   const key = (t) => [...t].sort().join();
   const used = new Set();
+  // Everyone the Agent's listed teams already use: the only stand-ins allowed.
+  const pool = new Set(teams.flat());
   const out = [];
   // A team only counts when the Agent's own Additional Ability is on in it
   // (a shared attribute or faction alone doesn't turn most of them on).
@@ -103,8 +107,17 @@ export function teamTiers(self, teams, pinned) {
   ]) {
     let got = 0;
     for (const t of teams) if (got < n && add(tier, label, t)) got += 1;
-    if (make) for (const t of teams) if (got < n && add(tier, label, make(t, self))) got += 1;
+    if (make) for (const t of teams) if (got < n && add(tier, label, make(t, self, pool))) got += 1;
   }
+  // Tiers nobody could fill: more of the listed teams, labelled by what they are.
+  for (const t of teams) {
+    if (out.length >= 4) break;
+    for (const [tier, label] of [['premium', 'Premium · limited S-Ranks'], ['solid', 'Solid · limited + standard S'], ['f2p', 'F2P · standard S / A-Ranks']]) {
+      if (add(tier, label, t)) break;
+    }
+  }
+  const order = { premium: 0, solid: 1, f2p: 2 };
+  out.sort((p, q) => order[p.tier] - order[q.tier]);
   // No limited teammates anywhere (a budget-only list): its first team leads.
   const lead = teams.find((t) => on(t) && !used.has(key(t)));
   if (!out.some((t) => t.tier === 'premium') && lead) out.unshift({ tier: 'premium', label: 'Premium', team: lead });
