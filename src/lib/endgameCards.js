@@ -15,6 +15,8 @@ import {
   loadAgentArt,
   loadImage,
   roundRect,
+  siteLine,
+  matchaHeart,
 } from './teamCard.js';
 
 const W = 1080;
@@ -252,23 +254,21 @@ async function header(ctx, base, logoSrc, title, dates) {
   if (mascot) ctx.drawImage(mascot, W - 130, 50, 90, 90);
 }
 
-function foot(ctx, custom) {
+async function foot(ctx, custom, base) {
   ctx.fillStyle = K.muted;
   ctx.font = `500 13px ${FONT}`;
   ctx.fillText(
     custom
       ? 'Teams picked by the player. Other teams can clear too.'
       : 'Rec. = recommended. Not the only way to clear: with investment, other A- and S-rank teams can clear too.',
-    40,
+    40 + 50,
     H - 50,
   );
-  ctx.fillStyle = K.muted;
   ctx.font = `500 14px ${FONT}`;
-  ctx.fillText(
-    'silverneostar.github.io/zzz-team-builder · Socials & updates in the site’s footer · Fan project, not affiliated with HoYoverse',
-    40,
-    H - 30,
-  );
+  // A little Matcha with a heart leads the line.
+  await matchaHeart(ctx, base, 40 + 38, H - 16, 48);
+  siteLine(ctx, 40 + 50, H - 30, K.muted);
+  ctx.fillStyle = K.muted;
   ctx.textAlign = 'right';
   ctx.fillText('salman-SilverStarneo', W - 40, H - 30);
   ctx.textAlign = 'left';
@@ -446,7 +446,7 @@ async function drawDeadlyAssault(ctx, base, custom) {
       if (ids) await teamPortraits(ctx, ids, base, W - 80 - 3 * 60 - 8, y + 12, 52, 8);
     }
   }
-  foot(ctx, custom);
+  await foot(ctx, custom, base);
 }
 
 async function drawShiyu(ctx, base, custom) {
@@ -555,7 +555,7 @@ async function drawShiyu(ctx, base, custom) {
     ctx.fillText(`Total ${total.toLocaleString('en-US')}`, W - 40, y + 10);
     ctx.textAlign = 'left';
   }
-  foot(ctx, custom);
+  await foot(ctx, custom, base);
 }
 
 export const ENDGAME_CARDS = { 'deadly-assault': drawDeadlyAssault, shiyu: drawShiyu };

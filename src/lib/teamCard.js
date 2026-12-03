@@ -336,7 +336,31 @@ export function drawQR(ctx, text, x, y, size) {
     for (let c = 0; c < n; c += 1) if (q.isDark(r, c)) ctx.fillRect(ox + (c + 2) * m, oy + (r + 2) * m, m, m);
 }
 
-function footer(ctx, W, H, team, { qr = true } = {}) {
+/**
+ * The footer's site line: the link in gold-orange, the rest in `color`.
+ * Returns where the line ends.
+ */
+export function siteLine(ctx, x, y, color) {
+  const link = 'silverneostar.github.io/zzz-team-builder';
+  const rest = ' · Socials in the site’s footer · Fan project, not affiliated with HoYoverse';
+  ctx.fillStyle = '#f2a93b';
+  ctx.fillText(link, x, y);
+  const lw = ctx.measureText(link).width;
+  ctx.fillStyle = color;
+  ctx.fillText(rest, x + lw, y);
+  return x + lw + ctx.measureText(rest).width;
+}
+
+/** A little Matcha holding a heart in her hands (matcha/heart.webp), standing on the footer line. */
+export async function matchaHeart(ctx, base, right, bottom, size = 56) {
+  const img = await loadImage(`${base}matcha/heart.webp`);
+  if (!img) return;
+  const h = size;
+  const w = (size * img.width) / img.height;
+  ctx.drawImage(img, right - w, bottom - h, w, h);
+}
+
+async function footer(ctx, W, H, team, base, { qr = true } = {}) {
   // The team code isn't written out (it got too long with substats): the QR
   // code and the PNG file carry it. Saved images keep the code for the reader.
   const code = encodeCardCode(team, loadoutOf);
@@ -344,19 +368,16 @@ function footer(ctx, W, H, team, { qr = true } = {}) {
   ctx.fillStyle = '#b5b5b5';
   ctx.font = `600 13px ${MONO}`;
   ctx.fillText('SCAN THE QR CODE, OR UPLOAD THIS IMAGE ON THE SITE, TO LOAD THIS TEAM', 40, H - 62);
-  ctx.fillStyle = '#a3a3a3';
   ctx.font = `500 14px ${FONT}`;
-  ctx.fillText(
-    'silverneostar.github.io/zzz-team-builder · Socials & updates in the site’s footer · Fan project, not affiliated with HoYoverse',
-    40,
-    H - 35,
-  );
+  await matchaHeart(ctx, base, 40 + 38, H - 21, 44);
+  siteLine(ctx, 40 + 50, H - 35, '#a3a3a3');
   if (qr) {
     // QR code in the bottom-right corner (the watermark moves to the header).
     const Q = 108;
     drawQR(ctx, qrText(code), W - 40 - Q, H - 22 - Q, Q);
     return;
   }
+  ctx.fillStyle = '#a3a3a3';
   ctx.textAlign = 'right';
   ctx.fillText('salman-SilverStarneo', W - 40, H - 35);
   ctx.textAlign = 'left';
@@ -709,7 +730,7 @@ async function drawColumns(ctx, W, H, team, base) {
     ctx.fill();
 
     // Portrait, about 15% bigger than before.
-    slantedArt(ctx, { x: x + 20, y: top + 18, w: 86, h: 106, lean: 16, art: arts[i], agent: a, color });
+    slantedArt(ctx, { x: x + 20, y: top + 18, w: 86, h: 106, lean: 16, art: arts[i], agent: a, color, border: 5, metal: true });
 
     ctx.fillStyle = '#f2f2f2';
     fitText(ctx, a.name, x + 122, top + 62, colW - 140, 22, 15, 700);
@@ -742,7 +763,7 @@ async function drawColumns(ctx, W, H, team, base) {
     });
   });
   bangbooLine(ctx, bangboo, bArt, 40, 572);
-  footer(ctx, W, H, team);
+  await footer(ctx, W, H, team, base);
 }
 
 async function drawSquad(ctx, W, H, team, base) {
@@ -779,8 +800,8 @@ async function drawSquad(ctx, W, H, team, base) {
       return;
     }
     const color = ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888';
-    slantedArt(ctx, { x, y: top, w: cardW, h: artH, lean, art: arts[i], agent: a, color, border: 2.5, radius: 14 });
-    rankBadge(ctx, a.rank, x + cardW - lean - 24, top + artH - 24, 15);
+    slantedArt(ctx, { x, y: top, w: cardW, h: artH, lean, art: arts[i], agent: a, color, border: 7, radius: 14, metal: true });
+    rankBadge(ctx, a.rank, x + cardW - lean - 26, top + artH - 26, 15);
 
     // Footer: name and specialty, italic like the game.
     const fy = top + artH + 30;
@@ -872,7 +893,7 @@ async function drawSquad(ctx, W, H, team, base) {
   ctx.fillText(bangboo ? fit(ctx, bangboo.name, 150) : 'None', cx, cy + 122);
   ctx.textAlign = 'left';
   drawQR(ctx, qrText(encodeCardCode(team, loadoutOf)), cx - 55, cy + 142, 110);
-  footer(ctx, W, H, team, { qr: false });
+  await footer(ctx, W, H, team, base, { qr: false });
 }
 
 async function drawSquare(ctx, W, H, team, base) {
@@ -907,8 +928,9 @@ async function drawSquare(ctx, W, H, team, base) {
     ctx.fillStyle = color;
     roundRect(ctx, 40, y, 6, rowH, 3);
     ctx.fill();
-    slantedArt(ctx, { x: 64, y: y + 18, w: 170, h: rowH - 36, lean: 30, art: arts[i], agent: a, color, radius: 10 });
-    rankBadge(ctx, a.rank, 64 + 170 - 30 - 22, y + rowH - 40, 14);
+    slantedArt(ctx, { x: 64, y: y + 18, w: 170, h: rowH - 36, lean: 30, art: arts[i], agent: a, color, radius: 10, border: 7, metal: true });
+    // In the open corner beside the frame's slanted bottom-right edge.
+    rankBadge(ctx, a.rank, 64 + 170 - 30 + 22, y + rowH - 30, 14);
 
     const tx = 262;
     ctx.fillStyle = '#f2f2f2';
@@ -940,7 +962,7 @@ async function drawSquare(ctx, W, H, team, base) {
     });
   });
   bangbooLine(ctx, bangboo, bArt, 40, top + 3 * (rowH + 14) + 30);
-  footer(ctx, W, H, team);
+  await footer(ctx, W, H, team, base);
 }
 
 const DRAW = { columns: drawColumns, squad: drawSquad, square: drawSquare };

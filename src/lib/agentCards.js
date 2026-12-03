@@ -66,6 +66,8 @@ import {
   drawQR,
   qrText,
   rankFace,
+  siteLine,
+  matchaHeart,
 } from './teamCard.js';
 
 // Card types live in exportSettings.js; re-exported so older imports keep working.
@@ -166,14 +168,12 @@ async function head(ctx, W, a, base, subtitle) {
   if (mascot) ctx.drawImage(mascot, W - 130, 46, 90, 90);
 }
 
-function foot(ctx, W, H) {
-  ctx.fillStyle = K.muted;
+async function foot(ctx, W, H, base) {
   ctx.font = `500 14px ${FONT}`;
-  ctx.fillText(
-    'silverneostar.github.io/zzz-team-builder · Socials & updates in the site’s footer · Fan project, not affiliated with HoYoverse',
-    40,
-    H - 30,
-  );
+  // A little Matcha with a heart leads the line.
+  await matchaHeart(ctx, base, 40 + 38, H - 16, 48);
+  siteLine(ctx, 40 + 50, H - 30, K.muted);
+  ctx.fillStyle = K.muted;
   ctx.textAlign = 'right';
   ctx.fillText('salman-SilverStarneo', W - 40, H - 30);
   ctx.textAlign = 'left';
@@ -640,7 +640,7 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
       ctx.font = `500 22px ${FONT}`;
       ctx.fillText('No recommended build yet.', 56, 340);
     }
-    foot(ctx, W, H);
+    await foot(ctx, W, H, base);
     return;
   }
   const eng = engineList(a, b);
@@ -688,7 +688,7 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
     ctx.textAlign = 'left';
     drawPriority(ctx, order, await loadSkillIcons(order, base), 612, 596, W - 40 - 612, 24, false);
   }
-  foot(ctx, W, H);
+  await foot(ctx, W, H, base);
 }
 
 /** Bangboo and skill levelling order in one row of panels; returns the row height. */
@@ -859,7 +859,7 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
       ctx.textAlign = 'left';
     });
   }
-  foot(ctx, W, H);
+  await foot(ctx, W, H, base);
 }
 
 // ---------- farm ----------
@@ -960,7 +960,7 @@ async function drawFarm(ctx, W, H, a, base, _lo, tall) {
     ctx.fillStyle = K.muted;
     ctx.font = `500 22px ${FONT}`;
     ctx.fillText('No material list yet.', 56, 340);
-    foot(ctx, W, H);
+    await foot(ctx, W, H, base);
     return;
   }
   const top = 290;
@@ -1000,7 +1000,7 @@ async function drawFarm(ctx, W, H, a, base, _lo, tall) {
       W - 80,
       2,
     ).forEach((l, i) => ctx.fillText(l, 40, y + 8 + i * 18));
-    foot(ctx, W, H);
+    await foot(ctx, W, H, base);
     return;
   }
   drawMatGroup(ctx, 40, top, w, ph, 'Level up', 'level 1 → 60', m.promotion, icons);
@@ -1025,7 +1025,7 @@ async function drawFarm(ctx, W, H, a, base, _lo, tall) {
     40,
     616,
   );
-  foot(ctx, W, H);
+  await foot(ctx, W, H, base);
 }
 
 // ---------- guide ----------
@@ -1331,7 +1331,7 @@ async function drawGuide(ctx, W, H, a, base) {
       ctx.stroke();
     }
   }
-  foot(ctx, W, H);
+  await foot(ctx, W, H, base);
 }
 
 // ---------- my build ----------
@@ -1363,7 +1363,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     ctx.fillStyle = K.muted;
     ctx.font = `500 22px ${FONT}`;
     ctx.fillText('No build saved yet.', 56, 340);
-    foot(ctx, W, H);
+    await foot(ctx, W, H, base);
     return;
   }
   // Cortado's build review: the rank on his face screen, the score beside him.
@@ -1782,7 +1782,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     const Q = 124;
     drawQR(ctx, qrText(code), W - 40 - Q, top - 8 - Q, Q);
   }
-  foot(ctx, W, H);
+  await foot(ctx, W, H, base);
 }
 
 // ---- Stats on My build: the build's own numbers next to the Agent's stat goals ----
