@@ -147,12 +147,12 @@ export const UPCOMING = {
       { members: ['sunbringer', 'robin-hsr', 'roxy-ifrita-pryce'], source: 'Official' },
       { members: ['sunbringer', 'robin-hsr', 'norma-hollowell'], source: 'Official' },
       { members: ['sunbringer', 'robin-hsr', 'trigger'], source: 'Official' },
-      // Beta test teams, best score first. Robin's and Sunbringer's abilities both switch on
-      // with the third member, so the third member and their setup decide the order.
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and Norma’s Chief Sidekick', potential: ['ju-fufu'], gear: { 'ju-fufu': 'chief-sidekick' } },
+      // Beta test teams, best first. Robin's and Sunbringer's abilities both switch on with
+      // the third member. Ju Fufu ranked top in the beta while her Potential was expected to
+      // widen her ability to Armorers; it doesn't in the release, so she's moved down.
       { members: ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'], source: 'Beta test', setup: 'Roxy with her signature Crimson Moon Casket and the new 3.4 Drive Disc set Bloodwing Nocturne', setupArt: 'discs/crimson-wing-nocturne.webp', gear: { 'roxy-ifrita-pryce': 'crimson-moon-casket' } },
       { members: ['sunbringer', 'norma-hollowell', 'robin-hsr'], source: 'Beta test', setup: 'Norma with her signature Chief Sidekick (also seen in 3.4 gameplay)', gear: { 'norma-hollowell': 'chief-sidekick' } },
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and her signature Roaring Fur-nace', potential: ['ju-fufu'], gear: { 'ju-fufu': 'roaring-fur-nace' } },
+      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu’s Tiger’s Roar buffs the squad, but her Additional Ability stays off without an Attack or Rupture Agent (her Potential no longer widens it, as the beta suggested)' },
       { members: ['sunbringer', 'claret-flint', 'robin-hsr'], source: 'Beta test' },
     ],
   },
@@ -195,12 +195,12 @@ export const UPCOMING = {
       // HoYoverse's own picks from the Robin drip marketing (Nov 27, 2026).
       { members: ['robin-hsr', 'sunbringer', 'norma-hollowell'], source: 'Official' },
       { members: ['robin-hsr', 'claret-flint', 'roxy-ifrita-pryce'], source: 'Official' },
-      // Beta test teams, best score first. Robin's and Sunbringer's abilities both switch on
-      // with the third member, so the third member and their setup decide the order.
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and Norma’s Chief Sidekick', potential: ['ju-fufu'], gear: { 'ju-fufu': 'chief-sidekick' } },
+      // Beta test teams, best first. Robin's and Sunbringer's abilities both switch on with
+      // the third member. Ju Fufu ranked top in the beta while her Potential was expected to
+      // widen her ability to Armorers; it doesn't in the release, so she's moved down.
       { members: ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'], source: 'Beta test', setup: 'Roxy with her signature Crimson Moon Casket and the new 3.4 Drive Disc set Bloodwing Nocturne', setupArt: 'discs/crimson-wing-nocturne.webp', gear: { 'roxy-ifrita-pryce': 'crimson-moon-casket' } },
       { members: ['sunbringer', 'norma-hollowell', 'robin-hsr'], source: 'Beta test', setup: 'Norma with her signature Chief Sidekick (also seen in 3.4 gameplay)', gear: { 'norma-hollowell': 'chief-sidekick' } },
-      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu with her Potential unlocked and her signature Roaring Fur-nace', potential: ['ju-fufu'], gear: { 'ju-fufu': 'roaring-fur-nace' } },
+      { members: ['sunbringer', 'ju-fufu', 'robin-hsr'], source: 'Beta test', setup: 'Ju Fufu’s Tiger’s Roar buffs the squad, but her Additional Ability stays off without an Attack or Rupture Agent (her Potential no longer widens it, as the beta suggested)' },
       { members: ['sunbringer', 'claret-flint', 'robin-hsr'], source: 'Beta test' },
       { members: ['kafka', 'nangong-yu', 'robin-hsr'], source: 'Estimate · collab pair' },
     ],

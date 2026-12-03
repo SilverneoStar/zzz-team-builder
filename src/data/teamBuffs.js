@@ -53,7 +53,9 @@ export const TEAM_BUFFS = [
 
   // Chain Attacks and Ultimates.
   // `potential`: her Potential widens who it reaches, like her Additional Ability (data/potentials.js).
-  { agent: 'ju-fufu', kind: 'chain', text: 'Tiger’s Roar: Chain and Ultimate DMG, more Decibels', to: { specialties: ['attack', 'rupture'] }, potential: true },
+  // Tiger's Roar (her Core Passive) buffs the whole squad, Armorers included; only the
+  // Decibels from her Additional Ability need an Attack or Rupture squadmate.
+  { agent: 'ju-fufu', kind: 'chain', text: 'Tiger’s Roar: squad CRIT DMG, Chain and Ultimate DMG', to: { specialties: DEALERS.concat('rupture'), others: true } },
 
   // Aftershock teams. Soldier 0 – Anby's own Aftershock buff is the Aftershock
   // kit link, so it isn't counted again here.
