@@ -16,7 +16,7 @@ const shortSet = (name) => initials(name.replace(/&/g, ' '));
 
 // The equipment wheel from the game: the W-Engine in the middle with its Phase
 // under it, and the six Drive Disc slots around it in their in-game places.
-export default function DiscWheel({ agent, wEngine, phase, discs, selected, onSelect, onEngine }) {
+export default function DiscWheel({ agent, wEngine, phase, discs, selected, onSelect, onEngine, grades = [] }) {
   const statLabel = (s) => (s === 'Attribute DMG' ? `${ATTRIBUTE_BY_ID[agent.attribute]?.name} DMG` : s);
   return (
     <div className="wheel" role="group" aria-label="Drive Disc slots">
@@ -77,6 +77,11 @@ export default function DiscWheel({ agent, wEngine, phase, discs, selected, onSe
               )}
             </span>
             <span className="wheel__num">{slot}</span>
+            {grades[slot - 1] && (
+              <span className={`wheel__grade disc-grade--${grades[slot - 1].grade}`} aria-label={`Grade ${grades[slot - 1].grade}`}>
+                {grades[slot - 1].grade}
+              </span>
+            )}
             {set && (
               <span className="wheel__rank">
                 <RankBadge rank={d.rank} size={20} />

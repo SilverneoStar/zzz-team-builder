@@ -37,6 +37,8 @@ import RankBadge from './RankBadge.jsx';
 import MemberPicker from './MemberPicker.jsx';
 import { activeStats, recommendationFor, subPriority } from '../lib/builds.js';
 import { BUILDS } from '../data/builds.js';
+import { gradeDisc } from '../lib/discGrade.js';
+import { statLookup } from '../lib/statEstimate.js';
 import { setShowBeta, useShowBeta } from '../lib/betaInfo.js';
 
 // Gear for one Agent in this team: the W-Engine and its Phase, Mindscape, and
@@ -59,6 +61,9 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
   const [slot, setSlot] = useState(null);
   const engineRef = useRef(null);
   const discs = loadout.discs;
+  // A grade for each disc on this Agent's build (S to D), on the wheel and in the editor.
+  const have = statLookup(agent.id, loadout);
+  const grades = discs.map((d, i) => gradeDisc(agent.id, i + 1, d, have));
   const bonuses = discBonuses(discs);
 
   const setDisc = (i, patch) => onChange({ discs: discs.map((d, k) => (k === i ? { ...d, ...patch } : d)) });
@@ -319,6 +324,7 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
             selected={slot}
             onSelect={setSlot}
             onEngine={() => engineRef.current?.focus()}
+            grades={grades}
           />
 
           {cur ? (
@@ -326,6 +332,11 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
               <div className="disc-edit__head">
                 <span className="disc-slot__n">{slot}</span>
                 <b>Slot {slot}</b>
+                {grades[slot - 1] && (
+                  <span className={`disc-grade disc-grade--${grades[slot - 1].grade}`} title="How well this disc suits the build">
+                    {grades[slot - 1].grade} · {Math.round(grades[slot - 1].pct * 100)}%
+                  </span>
+                )}
                 <button
                   className="btn btn--quiet btn--small"
                   onClick={() => setDisc(slot - 1, { set: null, main: null })}
@@ -340,6 +351,9 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
                   Done
                 </button>
               </div>
+              {grades[slot - 1]?.notes.length > 0 && (
+                <p className="disc-grade__notes small muted">{grades[slot - 1].notes.join(' · ')}</p>
+              )}
               <label className="field">
                 <span>Set</span>
                 <select value={cur.set ?? ''} onChange={(e) => setDisc(slot - 1, { set: e.target.value || null })}>

@@ -15238,3 +15238,13 @@ details.disc-guide + details.disc-guide {
 .toolswitch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .toolswitch .chip { text-decoration: none; color: inherit; }
 .toolswitch .chip[aria-current='page'] { background: var(--accent, #f2f2f2); color: var(--on-accent, #141414); border-color: transparent; }
+
+/* Drive Disc grades (S to D) for the Agent's build: rank-badge colours */
+.disc-grade { display: inline-grid; place-items: center; padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: 0.8rem; color: #141414; }
+.wheel__grade { position: absolute; right: -4px; top: -4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 900; font-size: 0.75rem; color: #141414; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+.disc-grade--S { background: linear-gradient(135deg, #ffe866, #ff9d3a 55%, #ff3d8f); }
+.disc-grade--A { background: linear-gradient(135deg, #ff7ad9, #e04cff 55%, #9c46ff); color: #fff; }
+.disc-grade--B { background: linear-gradient(135deg, #c35bff, #7f7dff 55%, #47d9ff); color: #fff; }
+.disc-grade--C { background: #8a8f98; }
+.disc-grade--D { background: #5a5f66; color: #eee; }
+.disc-grade__notes { margin: -4px 0 8px; }
