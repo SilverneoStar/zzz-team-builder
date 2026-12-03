@@ -117,7 +117,8 @@ const SUB_TOKENS = [
 const subCache = new Map();
 export function subPriority(agentId) {
   if (subCache.has(agentId)) return subCache.get(agentId);
-  const out = subPriorityOf(BUILDS[agentId]?.substats);
+  // Upcoming Agents' builds come from upcoming.js, so read either.
+  const out = subPriorityOf(gearBuildOf(agentId)?.substats);
   subCache.set(agentId, out);
   return out;
 }

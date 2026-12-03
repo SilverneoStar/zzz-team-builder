@@ -35,7 +35,7 @@ import { BETA_POTENTIAL, MAX_POTENTIAL, ROMAN, hasPotential } from '../data/pote
 import { ENGINE_PICKS } from '../data/enginePicks.js';
 import RankBadge from './RankBadge.jsx';
 import MemberPicker from './MemberPicker.jsx';
-import { activeStats, recommendationFor, subPriority } from '../lib/builds.js';
+import { activeStats, gearBuildOf, recommendationFor, subPriority } from '../lib/builds.js';
 import { BUILDS } from '../data/builds.js';
 import { gradeDisc } from '../lib/discGrade.js';
 import { statLookup } from '../lib/statEstimate.js';
@@ -470,7 +470,7 @@ function SubStats({ agentId, disc, slot, onChange }) {
   const free = (stat) =>
     SUB_STATS.filter((st) => st !== own && (st === stat || !subs.some((x) => x.stat === st))).sort((a, b) => rank(a) - rank(b));
   const mark = (st) => (fav.has(st) ? ' · Rec.' : '');
-  const text = BUILDS[agentId]?.substats;
+  const text = gearBuildOf(agentId)?.substats;
   return (
     <div className="subs">
       <div className="subs__head">
