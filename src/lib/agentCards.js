@@ -1036,31 +1036,32 @@ const KIND_TAG = {
   free: ['Free', '#5cc98a'],
 };
 
-function teamRow(ctx, members, arts, x, y, w, current, { tags = false } = {}) {
+function teamRow(ctx, members, arts, x, y, w, current, { tags = false, r = 32, step = 140 } = {}) {
+  const cy = y + r;
   members.forEach((id, i) => {
     const m = AGENT_BY_ID[id];
-    const cx = x + 40 + i * 140;
+    const cx = x + 40 + i * step;
     const me = id === current;
     // The Agent the card is about: a thicker ring in their attribute colour.
     if (me) {
       ctx.beginPath();
-      ctx.arc(cx, y + 32, 36, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
       ctx.strokeStyle = ATTRIBUTE_BY_ID[m.attribute]?.color ?? '#f2f2f2';
       ctx.lineWidth = 3;
       ctx.stroke();
       ctx.lineWidth = 1;
     }
-    circleImage(ctx, arts[id], cx, y + 32, 32, me ? '#f2f2f2' : '#4a4a4a');
+    circleImage(ctx, arts[id], cx, cy, r, me ? '#f2f2f2' : '#4a4a4a');
     ctx.fillStyle = me ? K.fg : K.text;
     ctx.font = `${me ? 700 : 600} 15px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(fit(ctx, shortName(m), 124), cx, y + 86);
+    ctx.fillText(fit(ctx, shortName(m), step - 16), cx, cy + r + 22);
     if (tags && m) {
       const [label, color] = KIND_TAG[acquisition(m)] ?? [];
       if (label) {
         ctx.fillStyle = color;
         ctx.font = `600 11px ${MONO}`;
-        ctx.fillText(label.toUpperCase(), cx, y + 102);
+        ctx.fillText(label.toUpperCase(), cx, cy + r + 38);
       }
     }
     ctx.textAlign = 'left';
@@ -1228,14 +1229,28 @@ async function drawGuide(ctx, W, H, a, base) {
       tiers.forEach((t, i) => {
         const tx = 56 + (i % 2) * 500;
         const ty = y + 58 + Math.floor(i / 2) * rowH;
-        const color = t.tier === 'premium' ? '#e0b354' : t.tier === 'solid' ? '#8fb3e0' : '#5cc98a';
-        ctx.fillStyle = color;
-        // Just the tier's name ("PREMIUM"), underlined in its colour.
-        ctx.font = `700 13px ${MONO}`;
-        const name = t.label.split(' · ')[0].toUpperCase();
-        ctx.fillText(name, tx + 8, ty + 4);
-        ctx.fillRect(tx + 8, ty + 8, ctx.measureText(name).width, 2);
-        teamRow(ctx, t.team, arts, tx, ty + 14, 470, a.id, { tags: true });
+        // The tier as an upright tag on the left, coloured like the S / A / B
+        // rank badges (Premium S, Solid A, F2P B); the team takes the rest.
+        const stops = {
+          premium: ['#ffe866', '#ff9d3a', '#ff3d8f'],
+          solid: ['#ff7ad9', '#e04cff', '#9c46ff'],
+          f2p: ['#c35bff', '#7f7dff', '#47d9ff'],
+        }[t.tier];
+        const th = rowH - 16;
+        const g = ctx.createLinearGradient(tx, ty - 6, tx, ty - 6 + th);
+        stops.forEach((c, k) => g.addColorStop(k / (stops.length - 1), c));
+        ctx.fillStyle = g;
+        roundRect(ctx, tx, ty - 6, 28, th, 9);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(tx + 14, ty - 6 + th / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#141414';
+        ctx.font = `800 13px ${MONO}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(t.label.split(' · ')[0].toUpperCase(), 0, 5);
+        ctx.restore();
+        teamRow(ctx, t.team, arts, tx + 52, ty - 4, 420, a.id, { tags: true, r: 38, step: 150 });
       });
       if (tiers.length > 1) {
         ctx.strokeStyle = K.line;
