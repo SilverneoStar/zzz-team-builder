@@ -95,9 +95,13 @@ export function bestReroll(agentId, loadout, penalties = goalPenalties(agentId, 
   const aim = [];
   for (const p of penalties.filter((p) => p.kind === 'short'))
     for (const st of GOAL_SUB[p.stat] ?? [p.stat]) if (fav.has(st) && !aim.includes(st)) aim.push(st);
-  for (const t of [0, 1]) for (const [st, tier] of subPriority(agentId)) if (tier === t && !aim.includes(st)) aim.push(st);
+  for (const t of [0, 1, 2]) for (const [st, tier] of subPriority(agentId)) if (tier === t && !aim.includes(st)) aim.push(st);
   // A disc can't roll its own main stat as a substat.
-  const can = aim.filter((st) => st !== pick.d.main).slice(0, 3);
+  // A % stat can't roll as a substat on a disc with that main stat: hope for its
+  // flat version instead (ATK on an ATK % disc) when the goal wants it.
+  const FLAT = { 'ATK%': 'ATK', 'HP%': 'HP', 'DEF%': 'DEF' };
+  const swapped = aim.map((st) => (st === pick.d.main && FLAT[st] && penalties.some((p) => p.kind === 'short' && (GOAL_SUB[p.stat] ?? []).includes(FLAT[st])) ? FLAT[st] : st));
+  const can = [...new Set(swapped)].filter((st) => st !== pick.d.main).slice(0, 3);
   return {
     slot: pick.slot,
     wasted: pick.wasted,
