@@ -470,6 +470,9 @@ function SubStats({ agentId, disc, slot, onChange }) {
   const free = (stat) =>
     SUB_STATS.filter((st) => st !== own && (st === stat || !subs.some((x) => x.stat === st))).sort((a, b) => rank(a) - rank(b));
   const mark = (st) => (fav.has(st) ? ' · Rec.' : '');
+  // Stats the game counts as active modifiers for this Agent show in orange, like in-game;
+  // the rest stay muted.
+  const act = activeStats(agentId);
   const text = gearBuildOf(agentId)?.substats;
   return (
     <div className="subs">
@@ -490,7 +493,7 @@ function SubStats({ agentId, disc, slot, onChange }) {
         </p>
       )}
       {subs.map((x, i) => (
-        <div key={x.stat} className={`subs__row${fav.size && !fav.has(x.stat) ? ' is-off' : ''}`}>
+        <div key={x.stat} className={`subs__row${fav.size && !fav.has(x.stat) ? ' is-off' : ''}${act.has(x.stat) ? ' is-active' : ''}`}>
           <select value={x.stat} onChange={(e) => set(i, { stat: e.target.value })} aria-label={`Substat ${i + 1}`}>
             {free(x.stat).map((st) => (
               <option key={st} value={st}>
