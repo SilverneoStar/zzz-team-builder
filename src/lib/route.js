@@ -6,6 +6,7 @@ import { startTransition, useEffect, useState } from 'react';
 // app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },
+  { id: 'my-agents', label: 'My Agents' },
   { id: 'agents', label: 'Agents' },
   { id: 'w-engines', label: 'W-Engines' },
   { id: 'drive-discs', label: 'Drive Discs' },
@@ -19,8 +20,8 @@ export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   // The hidden Tea Room (not in the menu: Matcha leads there).
   if (h === 'music') return { view: 'music' };
-  // My Agents now sits under Tools (not in the menu); #endgame is the Endgame tab's newer name.
-  if (h === 'my-agents') return { view: 'my-agents' };
+  // #endgame is the Endgame tab's newer name; #collection is Tools' Agent collection.
+  if (h === 'collection') return { view: 'tools', tool: 'collection' };
   if (h === 'endgame') return { view: 'ethereals' };
   // #agent-<id>~mine opens straight on a tab (My build).
   if (h.startsWith('agent-')) {

@@ -7,11 +7,13 @@ import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
 import SetCompare from './SetCompare.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
+import AgentCollection from './AgentCollection.jsx';
+import { allMyBuilds } from '../lib/myBuilds.js';
 
-// Tools: bigger helpers that would crowd an Agent's page. For now, Compare
-// gear (two W-Engine + Drive Disc picks on one Agent). #tools-<agentId> opens
-// it on that Agent.
-export default function ToolsPage({ agentId }) {
+// Tools: bigger helpers that would crowd an Agent's page. Compare gear (two
+// W-Engine + Drive Disc picks on one Agent; #tools-<agentId> opens it on that
+// Agent) and the Agent collection (#collection).
+export default function ToolsPage({ agentId, tool }) {
   const showBeta = useShowBeta();
   const agents = useMemo(
     () => AGENTS.filter((a) => gearBuildOf(a.id) && (!a.beta || showBeta)).sort((x, y) => x.name.localeCompare(y.name)),
@@ -23,9 +25,12 @@ export default function ToolsPage({ agentId }) {
       <header className="page__head page__head--peek">
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
-        <p className="muted">Helpers for planning gear, kept here so Agent pages stay tidy.</p>
-        <ToolSwitch current="tools" />
+        <p className="muted">Helpers for planning gear and pulls, kept here so Agent pages stay tidy.</p>
+        <ToolSwitch current={tool === 'collection' ? 'collection' : 'tools'} />
       </header>
+      {tool === 'collection' ? (
+        <AgentCollection buildsVersion={allMyBuilds().length} />
+      ) : (
       <section className="tool">
         <h3 className="mini-title">Compare gear</h3>
         <p className="muted small">
@@ -53,6 +58,7 @@ export default function ToolsPage({ agentId }) {
         </label>
         {a && <SetCompare key={a.id} agent={a} bare />}
       </section>
+      )}
     </div>
   );
 }

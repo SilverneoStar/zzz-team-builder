@@ -1,9 +1,9 @@
-// The switch at the top of Tools: Compare gear (#tools) or My Agents
-// (#my-agents, the saved-build collection that used to have its own tab).
+// The switch at the top of Tools: Compare gear (#tools) or the Agent
+// collection (#collection: who you've recruited and who to pull next).
 export default function ToolSwitch({ current }) {
   const items = [
     { id: 'tools', label: 'Compare gear' },
-    { id: 'my-agents', label: 'My Agents' },
+    { id: 'collection', label: 'Agent collection' },
   ];
   return (
     <nav className="toolswitch" aria-label="Tools">

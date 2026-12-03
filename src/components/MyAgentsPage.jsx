@@ -2,7 +2,6 @@
 // icon per build. Tapping one opens that Agent's My build tab on that build.
 // Also the one place to bring builds in: paste a build or team code, scan an
 // image's QR code with the camera, upload images, or import a showcase by UID.
-import ToolSwitch from './ToolSwitch.jsx';
 import { buildGoals } from '../lib/statEstimate.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AGENT_BY_ID, ATTRIBUTE_BY_ID } from '../data/game.js';
@@ -13,7 +12,6 @@ import { scanFrame } from '../lib/screenshots.js';
 import { navigate } from '../lib/route.js';
 import Portrait from './Portrait.jsx';
 import ScreenshotReader from './ScreenshotReader.jsx';
-import AgentCollection from './AgentCollection.jsx';
 
 const SORT_KEY = 'zzz-team-builder:myAgentsSort';
 const get = (k, d) => {
@@ -338,12 +336,11 @@ export default function MyAgentsPage({ onLoadTeam }) {
   return (
     <div className="page myagents">
       <header className="page__head">
-        <h2 className="page__title">Tools</h2>
+        <h2 className="page__title">My Agents</h2>
         <p className="muted">
-          My Agents: all your saved builds in one place, like shortcuts on a desktop. Tap one to open it. Builds are kept in
-          this browser only.
+          All your saved builds in one place, like shortcuts on a desktop. Tap one to open it. Builds are kept in this
+          browser only.
         </p>
-        <ToolSwitch current="my-agents" />
       </header>
 
       <section className="myagents__me" aria-label="Your UID">
@@ -470,8 +467,6 @@ export default function MyAgentsPage({ onLoadTeam }) {
           </p>
         )}
       </section>
-
-      <AgentCollection buildsVersion={builds.length} />
 
       <section className="myagents__add mybuild" aria-label="Add builds" ref={addRef}>
         <h3 className="myagents__h">Add builds</h3>

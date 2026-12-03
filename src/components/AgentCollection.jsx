@@ -9,10 +9,10 @@ const HOW = {
   standard: 'Standard channel: any time',
   'a-rank': 'A-Rank: from any channel',
   free: 'Free',
-  upcoming: 'New in 3.4',
+  upcoming: 'Upcoming',
 };
 
-// "Agent collection" on My Agents: tap Agents you've recruited, see who's
+// "Agent collection" under Tools: tap Agents you've recruited, see who's
 // missing, and which missing ones would complete the most recommended teams
 // with the Agents you already have.
 export default function AgentCollection({ buildsVersion = 0 }) {
