@@ -120,7 +120,9 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
     apply(list, () => `${we.name} P${phase}`, 'w');
     if (!list.length) effects.push({ set: 'w', text: `${we.name}: nothing this comparison counts (${we.passive?.name ?? 'passive'})`, on: true, other: true });
   }
-  apply(kitBuffs(kit, core, mindscape, potential), (e) => `${shortName(a)}’s ${e.from}`, 'kit');
+  // A buff of a share of initial ATK (up to a cap) takes its value from the Agent screen.
+  const kb = kitBuffs(kit, core, mindscape, potential).map((e) => (e.ofInitial ? { ...e, value: Math.round(Math.min(e.value, (screen.ATK * e.ofInitial) / 100)) } : e));
+  apply(kb, (e) => `${shortName(a)}’s ${e.from}`, 'kit');
 
   const base = AGENT_BY_ID[agentId];
   const fight = combat['ATK%'] || combat['Impact%'] ? estimateStats(agentId, lo, core, { 'ATK%': combat['ATK%'], 'Impact%': combat['Impact%'] }) : screen;
@@ -216,4 +218,24 @@ export function compareSets(agentId, loadout, a, b, core, kit = null, mindscape 
   }
   const gain = A.output && B.output ? (B.output / A.output - 1) * 100 : null;
   return { A, B, gain, outputName: A.outputName };
+}
+
+/**
+ * In-combat stats for a loadout as it stands (its own sets, W-Engine and
+ * Phase, plus the Agent's kit): { ATK, 'CRIT Rate', … } from sideOf, or null.
+ * The set that fills 4+ slots counts as the 4-piece, the next 2+ as the 2-piece.
+ * Team buffs aren't included.
+ */
+export function inCombatOf(agentId, loadout, core, kit, mindscape = 0, potential = 0) {
+  const discs = loadout?.discs ?? [];
+  if (!discs.some((d) => d?.set) || !loadout?.wEngine) return null;
+  const n = {};
+  discs.forEach((d) => d?.set && (n[d.set] = (n[d.set] ?? 0) + 1));
+  const ranked = Object.entries(n).sort((x, y) => y[1] - x[1]);
+  const four = ranked[0]?.[1] >= 4 ? ranked[0][0] : null;
+  const two = ranked.find(([id, c]) => id !== four && c >= 2)?.[0] ?? null;
+  // Keep the real discs (sideOf re-sets them), so only pass sets that are there.
+  const lo = { ...loadout, discs: discs.map((d, i) => ({ ...d, set: i < 4 ? four ?? d.set : two ?? d.set })) };
+  const side = sideOf(agentId, lo, { w: loadout.wEngine, four: four ?? lo.discs[0]?.set, two: two ?? lo.discs[4]?.set, phase: loadout.refinement ?? 1 }, core, kit, mindscape, potential);
+  return side ? { ...side.inCombat, effects: side.effects.filter((e) => e.on && !e.other) } : null;
 }

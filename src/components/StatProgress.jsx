@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { inCombatOf } from '../lib/setCompare.js';
+
+const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 import { BUILDS } from '../data/builds.js';
 import { SET_FIT } from '../data/discFit.js';
 import { DRIVE_DISC_BY_ID, DRIVE_DISC_SETS } from '../data/game.js';
@@ -30,6 +33,16 @@ export default function StatProgress({ agent, compact = false, loadout, core }) 
     setShownFor(agent.id);
     setMine(loadMyStats(agent.id));
   }
+  // The Agent's kit, for the in-combat line (their own buffs).
+  const [kit, setKit] = useState(null);
+  useEffect(() => {
+    let live = true;
+    setKit(null);
+    SKILL_FILES[`../data/skills/${agent.id}.json`]?.().then((k) => live && setKit(k));
+    return () => {
+      live = false;
+    };
+  }, [agent.id]);
   if (!goals.length) return null;
   const lo = loadout ?? myBuildOf(agent.id);
   const coreLv = core !== undefined ? core : myExtrasOf(agent.id).core;
@@ -111,6 +124,18 @@ export default function StatProgress({ agent, compact = false, loadout, core }) 
         );
       })}
 
+      {(() => {
+        // Worked out in combat from the build: W-Engine, kit and set buffs, for
+        // goals without a hand-written in-combat note.
+        const ic = lo?.discs?.some((d) => d?.subs?.length) ? inCombatOf(agent.id, lo, coreLv, kit, lo.mindscape ?? 0, lo.potential ?? 0) : null;
+        const shown = goals.filter((g) => !g.combat && ic && Number.isFinite(ic[g.stat]) && Number.isFinite(est?.[g.stat]) && Math.abs(ic[g.stat] - est[g.stat]) >= (g.pct ? 0.5 : 5));
+        if (!shown.length) return null;
+        return (
+          <p className="muted small statprog__hint">
+            In combat ≈ {shown.map((g) => `${g.stat} ${fmt(ic[g.stat], g.pct)}`).join(' · ')} (from the W-Engine, kit and set buffs; team buffs not included).
+          </p>
+        );
+      })()}
       {goals
         .filter((g) => g.combat)
         .map((g) => (

@@ -139,6 +139,10 @@ export function kitBuffs(kit, core = 6, mindscape = 0, potential = 0) {
   // Kit numbers over +60% are nearly always for one skill or hit type.
   const tag = (list, from) => list.filter((b) => b.stat === 'ATK' || b.value <= 100).map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
   const out = [...tag(parseBuffs([fill(kit.core)]), 'Core Passive'), ...tag(parseBuffs([kit.ability?.text ?? '']), 'Additional Ability')];
+  // "ATK equal to 30% of her initial ATK, up to 1050" (Sunna): a squad ATK buff
+  // that scales with the Agent's own ATK; sideOf works out the value.
+  const share = fill(kit.core).match(/ATK equal to (\d+(?:\.\d+)?)% of (?:her|his|their) initial ATK, up to (\d+)/i);
+  if (share) out.push({ stat: 'ATK', value: Number(share[2]), ofInitial: Number(share[1]), squad: true, from: 'Core Passive', note: `${share[1]}% of initial ATK` });
   (kit.mindscapes ?? []).slice(0, mindscape).forEach((t, i) => out.push(...tag(parseBuffs([t]), `M${i + 1}`)));
   // Potential Vision: level I upgrades skills; the Awakened Potential unlocks
   // at its `from` level and grows each level after.
