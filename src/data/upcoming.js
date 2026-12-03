@@ -114,7 +114,7 @@ export const UPCOMING = {
       source: 'Beta + estimate',
       fourPiece: ['rank-stele', 'thorned-rose'],
       twoPiece: ['soul-rock', 'thorned-rose', 'branch-and-blade-song', 'woodpecker-electro', 'inferno-metal'],
-      main: { 4: 'CRIT Rate > CRIT DMG', 5: 'Fire DMG > DEF % / PEN Ratio', 6: 'DEF %' },
+      main: { 4: 'CRIT Rate > CRIT DMG', 5: 'Fire DMG > PEN Ratio', 6: 'DEF %' },
       substats: 'CRIT Rate (to 128%) > DEF % > CRIT DMG > PEN > DEF',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
       targets: [
@@ -139,7 +139,7 @@ export const UPCOMING = {
     cardTeams: [
       { tier: 'premium', team: ['sunbringer', 'robin-hsr', 'roxy-ifrita-pryce'] },
       { tier: 'solid', team: ['sunbringer', 'robin-hsr', 'claret-flint'] },
-      { tier: 'solid', team: ['sunbringer', 'ju-fufu', 'robin-hsr'] },
+      { tier: 'solid', team: ['sunbringer', 'robin-hsr', 'norma-hollowell'] },
       { tier: 'f2p', team: ['sunbringer', 'robin-hsr', 'koleda-belobog'] },
     ],
     teams: [

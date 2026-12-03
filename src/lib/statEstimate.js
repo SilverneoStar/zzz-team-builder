@@ -61,13 +61,17 @@ export function estimateStats(agentId, loadout, core, extra = null) {
   // Rupture Agents: Sheer Force is 30% of ATK, and every current one also
   // gets 0.1 per point of Max HP from their Core Passive.
   const sheer = AGENT_BY_ID[agentId]?.specialty === 'rupture' ? Math.floor(atk * 0.3 + hp * 0.1) : undefined;
+  // Sunbringer's Core Passive turns each 1% of initial CRIT DMG into 0.35%
+  // initial CRIT Rate, and the Agent screen counts it.
+  const critDmg = Math.round(((b.critDmg ?? 0) / 100 + g('CRIT DMG')) * 10) / 10;
+  const fromDmg = agentId === 'sunbringer' ? critDmg * 0.35 : 0;
   return {
     HP: hp,
     ATK: atk,
     'Sheer Force': sheer,
     DEF: Math.floor(pctOf((b.def ?? 0) + wBase.DEF, 'DEF%')) + g('DEF'),
-    'CRIT Rate': Math.round(((b.critRate ?? 0) / 100 + g('CRIT Rate')) * 10) / 10,
-    'CRIT DMG': Math.round(((b.critDmg ?? 0) / 100 + g('CRIT DMG')) * 10) / 10,
+    'CRIT Rate': Math.round(((b.critRate ?? 0) / 100 + g('CRIT Rate') + fromDmg) * 10) / 10,
+    'CRIT DMG': critDmg,
     'Anomaly Proficiency': (b.ap ?? 0) + g('Anomaly Proficiency'),
     'Anomaly Mastery': Math.floor(pctOf(b.am ?? 0, 'Anomaly Mastery%')),
     'Energy Regen': Math.round(pctOf((b.er ?? 0) / 100, 'Energy Regen%') * 100) / 100,

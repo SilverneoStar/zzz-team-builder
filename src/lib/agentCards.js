@@ -1795,6 +1795,8 @@ const SPEC_STATS = {
   support: ['HP', 'ATK', 'DEF', 'CRIT Rate', 'CRIT DMG', 'Energy Regen', 'Anomaly Proficiency'],
   defense: ['HP', 'ATK', 'DEF', 'Impact', 'CRIT Rate', 'CRIT DMG', 'Energy Regen'],
   rupture: ['HP', 'ATK', 'Sheer Force', 'DEF', 'CRIT Rate', 'CRIT DMG', 'Energy Regen'],
+  // Armorers build Sharpness, not Energy.
+  armorer: ['HP', 'ATK', 'DEF', 'CRIT Rate', 'CRIT DMG', 'PEN Ratio', 'Impact'],
 };
 const PCT_STATS = new Set(['CRIT Rate', 'CRIT DMG', 'PEN Ratio']);
 // Short names the community uses, so long stat names aren't cut off.
@@ -1814,7 +1816,7 @@ function buildStats(a, lo, core) {
     .map((g) => ({ ...g, have: have(g.stat), typed: Number.isFinite(typed[g.stat]) }))
     .filter((g) => Number.isFinite(g.have));
   const shown = (SPEC_STATS[a.specialty] ?? SPEC_STATS.attack)
-    .filter((st) => !goals.some((g) => g.stat === st) && Number.isFinite(have(st)))
+    .filter((st) => !goals.some((g) => g.stat === st) && Number.isFinite(have(st)) && !(st === 'Energy Regen' && !have(st)))
     .map((st) => ({ stat: st, have: have(st), pct: PCT_STATS.has(st) }));
   const fav = activeStats(a.id);
   const mods = lo.discs.reduce((n, d) => n + activeRolls(d, fav), 0);
