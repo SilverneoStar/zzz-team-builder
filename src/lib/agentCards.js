@@ -19,7 +19,7 @@ import { BUILDS } from '../data/builds.js';
 import { UPCOMING } from '../data/upcoming.js';
 import { showBeta } from './betaInfo.js';
 import { SKILL_COUNT, materialsFor } from '../data/materials.js';
-import { wEngineMaterials } from '../data/levelMats.js';
+import { mergeItems, wEngineMaterials } from '../data/levelMats.js';
 import { wEngineArtStem } from '../components/WEngineArt.jsx';
 import { DISCS_WITH_ART } from '../components/DiscArt.jsx';
 import { BANGBOO_WITH_ART } from '../components/BangbooArt.jsx';
@@ -278,7 +278,8 @@ function infoBlock(ctx, a, x, y, w, targetLines = 1, logo = null) {
         size = Math.min(size, parseFloat(ctx.font.match(/([\d.]+)px/)[1]));
       }
       ctx.font = `500 ${size}px ${FONT}`;
-      lines.forEach((tg, i) => ctx.fillText(fit(ctx, tg, w - 90), x + 90, y + 58 + i * 21));
+      // The bolder numbers need a little room: measure at that weight.
+      lines.forEach((tg, i) => fillNumbers(ctx, fit(ctx, tg, w - 96), x + 90, y + 58 + i * 21));
       return;
     }
     // One line: the goals as chips ("ATK 2,900+"), short enough to fit whole, rather
@@ -294,15 +295,31 @@ function infoBlock(ctx, a, x, y, w, targetLines = 1, logo = null) {
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         roundRect(ctx, cx, y + 58 - 19, cw, 27, 13.5);
         ctx.fill();
-        ctx.fillStyle = K.fg;
-        ctx.fillText(label, cx + 11, y + 58);
+        fillNumbers(ctx, label, cx + 11, y + 58);
         cx += cw + 8;
       }
       return;
     }
     ctx.font = `500 16px ${FONT}`;
-    wrap(ctx, t.targets.join(' · '), w - 90, targetLines).forEach((l, i) => ctx.fillText(l, x + 90, y + 58 + i * 22));
+    wrap(ctx, t.targets.join(' · '), w - 96, targetLines).forEach((l, i) => fillNumbers(ctx, l, x + 90, y + 58 + i * 22));
   }
+}
+
+/** Text with its numbers ("128%", "2,400+", "100–200%") picked out in orange. */
+const NUM = /(\d[\d,.]*(?:\s?[–-]\s?\d[\d,.]*)?%?\+?)/;
+function fillNumbers(ctx, text, x, y) {
+  const base = ctx.font;
+  const bold = base.replace(/^(italic )?\d+ /, (m, it) => `${it ?? ''}700 `);
+  let cx = x;
+  for (const part of text.split(NUM)) {
+    if (!part) continue;
+    const isNum = NUM.test(part) && /^\d/.test(part);
+    ctx.font = isNum ? bold : base;
+    ctx.fillStyle = isNum ? '#ffaa44' : K.text;
+    ctx.fillText(part, cx, y);
+    cx += ctx.measureText(part).width;
+  }
+  ctx.font = base;
 }
 
 // ---------- placeholder text for Agents without a build yet ----------
@@ -1231,15 +1248,46 @@ async function drawGuide(ctx, W, H, a, base) {
   }
   if (!b && a.quote) y += drawQuote(ctx, a.quote, 40, y, 1000, 420) + 18;
   // Materials: one container, the Agent's and the best W-Engine's side by side.
-  const agentItems = m ? [m.promotion[1], m.skill[2], m.core[0], m.core[1]].filter(Boolean).map((it) => ({ ...it, qty: it.qty * (it.kind === 'chip' ? SKILL_COUNT : 1) })) : [];
+  const perSkill = (it) => ({ ...it, qty: it.qty * SKILL_COUNT });
+  const agentItems = m ? [m.promotion[1], perSkill(m.skill[2]), m.core[0], m.core[1]].filter(Boolean) : [];
   const eng = bestEngineMats(a);
   const engItems = eng ? eng.items.filter((it) => it.kind !== 'denny') : [];
+  // Also needed, in the panel's header: Hamster Cage Passes and all the Denny
+  // (promotion, every skill, Core and the W-Engine) as one total.
+  const extras = m
+    ? [
+        mergeItems([...m.promotion, ...m.skill.map(perSkill), ...m.core, ...(eng?.items ?? [])].filter((it) => it.kind === 'denny').map((it) => [it]))[0],
+        perSkill(m.skill.find((it) => it.kind === 'pass')),
+      ].filter(Boolean)
+    : [];
   if (agentItems.length || engItems.length) {
     const rows = Math.max(agentItems.length, engItems.length);
     const rh = Math.max(26, Math.min(46, Math.floor((H - 58 - y - 70) / rows)));
     const mh = 70 + rows * rh;
-    panel(ctx, 40, y, 1000, mh, 'Farm first', 'Lv 60, skills and Core');
-    const micons = await loadMatIcons([...agentItems, ...engItems], base);
+    panel(ctx, 40, y, 1000, mh, 'Farm first', '');
+    const micons = await loadMatIcons([...agentItems, ...engItems, ...extras], base);
+    // "Lv 60, skills and Core · [icon] Denny ×4,105,000 · [icon] Hamster Cage Pass ×5", right-aligned.
+    {
+      let rx = 1020;
+      ctx.textAlign = 'right';
+      for (const it of [...extras].reverse()) {
+        ctx.font = `700 14px ${FONT}`;
+        ctx.fillStyle = K.fg;
+        const q = `×${fmt(it.qty)}`;
+        ctx.fillText(q, rx, y + 30);
+        rx -= ctx.measureText(q).width + 6;
+        ctx.font = `500 14px ${FONT}`;
+        ctx.fillStyle = K.text;
+        ctx.fillText(it.name, rx, y + 30);
+        rx -= ctx.measureText(it.name).width + 6;
+        if (micons[it.name]) ctx.drawImage(micons[it.name], rx - 22, y + 13, 22, 22);
+        rx -= 22 + 18;
+      }
+      ctx.fillStyle = K.dim;
+      ctx.font = `500 13px ${FONT}`;
+      ctx.fillText('Lv 60, skills and Core ·', rx + 8, y + 30);
+      ctx.textAlign = 'left';
+    }
     const cols = [
       agentItems.length && { title: shortName(a), items: agentItems },
       engItems.length && { title: `${eng.w.name} · W-Engine`, items: engItems },
