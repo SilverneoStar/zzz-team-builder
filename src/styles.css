@@ -15233,3 +15233,8 @@ details.disc-guide + details.disc-guide {
 .setcmp__agentrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 12px; }
 .setcmp__agentrow .setcmp__field { width: 110px; }
 .setcmp__agentrow > span { padding-bottom: 8px; }
+
+/* Tools: Compare gear / My Agents switch */
+.toolswitch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.toolswitch .chip { text-decoration: none; color: inherit; }
+.toolswitch .chip[aria-current='page'] { background: var(--accent, #f2f2f2); color: var(--on-accent, #141414); border-color: transparent; }

@@ -1,4 +1,4 @@
-// Endgame modes for the Ethereals tab: the current Deadly Assault and Shiyu
+// Endgame modes for the Endgame tab: the current Deadly Assault and Shiyu
 // Defense rotations. Only game facts are kept here (dates, weaknesses,
 // resistances, buff effects); which teams fit is worked out by the site in
 // lib/endgame.js from these facts and the community team list in builds.js.

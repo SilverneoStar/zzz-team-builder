@@ -1,4 +1,4 @@
-// The Ethereals tab: the current Deadly Assault and Shiyu Defense rotations,
+// The Endgame tab: the current Deadly Assault and Shiyu Defense rotations,
 // with weaknesses, buffs, gimmicks and recommended teams (picked by
 // lib/endgame.js), the reader's own teams, and export cards for both modes.
 import { useEffect, useMemo, useState } from 'react';
@@ -446,7 +446,7 @@ export default function EtherealsPage({ onLoadTeam }) {
   return (
     <div className="page">
       <header className="page__head">
-        <h2 className="page__title">Ethereals</h2>
+        <h2 className="page__title">Endgame</h2>
         <p className="muted">
           The current endgame rotations: what each enemy is weak to, the buffs on offer, and teams that fit. Teams are
           picked by the site from the weaknesses and buffs, using the recommended teams on each Agent’s page. They’re

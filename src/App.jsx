@@ -164,7 +164,7 @@ export default function App() {
                 key={v.id}
                 href={`#${v.id}`}
                 className="nav__link"
-                aria-current={route.view === v.id ? 'page' : undefined}
+                aria-current={route.view === v.id || (v.id === 'tools' && route.view === 'my-agents') ? 'page' : undefined}
                 onPointerEnter={() => prefetchPage(v.id)}
                 onFocus={() => prefetchPage(v.id)}
               >

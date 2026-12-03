@@ -1,4 +1,4 @@
-// Shareable images for the Ethereals tab: the current Deadly Assault and
+// Shareable images for the Endgame tab: the current Deadly Assault and
 // Shiyu Defense rotations, each enemy's weaknesses and the site's plan.
 // Same black / grey / white look as the team and Agent cards.
 import { AGENT_BY_ID, ATTRIBUTE_BY_ID, shortName } from '../data/game.js';

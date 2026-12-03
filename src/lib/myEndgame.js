@@ -1,4 +1,4 @@
-// The reader's own endgame teams (Ethereals tab): what they used, or what they
+// The reader's own endgame teams (Endgame tab): what they used, or what they
 // suggest, for the current rotation of each mode. Kept in this browser only and
 // exported as a card. Shape:
 //   { kind: 'used' | 'suggest', teams: [[id|null ×3] …], scores: [n|null …],

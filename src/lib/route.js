@@ -2,16 +2,15 @@ import { startTransition, useEffect, useState } from 'react';
 
 // Tiny hash router: #builder, #my-agents, #agents, #agent-<id>, #w-engines,
 // #w-engines-<specialty>, #w-engine-<id>, #drive-discs, #drive-disc-<id>,
-// #bangboo, #ethereals, #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
+// #bangboo, #ethereals (or #endgame), #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
 // app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },
-  { id: 'my-agents', label: 'My Agents' },
   { id: 'agents', label: 'Agents' },
   { id: 'w-engines', label: 'W-Engines' },
   { id: 'drive-discs', label: 'Drive Discs' },
   { id: 'bangboo', label: 'Bangboo' },
-  { id: 'ethereals', label: 'Ethereals' },
+  { id: 'ethereals', label: 'Endgame' },
   { id: 'tools', label: 'Tools' },
   { id: 'glossary', label: 'Glossary' },
 ];
@@ -20,6 +19,9 @@ export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   // The hidden Tea Room (not in the menu: Matcha leads there).
   if (h === 'music') return { view: 'music' };
+  // My Agents now sits under Tools (not in the menu); #endgame is the Endgame tab's newer name.
+  if (h === 'my-agents') return { view: 'my-agents' };
+  if (h === 'endgame') return { view: 'ethereals' };
   // #agent-<id>~mine opens straight on a tab (My build).
   if (h.startsWith('agent-')) {
     const [agentId, tab] = h.slice(6).split('~');

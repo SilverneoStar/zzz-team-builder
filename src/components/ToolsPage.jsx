@@ -6,6 +6,7 @@ import { navigate } from '../lib/route.js';
 import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
 import SetCompare from './SetCompare.jsx';
+import ToolSwitch from './ToolSwitch.jsx';
 
 // Tools: bigger helpers that would crowd an Agent's page. For now, Compare
 // gear (two W-Engine + Drive Disc picks on one Agent). #tools-<agentId> opens
@@ -23,6 +24,7 @@ export default function ToolsPage({ agentId }) {
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear, kept here so Agent pages stay tidy.</p>
+        <ToolSwitch current="tools" />
       </header>
       <section className="tool">
         <h3 className="mini-title">Compare gear</h3>
