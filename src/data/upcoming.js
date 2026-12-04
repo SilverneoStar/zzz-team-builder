@@ -47,8 +47,9 @@ export const UPCOMING = {
     bangboo: ['miss-esme', 'penguinboo'],
     style:
       'Ice Rupture Agent from the Ridu Times. Her kit hasn’t been shown yet, so this build follows Yidhari, the other Ice Rupture Agent, until it is.',
-    // Yidhari's Rupture picks without her signature.
-    engines: ['qingming-birdcage', 'cauldron-of-clarity', 'radiowave-journey', 'puzzle-sphere'],
+    // Yidhari's Rupture picks, led by her signature Kraken's Cradle (Ice Rupture, like
+    // Hugie) as the best fit until Hugie's own signature is shown.
+    engines: ['krakens-cradle', 'qingming-birdcage', 'cauldron-of-clarity', 'radiowave-journey', 'puzzle-sphere'],
     trial: {
       source: 'Estimate · like Yidhari',
       fourPiece: ['yunkui-tales'],
