@@ -220,7 +220,10 @@ async function teamPortraits(ctx, ids, base, x, y, size, gap = 8, names = true) 
       ctx.fillStyle = K.text;
       ctx.font = `600 13px ${FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText(fit(ctx, shortName(a), size + gap), cx + size / 2, y + size + 17);
+      // Small portraits: a slightly smaller name before cutting it short.
+      const nm = shortName(a);
+      for (let fs = 13; fs > 11 && ctx.measureText(nm).width > size + gap; fs -= 0.5) ctx.font = `600 ${fs - 0.5}px ${FONT}`;
+      ctx.fillText(fit(ctx, nm, size + gap), cx + size / 2, y + size + 17);
       ctx.textAlign = 'left';
     }
   });
@@ -309,12 +312,21 @@ async function drawDeadlyAssault(ctx, base, custom) {
 
   const colW = (W - 80 - 32) / 3;
   const top = 182;
-  const ph = 640;
+  // The buff panels take only the height their text needs; the rest goes to the boss art.
+  const bw = (W - 80 - 32) / 3;
+  ctx.font = `500 15px ${FONT}`;
+  const buffNeed = Math.max(
+    150,
+    ...da.buffs.map((b) => 56 + b.text.reduce((n, t) => n + wrap(ctx, t, bw - 32, 8).length * 20 + 8, 0) + 8),
+  );
+  const bh = Math.min(230, buffNeed);
+  const extra = 230 - bh;
+  const ph = 640 + extra;
   for (let i = 0; i < 3; i += 1) {
     const { boss, buff } = bosses[i];
     const x = 40 + i * (colW + 16);
     panel(ctx, x, top, colW, ph);
-    cover(ctx, arts[i], x + 12, top + 12, colW - 24, 288, 12, 0.25);
+    cover(ctx, arts[i], x + 12, top + 12, colW - 24, 288 + extra, 12, 0.25);
     ctx.fillStyle = 'rgba(10,10,10,0.8)';
     roundRect(ctx, x + 22, top + 22, 74, 24, 12);
     ctx.fill();
@@ -324,9 +336,9 @@ async function drawDeadlyAssault(ctx, base, custom) {
     ctx.fillStyle = K.fg;
     ctx.font = `800 22px ${FONT}`;
     const nameLines = wrap(ctx, boss.name ?? 'To be announced', colW - 32, 2);
-    nameLines.forEach((l, k) => ctx.fillText(l, x + 16, top + 330 + k * 26));
+    nameLines.forEach((l, k) => ctx.fillText(l, x + 16, top + 330 + extra + k * 26));
     // Same height for every name, so the rows line up across the three columns.
-    let y = top + 330 + 2 * 26;
+    let y = top + 330 + extra + 2 * 26;
     attrRow(ctx, 'WEAK', boss.weak, icons, x + 16, y);
     attrRow(ctx, 'RESIST', boss.resist, icons, x + 16, y + 34);
     y += 82;
@@ -356,8 +368,6 @@ async function drawDeadlyAssault(ctx, base, custom) {
 
   // Buffs
   let y = top + ph + 18;
-  const bw = (W - 80 - 32) / 3;
-  const bh = 230;
   da.buffs.forEach((b, i) => {
     const x = 40 + i * (bw + 16);
     panel(ctx, x, y, bw, bh);
@@ -367,14 +377,14 @@ async function drawDeadlyAssault(ctx, base, custom) {
     ctx.font = `800 18px ${FONT}`;
     ctx.fillText(b.name, x + 16 + (bi ? 38 : 0), y + 31);
     ctx.fillStyle = K.text;
-    ctx.font = `500 14px ${FONT}`;
-    let ly = y + 54;
+    ctx.font = `500 15px ${FONT}`;
+    let ly = y + 56;
     b.text.forEach((t) => {
       wrap(ctx, t, bw - 32, 8).forEach((l) => {
         if (ly < y + bh - 10) ctx.fillText(l, x + 16, ly);
-        ly += 18;
+        ly += 20;
       });
-      ly += 6;
+      ly += 8;
     });
   });
   y += bh + 18;

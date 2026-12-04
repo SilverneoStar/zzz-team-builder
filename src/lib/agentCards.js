@@ -82,8 +82,9 @@ const K = {
   line: '#333',
   fg: '#f2f2f2',
   text: '#e6e6e6',
-  muted: '#a3a3a3',
-  dim: '#7a7a7a',
+  // Labels and notes: light enough to read on a phone against the dark panels.
+  muted: '#bdbdbd',
+  dim: '#9d9d9d',
 };
 const fmt = (n) => n.toLocaleString('en');
 const KIND = { seal: '#8fa3b8', chip: '#7fb89a', hdd: '#c9a56a', boss: '#d9826a', denny: '#9a9a9a', pass: '#b58fd0' };
@@ -243,6 +244,7 @@ function pill(
 }
 
 /** Role, faction and version chips, then the stat targets to aim for. */
+/** Role, faction and version chips, then the stat targets to aim for. Returns where they end on the right. */
 function infoBlock(ctx, a, x, y, w, targetLines = 1, logo = null) {
   const t = STAT_TARGETS[a.id];
   let px = x;
@@ -281,7 +283,7 @@ function infoBlock(ctx, a, x, y, w, targetLines = 1, logo = null) {
       ctx.font = `500 ${size}px ${FONT}`;
       // The bolder numbers need a little room: measure at that weight.
       lines.forEach((tg, i) => fillNumbers(ctx, fit(ctx, tg, w - 96), x + 90, y + 58 + i * 21));
-      return;
+      return x + w;
     }
     // One line: the goals as chips ("ATK 2,900+"), short enough to fit whole, rather
     // than the guide's long sentences cut off.
@@ -299,11 +301,13 @@ function infoBlock(ctx, a, x, y, w, targetLines = 1, logo = null) {
         fillNumbers(ctx, label, cx + 11, y + 58);
         cx += cw + 8;
       }
-      return;
+      return Math.max(px, cx);
     }
     ctx.font = `500 16px ${FONT}`;
     wrap(ctx, t.targets.join(' · '), w - 96, targetLines).forEach((l, i) => fillNumbers(ctx, l, x + 90, y + 58 + i * 22));
+    return x + w;
   }
+  return px;
 }
 
 /** Text with its numbers ("128%", "2,400+", "100–200%") picked out in orange. */
@@ -466,6 +470,10 @@ function engineList(a, b) {
 }
 
 function drawEngineRows(ctx, ids, icons, x, y, w, rowH, count, tags = {}, effects = false) {
+  // Effects start just after the longest name, so there's no dead gap between the columns.
+  ctx.font = `700 20px ${FONT}`;
+  const nameW = Math.max(0, ...ids.slice(0, count).map((id) => ctx.measureText(W_ENGINE_BY_ID[id]?.name ?? '').width));
+  const effX = x + Math.round(Math.min(w * 0.46, Math.max(w * 0.34, rowH + 4 + nameW + 36)));
   ids.slice(0, count).forEach((id, i) => {
     const e = W_ENGINE_BY_ID[id];
     if (!e) return;
@@ -484,9 +492,11 @@ function drawEngineRows(ctx, ids, icons, x, y, w, rowH, count, tags = {}, effect
     );
     rankBadge(ctx, e.rank, x + w - 18, ry + rowH / 2 - 4, 14);
     // Wide rows (tall card): the passive's first effect in the space on the right.
-    const eff = effects && e.passive?.effect?.[0];
+    // Short first effects get the next one too, while it fits on two lines.
+    const all = e.passive?.effect ?? [];
+    const eff = effects && (all[0]?.length < 60 && all[1] ? `${all[0]} ${all[1]}` : all[0]);
     if (eff) {
-      const ex = x + Math.round(w * 0.46);
+      const ex = effX;
       const ew = x + w - 48 - ex;
       ctx.fillStyle = K.muted;
       ctx.font = `500 14px ${FONT}`;
@@ -543,7 +553,7 @@ function drawSets(ctx, ids, x, y, w, count, gap = 30, discs = {}, two = false, s
     const room = w - iconsW - 10;
     let bonus = two ? d.twoPiece : d.fourShort;
     ctx.font = `${i === 0 ? 700 : 500} 18px ${FONT}`;
-    const ps = stack ? 11.5 : 12;
+    let ps = stack ? 11.5 : 12;
     const ph = stack ? 20 : 22;
     const pillW = (t) => ((ctx.font = `600 ${ps}px ${FONT}`), ctx.measureText(t).width + 16);
     let nameW;
@@ -562,6 +572,8 @@ function drawSets(ctx, ids, x, y, w, count, gap = 30, discs = {}, two = false, s
       ctx.fillText(fit(ctx, d.name, room), tx, ry - 9);
       if (!bonus) return;
       if (pillW(bonus) > room) bonus = shortStat(bonus);
+      // Then a slightly smaller pill font before cutting the text short.
+      while (pillW(bonus) > room && ps > 10) ps -= 0.5;
       px = tx;
       pyc = ry + 11;
       pw = Math.min(room, pillW(bonus));
@@ -593,7 +605,7 @@ function drawSets(ctx, ids, x, y, w, count, gap = 30, discs = {}, two = false, s
   });
 }
 
-function drawMains(ctx, b, x, y, w, { chips = false } = {}) {
+function drawMains(ctx, b, x, y, w, { chips = false, gap = 21, maxY = Infinity } = {}) {
   let ry = y;
   [4, 5, 6].forEach((s) => {
     ctx.fillStyle = K.dim;
@@ -603,7 +615,7 @@ function drawMains(ctx, b, x, y, w, { chips = false } = {}) {
     ctx.font = `600 18px ${FONT}`;
     const lines = wrap(ctx, b.main[s].replace(/\bER\b/g, 'Energy Regen'), w - 80, 2);
     lines.forEach((l, i) => ctx.fillText(l, x + 80, ry + i * 21));
-    ry += 21 + lines.length * 21;
+    ry += gap + lines.length * 21;
   });
   const sy = ry + 6;
   ctx.fillStyle = K.dim;
@@ -611,9 +623,25 @@ function drawMains(ctx, b, x, y, w, { chips = false } = {}) {
   ctx.fillText('SUBSTATS', x, sy);
   ctx.fillStyle = K.text;
   ctx.font = `500 17px ${FONT}`;
+  // Ranked chips, best first: "1 CRIT Rate / CRIT DMG", "2 ATK %", … (a text line when they'd run past maxY).
+  const groups = b.substats.split(/\s*>\s*/).map((g) => g.replace(/\bER\b/g, 'Energy Regen'));
+  const chipRows = () => {
+    let cx = x;
+    let rows = 1;
+    ctx.font = `600 16px ${FONT}`;
+    groups.forEach((g) => {
+      const cw = Math.min(w, ctx.measureText(g).width + 50);
+      if (cx > x && cx + cw > x + w) {
+        cx = x;
+        rows += 1;
+      }
+      cx += cw + 8;
+    });
+    return rows;
+  };
+  if (chips && sy + 14 + chipRows() * 40 - 8 > maxY) chips = false;
+  ctx.font = `500 17px ${FONT}`;
   if (chips) {
-    // Ranked chips, best first: "1 CRIT Rate / CRIT DMG", "2 ATK %", …
-    const groups = b.substats.split(/\s*>\s*/).map((g) => g.replace(/\bER\b/g, 'Energy Regen'));
     let cx = x;
     let cy = sy + 14;
     groups.forEach((g, i) => {
@@ -667,25 +695,36 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
   const eng = engineList(a, b);
   const icons = await loadEngines(eng.ids.slice(0, 5), base);
   const discs = await loadDiscs([...b.fourPiece.slice(0, 3), ...b.twoPiece.slice(0, 3)], base);
-  infoBlock(ctx, a, 214, 194, tall ? W - 254 : 860, 1, await loadFactionLogo(a, base));
+  const infoEnd = infoBlock(ctx, a, 214, 194, tall ? W - 254 : 860, 1, await loadFactionLogo(a, base));
   if (tall) return drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng);
+  // Wide: the top team in the open space right of the chips.
+  const best = teamTiers(a.id, b.teams, b.cardTeams)[0];
+  const gx = Math.max(infoEnd + 40, 760);
+  if (best && W - 40 - gx >= 300) {
+    const tArts = Object.fromEntries(await Promise.all(best.team.map(async (id) => [id, await loadAgentArt(id, base)])));
+    ctx.fillStyle = K.dim;
+    ctx.font = `600 13px ${MONO}`;
+    ctx.fillText(`TOP TEAM · ${best.label.split(' · ')[0].toUpperCase()}`, gx, 160);
+    teamRow(ctx, best.team, tArts, gx - 14, 172, W - 40 - gx, a.id, { r: 26, step: Math.min(110, (W - 40 - gx) / 3) });
+  }
   const top = 282;
-  const ph = 296;
+  // The panels stop short of the footer so the Bangboo row clears Matcha.
+  const ph = 284;
   panel(ctx, 40, top, 420, ph, 'W-Engines', 'best to budget');
-  drawEngineRows(ctx, eng.ids, icons, 58, top + 44, 384, 49, 5, eng.tags);
+  drawEngineRows(ctx, eng.ids, icons, 58, top + 42, 384, 47, 5, eng.tags);
   panel(ctx, 476, top, 330, ph, 'Drive Disc sets', 'best, then alternatives');
   ctx.fillStyle = K.dim;
   ctx.font = `500 13px ${MONO}`;
   ctx.fillText('4-PIECE', 494, top + 56);
   const n4w = Math.min(2, b.fourPiece.length);
-  drawSets(ctx, b.fourPiece, 494, top + 88, 296, 2, 50, discs, false, true);
-  const y2w = top + 88 + (n4w - 1) * 50 + 42;
+  drawSets(ctx, b.fourPiece, 494, top + 88, 296, 2, 47, discs, false, true);
+  const y2w = top + 88 + (n4w - 1) * 47 + 40;
   ctx.fillStyle = K.dim;
   ctx.font = `500 13px ${MONO}`;
   ctx.fillText('2-PIECE', 494, y2w);
-  drawSets(ctx, b.twoPiece, 494, y2w + 32, 296, n4w > 1 ? 2 : 3, 50, discs, true, true);
+  drawSets(ctx, b.twoPiece, 494, y2w + 32, 296, n4w > 1 ? 2 : 3, 47, discs, true, true);
   panel(ctx, 822, top, 338, ph, 'Main stats');
-  drawMains(ctx, b, 840, top + 62, 304);
+  drawMains(ctx, b, 840, top + 62, 304, { chips: true, gap: 17, maxY: top + ph - 12 });
 
   const bangboo = b.bangboo.map((id) => BANGBOO_BY_ID[id]).filter(Boolean)[0];
   if (bangboo) {
@@ -694,20 +733,20 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
     );
     ctx.fillStyle = K.muted;
     ctx.font = `500 14px ${MONO}`;
-    ctx.fillText('BANGBOO', 60, 614);
-    if (bArt) ctx.drawImage(bArt, 160, 588, (bArt.width / bArt.height) * 40, 40);
+    ctx.fillText('BANGBOO', 60, 600);
+    if (bArt) ctx.drawImage(bArt, 160, 574, (bArt.width / bArt.height) * 40, 40);
     ctx.fillStyle = K.fg;
     ctx.font = `700 20px ${FONT}`;
-    ctx.fillText(bangboo.name, 160 + (bArt ? (bArt.width / bArt.height) * 40 + 12 : 0), 615);
+    ctx.fillText(bangboo.name, 160 + (bArt ? (bArt.width / bArt.height) * 40 + 12 : 0), 601);
   }
   const order = skillOrder(a, b);
   if (order) {
     ctx.fillStyle = K.muted;
     ctx.font = `500 14px ${MONO}`;
     ctx.textAlign = 'right';
-    ctx.fillText('LEVEL FIRST', 600, 614);
+    ctx.fillText('LEVEL FIRST', 600, 600);
     ctx.textAlign = 'left';
-    drawPriority(ctx, order, await loadSkillIcons(order, base), 612, 596, W - 40 - 612, 24, false);
+    drawPriority(ctx, order, await loadSkillIcons(order, base), 612, 582, W - 40 - 612, 24, false);
   }
   await foot(ctx, W, H, base);
 }
@@ -777,7 +816,7 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
   panel(ctx, 40 + sw + 16, y, iw - sw - 16, ph, 'Main stats');
   const mx = 40 + sw + 36;
   const mw = iw - sw - 56;
-  drawMains(ctx, b, mx, y + 66, mw, { chips: true });
+  drawMains(ctx, b, mx, y + 66, mw, { chips: true, maxY: y + ph - 12 });
   y += ph + 14;
   y += (await bangbooAndPriority(ctx, a, b, base, 40, y, iw, 124)) + 14;
   // Teams: the Additional Ability and what turns it on (left), an example team showing it (right).
@@ -1226,30 +1265,31 @@ async function drawGuide(ctx, W, H, a, base) {
     ctx.font = `500 13px ${MONO}`;
     ctx.fillText('W-ENGINES', 58, hy);
     ctx.fillText('4-PIECE', 452, hy);
-    ctx.fillText('MAIN STATS', 724, hy);
+    ctx.fillText('MAIN STATS', 744, hy);
     ctx.strokeStyle = K.line;
     ctx.beginPath();
-    [434, 706].forEach((lx) => {
+    [434, 726].forEach((lx) => {
       ctx.moveTo(lx, y + 44);
       ctx.lineTo(lx, y + bh - 18);
     });
     ctx.stroke();
     const ne = Math.min(3, b.wEngines.length);
-    drawEngineRows(ctx, b.wEngines, icons, 58, hy + 8, 360, 44, 3);
-    const fy = hy + 8 + ne * 44 + 4;
+    drawEngineRows(ctx, b.wEngines, icons, 58, hy + 8, 360, 42, 3);
+    // The rule sits clear of the last W-Engine's tag line.
+    const fy = hy + 8 + ne * 42 + 10;
     ctx.beginPath();
-    ctx.moveTo(58, fy - 6);
-    ctx.lineTo(418, fy - 6);
+    ctx.moveTo(58, fy - 4);
+    ctx.lineTo(418, fy - 4);
     ctx.stroke();
     await drawAbilityFormula(ctx, a, base, art, 58, fy + 12, 360);
     const n4g = Math.min(2, b.fourPiece.length);
-    drawSets(ctx, b.fourPiece, 452, hy + 32, 240, 2, 54, discs, false, true);
+    drawSets(ctx, b.fourPiece, 452, hy + 32, 260, 2, 54, discs, false, true);
     const y2g = hy + 32 + (n4g - 1) * 54 + 50;
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
     ctx.fillText('2-PIECE', 452, y2g);
-    drawSets(ctx, b.twoPiece, 452, y2g + 32, 240, n4g > 1 ? 2 : 3, 54, discs, true, true);
-    drawMains(ctx, b, 724, hy + 36, 296);
+    drawSets(ctx, b.twoPiece, 452, y2g + 32, 260, n4g > 1 ? 2 : 3, 54, discs, true, true);
+    drawMains(ctx, b, 744, hy + 36, 276, { chips: true, maxY: y + bh - 14 });
     y += bh + 6;
     // Four teams by how easy the teammates are to get: Premium, two Solid
     // (standard S-Ranks or A-Ranks) and F2P (A-Ranks only), two per row.
@@ -1312,8 +1352,9 @@ async function drawGuide(ctx, W, H, a, base) {
     : [];
   if (agentItems.length || engItems.length) {
     const rows = Math.max(agentItems.length, engItems.length);
-    const rh = Math.max(26, Math.min(46, Math.floor((H - 58 - y - 70) / rows)));
-    const mh = 70 + rows * rh;
+    // A little padding under the last row so it doesn't sit on the panel's edge.
+    const rh = Math.max(26, Math.min(46, Math.floor((H - 58 - y - 80) / rows)));
+    const mh = 80 + rows * rh;
     panel(ctx, 40, y, 1000, mh, 'Farm first', '');
     const micons = await loadMatIcons([...agentItems, ...engItems, ...extras], base);
     // "Lv 60, skills and Core · [icon] Denny ×4,105,000 · [icon] Hamster Cage Pass ×5", right-aligned.
@@ -1435,13 +1476,48 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     px += pill(ctx, t, px, py, i > 0 ? { fg: K.fg, bg: 'rgba(255,255,255,0.12)', line: '#5a5a5a' } : {}) + 8;
   });
 
-  const top = 262;
-  const ph = 274;
+  // Wide: the panels start just under the portrait, so its frame isn't covered.
+  const top = tall ? 262 : 276;
+  const ph = tall ? 274 : 262;
   const eh = 170;
+  const stats = buildStats(a, lo, core);
+
+  // Wide: the build's numbers in the open space between the chips and the QR code.
+  if (!tall && stats?.shown.length) {
+    const gx = Math.max(px + 28, 600);
+    const gw = W - 40 - 124 - 28 - gx;
+    if (gw >= 260) {
+      ctx.strokeStyle = K.line;
+      ctx.beginPath();
+      ctx.moveTo(gx - 16, 112);
+      ctx.lineTo(gx - 16, 236);
+      ctx.stroke();
+      ctx.fillStyle = K.dim;
+      ctx.font = `600 13px ${MONO}`;
+      ctx.fillText('STATS', gx, 122);
+      const list = stats.shown.slice(0, 6);
+      const colW = (gw - 20) / 2;
+      list.forEach((r, i) => {
+        const cx2 = gx + (i % 2) * (colW + 20);
+        const cy2 = 156 + Math.floor(i / 2) * 36;
+        ctx.fillStyle = K.muted;
+        ctx.font = `500 15px ${FONT}`;
+        ctx.fillText(fit(ctx, statShort(r.stat), colW - 80), cx2, cy2);
+        ctx.fillStyle = K.fg;
+        ctx.font = `700 20px ${FONT}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(r.stat === 'Energy Regen' ? r.have.toFixed(1) : fmtStat(r.have, r.pct), cx2 + colW, cy2);
+        ctx.textAlign = 'left';
+      });
+    }
+  }
 
   // The player's own note, under the chips: up to three lines on a tall image
   // (beside the W-Engine), one on a wide one.
   const memo = (note ?? '').trim().replace(/\s+/g, ' ');
+  // Tall without a note: the disc plan (what to keep or re-roll) fills the space under the chips.
+  const nextUp = tall && !memo && stats?.next;
+  if (nextUp) drawNext(ctx, stats.next, 214, py + 64, EW_X - 24 - 214, 2);
   if (memo) {
     const nx = 214;
     ctx.fillStyle = K.dim;
@@ -1543,7 +1619,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   const dw = tall ? W - 80 : 530;
   const dtop = tall ? 332 : top;
   const cols = tall ? 2 : 3;
-  const th = tall ? 104 : 101;
+  const th = tall ? 104 : 99;
   const dh = tall ? 46 + 3 * th + 2 * 10 + 20 : ph;
   panel(ctx, dx, dtop, dw, dh, 'Drive Discs');
   const tw = (dw - 40 - 8 * (cols - 1)) / cols;
@@ -1582,8 +1658,10 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     ctx.font = `600 13px ${MONO}`;
     ctx.fillText(`SLOT ${slot}`, tx + ic + 18, ty + 28);
     if (d.set) {
-      ctx.fillStyle = K.muted;
-      ctx.fillText(`${d.rank}-RANK`, tx + ic + 18, ty + 47);
+      // Second line: how many of its rolls land on stats this Agent wants.
+      const n = activeRolls(d, fav);
+      ctx.fillStyle = n ? '#f5b544' : K.dim;
+      ctx.fillText(d.subs?.length ? `${n} ACTIVE` : `${d.rank}-RANK`, tx + ic + 18, ty + 47);
     }
     ctx.fillStyle = K.fg;
     // Shrink a long set name before cutting it short.
@@ -1659,17 +1737,21 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
       ctx.globalAlpha = 1;
       if (discArt[id]) ctx.drawImage(discArt[id], tx + 12, ry + (th2 - 48) / 2, 48, 48);
       const lx = tx + 12 + 48 + 12;
+      // A shorter tile's text sits in the middle of its row, beside the disc.
+      ctx.font = `500 15px ${FONT}`;
+      const own = tileH(id, i);
+      const oy = ry + Math.max(0, (th2 - own) / 2);
       ctx.fillStyle = K.fg;
       shrink(ctx, set.name, textW - 40, 700, 17, 13);
-      ctx.fillText(fit(ctx, set.name, textW - 40), lx, ry + 28);
+      ctx.fillText(fit(ctx, set.name, textW - 40), lx, oy + 28);
       ctx.fillStyle = K.dim;
       ctx.font = `600 13px ${MONO}`;
       ctx.textAlign = 'right';
-      ctx.fillText(`×${n}`, tx + btw - 12, ry + 28);
+      ctx.fillText(`×${n}`, tx + btw - 12, oy + 28);
       ctx.textAlign = 'left';
       ctx.fillStyle = K.text;
       ctx.font = `500 15px ${FONT}`;
-      let ly = ry + 30;
+      let ly = oy + 30;
       bonusParts(id).forEach((t) =>
         wrap(ctx, t, textW, 4).forEach((l) => {
           ly += 20;
@@ -1712,63 +1794,56 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     });
     by += 34;
   });
-  // Wide card: the build's key stats in the space left under the set bonuses.
-  const wideStats = !tall ? buildStats(a, lo, core) : null;
-  if (wideStats) {
-    // The goals are already chips in the notes strip; these are the others, short labels.
-    const list = wideStats.shown.map((r) => ({ ...r, label: statShort(r.stat) }));
-    let sy = by - 6;
-    const bottom = btop + bh - 12;
-    if (sy <= bottom) {
-      const colW = (bw - 52) / 2;
-      for (let i = 0; i < list.length; i++) {
-        const r = list[i];
-        const cx2 = bx + 20 + (i % 2) * (colW + 12);
-        const cy2 = sy + Math.floor(i / 2) * 22;
-        if (cy2 > bottom) break;
-        ctx.fillStyle = K.muted;
-        ctx.font = `500 13px ${FONT}`;
-        ctx.fillText(fit(ctx, r.label, colW - 52), cx2, cy2);
-        ctx.fillStyle = K.fg;
-        ctx.font = `700 14px ${FONT}`;
-        ctx.textAlign = 'right';
-        ctx.fillText(r.stat === 'Energy Regen' ? r.have.toFixed(1) : fmtStat(r.have, r.pct), cx2 + colW, cy2);
-        ctx.textAlign = 'left';
-      }
-    }
-  }
-
   const SKILL_IDS = ['basic', 'dodge', 'assist', 'special', 'chain'];
   const hasSkills = Boolean((skills && SKILL_IDS.some((k) => skills[k])) || core != null);
   const skillIcons = hasSkills ? await loadSkillIcons([...SKILL_IDS, 'core'], base) : {};
   // The build code goes in the QR code only (the text took too much room).
   const code = buildCode(a.id, lo);
   if (ctx.canvas.dataset) ctx.canvas.dataset.code = code;
-  const stats = buildStats(a, lo, core);
   if (tall) {
     const Q = 104;
     let ay = btop + bh + 16;
-    if (stats) {
-      const rows = Math.max(Math.min(4, stats.goals.length), Math.ceil(Math.min(8, stats.shown.length + 1) / 2));
-      const sh = 50 + rows * 31 + 22 + (stats.next ? 34 : 0);
-      drawStatsPanel(ctx, stats, 40, ay, W - 80, sh);
-      ay += sh + 16;
+    const st = stats && (nextUp ? { ...stats, next: null } : stats);
+    let sh = 0;
+    if (st) {
+      const left = st.goals.length ? Math.min(4, st.goals.length) + 1 : 0;
+      const right = Math.ceil(Math.min(8, st.shown.length + (left ? 0 : 1)) / 2);
+      sh = 50 + Math.max(left, right) * 31 + 34 + (st.next ? 34 : 0);
     }
-    // Cortado's notes: down to the skill levels, or beside the QR code without them.
+    // Cortado's notes get their own panel when there's room (down to the skill levels,
+    // or beside the QR code without them); otherwise they go inside the stats panel.
     const nw = hasSkills ? W - 80 : W - 80 - Q - 20;
-    const ah = (hasSkills ? H - 160 : H - 56) - ay;
-    if (ah >= 58) {
+    const notesY = ay + (sh ? sh + 16 : 0);
+    const ah = (hasSkills ? H - 160 : H - 56) - notesY;
+    const notesPanel = ah >= 58 && (review?.notes?.length ?? 0) > 0;
+    if (st) drawStatsPanel(ctx, st, 40, ay, W - 80, sh, notesPanel ? null : review);
+    ay = notesY;
+    if (notesPanel) {
       panel(ctx, 40, ay, nw, ah, 'Cortado’s notes', review?.score != null ? `${review.score}/100` : null);
       const short = ah < 110;
       drawReviewNotes(ctx, short ? { ...review, notes: (review?.notes ?? []).slice(0, 1) } : review, 60, ay + (short ? 52 : 62), nw - 40, ah - 56, short ? 1 : 2);
     }
-    // QR code bottom right: opens the site with this build.
-    drawQR(ctx, qrText(code), W - 40 - Q, H - 46 - Q, Q);
-    if (hasSkills) {
-      ctx.fillStyle = '#b5b5b5';
-      ctx.font = `600 13px ${MONO}`;
-      ctx.fillText('SKILLS', 40, H - 112);
-      drawSkillLevels(ctx, skillIcons, skills, core, 40, H - 102, Math.min(620, W - 100 - Q));
+    // Skill levels: a panel beside the QR code, filling the space down to the footer,
+    // or a row under the notes panel.
+    const pb = H - 70;
+    const skillPanel = hasSkills && !notesPanel && pb - ay >= 84;
+    if (skillPanel) {
+      const pw = W - 80 - Q - 16;
+      const ph2 = pb - ay;
+      panel(ctx, 40, ay, pw, ph2, 'Skills');
+      const size = Math.min(48, Math.max(34, ph2 - 70));
+      drawSkillLevels(ctx, skillIcons, skills, core, 64, ay + 42 + (ph2 - 42 - size) / 2, pw - 48, size);
+      // The QR code lines up with the panel's bottom.
+      drawQR(ctx, qrText(code), W - 40 - Q, pb - Q, Q);
+    } else {
+      // QR code bottom right: opens the site with this build.
+      drawQR(ctx, qrText(code), W - 40 - Q, H - 46 - Q, Q);
+      if (hasSkills) {
+        ctx.fillStyle = '#b5b5b5';
+        ctx.font = `600 13px ${MONO}`;
+        ctx.fillText('SKILLS', 40, H - 112);
+        drawSkillLevels(ctx, skillIcons, skills, core, 40, H - 104, Math.min(720, W - 100 - Q), 40);
+      }
     }
   } else {
     // One strip: goals and Cortado's top note on the left; skill levels (or what to work on next) on the right.
@@ -1786,11 +1861,20 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
       ctx.stroke();
     }
     const lw = cx - 230 - 16;
-    if (stats?.goals.length) {
-      // The stat goals as chips, then Cortado's top note under them.
-      drawGoalChips(ctx, stats, 230, ay + 30, lw);
-      drawReviewNotes(ctx, { ...review, notes: (review?.notes ?? []).slice(0, 1) }, 230, ay + 60, lw, ah - 60, 1);
-    } else drawReviewNotes(ctx, review, 230, ay + 30, lw, ah - 30, 1);
+    // Row 1: the stat goals as chips, Cortado's top note after them.
+    // Row 2: what to do next (the disc plan), or his note when there's no plan.
+    const top1 = review?.notes?.[0];
+    const hasChips = Boolean(stats?.goals.length);
+    const chipEnd = hasChips ? drawGoalChips(ctx, stats, 230, ay + 32, lw) : 230;
+    const besideChips = hasChips && chipEnd + 10 < 230 + lw - 180;
+    // Without skill levels the NEXT line has the right-hand side to itself.
+    const nextHere = Boolean(stats?.next && hasSkills);
+    const one = (x, y) => drawReviewNotes(ctx, { ...review, notes: [top1] }, x, y, 230 + lw - x, 24, 1);
+    if (top1 && besideChips) one(chipEnd + 10, ay + 33);
+    else if (top1 && !hasChips) one(230, ay + 32);
+    if (nextHere) drawNext(ctx, stats.next, 230, ay + 64, lw);
+    else if (top1 && hasChips && !besideChips) one(230, ay + 64);
+    else if (!top1) drawReviewNotes(ctx, review, 230, ay + (hasChips ? 64 : 32), lw, 24, 1);
     if (hasSkills) {
       ctx.fillStyle = '#b5b5b5';
       ctx.font = `600 13px ${MONO}`;
@@ -1875,13 +1959,15 @@ function drawGoalBar(ctx, g, x, y, w) {
   roundRect(ctx, bx, y, bw, 22, 11);
   ctx.fill();
   const f = Math.max(0.06, Math.min(1, g.have / g.value));
-  ctx.fillStyle = met ? '#3f9a64' : '#3d6fd6';
+  // `plain`: a count, not a goal (active modifiers): amber, no tick ring.
+  ctx.fillStyle = g.plain ? '#b9782a' : met ? '#3f9a64' : '#3d6fd6';
   roundRect(ctx, bx, y, bw * f, 22, 11);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = `${g.typed ? '700' : 'italic 700'} 13px ${FONT}`;
-  const t = `${fmtStat(g.have, g.pct)} / ${fmtStat(g.value, g.pct)}`;
+  ctx.font = `${g.typed || g.plain ? '700' : 'italic 700'} 13px ${FONT}`;
+  const t = g.plain ? `${g.have} of ${g.value}` : `${fmtStat(g.have, g.pct)} / ${fmtStat(g.value, g.pct)}`;
   ctx.fillText(fit(ctx, t, bw - 20), bx + 10, y + 15.5);
+  if (g.plain) return;
   // A tick when it's reached, an empty ring when not.
   ctx.beginPath();
   ctx.arc(x + w - 11, y + 11, 9, 0, Math.PI * 2);
@@ -1899,25 +1985,34 @@ function drawGoalBar(ctx, g, x, y, w) {
 }
 
 /** The stats panel on a tall My build card: goals as bars, the other stats in a grid. */
-function drawStatsPanel(ctx, st, x, y, w, h) {
+function drawStatsPanel(ctx, st, x, y, w, h, review = null) {
   const met = st.goals.filter((g) => g.have >= g.value).length;
   panel(ctx, x, y, w, h, 'Stats', st.goals.length ? `${met}/${st.goals.length} goals` : null);
   const half = st.goals.length ? (w - 60) * 0.52 : 0;
   const gy = y + 50;
-  st.goals.slice(0, 4).forEach((g, i) => drawGoalBar(ctx, g, x + 20, gy + i * 31, half));
+  const goals = st.goals.slice(0, 4);
+  goals.forEach((g, i) => drawGoalBar(ctx, g, x + 20, gy + i * 31, half));
+  const mods = { stat: 'Active modifiers', text: `${st.mods} of ${st.rolls}` };
+  let ly = gy + goals.length * 31;
+  if (half) {
+    // Active modifiers as a bar under the goals: how many of the rolls count for this Agent.
+    drawGoalBar(ctx, { stat: 'Active mods', have: st.mods, value: st.rolls, plain: true }, x + 20, ly, half);
+    ly += 31;
+  }
   // The other stats: two columns, label and number.
   const sx = x + 20 + (half ? half + 26 : 0);
   const sw = x + w - 20 - sx;
+  const bottom = y + h - (st.next ? 40 : 0) - 30;
   if (half) {
     ctx.strokeStyle = K.line;
     ctx.beginPath();
     ctx.moveTo(sx - 13, y + 46);
-    ctx.lineTo(sx - 13, y + h - 36);
+    ctx.lineTo(sx - 13, bottom);
     ctx.stroke();
   }
   const cols = 2;
   const cw = (sw - 16) / cols;
-  const rows = [...st.shown, { stat: 'Active modifiers', text: `${st.mods} of ${st.rolls}` }];
+  const rows = half ? st.shown : [...st.shown, mods];
   rows.slice(0, 8).forEach((r, i) => {
     const cx = sx + (i % cols) * (cw + 16);
     const cy = gy + 16 + Math.floor(i / cols) * 31;
@@ -1931,6 +2026,17 @@ function drawStatsPanel(ctx, st, x, y, w, h) {
     ctx.fillText(r.text ?? (r.stat === 'Energy Regen' ? r.have.toFixed(1) : fmtStat(r.have, r.pct)), cx + cw, cy);
     ctx.textAlign = 'left';
   });
+  // Room left under the left column: Cortado's notes.
+  const notes = review?.notes ?? [];
+  const nx = x + 20;
+  const nw = half ? half : w - 40;
+  const ny = (half ? ly : gy + 16 + Math.ceil(rows.length / 2) * 31) + 10;
+  if (notes.length && bottom - ny >= 24) {
+    ctx.fillStyle = K.dim;
+    ctx.font = `600 12px ${MONO}`;
+    ctx.fillText('CORTADO’S NOTES', nx, ny);
+    drawReviewNotes(ctx, review, nx, ny + 24, nw, bottom - ny - 24, 2);
+  }
   if (st.next) drawNext(ctx, st.next, x + 20, y + h - 40, w - 40);
   ctx.fillStyle = K.dim;
   ctx.font = `500 12px ${FONT}`;
@@ -1952,6 +2058,8 @@ function drawNext(ctx, next, x, y, w, lines = 1) {
   const shorten = (txt) => Object.entries(STAT_SHORT).reduce((v, [k, to]) => v.replaceAll(k, to), txt);
   const t = shorten(next.stat ? `${next.stat} · ${next.text}` : next.text);
   ctx.fillStyle = K.fg;
+  // One line: shrink a little before cutting it short.
+  if (lines === 1) shrink(ctx, t, x + w - lx, 600, 15, 12.5);
   wrap(ctx, t, x + w - lx, lines).forEach((l, i) => ctx.fillText(l, lx, y + i * 20));
 }
 
@@ -1977,6 +2085,7 @@ function drawGoalChips(ctx, st, x, y, w) {
     ctx.fillText(t, cx + 10, y + 1);
     cx += cw + 6;
   }
+  return cx - 6;
 }
 
 /** The first sentence of a set bonus ("…by 20%. When equipped…" → "…by 20%."). */
@@ -2002,7 +2111,9 @@ function drawReviewNotes(ctx, review, x, y, w, h, perNote = 2) {
   if (!notes.length) {
     ctx.fillStyle = K.muted;
     ctx.font = `500 15px ${FONT}`;
-    ctx.fillText(fit(ctx, 'Add main stats and substats to your discs and Cortado will review them.', w), x, y + 4);
+    // A reviewed build with nothing left to flag is on track; no review means no substats yet.
+    const t = review?.score != null ? 'Nothing else to flag: the build is on track.' : 'Add main stats and substats to your discs and Cortado will review them.';
+    ctx.fillText(fit(ctx, t, w), x, y + 4);
     return;
   }
   const DOT = { good: '#5cc98a', warn: '#f5b544', bad: '#e2654a' };

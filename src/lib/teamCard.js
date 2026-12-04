@@ -190,7 +190,7 @@ async function header(ctx, W, team, base, { titleSize = 54, qr = true } = {}) {
   roundRect(ctx, 40, 32, W - 80, 6, 3);
   ctx.fill();
 
-  ctx.fillStyle = '#a3a3a3';
+  ctx.fillStyle = '#bdbdbd';
   ctx.font = `500 15px ${MONO}`;
   ctx.fillText('ZENLESS ZONE ZERO · TEAM BUILDER', 40, 74);
   ctx.fillStyle = '#f2f2f2';
@@ -207,7 +207,7 @@ async function header(ctx, W, team, base, { titleSize = 54, qr = true } = {}) {
   if (qr) {
     ctx.save();
     ctx.globalAlpha = 0.45;
-    ctx.fillStyle = '#a3a3a3';
+    ctx.fillStyle = '#bdbdbd';
     ctx.font = `500 15px ${MONO}`;
     ctx.textAlign = 'right';
     ctx.fillText('salman-SilverStarneo', W - (syn ? 350 : 170), 74);
@@ -222,7 +222,7 @@ async function header(ctx, W, team, base, { titleSize = 54, qr = true } = {}) {
   rankFace(ctx, syn.rank, W - 150, 50, 110);
   const right = W - 162;
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#a3a3a3';
+  ctx.fillStyle = '#bdbdbd';
   ctx.font = `500 13px ${MONO}`;
   ctx.fillText('SYNERGY', right, 86);
   ctx.font = `600 16px ${FONT}`;
@@ -371,17 +371,18 @@ async function footer(ctx, W, H, team, base, { qr = true } = {}) {
   if (ctx.canvas.dataset) ctx.canvas.dataset.code = code;
   ctx.fillStyle = '#b5b5b5';
   ctx.font = `600 13px ${MONO}`;
-  ctx.fillText('SCAN THE QR CODE, OR UPLOAD THIS IMAGE ON THE SITE, TO LOAD THIS TEAM', 40, H - 62);
+  // In line with the site link, so Matcha leads both lines.
+  ctx.fillText('SCAN THE QR CODE, OR UPLOAD THIS IMAGE ON THE SITE, TO LOAD THIS TEAM', 40 + 50, H - 62);
   ctx.font = `500 14px ${FONT}`;
   await matchaHeart(ctx, base, 40 + 38, H - 21, 44);
-  siteLine(ctx, 40 + 50, H - 35, '#a3a3a3');
+  siteLine(ctx, 40 + 50, H - 35, '#bdbdbd');
   if (qr) {
     // QR code in the bottom-right corner (the watermark moves to the header).
     const Q = 108;
     drawQR(ctx, qrText(code), W - 40 - Q, H - 22 - Q, Q);
     return;
   }
-  ctx.fillStyle = '#a3a3a3';
+  ctx.fillStyle = '#bdbdbd';
   ctx.textAlign = 'right';
   ctx.fillText('salman-SilverStarneo', W - 40, H - 35);
   ctx.textAlign = 'left';
@@ -738,7 +739,7 @@ async function drawColumns(ctx, W, H, team, base) {
 
     ctx.fillStyle = '#f2f2f2';
     fitText(ctx, a.name, x + 122, top + 62, colW - 140, 22, 15, 700);
-    ctx.fillStyle = '#a3a3a3';
+    ctx.fillStyle = '#bdbdbd';
     ctx.font = `500 15px ${FONT}`;
     roleLine(ctx, a, roles, x + 120, top + 88, 18, { rank: false });
 
@@ -820,12 +821,12 @@ async function drawSquad(ctx, W, H, team, base) {
     ctx.font = `800 15px ${FONT}`;
     roleLine(ctx, a, roles, sx, fy + 24, 17, { rank: false });
     ctx.restore();
-    // Faction badge to the right of the name and specialty.
+    // Faction badge beside the name, clear of the attribute and specialty line under it.
     if (flogo) {
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.6)';
       ctx.shadowBlur = 6;
-      ctx.drawImage(flogo, x + cardW - 84, fy - 22, 40, 40);
+      ctx.drawImage(flogo, x + cardW - 80, fy - 31, 34, 34);
       ctx.restore();
     }
 
@@ -888,7 +889,7 @@ async function drawSquad(ctx, W, H, team, base) {
     ctx.fillText(bangboo ? bangboo.name.slice(0, 1) : '+', cx, cy + 14);
     ctx.textAlign = 'left';
   }
-  ctx.fillStyle = '#a3a3a3';
+  ctx.fillStyle = '#bdbdbd';
   ctx.font = `500 13px ${MONO}`;
   ctx.textAlign = 'center';
   ctx.fillText('BANGBOO', cx, cy + 98);
@@ -940,7 +941,7 @@ async function drawSquare(ctx, W, H, team, base) {
     ctx.fillStyle = '#f2f2f2';
     ctx.font = `700 30px ${FONT}`;
     ctx.fillText(fit(ctx, a.name, W - tx - 70), tx, y + 52);
-    ctx.fillStyle = '#a3a3a3';
+    ctx.fillStyle = '#bdbdbd';
     ctx.font = `500 17px ${FONT}`;
     roleLine(ctx, a, roles, tx, y + 82, 20);
 
