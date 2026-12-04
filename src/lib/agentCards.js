@@ -511,21 +511,36 @@ const shortStat = (t) => SHORT_STAT.reduce((s, [re, to]) => s.replace(re, to), t
  */
 function drawSets(ctx, ids, x, y, w, count, gap = 30, discs = {}, two = false, stack = false) {
   const size = stack ? 34 : Math.min(gap - 2, 32);
-  ids.slice(0, count).forEach((id, i) => {
+  // 2-pieces with the same bonus (Soul Rock and Thorned Rose, both DEF +16%)
+  // share one row: their icons side by side, names joined, one bonus pill.
+  const rows = [];
+  for (const id of ids) {
     const d = DRIVE_DISC_BY_ID[id];
-    if (!d) return;
+    if (!d) continue;
+    const same = two && rows.find((r) => DRIVE_DISC_BY_ID[r[0]].twoPiece === d.twoPiece);
+    if (same) same.push(id);
+    else rows.push([id]);
+  }
+  rows.slice(0, count).forEach((row, i) => {
+    const id = row[0];
+    const d = { ...DRIVE_DISC_BY_ID[id], name: row.map((r) => DRIVE_DISC_BY_ID[r].name).join(' / ') };
     const ry = y + i * gap;
     const cy = stack ? ry + 1 : ry - 6;
-    if (discs[id]) {
-      ctx.drawImage(discs[id], x, cy - size / 2, size, size);
-    } else {
-      ctx.beginPath();
-      ctx.arc(x + size / 2, cy, 6, 0, Math.PI * 2);
-      ctx.fillStyle = setColor(id);
-      ctx.fill();
-    }
-    const tx = x + size + 10;
-    const room = w - size - 10;
+    const step = size * 0.5;
+    row.forEach((rid, k) => {
+      const ix = x + k * step;
+      if (discs[rid]) {
+        ctx.drawImage(discs[rid], ix, cy - size / 2, size, size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(ix + size / 2, cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = setColor(rid);
+        ctx.fill();
+      }
+    });
+    const iconsW = size + (row.length - 1) * step;
+    const tx = x + iconsW + 10;
+    const room = w - iconsW - 10;
     let bonus = two ? d.twoPiece : d.fourShort;
     ctx.font = `${i === 0 ? 700 : 500} 18px ${FONT}`;
     const ps = stack ? 11.5 : 12;
@@ -536,7 +551,13 @@ function drawSets(ctx, ids, x, y, w, count, gap = 30, discs = {}, two = false, s
     let pyc;
     let pw;
     if (stack) {
-      ctx.font = `${i === 0 ? 700 : 500} 17px ${FONT}`;
+      // Shared rows ("Soul Rock / Thorned Rose") shrink to fit before cutting.
+      let fs = 17;
+      ctx.font = `${i === 0 ? 700 : 500} ${fs}px ${FONT}`;
+      while (row.length > 1 && fs > 13 && ctx.measureText(d.name).width > room) {
+        fs -= 0.5;
+        ctx.font = `${i === 0 ? 700 : 500} ${fs}px ${FONT}`;
+      }
       ctx.fillStyle = i === 0 ? K.fg : K.text;
       ctx.fillText(fit(ctx, d.name, room), tx, ry - 9);
       if (!bonus) return;
