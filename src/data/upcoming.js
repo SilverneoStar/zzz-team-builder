@@ -113,7 +113,8 @@ export const UPCOMING = {
     trial: {
       source: 'Beta + estimate',
       fourPiece: ['rank-stele', 'thorned-rose'],
-      twoPiece: ['soul-rock', 'thorned-rose', 'branch-and-blade-song', 'woodpecker-electro', 'inferno-metal'],
+      // 2-piece: DEF % or CRIT Rate only.
+      twoPiece: ['soul-rock', 'thorned-rose', 'woodpecker-electro'],
       main: { 4: 'CRIT Rate > CRIT DMG', 5: 'Fire DMG > PEN Ratio', 6: 'DEF %' },
       substats: 'CRIT Rate (to 128%) > DEF % > CRIT DMG > PEN > DEF',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
