@@ -89,8 +89,23 @@ const K = {
 const fmt = (n) => n.toLocaleString('en');
 const KIND = { seal: '#8fa3b8', chip: '#7fb89a', hdd: '#c9a56a', boss: '#d9826a', denny: '#9a9a9a', pass: '#b58fd0' };
 
-/** Wraps text onto at most `max` lines of `w` pixels. */
+/**
+ * Wraps text onto at most `max` lines of `w` pixels. Text that doesn't fit is
+ * shortened (first sentence, game shorthand, fewer clauses) before it's ever cut.
+ */
 function wrap(ctx, text, w, max = 3) {
+  const lines = wrapRaw(ctx, text, w);
+  if (lines.length <= max) return lines;
+  for (const c of shortCandidates(text)) {
+    const l = wrapRaw(ctx, c, w);
+    if (l.length <= max) return l;
+  }
+  lines.length = max;
+  lines[max - 1] = fit(ctx, `${lines[max - 1]}…`, w);
+  return lines;
+}
+
+function wrapRaw(ctx, text, w) {
   const words = String(text).split(/\s+/);
   const lines = [];
   let cur = '';
@@ -102,10 +117,6 @@ function wrap(ctx, text, w, max = 3) {
     } else cur = t;
   }
   if (cur) lines.push(cur);
-  if (lines.length > max) {
-    lines.length = max;
-    lines[max - 1] = fit(ctx, `${lines[max - 1]}…`, w);
-  }
   return lines;
 }
 
@@ -1502,11 +1513,18 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
         const cy2 = 156 + Math.floor(i / 2) * 36;
         ctx.fillStyle = K.muted;
         ctx.font = `500 15px ${FONT}`;
-        ctx.fillText(fit(ctx, statShort(r.stat), colW - 80), cx2, cy2);
+        // A narrow grid (long chips beside it) takes the shorter names.
+        const val = r.stat === 'Energy Regen' ? r.have.toFixed(1) : fmtStat(r.have, r.pct);
+        ctx.font = `700 20px ${FONT}`;
+        const room = colW - ctx.measureText(val).width - 10;
+        ctx.font = `500 15px ${FONT}`;
+        const nm = ctx.measureText(statShort(r.stat)).width > room ? TILE_SHORT[r.stat] ?? statShort(r.stat) : statShort(r.stat);
+        shrink(ctx, nm, room, 500, 15, 12);
+        ctx.fillText(nm, cx2, cy2);
         ctx.fillStyle = K.fg;
         ctx.font = `700 20px ${FONT}`;
         ctx.textAlign = 'right';
-        ctx.fillText(r.stat === 'Energy Regen' ? r.have.toFixed(1) : fmtStat(r.have, r.pct), cx2 + colW, cy2);
+        ctx.fillText(val, cx2 + colW, cy2);
         ctx.textAlign = 'left';
       });
     }
@@ -1568,30 +1586,30 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
       ctx.font = `500 18px ${FONT}`;
       ctx.fillText('None equipped', ex + 20, ey + 80);
     }
-  } else panel(ctx, 40, top, 300, ph, 'W-Engine');
+  } else panel(ctx, 40, top, 264, ph, 'W-Engine');
   if (tall) {
     /* drawn above */
   } else if (e) {
-    engineIcon(ctx, engines[e.id], 60, top + 44, 112);
-    rankBadge(ctx, e.rank, 192, top + 66, 16);
+    engineIcon(ctx, engines[e.id], 56, top + 48, 100);
+    rankBadge(ctx, e.rank, 172, top + 66, 16);
     ctx.fillStyle = K.fg;
     ctx.font = `800 30px ${DISPLAY}`;
-    ctx.fillText(`P${lo.refinement ?? 1}`, 216, top + 76);
+    ctx.fillText(`P${lo.refinement ?? 1}`, 196, top + 76);
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
-    ctx.fillText('PHASE', 216, top + 98);
+    ctx.fillText('PHASE', 196, top + 98);
     // Active modifiers under the phase, to fill the space beside the art.
     const fav2 = activeStats(a.id);
     const mods2 = lo.discs.reduce((n, d) => n + activeRolls(d, fav2), 0);
     ctx.fillStyle = K.fg;
     ctx.font = `800 22px ${DISPLAY}`;
-    ctx.fillText(String(mods2), 216, top + 132);
+    ctx.fillText(String(mods2), 196, top + 132);
     ctx.fillStyle = K.dim;
     ctx.font = `500 13px ${MONO}`;
-    ctx.fillText('ACTIVE MODS', 216, top + 150);
+    ctx.fillText('ACTIVE MODS', 196, top + 150);
     ctx.fillStyle = K.fg;
     ctx.font = `700 21px ${FONT}`;
-    const lines = wrap(ctx, e.name, 260, 2);
+    const lines = wrap(ctx, e.name, 224, 2);
     lines.forEach((l, i) => ctx.fillText(l, 60, top + 184 + i * 26));
     const stats = [
       e.base && `Base ${e.base.stat} ${e.base.max}`,
@@ -1599,11 +1617,11 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     ].filter(Boolean);
     ctx.fillStyle = K.muted;
     ctx.font = `500 15px ${FONT}`;
-    stats.forEach((t, i) => ctx.fillText(fit(ctx, t, 260), 60, top + 186 + lines.length * 26 + i * 20));
+    stats.forEach((t, i) => ctx.fillText(fit(ctx, t, 224), 60, top + 186 + lines.length * 26 + i * 20));
     if (e.specialty !== a.specialty) {
       ctx.fillStyle = '#d9a35a';
       ctx.font = `500 13px ${FONT}`;
-      ctx.fillText(fit(ctx, 'Other specialty: passive won’t apply', 260), 60, top + ph - 10);
+      ctx.fillText(fit(ctx, 'Other specialty: passive won’t apply', 224), 60, top + ph - 10);
     }
   } else {
     ctx.fillStyle = K.muted;
@@ -1615,7 +1633,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   const grades = Object.fromEntries(discPlan(a.id, lo).map((p) => [p.slot, p.grade]));
   // Drive Discs: six tiles, 3 × 2 (2 × 3 on a tall image, each tile one row:
   // disc, set and main stat, then its substats in a column).
-  const dx = tall ? 40 : 356;
+  const dx = tall ? 40 : 320;
   const dw = tall ? W - 80 : 530;
   const dtop = tall ? 332 : top;
   const cols = tall ? 2 : 3;
@@ -1654,30 +1672,48 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    // Beside the disc: the slot, then the main stat; under them the
+    // four substats in two columns (the set shows by its art and in Set bonuses).
+    const lx = tx + ic + 18;
     ctx.fillStyle = K.dim;
-    ctx.font = `600 13px ${MONO}`;
-    ctx.fillText(`SLOT ${slot}`, tx + ic + 18, ty + 28);
-    if (d.set) {
-      // Second line: how many of its rolls land on stats this Agent wants.
-      const n = activeRolls(d, fav);
-      ctx.fillStyle = n ? '#f5b544' : K.dim;
-      ctx.fillText(d.subs?.length ? `${n} ACTIVE` : `${d.rank}-RANK`, tx + ic + 18, ty + 47);
-    }
-    ctx.fillStyle = K.fg;
-    // Shrink a long set name before cutting it short.
-    const name = d.set ? (DRIVE_DISC_BY_ID[d.set]?.name ?? '') : 'Empty';
-    shrink(ctx, name, tw - 20, 600, tall ? 18 : 15, 12);
-    ctx.fillText(fit(ctx, name, tw - 20), tx + 10, ty + (tall ? 92 : 78));
+    ctx.font = `600 12px ${MONO}`;
+    ctx.fillText(`SLOT ${slot}`, lx, ty + 24);
     const st = mainStatOf(slot, d);
     const max = d.set ? mainMax(slot, d) : null;
-    ctx.fillStyle = K.text;
-    const mainText = st ? `${label(st)}${max ? ` ${max}` : ''}` : 'Main stat not set';
-    shrink(ctx, mainText, tw - 20, 500, tall ? 16 : 14, 11.5);
-    ctx.fillText(fit(ctx, mainText, tw - 20), tx + 10, ty + (tall ? 114 : 95));
+    ctx.fillStyle = K.fg;
+    let mainText = st ? `${statShort(label(st))}${max ? ` ${max}` : ''}` : d.set ? 'Main not set' : 'Empty';
+    const mw = tx + tw - 10 - lx;
+    ctx.font = `700 12px ${FONT}`;
+    // A variant attribute (Genesis Flare) falls back to its base one (Fire), as the game's disc says.
+    const baseAttr = ATTRIBUTE_BY_ID[ATTRIBUTE_BY_ID[a.attribute]?.base]?.name;
+    if (st === 'Attribute DMG' && baseAttr && ctx.measureText(mainText).width > mw) mainText = `${baseAttr} DMG${max ? ` ${max}` : ''}`;
+    shrink(ctx, mainText, mw, 700, 15, 11);
+    ctx.fillText(mainText, lx, ty + 46);
+    const subs = (d.subs ?? []).slice(0, 4);
+    const cw2 = (tw - 20 - 8) / 2;
+    if (!subs.length && d.set) {
+      ctx.fillStyle = K.dim;
+      ctx.font = `500 12px ${FONT}`;
+      ctx.fillText('No substats set', tx + 10, ty + 78);
+    }
+    subs.forEach((sub, k) => {
+      const sx2 = tx + 10 + (k % 2) * (cw2 + 8);
+      const sy2 = ty + 72 + Math.floor(k / 2) * 18;
+      ctx.fillStyle = fav.has(sub.stat) ? '#f5b544' : K.dim;
+      ctx.font = `600 12.5px ${FONT}`;
+      const up = sub.up ? `+${sub.up}` : '';
+      const upW = up ? ctx.measureText(up).width + 4 : 0;
+      ctx.fillText(fit(ctx, TILE_SHORT[sub.stat] ?? statShort(sub.stat), cw2 - upW), sx2, sy2);
+      if (up) {
+        ctx.textAlign = 'right';
+        ctx.fillText(up, sx2 + cw2, sy2);
+        ctx.textAlign = 'left';
+      }
+    });
   });
 
   // Set bonuses: beside the discs, or under them on a tall image.
-  const bx = tall ? 40 : 902;
+  const bx = tall ? 40 : 866;
   const bw = W - 40 - bx;
   const btop = tall ? dtop + dh + 16 : top;
   const { twos, counts } = discBonuses(lo.discs);
@@ -1690,7 +1726,29 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   // On a tall image: one tile per set, two side by side (like the discs), each a
   // row with the disc beside its name and bonuses. The panel fits the tiles.
   let bh = ph;
-  if (tall) {
+  // Mindscapes and Potential unlocked: short lines beside (tall) or under (wide) the sets.
+  const unlocks = await unlockLines(a, lo);
+  const mTitle = `Mindscape M${lo.mindscape ?? 0}${hasPotential(a.id) && lo.potential ? ` · Potential ${ROMAN[lo.potential]}` : ''}`;
+  if (tall && unlocks.length) {
+    const sets = twos.slice(0, 3);
+    const lw2 = Math.round((W - 80 - 16) * 0.42);
+    const rx = bx + lw2 + 16;
+    const rw = W - 40 - rx;
+    bh = Math.max(46 + Math.max(1, sets.length) * 54 + 6, 46 + unlocks.length * 26 + 8);
+    panel(ctx, bx, btop, lw2, bh, 'Set bonuses');
+    if (!sets.length) {
+      ctx.fillStyle = K.muted;
+      ctx.font = `500 15px ${FONT}`;
+      wrap(ctx, 'No set bonus yet: two discs of a set give its 2-piece bonus.', lw2 - 40, 3).forEach((l, i) =>
+        ctx.fillText(l, bx + 20, btop + 74 + i * 20),
+      );
+    }
+    sets.forEach((id, i) =>
+      drawSetCompact(ctx, id, counts.find((c) => c.id === id).count, discArt[id], bx + 20, btop + 72 + i * 54, lw2 - 40, 14),
+    );
+    panel(ctx, rx, btop, rw, bh, mTitle);
+    drawUnlocks(ctx, unlocks, rx + 20, btop + 70, rw - 40, 26, 15, btop + bh - 10);
+  } else if (tall) {
     const sets = twos.slice(0, 4);
     const bc = Math.min(2, Math.max(1, sets.length));
     const inner = bw - 40 - 8 * (bc - 1);
@@ -1762,6 +1820,19 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
   }
   if (!tall) panel(ctx, bx, btop, bw, bh, 'Set bonuses');
   let by = btop + 58;
+  // Wide with unlocks: the sets as two short lines each, then the Mindscapes.
+  const wideUnlocks = !tall && unlocks.length > 0;
+  if (wideUnlocks) {
+    by = btop + 52;
+    twos.slice(0, 3).forEach((id) => {
+      drawSetCompact(ctx, id, counts.find((c) => c.id === id).count, discArt[id], bx + 20, by + 4, bw - 40, 13);
+      by += 40;
+    });
+    ctx.fillStyle = K.dim;
+    ctx.font = `600 12px ${MONO}`;
+    ctx.fillText(fit(ctx, mTitle.toUpperCase(), bw - 40), bx + 20, by + 4);
+    drawUnlocks(ctx, unlocks, bx + 20, by + 24, bw - 40, 18, 12.5, top + ph - 12);
+  }
   if (!tall && !twos.length) {
     ctx.fillStyle = K.muted;
     ctx.font = `500 16px ${FONT}`;
@@ -1769,7 +1840,7 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
       ctx.fillText(l, bx + 20, by + i * 22),
     );
   }
-  (tall ? [] : twos.slice(0, 3)).forEach((id) => {
+  (tall || wideUnlocks ? [] : twos.slice(0, 3)).forEach((id) => {
     const set = DRIVE_DISC_BY_ID[id];
     const n = counts.find((c) => c.id === id).count;
     if (discArt[id]) ctx.drawImage(discArt[id], bx + 20, by - 22, 30, 30);
@@ -1907,6 +1978,8 @@ const PCT_STATS = new Set(['CRIT Rate', 'CRIT DMG', 'PEN Ratio']);
 // Short names the community uses, so long stat names aren't cut off.
 const STAT_SHORT = { 'PEN Ratio': 'PEN%', 'Energy Regen': 'ER', 'Anomaly Proficiency': 'AP', 'Anomaly Mastery': 'AM', 'Sheer Force': 'Sheer Force' };
 const statShort = (st) => STAT_SHORT[st] ?? st;
+// Tighter still for the wide card's disc tiles (the usual community shorthand).
+const TILE_SHORT = { 'CRIT Rate': 'CRIT%', 'CRIT DMG': 'C.DMG', 'Anomaly Proficiency': 'AP', 'Anomaly Mastery': 'AM', 'PEN Ratio': 'PEN%', 'Energy Regen': 'ER' };
 
 /**
  * The build's stats (worked out the way the Agent screen shows them at Lv.60 out of combat,
@@ -2092,6 +2165,176 @@ function drawGoalChips(ctx, st, x, y, w) {
 /** The first sentence of a set bonus ("…by 20%. When equipped…" → "…by 20%."). */
 const firstSentence = (t) => (t.match(/^.*?[.!](?=\s|$)/)?.[0] ?? t).trim();
 
+// ---- Mindscapes and Potential unlocked, as short lines (My build) ----
+
+const KITS = import.meta.glob('../data/skills/*.json', { import: 'default' });
+async function kitOf(id) {
+  const f = KITS[`../data/skills/${id}.json`];
+  try {
+    return f ? await f() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One Mindscape as a short line: the skill-level ones say so; short ones stay whole;
+ * long ones keep their most telling sentence (squad buffs, then DMG / CRIT / RES /
+ * DEF numbers), which the card then fits to its width.
+ */
+export function mindShort(t) {
+  const text = String(t ?? '').trim();
+  if (/^(Basic Attack, Dodge|Skill levels)/.test(text) && /Lv\.?\s*\+\s*2|\+2/.test(text)) return 'Skill levels +2';
+  if (text.length <= 72) return text.replace(/\.$/, '');
+  const parts = text.split(/(?<=[.!])\s+/).filter(Boolean);
+  const score = (p) =>
+    (/squad|all (Agents|squad)/i.test(p) ? 3 : 0) +
+    (/DMG|CRIT|RES|DEF|ATK|Daze|Energy|Decibel|Proficiency|Mastery/.test(p) ? 2 : 0) +
+    (/\d+%/.test(p) ? 1 : 0) -
+    (p.length > 150 ? 1 : 0);
+  const best = parts.reduce((x, p) => (score(p) > score(x) ? p : x), parts[0]);
+  return best.replace(/\.$/, '');
+}
+
+/** [{ tag: 'M1'…'M6' | 'P II', text }] for what this build has unlocked. */
+async function unlockLines(a, lo) {
+  const kit = await kitOf(a.id);
+  if (!kit) return [];
+  const m = Math.min(6, lo.mindscape ?? 0);
+  const out = (kit.mindscapes ?? []).slice(0, m).map((t, i) => ({ tag: `M${i + 1}`, text: mindShort(t) }));
+  const p = hasPotential(a.id) ? lo.potential ?? 0 : 0;
+  const pot = kit.potential;
+  if (p && pot) {
+    const aw = pot.awakened;
+    let text = mindShort(pot.levels?.[0] ?? '');
+    if (aw && p >= (aw.from ?? 2)) {
+      const k = Math.min(p - (aw.from ?? 2), (aw.values?.[0]?.length ?? 1) - 1);
+      text = aw.text.replace(/\{(\d+)\}/g, (_, j) => aw.values?.[j]?.[k] ?? '?');
+    }
+    out.push({ tag: `P ${ROMAN[p]}`, text: text.replace(/\.$/, '') });
+  }
+  return out;
+}
+
+// Game shorthand for squeezing a line, longest phrases first.
+const SHORTER = [
+  [/\s*\((once|lasting|up to|max|stacks?)[^)]*\)/gi, ''],
+  [/\s*\([^)]*\)/g, ''],
+  [/All-Attribute DMG RES/g, 'All-RES'],
+  [/Anomaly Proficiency/g, 'AP'],
+  [/Anomaly Mastery/g, 'AM'],
+  [/Anomaly Buildup/g, 'Buildup'],
+  [/Energy Regen(eration)?/g, 'ER'],
+  [/Energy Generation Rate/g, 'Energy Gen'],
+  [/EX Special Attacks?/g, 'EX Special'],
+  [/Special Attacks?/g, 'Special'],
+  [/Basic Attacks?/g, 'Basic'],
+  [/Chain Attacks?/g, 'Chain'],
+  [/Dash Attacks?/g, 'Dash'],
+  [/Assist Follow-Ups?/g, 'Follow-Up'],
+  [/Defensive Assists?/g, 'Def. Assist'],
+  [/\b(the |an |a )?(enemy|target)'s /gi, ''],
+  [/\bof (the )?(enemy|target|enemies)\b/gi, ''],
+  [/\b(on|to|against) (the )?(enemy|enemies|target)\b/gi, ''],
+  [/\b[Hh]er (own )?/g, ''],
+  [/\b[Hh]is (own )?/g, ''],
+  [/\balso /g, ''],
+  [/ in the squad\b/g, ''],
+  [/\beveryone else\b/g, 'others'],
+  [/\b(gain|gains|get|gets) (?=[+−-]?\d)/g, ''],
+  [/\bincreases? by\b/g, '+'],
+  [/ for (\d+)s\b/g, ' ($1s)'],
+  [/\s{2,}/g, ' '],
+];
+const compress = (t) => {
+  let out = t;
+  for (const [re, to] of SHORTER) out = out.replace(re, to);
+  out = out.trim().replace(/^[a-z]/, (c) => c.toUpperCase());
+  return out.replace(/\s+([,.;])/g, '$1');
+};
+
+/**
+ * A description that fits `w` without an ellipsis: the whole text, then its first
+ * sentence, then game shorthand, then fewer clauses, then a slightly smaller font.
+ * Sets ctx.font itself (`weight`, `size` → down to `min`).
+ */
+/** Shorter and shorter versions of a text, for when it doesn't fit. */
+function shortCandidates(text) {
+  const t = String(text ?? '').trim();
+  const first = t.split(/(?<=[.!])\s+/)[0];
+  const short = compress(first.replace(/\.$/, ''));
+  const clauses = short.split(/,\s+|;\s+|:\s+|\s+and\s+/);
+  const out = [first, compress(t), short];
+  for (let k = clauses.length - 1; k >= 1; k -= 1) out.push(clauses.slice(0, k).join(', '));
+  return out.filter((c, i) => c && out.indexOf(c) === i);
+}
+
+export function shortenToFit(ctx, text, w, size = 14, weight = 500, min = 11.5) {
+  const t = String(text ?? '').trim().replace(/\.$/, '');
+  const tries = [t, ...shortCandidates(t).map((c) => c.replace(/\.$/, ''))];
+  for (let fs = size; fs >= min; fs -= 0.5) {
+    ctx.font = `${weight} ${fs}px ${FONT}`;
+    const hit = tries.find((c) => c && ctx.measureText(c).width <= w);
+    if (hit) return hit;
+  }
+  // Last resort: whole words only, no ellipsis.
+  const words = tries[tries.length - 1].split(' ');
+  while (words.length > 1 && ctx.measureText(words.join(' ')).width > w) words.pop();
+  return words.join(' ');
+}
+
+/** Tag pills and their lines, one per row, shortened to fit. Returns the y after the last row. */
+function drawUnlocks(ctx, lines, x, y, w, step = 20, fs = 14, maxY = Infinity) {
+  let ly = y;
+  for (const l of lines) {
+    if (ly > maxY) break;
+    ctx.font = `700 11.5px ${MONO}`;
+    const tw = ctx.measureText(l.tag).width + 12;
+    ctx.fillStyle = l.tag.startsWith('P') ? 'rgba(185,120,42,0.35)' : 'rgba(110,140,255,0.22)';
+    roundRect(ctx, x, ly - 13, tw, 17, 8);
+    ctx.fill();
+    ctx.fillStyle = K.fg;
+    ctx.fillText(l.tag, x + 6, ly);
+    ctx.fillStyle = K.text;
+    ctx.fillText(shortenToFit(ctx, l.text, w - tw - 8, fs, 500, fs - 2), x + tw + 8, ly);
+    ly += step;
+  }
+  return ly;
+}
+
+/** One set as two lines: disc, name and count; then its bonuses, short. */
+function drawSetCompact(ctx, id, n, art, x, y, w, fs = 14) {
+  const set = DRIVE_DISC_BY_ID[id];
+  if (art) ctx.drawImage(art, x, y - 20, 26, 26);
+  ctx.fillStyle = K.fg;
+  shrink(ctx, set.name, w - 70, 700, 16, 12.5);
+  ctx.fillText(fit(ctx, set.name, w - 70), x + 34, y - 1);
+  ctx.fillStyle = K.dim;
+  ctx.font = `600 12px ${MONO}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(`×${n}`, x + w, y - 1);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = K.text;
+  const two = `2: ${set.twoPiece}`;
+  if (n < 4) {
+    ctx.fillText(shortenToFit(ctx, two, w, fs, 500, fs - 2), x, y + fs + 6);
+    return;
+  }
+  // Both bonuses on one line, shortened; when that can't fit whole, 2 and 4 split the width.
+  const both = `${two} · 4: ${set.fourShort ?? firstSentence(set.fourPiece)}`;
+  ctx.font = `500 ${fs - 1}px ${FONT}`;
+  if (ctx.measureText(both).width <= w) {
+    ctx.fillText(both, x, y + fs + 6);
+    return;
+  }
+  const t2 = shortenToFit(ctx, compress(set.twoPiece), w * 0.36, fs - 1, 500, fs - 2.5);
+  ctx.fillText(`2: ${t2}`, x, y + fs + 6);
+  const x4 = x + ctx.measureText(`2: ${t2}`).width + 10;
+  const lead = ctx.measureText('· 4: ').width;
+  const t4 = shortenToFit(ctx, set.fourShort ?? firstSentence(set.fourPiece), x + w - x4 - lead, fs - 1, 500, fs - 2.5);
+  ctx.fillText(`· 4: ${t4}`, x4, y + fs + 6);
+}
+
 /** Five skill icons with their levels, then the Core Skill letter. */
 function drawSkillLevels(ctx, icons, skills, core, x, y, w, size = 34) {
   const ids = ['basic', 'dodge', 'assist', 'special', 'chain', 'core'];
@@ -2181,18 +2424,23 @@ function drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic, grad
   const sx = tx + tw - sw - 12;
   const lx = tx + 12 + ic + 12;
   const lw = sx - 14 - lx;
+  // The set shows by its disc art (and in Set bonuses), so the tile keeps to the
+  // slot, how many rolls count, and the main stat.
   ctx.fillStyle = K.dim;
   ctx.font = `600 13px ${MONO}`;
-  ctx.fillText(fit(ctx, d.set ? `SLOT ${slot} · ${d.rank}-RANK` : `SLOT ${slot}`, lw), lx, ty + 32);
-  ctx.fillStyle = K.fg;
-  const name = d.set ? (DRIVE_DISC_BY_ID[d.set]?.name ?? '') : 'Empty';
-  shrink(ctx, name, lw, 600, 18, 12);
-  ctx.fillText(fit(ctx, name, lw), lx, ty + 60);
+  ctx.fillText(`SLOT ${slot}`, lx, ty + 34);
+  const n = activeRolls(d, fav);
+  if (d.subs?.length) {
+    ctx.fillStyle = n ? '#f5b544' : K.dim;
+    ctx.fillText(fit(ctx, `${n} ACTIVE`, lw), lx, ty + 54);
+  } else if (!d.set) {
+    ctx.fillText('EMPTY', lx, ty + 54);
+  }
   const st = mainStatOf(slot, d);
   const max = d.set ? mainMax(slot, d) : null;
-  ctx.fillStyle = K.text;
+  ctx.fillStyle = K.fg;
   const mainText = st ? `${label(st)}${max ? ` ${max}` : ''}` : 'Main stat not set';
-  shrink(ctx, mainText, lw, 500, 16, 11.5);
+  shrink(ctx, mainText, lw, 700, 19, 12);
   ctx.fillText(fit(ctx, mainText, lw), lx, ty + 84);
   ctx.strokeStyle = K.line;
   ctx.beginPath();

@@ -1,7 +1,9 @@
 // Cortado's review of one Agent's build (My build): how well the slot 4–6
 // main stats and the substats suit them. Main stats are checked against the
 // recommended build; substats by the Active Modifier Count (rolls on stats the
-// Agent favours) against the count a top build reaches for their specialty.
+// Agent favours) against the count a top build reaches for their specialty, and
+// each disc by its grade. Weights: main stats 20%, active modifiers 30% (full
+// marks at about 1.3× a top build's count), disc grades 50%.
 // Then points come off for each HoYoLAB stat goal the build falls short of,
 // more the further short, so the review says which stat to work on.
 import { AGENT_BY_ID, DRIVE_DISC_BY_ID } from '../data/game.js';
@@ -12,6 +14,7 @@ import { fmt, goalsOf, loadMyStats, suggestions } from './statGoals.js';
 import { estimateStats, statLookup } from './statEstimate.js';
 import { mainSwapOk } from './mainSwap.js';
 import { myExtrasOf } from './myBuilds.js';
+import { gradeDisc } from './discGrade.js';
 
 // Stat goal penalty, kept gentle: within 5% of a goal counts as reached. Past
 // that, points come off by how far short it is (20 for the whole goal missing),
@@ -178,7 +181,8 @@ export function reviewBuild(agentId, loadout) {
     const entered = discs.filter((d) => (d.subs ?? []).length).length;
     if (target) {
       const aim = Math.round((target * entered) / 6);
-      subScore = Math.min(1, active / aim);
+      // "Top build" (the aim) is great, not perfect: full marks take about 30% more.
+      subScore = Math.min(1, active / (aim * 1.3));
       notes.push({
         tone: active >= aim ? 'good' : active >= aim * 0.75 ? 'warn' : 'bad',
         text:
@@ -201,7 +205,15 @@ export function reviewBuild(agentId, loadout) {
 
   if (!mainSet && !hasSubs) return { score: null, rank: null, notes, hasSubs, penalties: [], penalty: 0 };
   const mainScore = mainSet ? mainOk / 3 : 0;
-  const base = Math.round((hasSubs ? mainScore * 0.4 + subScore * 0.6 : mainScore) * 100);
+  // Disc quality: each entered disc's grade against a realistic great disc (discGrade.js),
+  // so a build only scores 100 when every disc is about as good as discs get.
+  const graded = discs
+    .map((d, i) => ((d.subs ?? []).length ? gradeDisc(agentId, i + 1, d) : null))
+    .filter((g) => g?.pct != null);
+  const discScore = graded.length ? graded.reduce((n, g) => n + Math.min(1, g.pct), 0) / graded.length : null;
+  const base = Math.round(
+    (hasSubs ? mainScore * 0.2 + subScore * 0.3 + (discScore ?? subScore) * 0.5 : mainScore) * 100,
+  );
 
   // Stat goals: points off for each one missed, biggest gap first, with what to do about it.
   const penalties = goalPenalties(agentId, loadout);
