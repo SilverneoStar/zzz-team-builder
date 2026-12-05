@@ -111,7 +111,7 @@ export const TEAM_BUFFS = [
     ['orphie-magnusson-and-magus', 'Zeroed In: squad ATK', 'atk'],
     ['remielle-dan', 'squad ATK with Anomaly Agents', 'atk'],
   ].map(([agent, text, bucket]) => ({ agent, kind: 'general', bucket, text, to: { specialties: DEALERS.concat('rupture'), others: true } })),
-  { agent: 'cecilia', kind: 'general', bucket: 'atk', text: 'squad ATK +400, up to +1,600 at 100% initial CRIT Rate', to: { specialties: DEALERS.concat('rupture'), others: true }, beta: true },
+  { agent: 'cecilia', kind: 'general', bucket: 'atk', text: 'squad ATK +250, up to +1,150 at 100% initial CRIT Rate', to: { specialties: DEALERS.concat('rupture'), others: true }, beta: true },
 ];
 
 // Gear that buffs the whole squad: 4-piece Drive Disc sets and W-Engine

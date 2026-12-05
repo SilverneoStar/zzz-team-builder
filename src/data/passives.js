@@ -56,6 +56,7 @@ export const PASSIVES = {
   'robin-hsr': {"name": "Rhythmic Resonance", "specialties": ["armorer", "stun"]},
   'kafka': {"name": "Mercy Is Not Forgiveness", "specialties": ["support", "anomaly"], "beta": true},
   'cecilia': {"specialties": ["attack", "stun"], "faction": true, "beta": true},
+  'hugie-hermond': {"specialties": ["support", "stun", "defense"], "beta": true},
   'severian-lowell': {"specialties": ["stun", "support"], "faction": true},
   'sigrid-de-lazur': {"name": "Legion of the Skies", "specialties": ["stun", "support"]},
   'soldier-0-anby': {"name": "Voltage Surge", "specialties": ["stun", "support"]},

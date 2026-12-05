@@ -21,14 +21,15 @@ export const UPCOMING = {
       substats: 'CRIT Rate > ATK % > CRIT DMG > Energy Regen > ATK (estimate)',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
       targets: [
-        'Initial CRIT Rate 100% (Agent screen): each 1% above 50% gives the squad +24 ATK, up to +1,200 on top of the base +400',
+        'Initial CRIT Rate 100% (Agent screen): each 1% above 50% gives the squad +18 ATK, up to +900 on top of the base +250',
       ],
       notes: [
         'Discs and W-Engines follow Sunna and Lucia: Moonlight Lullaby 4-piece (or Swing Jazz) and Energy Regen on slot 6, so her EX Specials keep coming.',
         'Where they build ATK or HP, she builds CRIT Rate instead: her Core Skill gives +14.4%, and Woodpecker Electro 2-piece and a CRIT Rate disc 4 cover most of the rest.',
         'EX Special Attack 01 gives the squad the Brigade Buff (CRIT DMG +30% for 30s) and sends her off-field to follow up when the on-field Agent Perfect Dodges, uses an Assist Follow-Up or attacks.',
         'Those follow-ups are Aftershocks, like Lucia’s, so she also deals real damage of her own: if she ends up an Attack-leaning Support, ATK % on slot 5 and CRIT DMG substats matter more. Aftershock teams (Soldier 0 – Anby, Orphie) boost them.',
-        'With an Attack or Stun squadmate (or another Angel of Delusion), her EX Specials raise the target’s Stun DMG Multiplier by 25%.',
+        'With an Attack or Stun squadmate (or another Angel of Delusion), her EX Specials raise the target’s Stun DMG Multiplier by 25%, and when Cleanse triggers the squad’s DMG goes up 15%.',
+        'Kit V2 lowered her squad ATK buff (base +400 to +250, and +24 to +18 ATK per 1% CRIT Rate, up to +900), so 100% initial CRIT Rate is still where it maxes out.',
       ],
     },
     teams: [
@@ -42,23 +43,30 @@ export const UPCOMING = {
   },
 
   'hugie-hermond': {
-    // Only her Agent Record (New Eridu Archives) is out so far. Until her kit
-    // is shown, build and teams follow Yidhari, the other Ice Rupture Agent.
+    // Kit from the 3.5 beta (Kit V1) shared by fan sites (hidden with beta info off).
+    // Discs and W-Engines still follow Yidhari, the other Ice Rupture Agent,
+    // with HP pushed to 19,500 for her Additional Ability.
+    beta: true,
     bangboo: ['miss-esme', 'penguinboo'],
     style:
-      'Ice Rupture Agent from the Ridu Times. Her kit hasn’t been shown yet, so this build follows Yidhari, the other Ice Rupture Agent, until it is.',
+      'Ice Rupture Agent from the Ridu Times who fights in the air: her Basic Attacks lift her into Flight, and her aerial EX Specials spend her own HP for damage and heal it back. With a Support, Stun or Defense teammate, every 500 base HP over 12,000 turns into +4% CRIT Rate, so build HP to 19,500 for the full +60%, then CRIT DMG.',
     // Yidhari's Rupture picks, led by her signature Kraken's Cradle (Ice Rupture, like
     // Hugie) as the best fit until Hugie's own signature is shown.
     engines: ['krakens-cradle', 'qingming-birdcage', 'cauldron-of-clarity', 'radiowave-journey', 'puzzle-sphere'],
     trial: {
-      source: 'Estimate · like Yidhari',
+      source: 'Beta + estimate · gear like Yidhari',
       fourPiece: ['yunkui-tales'],
       twoPiece: ['branch-and-blade-song', 'woodpecker-electro', 'polar-metal'],
-      main: { 4: 'CRIT DMG / CRIT Rate', 5: 'Ice DMG / HP %', 6: 'HP %' },
-      substats: 'CRIT Rate > CRIT DMG > HP % > HP > ATK % (estimate, like Yidhari)',
+      main: { 4: 'CRIT DMG', 5: 'Ice DMG / HP %', 6: 'HP %' },
+      substats: 'HP % (to 19,500) > CRIT DMG > HP > CRIT Rate (estimate)',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
+      targets: ['Base HP 19,500 (Agent screen): each 500 over 12,000 gives +4% CRIT Rate, up to +60%'],
       notes: [
-        'Everything here is Yidhari’s build for now: Rupture Agents deal Sheer DMG, and Yidhari is the closest match as an Ice Rupture Agent. It will be replaced once Hugie’s kit is shown.',
+        'Her Additional Ability turns HP into CRIT Rate (with a Support, Stun or Defense teammate), so HP % comes before CRIT Rate: at 19,500 base HP she gets the full +60%, and disc 4 can go CRIT DMG.',
+        'Her aerial EX Specials cost 10% of her Max HP per hit (only above 30% HP) and her Enhanced EXs heal 30% and 10% back, so a bigger HP pool also keeps her flying longer.',
+        'Her Ultimate fills Combo to 6 and starts Burst for up to 6s: Basic Attack chains on its own, ignores the HP limit and refunds the HP spent.',
+        'She keeps Flight when switched out, and her Entry Skill fires on its own when she joins combat (it counts as a Quick Assist).',
+        'Discs and W-Engines are still Yidhari’s (the other Ice Rupture Agent) until Hugie’s own signature and full kit are out.',
       ],
     },
     teams: [
