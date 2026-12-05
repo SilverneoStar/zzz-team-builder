@@ -1,0 +1,82 @@
+{
+  "beta": true,
+  "source": "Subject to change: Hugie's first beta kit (v3.5, Kit V1) shared by fan sites. Always check the official ZZZ pages.",
+  "skills": [
+    [
+      "Basic Attack",
+      "Basic Attack",
+      "Basic Attack",
+      "A string of attacks; after the 3rd hit she takes to the air and enters Flight."
+    ],
+    [
+      "Dodge",
+      "Dodge",
+      "Dodge",
+      "A quick dodge. In Flight it becomes an aerial dodge."
+    ],
+    [
+      "Dodge",
+      "Dodge Counter",
+      "Dodge Counter",
+      "After a Perfect Dodge in Flight: a counterattack, invulnerable while it plays out."
+    ],
+    [
+      "Assist",
+      "Quick Assist",
+      "Entry Skill",
+      "Entering combat, it triggers on its own and counts as a Quick Assist. If she's in Flight, she comes in with a dash and heals a little on hit."
+    ],
+    [
+      "Special Attack",
+      "EX Special Attack",
+      "Enhanced EX Special Attack (Ground / Air)",
+      "With enough Flight Energy: she takes flight, attacks and heals 30% of her Max HP."
+    ],
+    [
+      "Special Attack",
+      "EX Special Attack",
+      "Enhanced EX Special Attack: Aerial",
+      "In Flight with over 30% HP: up to 3 aerial attacks, each costing 10% of her Max HP. Press Basic Attack or switch Agents at the right moment to chain them; +1 Combo. If a chain fails or she's out of HP, she leaves Flight when she lands."
+    ],
+    [
+      "Special Attack",
+      "EX Special Attack",
+      "Ascent",
+      "With over 30% HP, after a failed Aerial Derivative and before she lands, press Special Attack to take flight again."
+    ],
+    [
+      "Special Attack",
+      "EX Special Attack",
+      "Final Strike",
+      "With over 30% HP: costs 10% of her Max HP, takes flight and deals AoE DMG. +1 Combo in combat."
+    ],
+    [
+      "Special Attack",
+      "EX Special Attack",
+      "Enhanced EX Special Attack: Final Strike",
+      "With Combo full, hold Basic Attack to use it up; release at the right moment for the Derivative. Heals 10% of her Max HP. Stronger with Enhanced Combo."
+    ],
+    [
+      "Chain Attack",
+      "Chain Attack",
+      "Chain Attack",
+      "Enters Flight, gains 3 Combo and dashes in to attack."
+    ],
+    [
+      "Chain Attack",
+      "Ultimate",
+      "Ultimate",
+      "Enters Flight, fills Combo to 6 and turns it into Enhanced Combo. Afterwards she enters Burst (up to 6s): holding or pressing Basic Attack chains attacks on its own, ignores the HP limit and gives back the HP spent at once, and Aerial and Final Strike Derivatives need only 2 Combo."
+    ]
+  ],
+  "core": {
+    "name": "Core Passive",
+    "values": {},
+    "text": "A Rupture damage kit like other recent Rupture Agents. Some skills give Combo; with Combo full, hold Basic Attack to use it for Enhanced EX Special Attack: Final Strike.\nShe keeps Flight when you switch Agents."
+  },
+  "ability": {
+    "name": "Additional Ability",
+    "text": "With a Support, Stun or Defense squadmate: each 500 of her base HP above 12,000 gives +4% CRIT Rate, up to +60% (at 19,500 HP)."
+  },
+  "mindscapes": []
+}
