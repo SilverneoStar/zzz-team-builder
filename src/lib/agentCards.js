@@ -2031,7 +2031,8 @@ function drawStatsPanel(ctx, st, x, y, w, h, review = null) {
   const nx = x + 20;
   const nw = half ? half : w - 40;
   const ny = (half ? ly : gy + 16 + Math.ceil(rows.length / 2) * 31) + 10;
-  if (notes.length && bottom - ny >= 24) {
+  // Only with room for at least one line under the heading.
+  if (notes.length && bottom - ny >= 50) {
     ctx.fillStyle = K.dim;
     ctx.font = `600 12px ${MONO}`;
     ctx.fillText('CORTADO’S NOTES', nx, ny);

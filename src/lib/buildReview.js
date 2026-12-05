@@ -5,8 +5,7 @@
 // Then points come off for each HoYoLAB stat goal the build falls short of,
 // more the further short, so the review says which stat to work on.
 import { AGENT_BY_ID, DRIVE_DISC_BY_ID } from '../data/game.js';
-import { BUILDS } from '../data/builds.js';
-import { activeStats, subPriority } from './builds.js';
+import { activeStats, gearBuildOf, subPriority } from './builds.js';
 import { activeRolls, discBonuses, totalRolls } from './discs.js';
 import { ACTIVE_FULL, MAIN_PATTERNS, SYNERGY_RANKS, slot5Close } from './synergy.js';
 import { fmt, goalsOf, loadMyStats, suggestions } from './statGoals.js';
@@ -82,7 +81,7 @@ const GOAL_SUB = { ATK: ['ATK%', 'ATK'], HP: ['HP%', 'HP'], DEF: ['DEF%', 'DEF']
  * top substats.
  */
 export function bestReroll(agentId, loadout, penalties = goalPenalties(agentId, loadout)) {
-  const b = BUILDS[agentId];
+  const b = gearBuildOf(agentId);
   const discs = loadout?.discs ?? [];
   const fav = activeStats(agentId);
   const okMain = (d, slot) => slot <= 3 || !d.main || !b?.main?.[slot] || (MAIN_PATTERNS[d.main]?.test(b.main[slot]) ?? false);
@@ -121,7 +120,7 @@ export function rerollText(r) {
 /** Returns { score, rank, notes: [{ tone: 'good'|'warn'|'bad', text }], hasSubs } or null. */
 export function reviewBuild(agentId, loadout) {
   const a = AGENT_BY_ID[agentId];
-  const b = BUILDS[agentId];
+  const b = gearBuildOf(agentId);
   if (!a || !b || !loadout) return null;
   const discs = loadout.discs ?? [];
   const notes = [];
