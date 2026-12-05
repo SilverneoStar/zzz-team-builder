@@ -2588,10 +2588,13 @@ th[aria-sort='descending'] .th-btn {
   padding: 16px;
   background: color-mix(in srgb, #05070c 70%, transparent);
   backdrop-filter: blur(4px);
+  overflow: auto;
 }
 .dialog {
   width: min(960px, 100%);
   max-height: calc((100vh - 32px) / var(--zoom, 1));
+  /* Phones: the visible height, not the height behind the browser's bars. */
+  max-height: calc((100dvh - 32px) / var(--zoom, 1));
   overflow: auto;
   display: grid;
   gap: 14px;
@@ -2625,6 +2628,14 @@ th[aria-sort='descending'] .th-btn {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  /* Save / Copy / Share stay in reach at the bottom while the dialog scrolls. */
+  position: sticky;
+  bottom: -18px;
+  z-index: 1;
+  margin: 0 -18px -18px;
+  padding: 12px 18px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 .dialog__actions a.btn {
   text-decoration: none;
@@ -5192,6 +5203,7 @@ th[aria-sort='descending'] .th-btn {
 /* Tall images fit the screen instead of stretching the dialog. */
 .dialog__preview img {
   max-height: 62vh;
+  max-height: 55dvh;
   width: auto;
   max-width: 100%;
 }
