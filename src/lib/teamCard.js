@@ -342,7 +342,7 @@ export function drawQR(ctx, text, x, y, size) {
  */
 export function siteLine(ctx, x, y, color) {
   const link = 'silverneostar.github.io/zzz-team-builder';
-  const rest = ' · Socials in the site’s footer · Fan project, not affiliated with HoYoverse';
+  const rest = ' · @SilverStarneo · @SSN_Cortado · Fan project, not affiliated with HoYoverse';
   ctx.fillStyle = '#f2a93b';
   ctx.fillText(link, x, y);
   const lw = ctx.measureText(link).width;
