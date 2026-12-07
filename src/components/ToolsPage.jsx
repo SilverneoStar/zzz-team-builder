@@ -8,6 +8,7 @@ import Portrait from './Portrait.jsx';
 import SetCompare from './SetCompare.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import AgentCollection from './AgentCollection.jsx';
+import DiscChecker from './DiscChecker.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
 
 // Tools: bigger helpers that would crowd an Agent's page. Compare gear (two
@@ -26,9 +27,11 @@ export default function ToolsPage({ agentId, tool }) {
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Agent pages stay tidy.</p>
-        <ToolSwitch current={tool === 'collection' ? 'collection' : 'tools'} />
+        <ToolSwitch current={tool === 'collection' ? 'collection' : tool === 'discs' ? 'disc-checker' : 'tools'} />
       </header>
-      {tool === 'collection' ? (
+      {tool === 'discs' ? (
+        <DiscChecker />
+      ) : tool === 'collection' ? (
         <AgentCollection buildsVersion={allMyBuilds().length} />
       ) : (
       <section className="tool">

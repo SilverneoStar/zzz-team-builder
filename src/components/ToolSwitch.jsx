@@ -3,6 +3,7 @@
 export default function ToolSwitch({ current }) {
   const items = [
     { id: 'tools', label: 'Compare gear' },
+    { id: 'disc-checker', label: 'Disc checker' },
     { id: 'collection', label: 'Agent collection' },
   ];
   return (

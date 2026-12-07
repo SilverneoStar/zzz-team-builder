@@ -107,6 +107,9 @@ export default function DriveDiscsPage({ discId }) {
         <p className="muted">
           An Agent equips six discs. Two from one set give its 2-piece bonus; four give both bonuses.
         </p>
+        <p className="small">
+          Got a disc and not sure who it suits? <a href="#disc-checker">Check it in the Disc checker →</a>
+        </p>
       </header>
 
       {selected && <DiscDetail disc={selected} theme={deck} onClose={() => navigate('drive-discs')} />}

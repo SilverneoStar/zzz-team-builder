@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { shortName } from '../data/game.js';
-import { COLLECTION, loadOwned, saveOwned, worthAPull } from '../lib/collection.js';
+import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, worthAPull } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 
@@ -22,6 +22,9 @@ export default function AgentCollection({ buildsVersion = 0 }) {
   );
   // First visit: start from the Agents you have builds for.
   const [owned, setOwned] = useState(() => loadOwned() ?? new Set(fromBuilds));
+  const [wanted, setWanted] = useState(loadWanted);
+  // What a tap marks: recruited, or wanted (to pull or build later).
+  const [mark, setMark] = useState('owned');
   const [view, setView] = useState('all');
   const [note, setNote] = useState('');
 
@@ -29,12 +32,20 @@ export default function AgentCollection({ buildsVersion = 0 }) {
     setOwned(next);
     if (!saveOwned(next)) setNote('Couldn’t save in this browser.');
   };
-  const toggle = (id) => {
+  const toggleOwned = (id) => {
     const next = new Set(owned);
     if (next.has(id)) next.delete(id);
     else next.add(id);
     update(next);
   };
+  const toggleWanted = (id) => {
+    const next = new Set(wanted);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setWanted(next);
+    if (!saveWanted(next)) setNote('Couldn’t save in this browser.');
+  };
+  const toggle = (id) => (mark === 'wanted' ? toggleWanted(id) : toggleOwned(id));
 
   const released = COLLECTION.filter((a) => !a.upcoming);
   const got = released.filter((a) => owned.has(a.id)).length;
@@ -44,7 +55,9 @@ export default function AgentCollection({ buildsVersion = 0 }) {
       ? COLLECTION.filter((a) => owned.has(a.id))
       : view === 'missing'
         ? COLLECTION.filter((a) => !owned.has(a.id))
-        : COLLECTION;
+        : view === 'wanted'
+          ? COLLECTION.filter((a) => wanted.has(a.id))
+          : COLLECTION;
   const unsynced = [...fromBuilds].filter((id) => !owned.has(id));
 
   return (
@@ -56,7 +69,8 @@ export default function AgentCollection({ buildsVersion = 0 }) {
         </span>
       </div>
       <p className="muted small">
-        Tap the Agents you’ve recruited. Kept in this browser only.
+        Tap the Agents you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the disc
+        checker uses both). Kept in this browser only.
         {unsynced.length > 0 && (
           <>
             {' '}
@@ -76,11 +90,21 @@ export default function AgentCollection({ buildsVersion = 0 }) {
         </p>
       )}
 
+      <div className="chips collection__mark" role="group" aria-label="A tap marks">
+        <span className="muted small">Tap marks</span>
+        <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
+          ✓ Recruited
+        </button>
+        <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
+          ♥ Wanted
+        </button>
+      </div>
       <div className="chips" role="group" aria-label="Show">
         {[
           ['all', 'All'],
           ['got', 'Recruited'],
           ['missing', 'Missing'],
+          ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
           ['pulls', 'Worth a pull'],
         ].map(([id, label]) => (
           <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
@@ -94,7 +118,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           <ol className="collection__picks">
             {picks.map((p) => (
               <li key={p.agent.id}>
-                <button type="button" className="collection__tile is-missing" onClick={() => toggle(p.agent.id)} title="Tap once recruited">
+                <button type="button" className="collection__tile is-missing" onClick={() => toggleOwned(p.agent.id)} title="Tap once recruited">
                   <Portrait agent={p.agent} size="md" />
                 </button>
                 <div>
@@ -123,14 +147,21 @@ export default function AgentCollection({ buildsVersion = 0 }) {
         <ul className="collection__grid">
           {shown.map((a) => {
             const has = owned.has(a.id);
+            const want = wanted.has(a.id);
             return (
               <li key={a.id}>
                 <button
                   type="button"
-                  className={`collection__tile${has ? ' is-got' : ' is-missing'}${a.upcoming ? ' is-soon' : ''}`}
-                  aria-pressed={has}
+                  className={`collection__tile${has ? ' is-got' : ' is-missing'}${want ? ' is-wanted' : ''}${a.upcoming ? ' is-soon' : ''}`}
+                  aria-pressed={mark === 'wanted' ? want : has}
                   onClick={() => toggle(a.id)}
-                  title={has ? `${a.name}: recruited (tap to undo)` : `${a.name}: tap once recruited`}
+                  title={
+                    mark === 'wanted'
+                      ? `${a.name}: ${want ? 'wanted (tap to undo)' : 'tap to mark as wanted'}`
+                      : has
+                        ? `${a.name}: recruited (tap to undo)`
+                        : `${a.name}: tap once recruited`
+                  }
                 >
                   <Portrait agent={a} size="md" />
                   {has && (
@@ -138,7 +169,12 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                       ✓
                     </span>
                   )}
-                  {a.upcoming && <span className="collection__soon">3.4</span>}
+                  {want && (
+                    <span className="collection__want" aria-label="Wanted">
+                      ♥
+                    </span>
+                  )}
+                  {a.upcoming && <span className="collection__soon">{a.version ?? 'Soon'}</span>}
                   <span className="collection__name">{shortName(a)}</span>
                 </button>
               </li>

@@ -107,7 +107,8 @@ export function normaliseDiscs(discs, legacy = {}) {
         x.up = Math.min(x.up, left);
         left -= x.up;
       });
-      return { set, rank, main, subs, four };
+      // attr / level come from a UID import (the disc checker reads them).
+      return { set, rank, main, subs, four, ...(d?.attr && { attr: d.attr }), ...(Number.isFinite(d?.level) && { level: d.level }) };
     });
   }
   // Older saves had a 4-piece set, a 2-piece set and main stats for 4–6.

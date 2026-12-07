@@ -24,6 +24,7 @@ const SUB = {
   21103: 'CRIT DMG', 23203: 'PEN', 31203: 'Anomaly Proficiency',
 };
 const RANK = { 4: 'S', 3: 'A', 2: 'B' };
+const ATTR = { 31503: 'physical', 31603: 'fire', 31703: 'ice', 31803: 'electric', 31903: 'ether' };
 // Skill indexes in Enka's SkillLevelList → the site's skill ids.
 const SKILL = { 0: 'basic', 2: 'dodge', 6: 'assist', 1: 'special', 3: 'chain' };
 
@@ -81,7 +82,10 @@ function parseDisc(eq) {
     .map((p) => ({ stat: SUB[p.PropertyId], up: Math.max(0, (p.PropertyLevel ?? 1) - 1) }))
     .filter((x) => x.stat);
   const ups = subs.reduce((n, x) => n + x.up, 0);
-  return { set, rank, main, subs, four: ups > 4 };
+  // Which attribute an Attribute DMG main is (the disc checker needs it), and the level.
+  const attr = ATTR[(eq?.MainPropertyList ?? eq?.MainStatList)?.[0]?.PropertyId] ?? null;
+  const level = Number.isFinite(eq?.Level) ? eq.Level : null;
+  return { set, rank, main, subs, four: ups > 4, ...(attr && { attr }), ...(level != null && { level }) };
 }
 
 function parseAgent(a) {

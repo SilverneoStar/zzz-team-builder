@@ -22,6 +22,8 @@ export function parseHash(hash) {
   if (h === 'music') return { view: 'music' };
   // #endgame is the Endgame tab's newer name; #collection is Tools' Agent collection.
   if (h === 'collection') return { view: 'tools', tool: 'collection' };
+  // #disc-checker: Tools' Disc checker.
+  if (h === 'disc-checker') return { view: 'tools', tool: 'discs' };
   if (h === 'endgame') return { view: 'ethereals' };
   // #agent-<id>~mine opens straight on a tab (My build).
   if (h.startsWith('agent-')) {

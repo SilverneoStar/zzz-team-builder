@@ -24,6 +24,25 @@ export function saveOwned(set) {
   }
 }
 
+// Agents the player wants (to pull or to build later), upcoming ones included.
+const WANT_KEY = 'zzz-team-builder:wanted';
+export function loadWanted() {
+  try {
+    const v = JSON.parse(localStorage.getItem(WANT_KEY) ?? '[]');
+    return new Set(Array.isArray(v) ? v : []);
+  } catch {
+    return new Set();
+  }
+}
+export function saveWanted(set) {
+  try {
+    localStorage.setItem(WANT_KEY, JSON.stringify([...set]));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Agents shown in the collection: released ones, then announced ones last. */
 export const COLLECTION = [...AGENTS].sort(
   (a, b) => (a.upcoming ? 1 : 0) - (b.upcoming ? 1 : 0) || shortName(a).localeCompare(shortName(b)),
