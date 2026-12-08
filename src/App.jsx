@@ -287,7 +287,7 @@ export default function App() {
               {state.notice}
             </p>
 
-            <Analysis analysis={analysis} bangboo={active.bangboo} loadouts={loadouts} />
+            <Analysis analysis={analysis} bangboo={active.bangboo} loadouts={loadouts} members={active.members} />
             <SharePanel team={active} dispatch={dispatch} />
           </div>
 

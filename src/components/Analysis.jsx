@@ -4,10 +4,12 @@ import SpecialtyIcon from './SpecialtyIcon.jsx';
 import AttributeGlyph from './AttributeGlyph.jsx';
 import PassiveFace from './PassiveFace.jsx';
 import SynergyScore from './SynergyScore.jsx';
+import Checks from './Checks.jsx';
+import { teamChecks } from '../lib/checks.js';
 import { kitLinks, passiveStatus } from '../lib/analyze.js';
 import { SPECIALTIES, shortName } from '../data/game.js';
 
-export default function Analysis({ analysis, bangboo, loadouts }) {
+export default function Analysis({ analysis, bangboo, loadouts, members }) {
   const { agents, specialtyCounts, sharedAttributes, sharedFactions, notes } = analysis;
   const passives = passiveStatus(
     agents.map((a) => a.id),
@@ -21,6 +23,7 @@ export default function Analysis({ analysis, bangboo, loadouts }) {
         Synergy
       </h2>
       <SynergyScore members={agents.map((x) => x.id)} bangboo={bangboo} loadouts={loadouts} />
+      <Checks title="Cortado’s checks" checks={teamChecks(members ?? agents.map((x) => x.id), bangboo, loadouts)} />
       <div className="analysis__side">
         <div className="roles">
           {SPECIALTIES.map((s) => (
