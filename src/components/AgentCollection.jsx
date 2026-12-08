@@ -201,6 +201,10 @@ export default function AgentCollection({ buildsVersion = 0 }) {
             ))}
           </ul>
           {got < 8 && <p className="small muted">Mark more of your Agents for a better read.</p>}
+          <p className="small pullpanel__note">
+            These values are only a guide. If you like an Agent, pull for them anyway: their teammates can come later
+            from reruns, events, the Stable Channel or a lost 50/50.
+          </p>
         </section>
       )}
       {view === 'pulls' ? (
