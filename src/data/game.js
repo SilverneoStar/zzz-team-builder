@@ -47,12 +47,24 @@ export const STANDARD_S_RANKS = new Set([
 // Limited Agents you can also pick after losing a 50/50 (S-Rank Signal
 // Customization, since 3.1): the choices are the standard Agents plus these.
 export const CUSTOM_SEARCH = new Set(['zhu-yuan', 'caesar-king', 'tsukishiro-yanagi']);
-// Pyrois, and Robin (a free copy is given in 3.4).
-export const FREE_AGENTS = new Set(['pyrois', 'robin-hsr']);
+// Limited Agents new players can pick one of (new-player selector).
+export const NEW_PLAYER_PICKS = new Set(['soldier-0-anby', 'hugo-vlad', 'jane-doe']);
+// Free Agents: Pyrois for anyone who has started Chapter 3.0.
+export const FREE_AGENTS = new Set(['pyrois']);
+// Agents given free for a limited time (a login event), limited the rest of the
+// time, as Harumasa and Zhao were before: free until the end of `until`.
+export const FREE_FOR_NOW = { 'robin-hsr': { until: '2027-01-21', how: '3.4 login event' } };
+/** Where a free Agent comes from, for labels. */
+export const FREE_FROM = { pyrois: 'Chapter 3.0 on' };
+
+const freeNow = (id, now = Date.now()) => {
+  const f = FREE_FOR_NOW[id];
+  return Boolean(f && now <= Date.parse(`${f.until}T23:59:59Z`));
+};
 
 /** 'free', 'a-rank', 'standard' or 'limited': how hard extra copies are to get. */
 export function acquisition(agent) {
-  if (FREE_AGENTS.has(agent.id)) return 'free';
+  if (FREE_AGENTS.has(agent.id) || freeNow(agent.id)) return 'free';
   if (agent.rank === 'A') return 'a-rank';
   return STANDARD_S_RANKS.has(agent.id) ? 'standard' : 'limited';
 }

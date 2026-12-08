@@ -12981,7 +12981,8 @@ details.disc-guide + details.disc-guide {
 .collection__how.is-now {
   background: #2f9e5b;
 }
-.collection__how.is-custom {
+.collection__how.is-custom,
+.collection__how.is-newpick {
   background: #2b7fa8;
 }
 /* Banner status under a pick: green while it's on, muted once it's gone. */

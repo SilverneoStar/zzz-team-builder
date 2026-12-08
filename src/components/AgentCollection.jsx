@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { shortName } from '../data/game.js';
+import { FREE_FOR_NOW, FREE_FROM, shortName } from '../data/game.js';
 import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
@@ -10,11 +10,24 @@ const HOW = {
   soon: 'Banner announced',
   limited: 'Limited: wait for a rerun',
   custom: 'Limited, or your pick on a lost 50/50',
+  newpick: 'Limited, or a new-player pick',
   standard: 'Standard: Stable Channel, or your pick on a lost 50/50',
   'a-rank': 'A-Rank: any channel, or the Signal Shop',
   free: 'Free',
   upcoming: 'Upcoming',
 };
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const day = (d) => {
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${dd} ${MONTHS[m - 1]} ${y}`;
+};
+function howLabel(p) {
+  const id = p.agent.id;
+  if (p.how === 'free' && FREE_FOR_NOW[id]) return `Free until ${day(FREE_FOR_NOW[id].until)} (${FREE_FOR_NOW[id].how}), then limited`;
+  if (p.how === 'free' && FREE_FROM[id]) return `Free: from ${FREE_FROM[id]}`;
+  return HOW[p.how];
+}
 
 // "Agent collection" under Tools: tap Agents you've recruited, see who's
 // missing, and which missing ones would complete the most recommended teams
@@ -127,7 +140,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                 </button>
                 <div>
                   <b>{p.agent.name}</b>
-                  <span className={`collection__how is-${p.how}`}>{HOW[p.how]}</span>
+                  <span className={`collection__how is-${p.how}`}>{howLabel(p)}</span>
                   <p className="small">
                     {p.teams.length > 0
                       ? `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Agents${
