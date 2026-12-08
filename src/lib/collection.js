@@ -1,6 +1,7 @@
 // Which Agents the player has recruited, kept in this browser only, and which
 // missing ones would add the most to their account if they come back (rerun).
 import { availability, availabilityWeight, offersFor } from './availability.js';
+import { strengthOf } from './meta.js';
 import { BUILDS } from '../data/builds.js';
 import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, FREE_FOR_NOW, NEW_PLAYER_PICKS, acquisition, shortName } from '../data/game.js';
 import { UPCOMING } from '../data/upcoming.js';
@@ -96,8 +97,13 @@ export function scoreAgent(a, owned) {
   // A running selector event or the invitation exchange keeps them in reach too.
   const offers = offersFor(a.id);
   const inReach = custom || offers.some((o) => o.state === 'now' || o.state === 'any');
+  // Strong in the current endgame and fitting many teams lifts them a little.
+  const strength = strengthOf(a);
+  const power = 0.85 + 0.15 * (strength.meta ?? 0.5) + 0.15 * strength.versatility;
   const score =
-    fit * (inReach ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail)) : availabilityWeight(avail));
+    fit *
+    power *
+    (inReach ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail)) : availabilityWeight(avail));
   return {
     agent: a,
     teams: done,
@@ -125,6 +131,7 @@ export function scoreAgent(a, owned) {
     offers,
     inReach,
     fit,
+    strength,
     score,
   };
 }
@@ -142,8 +149,9 @@ export function worthPulling(owned) {
 /**
  * How much a banner is worth pulling on for you: { value 0–100, verdict, why }
  * for an Agent on a banner now or announced, else null. Weighs how well they
- * fit your Agents, how rare their banners are, and whether you could get them
- * another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
+ * fit your Agents, how strong they are in the current endgame (meta), how many
+ * teams they fit (versatility), how rare their banners are, and whether you
+ * could get them another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
 export function pullValue(e, owned = null) {
   const st = e.avail?.state;
@@ -154,12 +162,21 @@ export function pullValue(e, owned = null) {
   const teamsN = Math.min(1, e.teams.length / 5);
   // Debuts and first reruns come round less often than Agents who've had a few.
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
-  let value = 100 * (0.6 * fitN + 0.25 * teamsN + 0.15 * scarcity);
+  // Meta: how often they're in the best teams for the current endgame (neutral before release).
+  const meta = e.strength.meta ?? 0.5;
+  const vers = e.strength.versatility;
+  let value = 100 * (0.42 * fitN + 0.15 * teamsN + 0.16 * meta + 0.14 * vers + 0.13 * scarcity);
   const why = [];
   if (!e.teams.length && !e.listedBy.length) why.push('Doesn’t complete a team with your Agents yet.');
   else if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
   else why.push('On your Agents’ best-team lists, but completes no team yet.');
   if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Agent short.`);
+  if (e.strength.meta == null) why.push('Not out yet, so no endgame results to go on.');
+  else if (meta >= 0.7) why.push('Strong in the current Deadly Assault and Shiyu Defense.');
+  else if (meta < 0.2) why.push('Rarely in the best teams for the current endgame.');
+  if (vers >= 0.6) why.push('Fits many teams.');
+  else if (e.strength.isNew && e.strength.meta != null) why.push('New, so few teams list them yet.');
+  else if (vers < 0.2) why.push('Fits only a few teams.');
   if (e.inReach) {
     value *= 0.8;
     why.push(
