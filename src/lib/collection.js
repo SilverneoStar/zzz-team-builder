@@ -3,7 +3,10 @@
 import { availability, availabilityWeight, offersFor } from './availability.js';
 import { strengthOf } from './meta.js';
 import { BUILDS } from '../data/builds.js';
-import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, FREE_FOR_NOW, NEW_PLAYER_PICKS, acquisition, shortName } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, FREE_FOR_NOW, NEW_PLAYER_PICKS, SPECIALTIES, acquisition, shortName } from '../data/game.js';
+
+// Specialties that lead a team as its on-field damage.
+const LEAD_SPECIALTIES = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
 import { UPCOMING } from '../data/upcoming.js';
 
 const KEY = 'zzz-team-builder:owned';
@@ -79,9 +82,11 @@ const TEAMS = (() => {
  */
 /** One Agent's entry for Worth pulling (see worthPulling), or null if they're upcoming with nothing known. */
 export function scoreAgent(a, owned) {
-  const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || owned.has(m)));
+  // Free Agents (Pyrois, or Robin while she's free to claim) count as ones you can have.
+  const have = (m) => owned.has(m) || (AGENT_BY_ID[m] && !AGENT_BY_ID[m].upcoming && acquisition(AGENT_BY_ID[m]) === 'free');
+  const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || have(m)));
   // Teams that would still be one Agent short.
-  const near = TEAMS.filter((t) => t.members.includes(a.id) && t.members.filter((m) => m !== a.id && !owned.has(m)).length === 1);
+  const near = TEAMS.filter((t) => t.members.includes(a.id) && t.members.filter((m) => m !== a.id && !have(m)).length === 1);
   // Your Agents whose best teams include them (new Agents' teams are in UPCOMING until their builds are in).
   const bestOf = (id) => BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
   const listedBy = [...owned].filter((id) => id !== a.id && bestOf(id).some((t) => t.includes(a.id)));
@@ -141,7 +146,7 @@ export function worthPulling(owned) {
   for (const a of AGENTS) {
     if (owned.has(a.id)) continue;
     const e = scoreAgent(a, owned);
-    if (e && (e.teams.length || e.listedBy.length)) out.push({ ...e, pull: pullValue(e) });
+    if (e && (e.teams.length || e.listedBy.length)) out.push({ ...e, pull: pullValue(e, owned) });
   }
   return out.sort((x, y) => y.score - x.score);
 }
@@ -150,8 +155,9 @@ export function worthPulling(owned) {
  * How much a banner is worth pulling on for you: { value 0–100, verdict, why }
  * for an Agent on a banner now or announced, else null. Weighs how well they
  * fit your Agents, how strong they are in the current endgame (meta), how many
- * teams they fit (versatility), how rare their banners are, and whether you
- * could get them another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
+ * teams they fit (versatility), how rare their banners are, whether they lead
+ * a team, whether they fill a role you lack (or one few Agents have), Void
+ * Hunters, and whether you could get them another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
 export function pullValue(e, owned = null) {
   const st = e.avail?.state;
@@ -165,7 +171,14 @@ export function pullValue(e, owned = null) {
   // Meta: how often they're in the best teams for the current endgame (neutral before release).
   const meta = e.strength.meta ?? 0.5;
   const vers = e.strength.versatility;
-  let value = 100 * (0.42 * fitN + 0.15 * teamsN + 0.16 * meta + 0.14 * vers + 0.13 * scarcity);
+  // Role: Agents who lead a team (on-field damage) shape whole teams; supports
+  // lean on how many teams they fit, already counted above.
+  const lead = LEAD_SPECIALTIES.has(e.agent.specialty);
+  let value = 100 * (0.38 * fitN + 0.12 * teamsN + 0.15 * meta + 0.12 * vers + 0.11 * scarcity + 0.12 * (lead ? 0.8 : 0.5));
+  const sameRole = AGENTS.filter((x) => !x.upcoming && x.specialty === e.agent.specialty);
+  const roleName = SPECIALTIES.find((x) => x.id === e.agent.specialty)?.name ?? e.agent.specialty;
+  // Filling a role you don't have yet, especially one few Agents have.
+  const roleGap = owned && ![...owned].some((id) => AGENT_BY_ID[id]?.specialty === e.agent.specialty);
   const why = [];
   if (!e.teams.length && !e.listedBy.length) why.push('Doesn’t complete a team with your Agents yet.');
   else if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
@@ -177,6 +190,18 @@ export function pullValue(e, owned = null) {
   if (vers >= 0.6) why.push('Fits many teams.');
   else if (e.strength.isNew && e.strength.meta != null) why.push('New, so few teams list them yet.');
   else if (vers < 0.2) why.push('Fits only a few teams.');
+  if (e.agent.voidHunter) {
+    value += 10;
+    why.push('A Void Hunter: they tend to stay strong for a long while.');
+  }
+  if (roleGap) {
+    value += 8;
+    why.push(`Fills a role you don’t have yet (${roleName}).`);
+  }
+  if (sameRole.length <= 3) {
+    value += 5;
+    why.push(`One of only ${sameRole.length} ${roleName} Agents so far.`);
+  }
   if (e.inReach) {
     value *= 0.8;
     why.push(
