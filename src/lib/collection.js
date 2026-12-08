@@ -378,6 +378,7 @@ export function pullValue(e, owned = null) {
   // Filling a role you don't have yet, especially one few Agents have.
   const roleGap = owned && ![...owned].some((id) => AGENT_BY_ID[id]?.specialty === e.agent.specialty);
   const why = [];
+  const highlights = [];
   if (!e.teams.length && !e.listedBy.length) why.push('Doesn’t complete a team with your Agents yet.');
   else if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
   else why.push('On your Agents’ best-team lists, but completes no team yet.');
@@ -422,6 +423,7 @@ export function pullValue(e, owned = null) {
     value += 10;
     parts.push({ label: 'Void Hunter', bonus: 10 });
     why.push('A Void Hunter: they tend to stay strong for a long while.');
+    highlights.push('a Void Hunter');
   }
   // Weapons: an easy-to-get W-Engine that does the job keeps the pull cheaper.
   const wn = weaponNeed(e.agent.id);
@@ -429,6 +431,7 @@ export function pullValue(e, owned = null) {
     value -= 5;
     parts.push({ label: 'Leans on a limited W-Engine', bonus: -5 });
     why.push(`Leans on a limited W-Engine (${wn.best.name}): no easy stand-in in their top picks.`);
+    highlights.push('needs their limited W-Engine');
   } else if (wn && wn.bestCost !== 'limited') {
     value += 3;
     parts.push({ label: 'Best W-Engine is easy to get', bonus: 3 });
@@ -469,6 +472,7 @@ export function pullValue(e, owned = null) {
     if (!strong.length) {
       value += 6;
       parts.push({ label: `Strong ${attrName} damage dealer you lack`, bonus: 6 });
+      highlights.push(`a strong ${attrName} damage dealer you lack`);
       why.push(
         same.length
           ? `Gives you a strong ${attrName} damage dealer: yours (${same.map(shortName).join(', ')}) rate lower in the current endgame and team lists.`
@@ -480,6 +484,7 @@ export function pullValue(e, owned = null) {
     value += 8;
     parts.push({ label: `Fills a role you lack (${roleName})`, bonus: 8 });
     why.push(`Fills a role you don’t have yet (${roleName}).`);
+    highlights.push(`your first ${roleName}`);
   }
   if (sameRole.length <= 3) {
     value += 5;
@@ -494,53 +499,95 @@ export function pullValue(e, owned = null) {
       CUSTOM_SEARCH.has(e.agent.id)
         ? 'You can also pick them after a lost 50/50.'
         : e.offers.some((o) => o.state === 'now')
-          ? 'Also a pick in a running event.'
+          ? 'Also one of the choices in a running event.'
           : 'Also in the Collectible Exchange.',
     );
   }
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
   const needs = partnerNeeds(e.agent.id, owned);
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs };
+  const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
+  // One line for the panel; the rest opens on request.
+  const teamBit = e.teams.length
+    ? `completes ${e.teams.length} team${e.teams.length > 1 ? 's' : ''} with your Agents`
+    : 'no full team with your Agents yet';
+  const summary = `${[teamBit, ...highlights].slice(0, 3).join('; ').replace(/^./, (c) => c.toUpperCase())}.`;
+  return { value, verdict, why, parts, needs, summary };
 }
 
 /**
- * Pull value for another copy of an Agent you have (or can claim free): what
- * the next Mindscape typically adds, how strong they are, and how rare their
- * banner is. Your Mindscape comes from your build in My builds (M0 if none).
+ * Pull value for another copy of an Agent you have (or can claim free). Most
+ * players aim for M0W1 (the Agent and their signature W-Engine), then M2 only
+ * for Agents likely to stay useful a long time, so the next target is W1, then
+ * M2, and past M2 it's usually a save. Mindscape and W-Engine come from your
+ * build in My builds.
  */
 export function copyValue(e, owned) {
-  const build = myBuildOf(e.agent.id);
-  const free = e.acquisition === 'free' && !owned?.has(e.agent.id);
+  const id = e.agent.id;
+  const build = myBuildOf(id);
+  const free = e.acquisition === 'free' && !owned?.has(id);
   const m = Math.min(6, build?.mindscape ?? 0);
-  const name = free ? 'Claim it free' : null;
-  if (m >= 6) return { value: null, verdict: 'owned', label: 'M6 already', why: ['Already at M6: nothing more to pull for.'] };
-  const next = NEXT_MINDSCAPE[m + 1];
+  const sig = W_ENGINES.find((w) => w.signatureOf === id);
+  const hasSig = Boolean(sig && build?.wEngine === sig.id);
   const meta = e.strength.meta ?? 0.5;
   const vers = e.strength.versatility;
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
   const lead = LEAD_SPECIALTIES.has(e.agent.specialty);
+  // Likely to stay useful a long time: a Void Hunter, strong now, fitting many teams, or a new damage dealer.
+  const longTerm = Boolean(e.agent.voidHunter || meta >= 0.6 || vers >= 0.6 || (e.strength.isNew && lead));
+  const longWhy = e.agent.voidHunter
+    ? 'a Void Hunter'
+    : meta >= 0.6
+      ? 'strong in the current endgame'
+      : vers >= 0.6
+        ? 'in many teams'
+        : 'a new damage dealer';
   const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
+  const have = free ? 'Free to claim (M0).' : `You have M${m}${hasSig ? 'W1' : ''}${build ? '' : ' (set your Mindscape and W-Engine in My builds for a better read)'}.`;
+  let target;
+  let step;
+  let note;
+  if (sig && !hasSig && engineCost(sig.id) === 'limited' && m < 2) {
+    target = 'W1';
+    step = lead ? 0.9 : 0.65;
+    note = `Most players aim for M0W1 first: their W-Engine (${sig.name}) usually adds more than M1.`;
+  } else if (m < 2) {
+    target = 'M2';
+    step = (longTerm ? 0.85 : 0.2) * (m === 1 ? 1 : 0.9);
+    note =
+      (m === 0 ? 'M2 is the usual next goal, two copies away; M1 alone is a smaller step. ' : 'One more copy reaches M2, the usual stopping point. ') +
+      (longTerm ? `Worth it if you’ll use them a long time, and they look set to stay useful (${longWhy}).` : 'They may not stay at the top for long, so M0W1 covers most of their value.');
+  } else {
+    target = `M${m + 1}`;
+    step = 0.15;
+    note = 'Most players stop at M2; going further is for favourites.';
+  }
   const parts = [
-    factor(`What M${m + 1} adds (typical)`, 40, next),
+    factor(`What ${target} adds (typical)`, 40, step),
     factor(e.strength.estimated ? 'Current endgame (estimated)' : 'Current endgame (meta)', 20, meta),
     factor('Versatility', 15, vers),
-    factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
+    factor(longTerm ? 'Likely to stay useful' : 'May not stay at the top', 15, longTerm ? 1 : 0.25),
     factor('Banner rarity', 10, scarcity),
   ];
   const value = Math.round(Math.min(100, parts.reduce((n, x) => n + x.points, 0)));
   const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
-  const why = [
-    free
-      ? 'Free to claim now; extra copies come from their banner.'
-      : `You have them at M${m}${build ? '' : ' (set your Mindscape in My builds for a better read)'}.`,
-    MINDSCAPE_NOTE[m + 1],
-  ];
+  const label = free
+    ? 'Claim it free'
+    : verdict === 'pull'
+      ? `Pull for ${target}`
+      : verdict === 'maybe'
+        ? `${target}: your call`
+        : 'Save for another';
   return {
     value,
     verdict: free ? 'claim' : verdict,
-    label: name ?? `${{ pull: 'Pull', maybe: 'Consider', skip: 'Skip' }[verdict]} for M${m + 1}`,
-    why,
+    label,
+    summary: free
+      ? `Free to claim. For more: ${verdict === 'pull' ? `pulling for ${target} is worth it` : verdict === 'maybe' ? `${target} is your call` : 'better to save for another Agent'}.`
+      : verdict === 'skip'
+        ? `You have M${m}${hasSig ? 'W1' : ''}: better to save for another Agent.`
+        : `You have M${m}${hasSig ? 'W1' : ''}: ${target} is the next goal.`,
+    why: [have, note],
     parts,
     copy: true,
   };

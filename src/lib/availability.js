@@ -3,6 +3,7 @@
 // rerun since their last one ended. Used by "Worth pulling".
 import { BANNERS } from '../data/banners.js';
 import { INVITATION_EXCHANGE, OFFERS } from '../data/offers.js';
+import { AGENT_BY_ID, shortName } from '../data/game.js';
 
 const DAY = 86400000;
 // A channel runs to the end of its last day.
@@ -64,14 +65,15 @@ export const availabilityWeight = (a) =>
 export function offersFor(id, now = Date.now()) {
   const out = [];
   for (const o of OFFERS.filter((x) => x.agents.includes(id))) {
-    const kind = o.kind === 'paid' ? 'paid pick (top-ups)' : 'free pick';
-    const Kind = kind[0].toUpperCase() + kind.slice(1);
-    if (now > endOf(o.end)) out.push({ state: 'gone', paid: o.kind === 'paid', text: `Was a ${kind} in the ${o.name} (v${o.v})` });
+    const how = o.kind === 'paid' ? 'earned through top-ups' : 'free';
+    const names = o.agents.map((x) => (AGENT_BY_ID[x] ? shortName(AGENT_BY_ID[x]) : x));
+    const one = o.choose === 1 ? ` Only one can be chosen: ${names.slice(0, -1).join(', ')} or ${names.at(-1)}.` : '';
+    if (now > endOf(o.end)) out.push({ state: 'gone', paid: o.kind === 'paid', text: `Was a choice in the ${o.name} (${how}, v${o.v}).` });
     else if (now < startOf(o.start))
-      out.push({ state: 'soon', paid: o.kind === 'paid', text: `${Kind} in the ${o.name} from ${fmtDay(o.start)}` });
-    else out.push({ state: 'now', paid: o.kind === 'paid', text: `${Kind} in the ${o.name}, until ${fmtDay(o.end)}` });
+      out.push({ state: 'soon', paid: o.kind === 'paid', text: `Will be a choice in the ${o.name} (${how}) from ${fmtDay(o.start)}.${one}` });
+    else out.push({ state: 'now', paid: o.kind === 'paid', text: `A choice in the ${o.name} (${how}) until ${fmtDay(o.end)}.${one}` });
   }
-  if (INVITATION_EXCHANGE.has(id)) out.push({ state: 'any', text: 'Or trade Special Invitation Letters for them (Collectible Exchange)' });
+  if (INVITATION_EXCHANGE.has(id)) out.push({ state: 'any', text: 'Can also be traded for with Special Invitation Letters (Collectible Exchange).' });
   const order = { now: 0, soon: 1, any: 2, gone: 3 };
   return out.sort((a, b) => order[a.state] - order[b.state]);
 }

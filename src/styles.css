@@ -15543,3 +15543,6 @@ details.disc-guide + details.disc-guide {
 .pullpanel__needs { margin: 4px 0 0; }
 .pullpanel__needs::before { content: '◆ '; color: var(--good); }
 .pullpanel__note { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--muted); }
+.pullwhy__reasons { list-style: disc !important; padding-left: 18px !important; display: block !important; max-width: 720px !important; }
+.pullwhy__reasons li { display: list-item !important; margin: 2px 0; color: var(--fg); }
+.pullwhy__h { margin: 8px 0 0; font-weight: 700; color: var(--muted); }

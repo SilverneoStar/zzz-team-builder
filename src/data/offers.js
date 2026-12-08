@@ -5,6 +5,7 @@ export const OFFERS = [
   {
     name: '2nd anniversary gift',
     kind: 'free',
+    choose: 1,
     v: '3.1',
     start: '2026-07-28',
     end: '2026-09-08',
@@ -16,6 +17,8 @@ export const OFFERS = [
     // Invitation Letters instead.
     name: 'Filmgoer Thank-You Gift',
     kind: 'paid',
+    // You choose one of these (or the invitation letters).
+    choose: 1,
     v: '3.4',
     start: '2026-12-02',
     end: '2027-01-12',
