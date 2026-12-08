@@ -4,10 +4,6 @@
 // at A/C/E, ATK at B/D/F; a single stat goes up every level). Beta: may change.
 // Drop an entry once tools/enka/make_stats.py picks the Agent up.
 export const AGENT_STATS_BETA = {
-  kafka: {
-    base: { hp: 7788, atk: 797, def: 612, impact: 86, critRate: 500, critDmg: 5000, am: 112, ap: 114, er: 120 },
-    core: [{}, { ap: 18 }, { ap: 18, atk: 25 }, { ap: 36, atk: 25 }, { ap: 36, atk: 50 }, { ap: 54, atk: 50 }, { ap: 54, atk: 75 }],
-  },
 
   // Cecilia (3.5 beta): Core Skill gives CRIT Rate +14.4% and Base ATK +75.
   cecilia: {

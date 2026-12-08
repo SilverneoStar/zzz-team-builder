@@ -54,7 +54,7 @@ export const PASSIVES = {
   // other Attack Agents, plus his faction). Replace once his reveal is out.
   'sunbringer': {"name": "Mark of a Leader", "specialties": ["stun", "defense", "armorer"]},
   'robin-hsr': {"name": "Rhythmic Resonance", "specialties": ["armorer", "stun"]},
-  'kafka': {"name": "Mercy Is Not Forgiveness", "specialties": ["support", "anomaly"], "beta": true},
+  'kafka': {"name": "Mercy Is Not Forgiveness", "specialties": ["support", "anomaly"]},
   'cecilia': {"specialties": ["attack", "stun"], "faction": true, "beta": true},
   'hugie-hermond': {"specialties": ["support", "stun", "defense"], "beta": true},
   'severian-lowell': {"specialties": ["stun", "support"], "faction": true},

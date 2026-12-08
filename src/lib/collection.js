@@ -206,7 +206,15 @@ export function pullValue(e, owned = null) {
     factor('Fit with your Agents', 32, fitN),
     factor('Teams it completes', 10, teamsN),
     factor('Synergy with your Agents', 12, synN),
-    factor(e.strength.meta == null ? 'Current endgame (not out yet)' : 'Current endgame (meta)', 14, meta),
+    factor(
+      e.strength.meta == null
+        ? 'Current endgame (not out yet)'
+        : e.strength.estimated
+          ? 'Current endgame (estimated)'
+          : 'Current endgame (meta)',
+      14,
+      meta,
+    ),
     factor('Versatility', 10, vers),
     factor(lead ? 'Role: leads a team' : 'Role: supports a team', 12, lead ? 0.8 : 0.5),
     factor('Banner rarity', 10, scarcity),
@@ -222,6 +230,14 @@ export function pullValue(e, owned = null) {
   else why.push('On your Agents’ best-team lists, but completes no team yet.');
   if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Agent short.`);
   if (e.strength.meta == null) why.push('Not out yet, so no endgame results to go on.');
+  else if (e.strength.estimated)
+    why.push(
+      meta >= 0.7
+        ? 'Their recommended teams score with the best for the current endgame.'
+        : meta < 0.3
+          ? 'Their recommended teams score below the best for the current endgame (this rotation).'
+          : 'Their recommended teams score fairly well for the current endgame.',
+    );
   else if (meta >= 0.7) why.push('Strong in the current Deadly Assault and Shiyu Defense.');
   else if (meta < 0.2) why.push('Rarely in the best teams for the current endgame.');
   if (vers >= 0.6) why.push('Fits many teams.');
