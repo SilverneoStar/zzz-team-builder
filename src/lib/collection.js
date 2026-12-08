@@ -2,7 +2,7 @@
 // missing ones would add the most to their account if they come back (rerun).
 import { availability, availabilityWeight, offersFor } from './availability.js';
 import { BUILDS } from '../data/builds.js';
-import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, NEW_PLAYER_PICKS, acquisition, shortName } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, FREE_FOR_NOW, NEW_PLAYER_PICKS, acquisition, shortName } from '../data/game.js';
 import { UPCOMING } from '../data/upcoming.js';
 
 const KEY = 'zzz-team-builder:owned';
@@ -76,52 +76,126 @@ const TEAMS = (() => {
  * whose best teams include them; how: 'limited' (wait for a rerun),
  * 'standard' (permanent channel), 'a-rank' or 'free'.
  */
-export function worthPulling(owned) {
-  const out = [];
-  for (const a of AGENTS) {
-    if (owned.has(a.id)) continue;
-    const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || owned.has(m)));
-    // Your Agents whose best teams include them (new Agents' teams are in UPCOMING until their builds are in).
-    const bestOf = (id) => BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
-    const listedBy = [...owned].filter((id) => bestOf(id).some((t) => t.includes(a.id)));
-    if (a.upcoming && !UPCOMING[a.id]) continue;
-    const partners = new Map();
-    done.forEach((t) => t.members.forEach((m) => m !== a.id && partners.set(m, (partners.get(m) ?? 0) + 1)));
-    // Better-ranked teams count more; being on your Agents' lists counts too.
-    const fit = done.reduce((s, t) => s + 1 / (1 + t.rank * 0.5), 0) + listedBy.length * 0.6 + (a.rank === 'S' ? 0.3 : 0);
-    if (!done.length && !listedBy.length) continue;
-    const how = a.upcoming ? 'upcoming' : acquisition(a);
-    const avail = how === 'limited' || how === 'upcoming' ? availability(a.id) : null;
-    // Ones you can pick after a lost 50/50 stay in reach, so a long-gone banner doesn't count against them.
-    const custom = how === 'limited' && CUSTOM_SEARCH.has(a.id);
-    // A running selector event or the invitation exchange keeps them in reach too.
-    const offers = offersFor(a.id);
-    const inReach = custom || offers.some((o) => o.state === 'now' || o.state === 'any');
-    const score =
-      fit * (inReach ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail)) : availabilityWeight(avail));
-    out.push({
-      agent: a,
-      teams: done,
-      partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => AGENT_BY_ID[id]),
-      listedBy: listedBy.map((id) => AGENT_BY_ID[id]),
-      how:
-        avail?.state === 'now'
+/** One Agent's entry for Worth pulling (see worthPulling), or null if they're upcoming with nothing known. */
+export function scoreAgent(a, owned) {
+  const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || owned.has(m)));
+  // Teams that would still be one Agent short.
+  const near = TEAMS.filter((t) => t.members.includes(a.id) && t.members.filter((m) => m !== a.id && !owned.has(m)).length === 1);
+  // Your Agents whose best teams include them (new Agents' teams are in UPCOMING until their builds are in).
+  const bestOf = (id) => BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
+  const listedBy = [...owned].filter((id) => id !== a.id && bestOf(id).some((t) => t.includes(a.id)));
+  if (a.upcoming && !UPCOMING[a.id]) return null;
+  const partners = new Map();
+  done.forEach((t) => t.members.forEach((m) => m !== a.id && partners.set(m, (partners.get(m) ?? 0) + 1)));
+  // Better-ranked teams count more; being on your Agents' lists counts too.
+  const fit = done.reduce((s, t) => s + 1 / (1 + t.rank * 0.5), 0) + listedBy.length * 0.6 + (a.rank === 'S' ? 0.3 : 0);
+  const how = a.upcoming ? 'upcoming' : acquisition(a);
+  const avail = how === 'limited' || how === 'upcoming' || FREE_FOR_NOW[a.id] ? availability(a.id) : null;
+  // Ones you can pick after a lost 50/50 stay in reach, so a long-gone banner doesn't count against them.
+  const custom = how === 'limited' && CUSTOM_SEARCH.has(a.id);
+  // A running selector event or the invitation exchange keeps them in reach too.
+  const offers = offersFor(a.id);
+  const inReach = custom || offers.some((o) => o.state === 'now' || o.state === 'any');
+  const score =
+    fit * (inReach ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail)) : availabilityWeight(avail));
+  return {
+    agent: a,
+    teams: done,
+    near,
+    partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => AGENT_BY_ID[id]),
+    listedBy: listedBy.map((id) => AGENT_BY_ID[id]),
+    how:
+      how === 'free'
+        ? 'free'
+        : avail?.state === 'now'
           ? 'now'
           : offers.some((o) => o.state === 'now')
             ? offers.find((o) => o.state === 'now').paid
               ? 'offer-paid'
               : 'offer-free'
             : avail?.state === 'soon'
-            ? 'soon'
-            : custom
-              ? 'custom'
-              : how === 'limited' && NEW_PLAYER_PICKS.has(a.id)
-                ? 'newpick'
-                : how,
-      avail,
-      offers,
-      score,
-    });
+              ? 'soon'
+              : custom
+                ? 'custom'
+                : how === 'limited' && NEW_PLAYER_PICKS.has(a.id)
+                  ? 'newpick'
+                  : how,
+    acquisition: how,
+    avail,
+    offers,
+    inReach,
+    fit,
+    score,
+  };
+}
+
+export function worthPulling(owned) {
+  const out = [];
+  for (const a of AGENTS) {
+    if (owned.has(a.id)) continue;
+    const e = scoreAgent(a, owned);
+    if (e && (e.teams.length || e.listedBy.length)) out.push({ ...e, pull: pullValue(e) });
   }
   return out.sort((x, y) => y.score - x.score);
+}
+
+/**
+ * How much a banner is worth pulling on for you: { value 0–100, verdict, why }
+ * for an Agent on a banner now or announced, else null. Weighs how well they
+ * fit your Agents, how rare their banners are, and whether you could get them
+ * another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
+ */
+export function pullValue(e, owned = null) {
+  const st = e.avail?.state;
+  if (st !== 'now' && st !== 'soon') return null;
+  if (e.acquisition === 'free') return { value: null, verdict: 'claim', why: ['Free to claim: pull only for Mindscapes.'] };
+  if (owned?.has(e.agent.id)) return { value: null, verdict: 'owned', why: ['Already recruited: pull only for Mindscapes.'] };
+  const fitN = 1 - Math.exp(-(e.fit + 0.3 * e.near.length) / 3.5);
+  const teamsN = Math.min(1, e.teams.length / 5);
+  // Debuts and first reruns come round less often than Agents who've had a few.
+  const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
+  let value = 100 * (0.6 * fitN + 0.25 * teamsN + 0.15 * scarcity);
+  const why = [];
+  if (!e.teams.length && !e.listedBy.length) why.push('Doesn’t complete a team with your Agents yet.');
+  else if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
+  else why.push('On your Agents’ best-team lists, but completes no team yet.');
+  if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Agent short.`);
+  if (e.inReach) {
+    value *= 0.8;
+    why.push(
+      CUSTOM_SEARCH.has(e.agent.id)
+        ? 'You can also pick them after a lost 50/50.'
+        : e.offers.some((o) => o.state === 'now')
+          ? 'Also a pick in a running event.'
+          : 'Also in the Collectible Exchange.',
+    );
+  }
+  if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
+  value = Math.round(Math.max(0, Math.min(100, value)));
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why };
+}
+
+/**
+ * The banners running now and announced, judged for your account: [{ entry,
+ * pull, wait }], best first. wait: a better-valued Agent announced after this
+ * one, worth saving for.
+ */
+export function bannerVerdicts(owned) {
+  const rows = [];
+  for (const a of AGENTS) {
+    const st = availability(a.id).state;
+    if (st !== 'now' && st !== 'soon') continue;
+    const e = scoreAgent(a, owned);
+    if (!e) continue;
+    rows.push({ entry: e, pull: pullValue(e, owned) });
+  }
+  for (const r of rows) {
+    if (r.entry.avail.state !== 'now' || r.pull?.value == null) continue;
+    const better = rows.find(
+      (x) => x.entry.avail.state === 'soon' && x.pull?.value != null && x.pull.value >= r.pull.value + 10,
+    );
+    if (better) r.wait = better.entry;
+  }
+  const rank = (r) => (r.pull?.value ?? -1) + (r.entry.avail.state === 'now' ? 0.5 : 0);
+  return rows.sort((x, y) => rank(y) - rank(x));
 }

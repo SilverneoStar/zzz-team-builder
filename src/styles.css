@@ -15516,3 +15516,17 @@ details.disc-guide + details.disc-guide {
 .checks__item--ok .checks__icon {
   background: var(--good);
 }
+
+/* Pull value (Worth pulling): verdict badge and the "Pull or skip" panel. */
+.pullval { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 1px 8px 1px 3px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; color: #fff; background: #6b6f7a; vertical-align: 1px; }
+.pullval b { min-width: 22px; padding: 0 4px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); text-align: center; }
+.pullval:not(:has(b)) { padding-left: 8px; }
+.pullval.is-pull { background: #2f9e5b; }
+.pullval.is-maybe { background: #c98a1a; }
+.pullval.is-skip { background: #9b3d3d; }
+.pullval.is-claim, .pullval.is-owned { background: #2b7fa8; }
+.pullpanel { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.pullpanel .mini-title { margin: 0 0 8px; }
+.pullpanel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pullpanel li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.pullpanel li p { margin: 2px 0 0; }

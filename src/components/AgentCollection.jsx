@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FREE_FOR_NOW, FREE_FROM, shortName } from '../data/game.js';
-import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, worthPulling } from '../lib/collection.js';
+import { COLLECTION, bannerVerdicts, loadOwned, loadWanted, saveOwned, saveWanted, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 import { availabilityLine } from '../lib/availability.js';
@@ -29,6 +29,18 @@ function howLabel(p) {
   if (p.how === 'free' && FREE_FOR_NOW[id]) return `Free until ${day(FREE_FOR_NOW[id].until)} (${FREE_FOR_NOW[id].how}), then limited`;
   if (p.how === 'free' && FREE_FROM[id]) return `Free: from ${FREE_FROM[id]}`;
   return HOW[p.how];
+}
+
+const VERDICT = { pull: 'Pull', maybe: 'Worth considering', skip: 'Skip', claim: 'Claim it free', owned: 'Recruited' };
+
+function PullBadge({ pull }) {
+  if (!pull) return null;
+  return (
+    <span className={`pullval is-${pull.verdict}`} title="Pull value: how well this banner suits your account (0–100)">
+      {pull.value != null && <b>{pull.value}</b>}
+      {VERDICT[pull.verdict]}
+    </span>
+  );
 }
 
 // "Agent collection" under Tools: tap Agents you've recruited, see who's
@@ -69,6 +81,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
   const released = COLLECTION.filter((a) => !a.upcoming);
   const got = released.filter((a) => owned.has(a.id)).length;
   const picks = useMemo(() => worthPulling(owned).slice(0, 10), [owned]);
+  const banners = useMemo(() => bannerVerdicts(owned), [owned]);
   const shown =
     view === 'got'
       ? COLLECTION.filter((a) => owned.has(a.id))
@@ -132,6 +145,29 @@ export default function AgentCollection({ buildsVersion = 0 }) {
         ))}
       </div>
 
+      {view === 'pulls' && banners.length > 0 && (
+        <section className="pullpanel" aria-labelledby="pullpanel-title">
+          <p id="pullpanel-title" className="mini-title">
+            Pull or skip <span>banners running now and announced</span>
+          </p>
+          <ul>
+            {banners.map(({ entry: e, pull, wait }) => (
+              <li key={e.agent.id}>
+                <Portrait agent={e.agent} size="sm" />
+                <div>
+                  <b>{e.agent.name}</b> <PullBadge pull={pull} />
+                  <p className="small muted">
+                    {availabilityLine(e.avail)}
+                    {pull?.why?.length ? ` · ${pull.why.join(' ')}` : ''}
+                    {wait && ` Worth saving for ${shortName(wait.agent)} instead.`}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {got < 8 && <p className="small muted">Mark more of your Agents for a better read.</p>}
+        </section>
+      )}
       {view === 'pulls' ? (
         picks.length ? (
           <ol className="collection__picks">
@@ -143,6 +179,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                 <div>
                   <b>{p.agent.name}</b>
                   <span className={`collection__how is-${p.how}`}>{howLabel(p)}</span>
+                  <PullBadge pull={p.pull} />
                   <p className="small">
                     {p.teams.length > 0
                       ? `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Agents${
@@ -214,7 +251,8 @@ export default function AgentCollection({ buildsVersion = 0 }) {
       {view === 'pulls' && (
         <p className="muted small">
           Ranked by how many recommended teams they’d complete with Agents you have, and how many of your Agents list
-          them as a best teammate. Tap a portrait once you’ve recruited them.
+          them as a best teammate. Pull value (0–100) also weighs how often their banner comes back and whether you
+          could get them another way: 70+ is worth pulling, under 45 is worth skipping. Tap a portrait once you’ve recruited them.
         </p>
       )}
     </section>
