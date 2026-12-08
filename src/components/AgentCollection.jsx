@@ -43,6 +43,40 @@ function PullBadge({ pull }) {
   );
 }
 
+// How a pull value is worked out: each factor's points out of its share, then bonuses.
+function PullBreakdown({ pull }) {
+  if (!pull?.parts) return null;
+  return (
+    <details className="pullwhy">
+      <summary>How {pull.value} is worked out</summary>
+      <ul>
+        {pull.parts.map((x) =>
+          x.bonus != null ? (
+            <li key={x.label} className="is-bonus">
+              <span>{x.label}</span>
+              <b>{x.bonus > 0 ? `+${x.bonus}` : `−${-x.bonus}`}</b>
+            </li>
+          ) : (
+            <li key={x.label}>
+              <span>{x.label}</span>
+              <span className="pullwhy__bar" aria-hidden="true">
+                <span style={{ width: `${(x.points / x.max) * 100}%` }} />
+              </span>
+              <b>
+                {Math.round(x.points)} / {x.max}
+              </b>
+            </li>
+          ),
+        )}
+      </ul>
+      <p className="muted small">
+        Out of 100: 70 or more says pull, 45–69 worth considering, under 45 skip. Bonuses can take it past the
+        factors’ total; capped at 100.
+      </p>
+    </details>
+  );
+}
+
 // "Agent collection" under Tools: tap Agents you've recruited, see who's
 // missing, and which missing ones would complete the most recommended teams
 // with the Agents you already have.
@@ -161,6 +195,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                     {pull?.why?.length ? ` · ${pull.why.join(' ')}` : ''}
                     {wait && ` Worth saving for ${shortName(wait.agent)} instead.`}
                   </p>
+                  <PullBreakdown pull={pull} />
                 </div>
               </li>
             ))}
@@ -202,6 +237,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                   ) : (
                     p.agent.available && <p className="muted small">{p.agent.available}</p>
                   )}
+                  <PullBreakdown pull={p.pull} />
                 </div>
               </li>
             ))}

@@ -15530,3 +15530,13 @@ details.disc-guide + details.disc-guide {
 .pullpanel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .pullpanel li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
 .pullpanel li p { margin: 2px 0 0; }
+.pullwhy { margin-top: 6px; font-size: 0.82rem; }
+.pullwhy summary { cursor: pointer; color: var(--muted); font-weight: 700; width: fit-content; }
+.pullwhy ul { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 4px; max-width: 460px; }
+.pullwhy li { display: grid; grid-template-columns: minmax(0, 1fr) 90px 52px; gap: 8px; align-items: center; }
+.pullwhy li.is-bonus { grid-template-columns: minmax(0, 1fr) 52px; }
+.pullwhy li b { text-align: right; font-variant-numeric: tabular-nums; }
+.pullwhy__bar { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+.pullwhy__bar span { display: block; height: 100%; background: var(--good); border-radius: inherit; }
+.pullwhy li.is-bonus b { color: var(--good); }
+@media (max-width: 640px) { .pullwhy li { grid-template-columns: minmax(0, 1fr) 60px 48px; } }
