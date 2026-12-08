@@ -12981,13 +12981,21 @@ details.disc-guide + details.disc-guide {
 .collection__how.is-now {
   background: #2f9e5b;
 }
+.collection__how.is-offer-free {
+  background: #2f9e5b;
+}
+.collection__how.is-offer-paid {
+  background: #b0632a;
+}
 .collection__how.is-custom,
 .collection__how.is-newpick {
   background: #2b7fa8;
 }
 /* Banner status under a pick: green while it's on, muted once it's gone. */
 .collection__when { color: var(--muted); }
-.collection__when.is-now { color: var(--good); font-weight: 700; }
+.collection__when.is-now,
+.collection__when.is-offer { color: var(--good); font-weight: 700; }
+.collection__when + .collection__when { margin-top: 2px; }
 
 @keyframes room-fall {
   0% { transform: translateY(-14px) rotate(0deg); opacity: 0; }

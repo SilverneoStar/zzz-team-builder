@@ -1,6 +1,6 @@
 // Which Agents the player has recruited, kept in this browser only, and which
 // missing ones would add the most to their account if they come back (rerun).
-import { availability, availabilityWeight } from './availability.js';
+import { availability, availabilityWeight, offersFor } from './availability.js';
 import { BUILDS } from '../data/builds.js';
 import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, NEW_PLAYER_PICKS, acquisition, shortName } from '../data/game.js';
 import { UPCOMING } from '../data/upcoming.js';
@@ -94,7 +94,11 @@ export function worthPulling(owned) {
     const avail = how === 'limited' || how === 'upcoming' ? availability(a.id) : null;
     // Ones you can pick after a lost 50/50 stay in reach, so a long-gone banner doesn't count against them.
     const custom = how === 'limited' && CUSTOM_SEARCH.has(a.id);
-    const score = fit * (custom ? Math.max(1, availabilityWeight(avail)) : availabilityWeight(avail));
+    // A running selector event or the invitation exchange keeps them in reach too.
+    const offers = offersFor(a.id);
+    const inReach = custom || offers.some((o) => o.state === 'now' || o.state === 'any');
+    const score =
+      fit * (inReach ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail)) : availabilityWeight(avail));
     out.push({
       agent: a,
       teams: done,
@@ -103,7 +107,11 @@ export function worthPulling(owned) {
       how:
         avail?.state === 'now'
           ? 'now'
-          : avail?.state === 'soon'
+          : offers.some((o) => o.state === 'now')
+            ? offers.find((o) => o.state === 'now').paid
+              ? 'offer-paid'
+              : 'offer-free'
+            : avail?.state === 'soon'
             ? 'soon'
             : custom
               ? 'custom'
@@ -111,6 +119,7 @@ export function worthPulling(owned) {
                 ? 'newpick'
                 : how,
       avail,
+      offers,
       score,
     });
   }

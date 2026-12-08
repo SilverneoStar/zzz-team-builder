@@ -2,6 +2,7 @@
 // (data/banners.js): on a banner now, on an announced one, or waiting for a
 // rerun since their last one ended. Used by "Worth pulling".
 import { BANNERS } from '../data/banners.js';
+import { INVITATION_EXCHANGE, OFFERS } from '../data/offers.js';
 
 const DAY = 86400000;
 // A channel runs to the end of its last day.
@@ -55,3 +56,22 @@ export function availabilityLine(a) {
 /** How much availability moves a pick: on a banner now first, long-gone ones last. */
 export const availabilityWeight = (a) =>
   a?.state === 'now' ? 1.35 : a?.state === 'soon' ? 1.15 : a?.state === 'gone' ? 0.75 : 1;
+
+/**
+ * Selector events and exchanges an Agent is in: [{ text, state: 'now' | 'soon' | 'gone' | 'any' }].
+ * Running events first, then the Collectible Exchange, then past events.
+ */
+export function offersFor(id, now = Date.now()) {
+  const out = [];
+  for (const o of OFFERS.filter((x) => x.agents.includes(id))) {
+    const kind = o.kind === 'paid' ? 'paid pick (top-ups)' : 'free pick';
+    const Kind = kind[0].toUpperCase() + kind.slice(1);
+    if (now > endOf(o.end)) out.push({ state: 'gone', paid: o.kind === 'paid', text: `Was a ${kind} in the ${o.name} (v${o.v})` });
+    else if (now < startOf(o.start))
+      out.push({ state: 'soon', paid: o.kind === 'paid', text: `${Kind} in the ${o.name} from ${fmtDay(o.start)}` });
+    else out.push({ state: 'now', paid: o.kind === 'paid', text: `${Kind} in the ${o.name}, until ${fmtDay(o.end)}` });
+  }
+  if (INVITATION_EXCHANGE.has(id)) out.push({ state: 'any', text: 'Or trade Special Invitation Letters for them (Collectible Exchange)' });
+  const order = { now: 0, soon: 1, any: 2, gone: 3 };
+  return out.sort((a, b) => order[a.state] - order[b.state]);
+}

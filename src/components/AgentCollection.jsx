@@ -11,6 +11,8 @@ const HOW = {
   limited: 'Limited: wait for a rerun',
   custom: 'Limited, or your pick on a lost 50/50',
   newpick: 'Limited, or a new-player pick',
+  'offer-paid': 'Paid pick now (top-ups)',
+  'offer-free': 'Free pick now',
   standard: 'Standard: Stable Channel, or your pick on a lost 50/50',
   'a-rank': 'A-Rank: any channel, or the Signal Shop',
   free: 'Free',
@@ -153,6 +155,11 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                         p.listedBy.length > 3 ? ` and ${p.listedBy.length - 3} more` : ''
                       } of yours.`}
                   </p>
+                  {p.offers.map((o) => (
+                    <p key={o.text} className={`small collection__when is-${o.state === 'now' ? 'offer' : o.state}`}>
+                      {o.text}
+                    </p>
+                  ))}
                   {availabilityLine(p.avail) ? (
                     <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
                   ) : (
