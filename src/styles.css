@@ -15546,3 +15546,6 @@ details.disc-guide + details.disc-guide {
 .pullwhy__reasons { list-style: disc !important; padding-left: 18px !important; display: block !important; max-width: 720px !important; }
 .pullwhy__reasons li { display: list-item !important; margin: 2px 0; color: var(--fg); }
 .pullwhy__h { margin: 8px 0 0; font-weight: 700; color: var(--muted); }
+.pullpanel__paid { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; color: var(--muted); cursor: pointer; }
+.pullpanel__opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 10px; }
+.pullpanel__opts .pullpanel__paid { margin: 0; }

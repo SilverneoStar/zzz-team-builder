@@ -99,7 +99,7 @@ const TEAMS = (() => {
  * 'standard' (permanent channel), 'a-rank' or 'free'.
  */
 /** One Agent's entry for Worth pulling (see worthPulling), or null if they're upcoming with nothing known. */
-export function scoreAgent(a, owned) {
+export function scoreAgent(a, owned, { paid = false } = {}) {
   // Free Agents (Pyrois, or Robin while she's free to claim) count as ones you can have.
   const have = (m) => owned.has(m) || (AGENT_BY_ID[m] && !AGENT_BY_ID[m].upcoming && acquisition(AGENT_BY_ID[m]) === 'free');
   const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || have(m)));
@@ -118,7 +118,8 @@ export function scoreAgent(a, owned) {
   // Ones you can pick after a lost 50/50 stay in reach, so a long-gone banner doesn't count against them.
   const custom = how === 'limited' && CUSTOM_SEARCH.has(a.id);
   // A running selector event or the invitation exchange keeps them in reach too.
-  const offers = offersFor(a.id);
+  // Paid events (top-ups) only count for players who choose to spend.
+  const offers = offersFor(a.id).map((o) => (o.paid && !paid && o.state === 'now' ? { ...o, state: 'paid-off' } : o));
   const inReach = custom || offers.some((o) => o.state === 'now' || o.state === 'any');
   // Strong in the current endgame and fitting many teams lifts them a little.
   const strength = strengthOf(a);
@@ -159,12 +160,12 @@ export function scoreAgent(a, owned) {
   };
 }
 
-export function worthPulling(owned) {
+export function worthPulling(owned, opts = {}) {
   const out = [];
   for (const a of AGENTS) {
     if (owned.has(a.id)) continue;
-    const e = scoreAgent(a, owned);
-    if (e && (e.teams.length || e.listedBy.length)) out.push({ ...e, pull: pullValue(e, owned) });
+    const e = scoreAgent(a, owned, opts);
+    if (e && (e.teams.length || e.listedBy.length)) out.push({ ...e, pull: pullValue(e, owned, opts) });
   }
   return out.sort((x, y) => y.score - x.score);
 }
@@ -335,10 +336,10 @@ export function bestSynergyWith(id, owned) {
  * a team, their Synergy with your Agents, whether they fill a role you lack (or one few Agents have), Void
  * Hunters, and whether you could get them another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
-export function pullValue(e, owned = null) {
+export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   const st = e.avail?.state;
   if (st !== 'now' && st !== 'soon') return null;
-  if (e.acquisition === 'free' || owned?.has(e.agent.id)) return copyValue(e, owned);
+  if (e.acquisition === 'free' || owned?.has(e.agent.id)) return copyValue(e, owned, { style });
   const fitN = 1 - Math.exp(-(e.fit + 0.3 * e.near.length) / 3.5);
   const teamsN = Math.min(1, e.teams.length / 5);
   // Debuts and first reruns come round less often than Agents who've had a few.
@@ -520,6 +521,10 @@ export function pullValue(e, owned = null) {
     parts.push({ label: `Rare role (${sameRole.length} ${roleName} Agents)`, bonus: 5 });
     why.push(`One of only ${sameRole.length} ${roleName} Agents so far.`);
   }
+  if (style === 'deep') {
+    value -= 5;
+    parts.push({ label: 'You prefer deepening Agents you have', bonus: -5 });
+  }
   if (e.inReach) {
     const cut = Math.round(value * 0.2);
     parts.push({ label: 'Can be had without pulling', bonus: -cut });
@@ -551,7 +556,7 @@ export function pullValue(e, owned = null) {
  * M2, and past M2 it's usually a save. Mindscape and W-Engine come from your
  * build in My builds.
  */
-export function copyValue(e, owned) {
+export function copyValue(e, owned, { style = 'wide' } = {}) {
   const id = e.agent.id;
   const build = myBuildOf(id);
   const free = e.acquisition === 'free' && !owned?.has(id);
@@ -578,18 +583,25 @@ export function copyValue(e, owned) {
   let note;
   if (sig && !hasSig && engineCost(sig.id) === 'limited' && m < 2) {
     target = 'W1';
-    step = lead ? 0.9 : 0.65;
+    step = (lead ? 0.9 : 0.65) * (style === 'deep' ? 1.1 : 1);
     note = `Most players aim for M0W1 first: their W-Engine (${sig.name}) usually adds more than M1.`;
   } else if (m < 2) {
     target = 'M2';
-    step = (longTerm ? 0.85 : 0.2) * (m === 1 ? 1 : 0.9);
+    step = (style === 'deep' ? (longTerm ? 1 : 0.55) : longTerm ? 0.85 : 0.2) * (m === 1 ? 1 : 0.9);
     note =
       (m === 0 ? 'M2 is the usual next goal, two copies away; M1 alone is a smaller step. ' : 'One more copy reaches M2, the usual stopping point. ') +
-      (longTerm ? `Worth it if you’ll use them a long time, and they look set to stay useful (${longWhy}).` : 'They may not stay at the top for long, so M0W1 covers most of their value.');
+      (longTerm
+        ? `Worth it if you’ll use them a long time, and they look set to stay useful (${longWhy}).`
+        : style === 'deep'
+          ? 'They may not stay at the top for long, but if they’re a favourite, more copies make them stronger.'
+          : 'They may not stay at the top for long, so M0W1 covers most of their value.');
   } else {
-    target = `M${m + 1}`;
-    step = 0.15;
-    note = 'Most players stop at M2; going further is for favourites.';
+    target = style === 'deep' && m < 6 ? (m < 4 ? 'M4' : 'M6') : `M${m + 1}`;
+    step = style === 'deep' ? (longTerm ? 0.75 : 0.45) : 0.15;
+    note =
+      style === 'deep'
+        ? `Going deep: ${target} is the next big step for an Agent you’ll keep using.`
+        : 'Most players stop at M2; going further is for favourites.';
   }
   const parts = [
     factor(`What ${target} adds (typical)`, 40, step),
@@ -627,14 +639,14 @@ export function copyValue(e, owned) {
  * pull, wait }], best first. wait: a better-valued Agent announced after this
  * one, worth saving for.
  */
-export function bannerVerdicts(owned) {
+export function bannerVerdicts(owned, opts = {}) {
   const rows = [];
   for (const a of AGENTS) {
     const st = availability(a.id).state;
     if (st !== 'now' && st !== 'soon') continue;
-    const e = scoreAgent(a, owned);
+    const e = scoreAgent(a, owned, opts);
     if (!e) continue;
-    rows.push({ entry: e, pull: pullValue(e, owned) });
+    rows.push({ entry: e, pull: pullValue(e, owned, opts) });
   }
   for (const r of rows) {
     if (r.entry.avail.state !== 'now' || r.pull?.value == null) continue;

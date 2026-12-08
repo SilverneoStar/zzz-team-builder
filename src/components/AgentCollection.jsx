@@ -131,8 +131,40 @@ export default function AgentCollection({ buildsVersion = 0 }) {
 
   const released = COLLECTION.filter((a) => !a.upcoming);
   const got = released.filter((a) => owned.has(a.id)).length;
-  const picks = useMemo(() => worthPulling(owned).slice(0, 10), [owned]);
-  const banners = useMemo(() => bannerVerdicts(owned), [owned]);
+  // Whether paid events (top-ups) count: off unless the player says they spend.
+  const [paid, setPaid] = useState(() => {
+    try {
+      return localStorage.getItem('zzz-team-builder:countPaid') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const togglePaid = (v) => {
+    setPaid(v);
+    try {
+      localStorage.setItem('zzz-team-builder:countPaid', v ? '1' : '0');
+    } catch {
+      /* not remembered */
+    }
+  };
+  // Wide: more Agents; deep: more copies of the ones you have.
+  const [style, setStyleState] = useState(() => {
+    try {
+      return localStorage.getItem('zzz-team-builder:pullStyle') === 'deep' ? 'deep' : 'wide';
+    } catch {
+      return 'wide';
+    }
+  });
+  const setStyle = (v) => {
+    setStyleState(v);
+    try {
+      localStorage.setItem('zzz-team-builder:pullStyle', v);
+    } catch {
+      /* not remembered */
+    }
+  };
+  const picks = useMemo(() => worthPulling(owned, { paid, style }).slice(0, 10), [owned, paid, style]);
+  const banners = useMemo(() => bannerVerdicts(owned, { paid, style }), [owned, paid, style]);
   const shown =
     view === 'got'
       ? COLLECTION.filter((a) => owned.has(a.id))
@@ -201,6 +233,30 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           <p id="pullpanel-title" className="mini-title">
             Pull or skip <span>banners running now and announced</span>
           </p>
+          <div className="pullpanel__opts">
+            <div className="chips" role="radiogroup" aria-label="How you like to pull">
+              {[
+                ['wide', 'Wide: more Agents'],
+                ['deep', 'Deep: more copies'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  className="chip chip--small"
+                  aria-checked={style === id}
+                  aria-pressed={style === id}
+                  onClick={() => setStyle(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          <label className="pullpanel__paid small">
+            <input type="checkbox" checked={paid} onChange={(ev) => togglePaid(ev.target.checked)} /> Count paid events
+            (top-ups)
+          </label>
+          </div>
           <ul>
             {banners.map(({ entry: e, pull, wait }) => (
               <li key={e.agent.id}>
@@ -218,8 +274,9 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           </ul>
           {got < 8 && <p className="small muted">Mark more of your Agents for a better read.</p>}
           <p className="small pullpanel__note">
-            These verdicts are only a guide. If you like an Agent, pull for them anyway: their teammates can come later,
-            and many teams work with standard, free or A-Rank Agents, or ones still to come, not only reruns.
+            These verdicts are only a guide: everyone’s roster, budget and goals differ, and you don’t need to spend
+            to enjoy the game. If you like an Agent, pull for them anyway: their teammates can come later, and many
+            teams work with standard, free or A-Rank Agents, or ones still to come, not only reruns.
           </p>
         </section>
       )}
