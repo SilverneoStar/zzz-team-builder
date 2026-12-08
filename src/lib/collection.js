@@ -5,7 +5,19 @@ import { strengthOf } from './meta.js';
 import { passiveStatus } from './analyze.js';
 import { synergyScore } from './synergy.js';
 import { BUILDS } from '../data/builds.js';
-import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, FREE_FOR_NOW, NEW_PLAYER_PICKS, SPECIALTIES, acquisition, shortName } from '../data/game.js';
+import {
+  AGENTS,
+  AGENT_BY_ID,
+  ATTRIBUTE_BY_ID,
+  CUSTOM_SEARCH,
+  FREE_FOR_NOW,
+  NEW_PLAYER_PICKS,
+  SPECIALTIES,
+  acquisition,
+  baseAttribute,
+  shortName,
+} from '../data/game.js';
+import { PASSIVES } from '../data/passives.js';
 
 // Specialties that lead a team as its on-field damage.
 const LEAD_SPECIALTIES = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
@@ -153,6 +165,51 @@ export function worthPulling(owned) {
   return out.sort((x, y) => y.score - x.score);
 }
 
+const SPEC = (id) => SPECIALTIES.find((x) => x.id === id)?.name ?? id;
+const orList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
+
+/** How a missing teammate is had, in a word or two. */
+export function howToGet(id) {
+  const a = AGENT_BY_ID[id];
+  if (!a) return '';
+  if (a.upcoming) return 'coming soon';
+  const how = acquisition(a);
+  if (how === 'free') return 'free';
+  if (how === 'a-rank') return 'A-Rank';
+  if (how === 'standard') return 'standard';
+  if (CUSTOM_SEARCH.has(id)) return 'limited, or a lost 50/50 pick';
+  const st = availability(id).state;
+  return st === 'now' ? 'on a banner now' : st === 'soon' ? 'banner announced' : 'limited';
+}
+
+/**
+ * The teammates an Agent works best with: the specialties that switch on their
+ * Additional Ability, plus their own attribute when at least 40% of their
+ * recommended teams add a teammate who shares it (Sunbringer and Fire, say).
+ * { text, yours: [Agent] } — yours: your Agents who fit, best matches first.
+ */
+export function partnerNeeds(id, owned) {
+  const a = AGENT_BY_ID[id];
+  const p = PASSIVES[id];
+  const specs = p && !p.beta ? (p.specialties ?? []) : [];
+  const teams = BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
+  const attr = baseAttribute(a.attribute);
+  const shared = teams.filter((t) => t.some((m) => m !== id && baseAttribute(AGENT_BY_ID[m]?.attribute) === attr)).length;
+  const wantAttr = p?.attribute || (teams.length && shared / teams.length >= 0.4);
+  if (!specs.length && !wantAttr) return null;
+  const attrName = ATTRIBUTE_BY_ID[attr]?.name ?? attr;
+  const bits = [];
+  if (specs.length) bits.push(`${orList(specs.map(SPEC))} teammates (they switch on their Additional Ability)`);
+  if (wantAttr) bits.push(`${attrName} teammates`);
+  const fits = (m) =>
+    (specs.includes(m.specialty) ? 1 : 0) + (wantAttr && baseAttribute(m.attribute) === attr ? 1 : 0);
+  const yours = [...(owned ?? [])]
+    .map((x) => AGENT_BY_ID[x])
+    .filter((m) => m && m.id !== id && fits(m))
+    .sort((x, y) => fits(y) - fits(x));
+  return { text: bits.join(', and '), yours };
+}
+
 /**
  * The best Synergy score they reach with two of your Agents (squads are
  * three), and whether their Additional Ability is on in it. Checks every pair,
@@ -228,7 +285,22 @@ export function pullValue(e, owned = null) {
   if (!e.teams.length && !e.listedBy.length) why.push('Doesn’t complete a team with your Agents yet.');
   else if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
   else why.push('On your Agents’ best-team lists, but completes no team yet.');
-  if (e.near.length) why.push(`${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Agent short.`);
+  if (e.near.length) {
+    // Who those teams still need, and how they're had: not only reruns.
+    const missing = [
+      ...new Set(
+        e.near.flatMap((t) =>
+          t.members.filter((m) => m !== e.agent.id && !owned?.has(m) && !(AGENT_BY_ID[m] && acquisition(AGENT_BY_ID[m]) === 'free')),
+        ),
+      ),
+    ];
+    const named = missing.slice(0, 3).map((m) => `${shortName(AGENT_BY_ID[m])} (${howToGet(m)})`);
+    why.push(
+      `${e.near.length} more team${e.near.length > 1 ? 's are' : ' is'} one Agent short: ${named.join(', ')}${
+        missing.length > 3 ? ` and ${missing.length - 3} more` : ''
+      }.`,
+    );
+  }
   if (e.strength.meta == null) why.push('Not out yet, so no endgame results to go on.');
   else if (e.strength.estimated)
     why.push(
@@ -255,6 +327,28 @@ export function pullValue(e, owned = null) {
     parts.push({ label: 'Void Hunter', bonus: 10 });
     why.push('A Void Hunter: they tend to stay strong for a long while.');
   }
+  // Attribute gap: a damage dealer of an attribute where none of yours is strong
+  // (high meta or versatility), e.g. Kafka for an account with only Yanagi and Grace on Electric.
+  const attr = baseAttribute(e.agent.attribute);
+  const attrName = ATTRIBUTE_BY_ID[attr]?.name ?? attr;
+  if (lead && owned) {
+    const same = [...owned]
+      .map((x) => AGENT_BY_ID[x])
+      .filter((m) => m && m.rank === 'S' && LEAD_SPECIALTIES.has(m.specialty) && baseAttribute(m.attribute) === attr);
+    const strong = same.filter((m) => {
+      const st = strengthOf(m);
+      return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
+    });
+    if (!strong.length) {
+      value += 6;
+      parts.push({ label: `Strong ${attrName} damage dealer you lack`, bonus: 6 });
+      why.push(
+        same.length
+          ? `Gives you a strong ${attrName} damage dealer: yours (${same.map(shortName).join(', ')}) rate lower in the current endgame and team lists.`
+          : `Gives you a ${attrName} damage dealer: you don’t have an S-Rank one yet.`,
+      );
+    }
+  }
   if (roleGap) {
     value += 8;
     parts.push({ label: `Fills a role you lack (${roleName})`, bonus: 8 });
@@ -279,7 +373,8 @@ export function pullValue(e, owned = null) {
   }
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
   value = Math.round(Math.max(0, Math.min(100, value)));
-  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts };
+  const needs = partnerNeeds(e.agent.id, owned);
+  return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs };
 }
 
 /**
