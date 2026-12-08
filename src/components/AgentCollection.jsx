@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { shortName } from '../data/game.js';
-import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, worthAPull } from '../lib/collection.js';
+import { COLLECTION, loadOwned, loadWanted, saveOwned, saveWanted, worthPulling } from '../lib/collection.js';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
+import { availabilityLine } from '../lib/availability.js';
 
 const HOW = {
+  now: 'On a banner now',
+  soon: 'Banner announced',
   limited: 'Limited: wait for a rerun',
   standard: 'Standard channel: any time',
   'a-rank': 'A-Rank: from any channel',
@@ -49,7 +52,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
 
   const released = COLLECTION.filter((a) => !a.upcoming);
   const got = released.filter((a) => owned.has(a.id)).length;
-  const picks = useMemo(() => worthAPull(owned).slice(0, 10), [owned]);
+  const picks = useMemo(() => worthPulling(owned).slice(0, 10), [owned]);
   const shown =
     view === 'got'
       ? COLLECTION.filter((a) => owned.has(a.id))
@@ -105,7 +108,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           ['got', 'Recruited'],
           ['missing', 'Missing'],
           ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
-          ['pulls', 'Worth a pull'],
+          ['pulls', 'Worth pulling'],
         ].map(([id, label]) => (
           <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
             {label}
@@ -130,12 +133,17 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                           p.partners.length ? `, most with ${p.partners.slice(0, 3).map(shortName).join(', ')}` : ''
                         }.`
                       : ''}
-                    {p.listedBy.length > 0 &&
+                    {p.listedBy.length === 1 && ` On ${shortName(p.listedBy[0])}’s best-team list.`}
+                    {p.listedBy.length > 1 &&
                       ` On the best-team lists of ${p.listedBy.slice(0, 3).map(shortName).join(', ')}${
                         p.listedBy.length > 3 ? ` and ${p.listedBy.length - 3} more` : ''
                       } of yours.`}
                   </p>
-                  {p.agent.available && <p className="muted small">{p.agent.available}</p>}
+                  {availabilityLine(p.avail) ? (
+                    <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
+                  ) : (
+                    p.agent.available && <p className="muted small">{p.agent.available}</p>
+                  )}
                 </div>
               </li>
             ))}

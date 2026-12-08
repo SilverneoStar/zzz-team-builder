@@ -12972,8 +12972,18 @@ details.disc-guide + details.disc-guide {
 }
 .collection__how.is-upcoming {
   background: var(--accent);
+  color: var(--on-accent);
+}
+.collection__how.is-soon {
+  background: #e0a526;
   color: #111;
 }
+.collection__how.is-now {
+  background: #2f9e5b;
+}
+/* Banner status under a pick: green while it's on, muted once it's gone. */
+.collection__when { color: var(--muted); }
+.collection__when.is-now { color: var(--good); font-weight: 700; }
 
 @keyframes room-fall {
   0% { transform: translateY(-14px) rotate(0deg); opacity: 0; }

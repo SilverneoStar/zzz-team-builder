@@ -1,5 +1,6 @@
 // Which Agents the player has recruited, kept in this browser only, and which
 // missing ones would add the most to their account if they come back (rerun).
+import { availability, availabilityWeight } from './availability.js';
 import { BUILDS } from '../data/builds.js';
 import { AGENTS, AGENT_BY_ID, acquisition, shortName } from '../data/game.js';
 import { UPCOMING } from '../data/upcoming.js';
@@ -67,30 +68,37 @@ const TEAMS = (() => {
 })();
 
 /**
- * Missing Agents worth a pull, best first: [{ agent, teams, partners, listedBy,
- * how, score }]. teams: recommended teams this Agent would complete with
+ * Missing Agents worth pulling, best first: [{ agent, teams, partners, listedBy,
+ * how, avail, score }]. avail: banner status from availability(); Agents on a
+ * banner now rank higher, and ones whose banner is long gone rank lower. teams: recommended teams this Agent would complete with
  * Agents you have; partners: who they'd team with most; listedBy: your Agents
  * whose best teams include them; how: 'limited' (wait for a rerun),
  * 'standard' (permanent channel), 'a-rank' or 'free'.
  */
-export function worthAPull(owned) {
+export function worthPulling(owned) {
   const out = [];
   for (const a of AGENTS) {
     if (owned.has(a.id)) continue;
     const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || owned.has(m)));
-    const listedBy = [...owned].filter((id) => BUILDS[id]?.teams.some((t) => t.includes(a.id)));
+    // Your Agents whose best teams include them (new Agents' teams are in UPCOMING until their builds are in).
+    const bestOf = (id) => BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
+    const listedBy = [...owned].filter((id) => bestOf(id).some((t) => t.includes(a.id)));
     if (a.upcoming && !UPCOMING[a.id]) continue;
     const partners = new Map();
     done.forEach((t) => t.members.forEach((m) => m !== a.id && partners.set(m, (partners.get(m) ?? 0) + 1)));
     // Better-ranked teams count more; being on your Agents' lists counts too.
-    const score = done.reduce((s, t) => s + 1 / (1 + t.rank * 0.5), 0) + listedBy.length * 0.6 + (a.rank === 'S' ? 0.3 : 0);
+    const fit = done.reduce((s, t) => s + 1 / (1 + t.rank * 0.5), 0) + listedBy.length * 0.6 + (a.rank === 'S' ? 0.3 : 0);
     if (!done.length && !listedBy.length) continue;
+    const how = a.upcoming ? 'upcoming' : acquisition(a);
+    const avail = how === 'limited' || how === 'upcoming' ? availability(a.id) : null;
+    const score = fit * availabilityWeight(avail);
     out.push({
       agent: a,
       teams: done,
       partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => AGENT_BY_ID[id]),
       listedBy: listedBy.map((id) => AGENT_BY_ID[id]),
-      how: a.upcoming ? 'upcoming' : acquisition(a),
+      how: avail?.state === 'now' ? 'now' : avail?.state === 'soon' ? 'soon' : how,
+      avail,
       score,
     });
   }
