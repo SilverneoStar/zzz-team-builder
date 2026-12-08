@@ -1,3 +1,5 @@
 node_modules
 dist
 .DS_Store
+tools/handbook/.thumbs/
+tools/handbook/.handbook.render.html

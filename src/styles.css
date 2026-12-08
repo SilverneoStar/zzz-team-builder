@@ -15418,3 +15418,12 @@ details.disc-guide + details.disc-guide {
   .dcheck__subs { grid-template-columns: 1fr; }
 }
 .dcheck__plist > .btn, .dcheck__form .btn { justify-self: start; }
+
+/* Glossary handbook download (as on the NTE builder). */
+.gloss-handbook { display: flex; gap: 14px; align-items: flex-start; margin-top: 28px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.gloss-handbook img { flex: none; }
+.gloss-handbook p { margin: 4px 0 0; }
+.gloss-handbook .gloss-group__title { margin: 0; }
+.gloss-handbook__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gloss-handbook__actions a.btn { color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; }
+.gloss-handbook__actions a.btn:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

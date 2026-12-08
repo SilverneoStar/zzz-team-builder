@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZZZ Glossary Handbook</title>
+<style>
+@font-face { font-family: 'Big Shoulders'; src: url('__FONTS__/BigShoulders-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Plex Mono'; src: url('__FONTS__/IBMPlexMono-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Plex Mono'; src: url('__FONTS__/IBMPlexMono-Bold.ttf'); font-weight: 700; }
+@page { size: 306pt 544pt; margin: 0; }
+:root {
+  --paper: #f4f2ec; --card: #ffffff; --ink: #17171b; --muted: #5d5d66; --line: #dcd8cd;
+  --gold: #f2a93b; --gold-ink: #9a5b00; --bar: #1c1c21;
+  --sans: Inter, 'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Sans CJK SC', 'Noto Sans CJK TC', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--paper); }
+body { font: 400 10.5px/1.45 var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 408px; height: 725px; position: relative; overflow: hidden; page-break-after: always; break-after: page;
+  background: var(--paper); display: flex; flex-direction: column; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+/* Running head: a dark bar with the hazard stripe, topic on the left, page number right. */
+.head { height: 30px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+  background: var(--bar); color: #fff; font: 700 9px 'Plex Mono'; letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 3px solid var(--gold); }
+.head img { width: 16px; height: 16px; vertical-align: -4px; margin-right: 6px; }
+.head .n { color: var(--gold); }
+.body { flex: 1; padding: 12px 16px 10px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+.foot { height: 20px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 16px 6px;
+  font: 400 7.5px 'Plex Mono'; color: var(--muted); }
+
+/* Cover */
+.cover { background: radial-gradient(circle at 50% 30%, #2a2a31, #121215 70%); color: #fff; align-items: center;
+  justify-content: center; text-align: center; padding: 30px 28px; gap: 10px; }
+.cover .stripe { position: absolute; left: 0; right: 0; height: 14px;
+  background: repeating-linear-gradient(-45deg, var(--gold) 0 12px, #111 12px 24px); }
+.cover .stripe.t { top: 0; } .cover .stripe.b { bottom: 0; }
+.cover img.mascot { width: 116px; height: 116px; }
+.cover .kicker { font: 700 10px 'Plex Mono'; letter-spacing: .2em; color: var(--gold); }
+.cover h1 { margin: 0; font: 700 52px/0.92 'Big Shoulders'; letter-spacing: .01em; text-transform: uppercase; }
+.cover p { margin: 0; color: #d9d9de; font-size: 11px; }
+.cover .meta { font: 400 8.5px 'Plex Mono'; color: #a9a9b2; line-height: 1.6; }
+.cover .note { border: 1px solid #3a3a42; border-radius: 10px; padding: 8px 10px; font-size: 9.5px; color: #cfcfd6; }
+.cover .matcha { position: absolute; right: 18px; bottom: 22px; width: 62px; }
+
+/* Map */
+h2.title { margin: 2px 0 0; font: 700 30px/1 'Big Shoulders'; text-transform: uppercase; letter-spacing: .01em; }
+.sub { margin: 0; color: var(--muted); font-size: 10.5px; }
+.map { display: grid; gap: 5px; }
+.map a { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 6px 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 9px; color: inherit; text-decoration: none; }
+.map .ico { width: 24px; height: 24px; border-radius: 6px; background: var(--bar); display: grid; place-items: center; overflow: hidden; }
+.map .ico img { width: 20px; height: 20px; object-fit: contain; }
+.map b { display: block; font: 700 14px 'Big Shoulders'; text-transform: uppercase; letter-spacing: .02em; }
+.map span.s { color: var(--muted); font-size: 9px; }
+.map .pg { text-align: right; font: 700 13px 'Big Shoulders'; color: var(--gold-ink); }
+.map .pg small { display: block; font: 400 7.5px 'Plex Mono'; color: var(--muted); }
+
+/* Topic opening */
+.open { padding: 4px 0 2px; }
+.open .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px;
+  background: var(--bar); color: #fff; font: 700 11px 'Big Shoulders'; letter-spacing: .04em; text-transform: uppercase; margin: 6px 0 4px; }
+.open .tag img { width: 18px; height: 18px; object-fit: contain; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chips a { padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 8.5px; }
+.part { margin: 4px 0 -2px; font: 700 9px 'Plex Mono'; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-ink);
+  border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; border-left: 3px solid var(--gold); }
+.card .top { display: flex; align-items: center; gap: 7px; }
+.card .top img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.card .top img.round { border-radius: 50%; object-fit: cover; background: #e9e6dd; }
+.card .name { flex: 1; font: 700 15px/1.05 'Big Shoulders'; letter-spacing: .02em; }
+.card .id { font: 400 7.5px 'Plex Mono'; color: var(--muted); }
+.card .also { margin: 3px 0 0; font-size: 8.5px; color: var(--muted); }
+.card .also b { font-weight: 600; color: var(--ink); }
+.card p.t { margin: 4px 0 0; }
+.card .see { margin: 4px 0 0; font-size: 8.5px; color: var(--muted); }
+.card .see a, .card a.x { color: var(--gold-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
+.members { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-top: 5px; }
+.members span { display: inline-flex; align-items: center; gap: 3px; font-size: 8.5px; }
+.members img { width: 15px; height: 15px; border-radius: 50%; object-fit: cover; background: #e9e6dd; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 6px; }
+.names div { display: grid; }
+.names small { font: 400 7px 'Plex Mono'; color: var(--muted); }
+.names span { font-size: 10.5px; }
+
+/* Back page */
+.back { gap: 10px; }
+.back h2 { margin: 6px 0 0; font: 700 22px 'Big Shoulders'; text-transform: uppercase; }
+.back p { margin: 0; }
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+(async () => {
+// Lay out only once the fonts are in, so the page breaks are measured right.
+await Promise.all(["700 15px 'Big Shoulders'", "400 8px 'Plex Mono'", "700 8px 'Plex Mono'"].map((f) => document.fonts.load(f)));
+const D = __DATA__;
+const P = '__PUBLIC__/';
+const book = document.getElementById('book');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const TOPIC_ICON = {
+  Specialties: 'specialties/attack.png', Attributes: 'attributes/fire.png', Combat: 'skills/chain.webp', Squad: 'skills/assist.webp',
+  Gear: 'materials/w-engine-power-supply.webp', Stats: 'skills/core.webp', Modes: 'modes/shiyu-defense.webp',
+  Currency: 'materials/denny.webp', Factions: 'factions/cunning-hares.webp', Items: 'materials/living-drive.webp',
+  'Agent names': 'agents/anby-demara.webp',
+};
+let pageNo = 0;
+
+function makePage(topic, cls = '') {
+  pageNo += 1;
+  const el = document.createElement('section');
+  el.className = `page ${cls}`;
+  if (topic !== null) {
+    el.innerHTML = `<div class="head"><span>${TOPIC_ICON[topic] ? `<img src="${P}${TOPIC_ICON[topic]}">` : ''}${esc(topic || 'ZZZ Glossary')}</span><span class="n">${pageNo}</span></div><div class="body"></div><div class="foot"><span>ZZZ Team Builder · Glossary handbook</span><span>silverneostar.github.io/zzz-team-builder</span></div>`;
+  }
+  book.appendChild(el);
+  return { el, body: el.querySelector('.body'), no: pageNo };
+}
+const fits = (body) => body.scrollHeight <= body.clientHeight + 1;
+
+const node = (h) => {
+  const t = document.createElement('template');
+  t.innerHTML = h.trim();
+  return t.content.firstElementChild;
+};
+
+function card(c) {
+  if (c.kind === 'names') {
+    const rows = D.langs.map(([code, label]) => `<div><small>${esc(label)}</small><span lang="${code}">${esc(c.names[code] || '—')}</span></div>`).join('');
+    return node(`<div class="card" id="${c.id}"><div class="top"><img class="round" src="${P}${c.icon}"><span class="name">${esc(c.term)}</span><span class="id">${c.id}</span></div><div class="names">${rows}</div></div>`);
+  }
+  const icon = c.icon ? `<img ${c.kind === 'faction' ? '' : ''}src="${P}${c.icon}">` : '';
+  let extra = '';
+  if (c.related?.length) extra += `<p class="see">See also: ${c.related.map((r) => `<a href="#${esc(ID_OF[r])}">${esc(r)}</a>`).join(', ')}</p>`;
+  if (c.members?.length)
+    extra += `<div class="members">${c.members.map((m) => `<span><img src="${P}${m.img}">${esc(m.name)}</span>`).join('')}</div>`;
+  if (c.get?.length) extra += `<p class="see"><b>Get:</b> ${c.get.map(esc).join(' · ')}</p>`;
+  const also = c.also ? `<p class="also">${c.kind === 'item' ? '<b>Tiers:</b> ' : c.kind === 'faction' ? '' : '<b>Also:</b> '}${esc(c.also)}</p>` : '';
+  return node(`<div class="card" id="${c.id}"><div class="top">${icon}<span class="name">${esc(c.term)}</span><span class="id">${c.id}</span></div>${also}${c.text ? `<p class="t">${esc(c.text)}</p>` : ''}${extra}</div>`);
+}
+const ID_OF = {};
+D.topics.forEach((t) => t.cards.forEach((c) => (ID_OF[c.term] = c.id)));
+
+// ---- cover ----
+const cov = makePage(null, 'cover');
+cov.el.innerHTML = `<div class="stripe t"></div>
+  <img class="mascot" src="${P}mascot.svg">
+  <div class="kicker">ZZZ TEAM BUILDER</div>
+  <h1>Glossary<br>Handbook</h1>
+  <p>Every Zenless Zone Zero term the site uses, in plain words, mapped by topic.</p>
+  <div class="meta">${D.count} terms in ${D.topics.length - 1} topics · Agent names in 9 languages · ${esc(D.date)}</div>
+  <div class="note">Translating? All text is real text: copy it, or run the PDF through a document translator. The term sheet (CSV) lists every term with its ID.</div>
+  <div class="meta">silverneostar.github.io/zzz-team-builder<br>Unofficial fan project · not affiliated with HoYoverse</div>
+  <img class="matcha" src="${P}matcha/heart.webp">
+  <div class="stripe b"></div>`;
+
+// ---- map (numbers filled in once the topics are laid out) ----
+const mapPage = makePage('The map');
+mapPage.body.appendChild(node(`<div><h2 class="title">The map</h2><p class="sub">Tap a topic to jump to it.</p></div>`));
+const map = node('<div class="map"></div>');
+mapPage.body.appendChild(map);
+D.topics.forEach((t) => {
+  map.appendChild(node(`<a href="#t-${slug(t.name)}"><span class="ico">${TOPIC_ICON[t.name] ? `<img src="${P}${TOPIC_ICON[t.name]}">` : ''}</span><span><b>${esc(t.name)}</b><span class="s">${esc(t.blurb)}</span></span><span class="pg" data-t="${slug(t.name)}">·<small>${t.cards.length}</small></span></a>`));
+});
+
+// ---- topics ----
+const startOf = {};
+for (const t of D.topics) {
+  const first = makePage(t.name);
+  startOf[slug(t.name)] = first.no;
+  const chips = t.parts
+    ? t.parts.map((p) => `<a href="#p-${slug(p)}">${esc(p)}</a>`).join('')
+    : t.name === 'Agent names'
+      ? ''
+      : t.cards.map((c) => `<a href="#${c.id}">${esc(c.term)}</a>`).join('');
+  first.body.appendChild(
+    node(`<div class="open" id="t-${slug(t.name)}"><h2 class="title">${esc(t.name)}</h2><p class="sub">${esc(t.blurb)}</p>${chips ? `<div class="chips">${chips}</div>` : ''}</div>`),
+  );
+  const nodes = [];
+  let part = null;
+  for (const c of t.cards) {
+    if (c.group && c.group !== part) {
+      part = c.group;
+      nodes.push(node(`<div class="part" id="p-${slug(part)}">${esc(part)}</div>`));
+    }
+    nodes.push(card(c));
+  }
+  // A part heading moves with the card under it.
+  let cur = first;
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const isPart = n.classList.contains('part');
+    cur.body.appendChild(n);
+    if (isPart && nodes[i + 1]) cur.body.appendChild(nodes[i + 1]);
+    if (!fits(cur.body)) {
+      if (isPart && nodes[i + 1]) cur.body.removeChild(nodes[i + 1]);
+      cur.body.removeChild(n);
+      cur = makePage(`${t.name} (continued)`);
+      cur.body.appendChild(n);
+      if (isPart && nodes[i + 1]) cur.body.appendChild(nodes[i + 1]);
+    }
+    if (isPart && nodes[i + 1]) i += 1;
+  }
+}
+
+// ---- back page ----
+const back = makePage('About');
+back.el.classList.add('back');
+back.body.innerHTML = `<h2>About this handbook</h2>
+  <p>Written for the ZZZ Team Builder, a free fan site for planning Zenless Zone Zero teams and builds. Terms follow the game’s English names; the definitions are the site’s own words.</p>
+  <p>Each term has an ID (G- for terms, F- for factions, I- for items, A- for Agents) that matches the term sheet, so translations can be matched up line by line.</p>
+  <p>Agent names come from the game’s own text in every language, through Enka.Network.</p>
+  <p>Fan project, not affiliated with HoYoverse. Game names, characters and images belong to HoYoverse.</p>
+  <p>Cortado and Matcha are the site’s own mascots.</p>`;
+
+document.querySelectorAll('.pg[data-t]').forEach((el) => (el.firstChild.textContent = startOf[el.dataset.t] ?? '·'));
+Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; })))).then(() => (window.__done = true));
+})();
+</script>
+</body>
+</html>
