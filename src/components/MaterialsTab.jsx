@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { materialIcon } from '../lib/materialIcons.js';
 import { AGENT_BY_ID, ATTRIBUTE_BY_ID, SPECIALTY_BY_ID, shortName, signatureOf } from '../data/game.js';
-import { AGENT_MATS_KNOWN, ESTIMATED_MATS, SKILL_COUNT, materialsFor, sharedWith } from '../data/materials.js';
+import { AGENT_MATS_KNOWN, ESTIMATED_MATS, SKILL_COUNT, materialsFor, planFor, sharedWith } from '../data/materials.js';
+import { CORE_LETTERS, SKILL_ORDER, myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 import MiniAgents from './MiniAgents.jsx';
 import WEngineArt from './WEngineArt.jsx';
 import { mergeItems, wEngineMaterials } from '../data/levelMats.js';
@@ -14,8 +15,22 @@ const KIND_MARK = { seal: 'S', chip: 'C', hdd: 'D', boss: 'H', pass: 'P', denny:
 // skills and finish the Core Skill, with where each item drops and who else
 // farms the same bosses.
 export default function MaterialsTab({ agent: a }) {
+  // The plan: from where the Agent is now to where you want them (defaults: a full build).
+  const [level, setLevel] = useState([1, 60]);
+  const [skill, setSkill] = useState([1, 12]);
   const [allSkills, setAllSkills] = useState(true);
-  const m = materialsFor(a.id);
+  const [mine, setMine] = useState(null); // per-skill levels read from My build
+  const [core, setCore] = useState([0, 6]);
+  const full = materialsFor(a.id);
+  const extras = myExtrasOf(a.id);
+  const mindscape = myBuildOf(a.id)?.mindscape ?? 0;
+  // My build's skill levels include Mindscape bonuses (+2 at M3 and M5); the cost is on the base level.
+  const baseLevels = extras.skills
+    ? SKILL_ORDER.map((k) => Math.max(1, Math.min(12, (extras.skills[k] ?? 1) - (mindscape >= 5 ? 4 : mindscape >= 3 ? 2 : 0))))
+    : null;
+  const skillPairs = mine ? mine.map((f) => [f, Math.max(f, skill[1])]) : Array(allSkills ? SKILL_COUNT : 1).fill(skill);
+  const m = full && planFor(a.id, { level, skills: skillPairs, core });
+  const isFull = level[0] === 1 && level[1] === 60 && !mine && skill[0] === 1 && skill[1] === 12 && allSkills && core[0] === 0 && core[1] === 6;
   if (!m) {
     return (
       <section className="mats">
@@ -28,18 +43,84 @@ export default function MaterialsTab({ agent: a }) {
       </section>
     );
   }
-  const times = allSkills ? SKILL_COUNT : 1;
-  const skill = m.skill.map((x) => ({ ...x, qty: x.qty * times }));
   const sig = signatureOf(a.id);
   const sigMats = sig && !sig.upcoming ? wEngineMaterials(sig) : null;
-  const total = mergeItems([m.promotion, skill, m.core, sigMats ?? []]);
+  const total = mergeItems([m.promotion, m.skill, m.core, isFull ? (sigMats ?? []) : []]);
+  const none = (list) => (list.length ? null : <p className="muted small">Nothing needed for this step.</p>);
 
   return (
     <section className="mats">
       <h3 className="mini-title">Materials</h3>
-      <p className="muted small">Everything to take {shortName(a)} from scratch to fully built, and where it drops.</p>
+      <p className="muted small">
+        Everything to take {shortName(a)} from where they are to where you want them, and where it drops. Starts as a
+        full build: set your current levels to see only what’s left.
+      </p>
 
-      <Group title="Level up" note="Promotions, level 1 → 60" items={m.promotion}>
+      <div className="mats__plan" aria-label="Plan">
+        <PlanRow label="Level" from={level[0]} to={level[1]} options={LEVELS} onChange={setLevel} />
+        <PlanRow
+          label="Skills"
+          from={mine ? null : skill[0]}
+          to={skill[1]}
+          options={SKILL_LEVELS}
+          onChange={(v) => {
+            setSkill(v);
+          }}
+          fromLabel={mine ? 'Your build' : null}
+          extra={
+            <span className="mats__switch" role="radiogroup" aria-label="Skills to count">
+              {[
+                ['all', `All ${SKILL_COUNT}`],
+                ['one', 'One'],
+                ...(baseLevels ? [['mine', 'From my build']] : []),
+              ].map(([v, l]) => {
+                const on = v === 'mine' ? !!mine : !mine && (v === 'all') === allSkills;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    className={`skills__level${on ? ' is-on' : ''}`}
+                    onClick={() => {
+                      if (v === 'mine') {
+                        setMine(baseLevels);
+                        // Its Core Skill too, when the build has one.
+                        if (extras.core != null) setCore([extras.core, Math.max(extras.core, core[1])]);
+                      }
+                      else {
+                        setMine(null);
+                        setAllSkills(v === 'all');
+                      }
+                    }}
+                  >
+                    {l}
+                  </button>
+                );
+              })}
+            </span>
+          }
+        />
+        <PlanRow label="Core Skill" from={core[0]} to={core[1]} options={CORE_OPTS} onChange={setCore} />
+        {!isFull && (
+          <button
+            type="button"
+            className="btn btn--quiet btn--small"
+            onClick={() => {
+              setLevel([1, 60]);
+              setSkill([1, 12]);
+              setAllSkills(true);
+              setMine(null);
+              setCore([0, 6]);
+            }}
+          >
+            Full build
+          </button>
+        )}
+      </div>
+
+      <Group title="Level up" note={`Promotions, level ${level[0]} → ${level[1]}`} items={m.promotion}>
+        {none(m.promotion)}
         <p className="muted small mats__foot">
           <span className="mats__exp">
             <img src={materialIcon('Trainee Investigator Log')} alt="" width="22" height="22" />
@@ -53,34 +134,23 @@ export default function MaterialsTab({ agent: a }) {
 
       <Group
         title="Skills"
-        note={allSkills ? `All ${SKILL_COUNT} skills, level 1 → 12` : 'One skill, level 1 → 12'}
-        items={skill}
-        action={
-          <div className="mats__switch" role="radiogroup" aria-label="Skills to count">
-            {[
-              [true, `All ${SKILL_COUNT}`],
-              [false, 'One'],
-            ].map(([v, l]) => (
-              <button
-                key={l}
-                type="button"
-                role="radio"
-                aria-checked={allSkills === v}
-                className={`skills__level${allSkills === v ? ' is-on' : ''}`}
-                onClick={() => setAllSkills(v)}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
+        note={
+          mine
+            ? `From your build (${mine.join(', ')}) → ${skill[1]}`
+            : allSkills
+              ? `All ${SKILL_COUNT} skills, level ${skill[0]} → ${skill[1]}`
+              : `One skill, level ${skill[0]} → ${skill[1]}`
         }
+        items={m.skill}
       >
+        {none(m.skill)}
         <p className="muted small mats__foot">
           {m.chipAttr} skill chips. The Hamster Cage Pass is only for level 11 → 12.
         </p>
       </Group>
 
-      <Group title="Core Skill" note="Base → F" items={m.core}>
+      <Group title="Core Skill" note={`${CORE_LETTERS[core[0]]} → ${CORE_LETTERS[core[1]]}`} items={m.core}>
+        {none(m.core)}
         {ESTIMATED_MATS.has(a.id) && (
           <p className="muted small mats__foot">
             <span className="passive__est">Estimated</span> {a.name} isn’t released yet. The promotion seals and skill
@@ -106,7 +176,12 @@ export default function MaterialsTab({ agent: a }) {
         </Group>
       )}
 
-      <Group closed title="Full build total" note={sigMats ? 'Agent + signature W-Engine' : 'Agent'} items={total}>
+      <Group
+        closed
+        title={isFull ? 'Full build total' : 'Plan total'}
+        note={isFull ? (sigMats ? 'Agent + signature W-Engine' : 'Agent') : 'Agent, for the plan above'}
+        items={total}
+      >
         <p className="muted small mats__foot">The same items added up across every section above.</p>
       </Group>
 
@@ -118,6 +193,39 @@ export default function MaterialsTab({ agent: a }) {
         .
       </p>
     </section>
+  );
+}
+
+const LEVELS = [1, 10, 20, 30, 40, 50, 60].map((v) => [v, String(v)]);
+const SKILL_LEVELS = Array.from({ length: 12 }, (_, i) => [i + 1, String(i + 1)]);
+const CORE_OPTS = CORE_LETTERS.map((l, i) => [i, l]);
+
+/** "Level  [from] → [to]": the target never goes below the start. */
+function PlanRow({ label, from, to, options, onChange, extra, fromLabel }) {
+  return (
+    <div className="mats__planrow">
+      <span className="mats__planlabel">{label}</span>
+      {fromLabel ? (
+        <span className="mats__planfixed">{fromLabel}</span>
+      ) : (
+        <select aria-label={`${label} from`} value={from} onChange={(e) => onChange([Number(e.target.value), Math.max(Number(e.target.value), to)])}>
+          {options.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
+        </select>
+      )}
+      <span aria-hidden="true">→</span>
+      <select aria-label={`${label} to`} value={to} onChange={(e) => onChange([Math.min(from ?? 0, Number(e.target.value)), Number(e.target.value)])}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+      {extra}
+    </div>
   );
 }
 

@@ -187,3 +187,76 @@ export function sharedWith(id, index) {
   if (!mine) return [];
   return Object.keys(AGENT_MATS).filter((o) => o !== id && !ESTIMATED_MATS.has(o) && AGENT_MATS[o][index] === mine);
 }
+
+// ---- Step costs, for planning from one level to another (S-rank; totals match materialsFor) ----
+
+// Promotions: [level reached before promoting, seal tier (0 Basic, 1 Advanced, 2 top), seals, Denny].
+export const PROMO_STEPS = [
+  [10, 0, 4, 24000],
+  [20, 1, 12, 56000],
+  [30, 1, 20, 120000],
+  [40, 2, 10, 200000],
+  [50, 2, 20, 400000],
+];
+// One skill, level n → n+1 (index n−1): [chip tier, chips, Denny, Hamster Cage Pass].
+export const SKILL_STEPS = [
+  [0, 2, 2000, 0], [0, 3, 3000, 0], [1, 2, 6000, 0], [1, 3, 9000, 0], [1, 4, 12000, 0], [1, 6, 18000, 0],
+  [2, 5, 45000, 0], [2, 8, 67500, 0], [2, 10, 90000, 0], [2, 12, 112500, 0], [2, 15, 135000, 1],
+];
+// Core Skill, to A … F (index 0–5): [Higher Dimensional Data, Notorious Hunt drop, Denny].
+export const CORE_STEPS = [
+  [0, 0, 5000], [2, 0, 12000], [4, 0, 28000], [9, 2, 60000], [15, 3, 100000], [30, 4, 200000],
+];
+
+/**
+ * What it takes from one point to another: { promotion, skill, core } item lists,
+ * like materialsFor. plan = { level: [from, to] (1–60), skills: [[from, to], …]
+ * (one pair per skill, levels 1–12), core: [from, to] (0 none … 6 F) }.
+ */
+export function planFor(id, plan) {
+  const m = materialsFor(id);
+  if (!m) return null;
+  const pick = (list, kinds) => list.filter((x) => kinds.includes(x.kind));
+  const seals = pick(m.promotion, ['seal']);
+  const chips = pick(m.skill, ['chip']);
+  const tally = new Map();
+  const add = (bucket, base, qty) => {
+    if (!qty) return;
+    const key = `${bucket}:${base.name}`;
+    const cur = tally.get(key) ?? { ...base, qty: 0, bucket };
+    cur.qty += qty;
+    tally.set(key, cur);
+  };
+  const denny = m.promotion.find((x) => x.kind === 'denny');
+  const [lf, lt] = plan.level;
+  for (const [at, tier, n, d] of PROMO_STEPS) {
+    if (lf <= at && lt > at) {
+      add('promotion', seals[tier], n);
+      add('promotion', denny, d);
+    }
+  }
+  const pass = m.skill.find((x) => x.kind === 'pass');
+  for (const [sf, st] of plan.skills) {
+    for (let lv = Math.max(1, sf); lv < Math.min(12, st); lv++) {
+      const [tier, n, d, p] = SKILL_STEPS[lv - 1];
+      add('skill', chips[tier], n);
+      add('skill', pass, p);
+      add('skill', denny, d);
+    }
+  }
+  const [hdd, boss] = m.core;
+  const [cf, ct] = plan.core;
+  for (let c = Math.max(0, cf); c < Math.min(6, ct); c++) {
+    const [h, b, d] = CORE_STEPS[c];
+    add('core', hdd, h);
+    add('core', boss, b);
+    add('core', denny, d);
+  }
+  // Same order as the full lists (seals by tier, Denny last).
+  const order = (list) => (x) => list.findIndex((y) => y.name === x.name);
+  const of = (bucket) => {
+    const ref = m[bucket];
+    return [...tally.values()].filter((x) => x.bucket === bucket).sort((x, y) => order(ref)(x) - order(ref)(y));
+  };
+  return { ...m, promotion: of('promotion'), skill: of('skill'), core: of('core') };
+}

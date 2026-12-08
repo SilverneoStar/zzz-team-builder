@@ -15427,3 +15427,11 @@ details.disc-guide + details.disc-guide {
 .gloss-handbook__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .gloss-handbook__actions a.btn { color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; }
 .gloss-handbook__actions a.btn:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Materials: plan from / to (like the NTE Ascension planner). */
+.mats__plan { display: grid; gap: 8px; padding: 12px; margin: 4px 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.mats__planrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mats__planlabel { min-width: 82px; font: 600 11px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mats__planrow select { font: 600 14px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.mats__planfixed { padding: 5px 8px; border: 1px dashed var(--line); border-radius: 8px; font-size: 13px; }
+.mats__plan > .btn { justify-self: start; }
