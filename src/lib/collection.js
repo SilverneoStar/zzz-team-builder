@@ -457,11 +457,40 @@ export function pullValue(e, owned = null) {
       );
     }
   }
-  // Attribute gap: a damage dealer of an attribute where none of yours is strong
-  // (high meta or versatility), e.g. Kafka for an account with only Yanagi and Grace on Electric.
   const attr = baseAttribute(e.agent.attribute);
   const attrName = ATTRIBUTE_BY_ID[attr]?.name ?? attr;
+  let overlapped = false;
+  // Overlap: their specialty is already covered by strong Agents of yours, and
+  // one of yours covers their attribute in that specialty too (Alice next to
+  // Aria and Phoenix, with Piper on Physical Anomaly at a pinch).
   if (lead && owned) {
+    const mine = [...owned].map((x) => AGENT_BY_ID[x]).filter((m) => m && m.specialty === e.agent.specialty);
+    const strongSame = mine.filter((m) => {
+      const st = strengthOf(m);
+      return m.rank === 'S' && ((st.meta ?? 0) >= 0.5 || st.versatility >= 0.6);
+    });
+    const isStrong = (m) => {
+      const st = strengthOf(m);
+      return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
+    };
+    // Cover in their attribute: a strong S-Rank, or an A-Rank (cheap to build up, fine at a pinch).
+    const sameAttr = mine.filter((m) => baseAttribute(m.attribute) === attr && (m.rank === 'A' || isStrong(m)));
+    if (strongSame.length >= 2 && sameAttr.length) {
+      overlapped = true;
+      value -= 10;
+      parts.push({ label: 'Overlaps with your Agents', bonus: -10 });
+      why.push(
+        `Overlaps with your team: ${roleName} is covered by ${strongSame.slice(0, 2).map(shortName).join(' and ')}, and ${sameAttr
+          .slice(0, 2)
+          .map(shortName)
+          .join(' and ')} cover${sameAttr.length > 1 ? '' : 's'} ${attrName} ${roleName}${sameAttr.every((m) => m.rank === 'A') ? ' at a pinch' : ''}.`,
+      );
+      highlights.push(`overlaps with ${strongSame.slice(0, 2).map(shortName).join(' and ')}`);
+    }
+  }
+  // Attribute gap: a damage dealer of an attribute where none of yours is strong
+  // (high meta or versatility), e.g. Kafka for an account with only Yanagi and Grace on Electric.
+  if (lead && owned && !overlapped) {
     const same = [...owned]
       .map((x) => AGENT_BY_ID[x])
       .filter((m) => m && m.rank === 'S' && LEAD_SPECIALTIES.has(m.specialty) && baseAttribute(m.attribute) === attr);
