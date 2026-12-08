@@ -145,9 +145,10 @@ export function bestBuff(target, buffs) {
 /**
  * One team per target with no Agent used twice (Deadly Assault bosses, Shiyu
  * sides). Tries the top few teams for each target and keeps the best total.
+ * `exclude`: Agents to leave out (to plan with only the Agents someone has).
  */
-export function disjointTeams(targets, depth = 8) {
-  const options = targets.map((t) => suggestTeams(t.target, t.buffs, depth));
+export function disjointTeams(targets, depth = 8, exclude = new Set()) {
+  const options = targets.map((t) => suggestTeams(t.target, t.buffs, depth, exclude));
   let best = null;
   const walk = (i, used, picked, total) => {
     if (i === options.length) {

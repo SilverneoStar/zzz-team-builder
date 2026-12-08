@@ -18,6 +18,10 @@ import {
   shortName,
 } from '../data/game.js';
 import { PASSIVES } from '../data/passives.js';
+import { W_ENGINES } from '../data/wEngines.js';
+import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
+import { bestBuff, disjointTeams, scoreTeam } from './endgame.js';
+import { myBuildOf } from './myBuilds.js';
 
 // Specialties that lead a team as its on-field damage.
 const LEAD_SPECIALTIES = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
@@ -210,6 +214,99 @@ export function partnerNeeds(id, owned) {
   return { text: bits.join(', and '), yours };
 }
 
+
+// ---- Weapons: does the Agent need their signature W-Engine? ----
+const ENGINE_BY_ID = Object.fromEntries(W_ENGINES.map((w) => [w.id, w]));
+/** 'easy' (A/B-Rank or event), 'standard' (a standard S-Rank's signature) or 'limited'. */
+export function engineCost(eid) {
+  const w = ENGINE_BY_ID[eid];
+  if (!w) return null;
+  if (w.event || w.rank !== 'S') return 'easy';
+  const owner = AGENT_BY_ID[w.signatureOf];
+  if (!owner) return 'standard';
+  const how = acquisition(owner);
+  return how === 'standard' || how === 'free' ? 'standard' : 'limited';
+}
+const COST_NAME = { easy: 'A-Rank or free', standard: 'standard', limited: 'limited' };
+
+/** { best, alt, needsLimited }: their top W-Engine, the best non-limited stand-in in their top four. */
+export function weaponNeed(id) {
+  const list = BUILDS[id]?.wEngines ?? UPCOMING[id]?.engines ?? [];
+  if (!list.length) return null;
+  const best = list[0];
+  const bestCost = engineCost(best);
+  const alt = list.slice(1, 4).find((x) => engineCost(x) && engineCost(x) !== 'limited');
+  return {
+    best: ENGINE_BY_ID[best],
+    bestCost,
+    alt: alt ? ENGINE_BY_ID[alt] : null,
+    altCost: alt ? engineCost(alt) : null,
+    needsLimited: bestCost === 'limited' && !alt,
+  };
+}
+
+// ---- Endgame: Deadly Assault bosses and Shiyu rooms each need their own squad ----
+function endgameTargets() {
+  const da = (DEADLY_ASSAULT.bosses ?? []).map((b) => {
+    const buff = bestBuff(b, DEADLY_ASSAULT.buffs ?? []);
+    return { target: b, buffs: buff ? [buff] : [] };
+  });
+  const st = (SHIYU_DEFENSE.stages ?? [])[0];
+  const sd = (st?.sides ?? []).map((side) => ({ target: side, buffs: [...(st.buffs ?? []), ...(side.buffs ?? [])] }));
+  return [da, sd].filter((x) => x.length);
+}
+const planCache = new Map();
+/**
+ * Your best no-repeat plan for the current Deadly Assault and Shiyu from
+ * `pool`: { squads, score } (score: the teams' own scores added up).
+ */
+function plannedSquads(pool) {
+  const key = [...pool].sort().join('|');
+  if (planCache.has(key)) return planCache.get(key);
+  const exclude = new Set(AGENTS.map((a) => a.id).filter((x) => !pool.has(x)));
+  let squads = 0;
+  let score = 0;
+  const used = new Set();
+  endgameTargets().forEach((targets) =>
+    disjointTeams(targets, 6, exclude).forEach((t, i) => {
+      if (!t) return;
+      squads += 1;
+      score += scoreTeam(t.ids, targets[i].target, targets[i].buffs)?.score ?? 0;
+      t.ids.forEach((x) => used.add(x));
+    }),
+  );
+  const out = { squads, score, used };
+  planCache.set(key, out);
+  return out;
+}
+/**
+ * What they'd add to your endgame plan (no Agent twice per mode): { squads,
+ * gain } — squads: more squads you could field; gain: how much better the
+ * plan scores, as a share (0.1 = 10%). Null when they're not in the best plan.
+ */
+export function endgameGain(id, owned) {
+  const pool = new Set([...owned].filter((x) => AGENT_BY_ID[x]));
+  AGENTS.forEach((a) => !a.upcoming && acquisition(a) === 'free' && pool.add(a.id));
+  if (AGENT_BY_ID[id]?.upcoming || pool.has(id)) return null;
+  const before = plannedSquads(pool);
+  const after = plannedSquads(new Set([...pool, id]));
+  if (!after.used.has(id)) return null;
+  return { squads: after.squads - before.squads, gain: before.score ? (after.score - before.score) / before.score : 1 };
+}
+
+// ---- Copies you already have: what the next Mindscape adds, typically ----
+// M1–M2 usually change the most; M3 and M5 mostly raise skill levels; M6 is often a big step.
+const NEXT_MINDSCAPE = [0, 0.75, 0.85, 0.3, 0.5, 0.3, 0.7];
+const MINDSCAPE_NOTE = [
+  '',
+  'M1 usually adds a lot.',
+  'M2 is often the biggest step.',
+  'M3 mostly raises skill levels.',
+  'M4 usually adds a useful effect.',
+  'M5 mostly raises skill levels.',
+  'M6 is often a big step.',
+];
+
 /**
  * The best Synergy score they reach with two of your Agents (squads are
  * three), and whether their Additional Ability is on in it. Checks every pair,
@@ -241,8 +338,7 @@ export function bestSynergyWith(id, owned) {
 export function pullValue(e, owned = null) {
   const st = e.avail?.state;
   if (st !== 'now' && st !== 'soon') return null;
-  if (e.acquisition === 'free') return { value: null, verdict: 'claim', why: ['Free to claim: pull only for Mindscapes.'] };
-  if (owned?.has(e.agent.id)) return { value: null, verdict: 'owned', why: ['Already recruited: pull only for Mindscapes.'] };
+  if (e.acquisition === 'free' || owned?.has(e.agent.id)) return copyValue(e, owned);
   const fitN = 1 - Math.exp(-(e.fit + 0.3 * e.near.length) / 3.5);
   const teamsN = Math.min(1, e.teams.length / 5);
   // Debuts and first reruns come round less often than Agents who've had a few.
@@ -327,6 +423,37 @@ export function pullValue(e, owned = null) {
     parts.push({ label: 'Void Hunter', bonus: 10 });
     why.push('A Void Hunter: they tend to stay strong for a long while.');
   }
+  // Weapons: an easy-to-get W-Engine that does the job keeps the pull cheaper.
+  const wn = weaponNeed(e.agent.id);
+  if (wn?.needsLimited) {
+    value -= 5;
+    parts.push({ label: 'Leans on a limited W-Engine', bonus: -5 });
+    why.push(`Leans on a limited W-Engine (${wn.best.name}): no easy stand-in in their top picks.`);
+  } else if (wn && wn.bestCost !== 'limited') {
+    value += 3;
+    parts.push({ label: 'Best W-Engine is easy to get', bonus: 3 });
+    why.push(`Their best W-Engine (${wn.best.name}) is ${COST_NAME[wn.bestCost]}.`);
+  } else if (wn?.alt) {
+    why.push(`${wn.best.name} is best; ${wn.alt.name} (${COST_NAME[wn.altCost]}) does the job.`);
+  }
+  // Endgame: Deadly Assault and Shiyu each need their own squads (no Agent twice
+  // per mode), so an Agent who lets you field another squad, or a better one, counts.
+  if (owned?.size) {
+    const g = endgameGain(e.agent.id, owned);
+    if (g?.squads > 0) {
+      const b = Math.min(12, g.squads * 6);
+      value += b;
+      parts.push({ label: `${g.squads} more endgame squad${g.squads > 1 ? 's' : ''}`, bonus: b });
+      why.push(`Lets you field ${g.squads} more squad${g.squads > 1 ? 's' : ''} in Deadly Assault and Shiyu without repeating Agents.`);
+    } else if (g && g.gain >= 0.03) {
+      const b = Math.min(10, Math.round(g.gain * 60));
+      value += b;
+      parts.push({ label: 'Stronger endgame plan', bonus: b });
+      why.push(
+        `Makes your best Deadly Assault and Shiyu squads (no repeats) about ${Math.round(g.gain * 100)}% stronger.`,
+      );
+    }
+  }
   // Attribute gap: a damage dealer of an attribute where none of yours is strong
   // (high meta or versatility), e.g. Kafka for an account with only Yanagi and Grace on Electric.
   const attr = baseAttribute(e.agent.attribute);
@@ -375,6 +502,48 @@ export function pullValue(e, owned = null) {
   value = Math.round(Math.max(0, Math.min(100, value)));
   const needs = partnerNeeds(e.agent.id, owned);
   return { value, verdict: value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip', why, parts, needs };
+}
+
+/**
+ * Pull value for another copy of an Agent you have (or can claim free): what
+ * the next Mindscape typically adds, how strong they are, and how rare their
+ * banner is. Your Mindscape comes from your build in My builds (M0 if none).
+ */
+export function copyValue(e, owned) {
+  const build = myBuildOf(e.agent.id);
+  const free = e.acquisition === 'free' && !owned?.has(e.agent.id);
+  const m = Math.min(6, build?.mindscape ?? 0);
+  const name = free ? 'Claim it free' : null;
+  if (m >= 6) return { value: null, verdict: 'owned', label: 'M6 already', why: ['Already at M6: nothing more to pull for.'] };
+  const next = NEXT_MINDSCAPE[m + 1];
+  const meta = e.strength.meta ?? 0.5;
+  const vers = e.strength.versatility;
+  const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
+  const lead = LEAD_SPECIALTIES.has(e.agent.specialty);
+  const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
+  const parts = [
+    factor(`What M${m + 1} adds (typical)`, 40, next),
+    factor(e.strength.estimated ? 'Current endgame (estimated)' : 'Current endgame (meta)', 20, meta),
+    factor('Versatility', 15, vers),
+    factor(lead ? 'Role: leads a team' : 'Role: supports a team', 15, lead ? 0.8 : 0.5),
+    factor('Banner rarity', 10, scarcity),
+  ];
+  const value = Math.round(Math.min(100, parts.reduce((n, x) => n + x.points, 0)));
+  const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
+  const why = [
+    free
+      ? 'Free to claim now; extra copies come from their banner.'
+      : `You have them at M${m}${build ? '' : ' (set your Mindscape in My builds for a better read)'}.`,
+    MINDSCAPE_NOTE[m + 1],
+  ];
+  return {
+    value,
+    verdict: free ? 'claim' : verdict,
+    label: name ?? `${{ pull: 'Pull', maybe: 'Consider', skip: 'Skip' }[verdict]} for M${m + 1}`,
+    why,
+    parts,
+    copy: true,
+  };
 }
 
 /**

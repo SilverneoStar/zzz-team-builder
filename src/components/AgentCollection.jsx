@@ -37,7 +37,7 @@ function PullBadge({ pull }) {
   if (!pull) return null;
   return (
     <span className={`pullval is-${pull.verdict}`} title="Pull value: how well this banner suits your account (0–100)">
-      {VERDICT[pull.verdict]}
+      {pull.label ?? VERDICT[pull.verdict]}
     </span>
   );
 }
