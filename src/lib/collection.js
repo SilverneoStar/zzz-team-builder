@@ -2,7 +2,7 @@
 // missing ones would add the most to their account if they come back (rerun).
 import { availability, availabilityWeight } from './availability.js';
 import { BUILDS } from '../data/builds.js';
-import { AGENTS, AGENT_BY_ID, acquisition, shortName } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, CUSTOM_SEARCH, acquisition, shortName } from '../data/game.js';
 import { UPCOMING } from '../data/upcoming.js';
 
 const KEY = 'zzz-team-builder:owned';
@@ -69,7 +69,7 @@ const TEAMS = (() => {
 
 /**
  * Missing Agents worth pulling, best first: [{ agent, teams, partners, listedBy,
- * how, avail, score }]. avail: banner status from availability(); Agents on a
+ * how, avail, score }]. how 'custom': limited, but also a pick after a lost 50/50. avail: banner status from availability(); Agents on a
  * banner now rank higher, and ones whose banner is long gone rank lower. teams: recommended teams this Agent would complete with
  * Agents you have; partners: who they'd team with most; listedBy: your Agents
  * whose best teams include them; how: 'limited' (wait for a rerun),
@@ -91,13 +91,15 @@ export function worthPulling(owned) {
     if (!done.length && !listedBy.length) continue;
     const how = a.upcoming ? 'upcoming' : acquisition(a);
     const avail = how === 'limited' || how === 'upcoming' ? availability(a.id) : null;
-    const score = fit * availabilityWeight(avail);
+    // Ones you can pick after a lost 50/50 stay in reach, so a long-gone banner doesn't count against them.
+    const custom = how === 'limited' && CUSTOM_SEARCH.has(a.id);
+    const score = fit * (custom ? Math.max(1, availabilityWeight(avail)) : availabilityWeight(avail));
     out.push({
       agent: a,
       teams: done,
       partners: [...partners.entries()].sort((x, y) => y[1] - x[1]).map(([id]) => AGENT_BY_ID[id]),
       listedBy: listedBy.map((id) => AGENT_BY_ID[id]),
-      how: avail?.state === 'now' ? 'now' : avail?.state === 'soon' ? 'soon' : how,
+      how: avail?.state === 'now' ? 'now' : avail?.state === 'soon' ? 'soon' : custom ? 'custom' : how,
       avail,
       score,
     });

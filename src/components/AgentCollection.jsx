@@ -9,8 +9,9 @@ const HOW = {
   now: 'On a banner now',
   soon: 'Banner announced',
   limited: 'Limited: wait for a rerun',
-  standard: 'Standard channel: any time',
-  'a-rank': 'A-Rank: from any channel',
+  custom: 'Limited, or your pick on a lost 50/50',
+  standard: 'Standard: Stable Channel, or your pick on a lost 50/50',
+  'a-rank': 'A-Rank: any channel, or the Signal Shop',
   free: 'Free',
   upcoming: 'Upcoming',
 };

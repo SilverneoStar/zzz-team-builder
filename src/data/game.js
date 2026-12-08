@@ -44,6 +44,9 @@ export const STANDARD_S_RANKS = new Set([
   'soldier-11',
   'von-lycaon',
 ]);
+// Limited Agents you can also pick after losing a 50/50 (S-Rank Signal
+// Customization, since 3.1): the choices are the standard Agents plus these.
+export const CUSTOM_SEARCH = new Set(['zhu-yuan', 'caesar-king', 'tsukishiro-yanagi']);
 // Pyrois, and Robin (a free copy is given in 3.4).
 export const FREE_AGENTS = new Set(['pyrois', 'robin-hsr']);
 
