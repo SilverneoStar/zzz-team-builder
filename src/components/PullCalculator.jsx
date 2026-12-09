@@ -1,5 +1,26 @@
 import { useMemo, useState } from 'react';
 import { CHANNELS, goalName, plan, pullOnce, pullsFrom, simulatePlan } from '../lib/gacha.js';
+import { AGENT_BY_ID, STANDARD_S_RANKS, signatureOf } from '../data/game.js';
+import { BANNERS } from '../data/banners.js';
+import Portrait from './Portrait.jsx';
+import WEngineArt from './WEngineArt.jsx';
+
+const BASE = import.meta.env.BASE_URL;
+// Limited Agents with a banner, newest first, and who's on the channel today.
+const today = new Date().toISOString().slice(0, 10);
+const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end).flatMap((b) => [...(b.agents ?? []), ...(b.reruns ?? [])]);
+const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap((b) => [...(b.agents ?? []), ...(b.reruns ?? [])]))].filter(
+  (id) => AGENT_BY_ID[id],
+);
+const STANDARD = [...STANDARD_S_RANKS].filter((id) => AGENT_BY_ID[id]);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+/** A currency icon (public/materials/<slug>.webp); hides itself until the file is there. */
+function Cur({ slug }) {
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  return <img className="pc__cur" src={`${BASE}materials/${slug}.webp`} alt="" onError={() => setGone(true)} />;
+}
 
 const KEY = 'zzz-team-builder:pullCalc';
 const load = () => {
@@ -12,6 +33,7 @@ const load = () => {
 const DEFAULTS = {
   poly: 0,
   tapes: 0,
+  agent: NOW[0] ?? LIMITED[0],
   agents: 1,
   engines: 1,
   agentPity: 0,
@@ -21,10 +43,13 @@ const DEFAULTS = {
 };
 const pct = (x) => `${x >= 0.995 && x < 1 ? '>99' : x > 0 && x < 0.005 ? '<1' : Math.round(x * 100)}%`;
 
-function Num({ label, value, onChange, max, suffix }) {
+function Num({ label, value, onChange, max, suffix, icon }) {
   return (
     <label className="pc__field">
-      <span>{label}</span>
+      <span className="pc__lbl">
+        {icon && <Cur slug={icon} />}
+        {label}
+      </span>
       <input
         type="number"
         inputMode="numeric"
@@ -70,6 +95,15 @@ function Curve({ p, pulls }) {
   );
 }
 
+// An S-Rank tile's art: the Agent, or on the W-Engine Channel their W-Engine.
+function TileArt({ ch, id }) {
+  const a = AGENT_BY_ID[id];
+  if (!a) return 'S';
+  if (ch === 'agent') return <img src={`${BASE}agents/${a.id}.webp`} alt={a.name} title={a.name} />;
+  const w = signatureOf(a.id);
+  return w ? <WEngineArt w={w} size={40} /> : 'S';
+}
+
 // Pull calculator (Tools): the chance of a goal like M0W1 or M2W1 with the
 // searches you have, from your pity on each channel, plus a simulator.
 export default function PullCalculator() {
@@ -84,6 +118,8 @@ export default function PullCalculator() {
     }
   };
   const pulls = pullsFrom(s.poly, s.tapes);
+  const agent = AGENT_BY_ID[s.agent] ?? AGENT_BY_ID[LIMITED[0]];
+  const engine = signatureOf(agent.id);
   const goal = useMemo(() => plan(s), [s.agents, s.engines, s.agentPity, s.agentGuaranteed, s.enginePity, s.engineGuaranteed]); // eslint-disable-line react-hooks/exhaustive-deps
   // Steps on the way: M0, M0W1, M1W1… up to the goal (Agent copies first, then the W-Engine).
   const ladder = useMemo(() => {
@@ -106,6 +142,7 @@ export default function PullCalculator() {
     for (let i = 0; i < n; i++) {
       const r = pullOnce(play.ch, st);
       st = r.state;
+      if (r.rank === 'S') r.who = r.featured ? agent.id : pick(STANDARD);
       tiles.push(r);
       if (r.rank === 'S') {
         sCount += 1;
@@ -129,14 +166,38 @@ export default function PullCalculator() {
       <div className="pc__grid">
         <fieldset className="pc__box">
           <legend>Your searches</legend>
-          <Num label="Polychromes" value={s.poly} onChange={(v) => set({ poly: v })} />
-          <Num label="Encrypted Master Tapes" value={s.tapes} onChange={(v) => set({ tapes: v })} />
+          <Num label="Polychromes" icon="polychrome" value={s.poly} onChange={(v) => set({ poly: v })} />
+          <Num label="Encrypted Master Tapes" icon="encrypted-master-tape" value={s.tapes} onChange={(v) => set({ tapes: v })} />
           <p className="pc__total">
             = <b>{pulls}</b> searches
           </p>
         </fieldset>
         <fieldset className="pc__box">
           <legend>Exclusive Channel</legend>
+          <div className="pc__who">
+            <Portrait agent={agent} size="md" />
+            <label className="pc__field pc__field--wide">
+              <span className="sr-only">Agent</span>
+              <select value={agent.id} onChange={(e) => set({ agent: e.target.value })}>
+                {NOW.length > 0 && (
+                  <optgroup label="On the channel now">
+                    {NOW.map((id) => (
+                      <option key={id} value={id}>
+                        {AGENT_BY_ID[id]?.name ?? id}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                <optgroup label="Other limited Agents">
+                  {LIMITED.filter((id) => !NOW.includes(id)).map((id) => (
+                    <option key={id} value={id}>
+                      {AGENT_BY_ID[id].name}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+          </div>
           <label className="pc__field">
             <span>Goal</span>
             <select value={s.agents} onChange={(e) => set({ agents: Number(e.target.value) })}>
@@ -156,6 +217,10 @@ export default function PullCalculator() {
         </fieldset>
         <fieldset className="pc__box">
           <legend>W-Engine Channel</legend>
+          <div className="pc__who">
+            <WEngineArt w={engine} size={44} />
+            <span className="pc__wname">{engine ? engine.name : `No signature W-Engine for ${agent.name} yet`}</span>
+          </div>
           <label className="pc__field">
             <span>Goal</span>
             <select value={s.engines} onChange={(e) => set({ engines: Number(e.target.value) })}>
@@ -206,7 +271,11 @@ export default function PullCalculator() {
             <ul className="pc__ladder">
               {ladder.map((g) => (
                 <li key={`${g.agents}-${g.engines}`}>
-                  <span>{goalName(g.agents, g.engines)}</span>
+                  <span className="pc__step">
+                    {g.agents > 0 && <Portrait agent={agent} size="sm" />}
+                    {g.engines > 0 && engine && <WEngineArt w={engine} size={22} />}
+                    {goalName(g.agents, g.engines)}
+                  </span>
                   <span className="pc__bar" aria-hidden="true">
                     <span style={{ width: `${g.p.chance(pulls) * 100}%` }} />
                   </span>
@@ -215,7 +284,9 @@ export default function PullCalculator() {
               ))}
             </ul>
           )}
-          <p className="small muted">Pulling the Agent first, then the W-Engine.</p>
+          <p className="small muted">
+            Pulling {agent.name} first, then {engine ? engine.name : 'the W-Engine'}.
+          </p>
         </div>
       )}
 
@@ -241,7 +312,16 @@ export default function PullCalculator() {
           <ol className="pc__log small">
             {sim.log.map((l, i) => (
               <li key={i} className={l.featured ? 'is-win' : 'is-lose'}>
-                Search {l.at}: S-Rank on the {CHANNELS[l.ch].name}, {l.featured ? 'the featured one' : `lost the ${l.ch === 'agent' ? '50/50' : '75/25'}`}
+                {l.ch === 'agent' && l.featured && <Portrait agent={agent} size="sm" />}
+                {l.ch === 'engine' && l.featured && engine && <WEngineArt w={engine} size={22} />}
+                <span>
+                  Search {l.at}:{' '}
+                  {l.featured
+                    ? l.ch === 'agent'
+                      ? agent.name
+                      : (engine?.name ?? 'the featured W-Engine')
+                    : `S-Rank on the ${CHANNELS[l.ch].name}, lost the ${l.ch === 'agent' ? '50/50' : '75/25'}`}
+                </span>
               </li>
             ))}
           </ol>
@@ -282,7 +362,11 @@ export default function PullCalculator() {
             <ul className="pc__tiles" aria-label="Last searches">
               {play.tiles.map((t, i) => (
                 <li key={i} className={`is-${t.rank}${t.rank === 'S' && !t.featured ? ' is-lost' : ''}`}>
-                  {t.rank}
+                  {t.rank === 'S' && (play.ch === 'agent' || t.who) ? (
+                    <TileArt ch={play.ch} id={t.who} />
+                  ) : (
+                    t.rank
+                  )}
                   {t.rank === 'S' && <small>{t.featured ? 'featured' : 'lost'}</small>}
                 </li>
               ))}

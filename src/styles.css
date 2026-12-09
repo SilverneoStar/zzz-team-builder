@@ -15703,3 +15703,18 @@ details.disc-guide + details.disc-guide {
 .pc__tiles .is-A { background: #8a5bd6; }
 .pc__tiles .is-S { background: linear-gradient(160deg, #f6c445, #e08a1c); color: #2a1a00; }
 .pc__tiles .is-S.is-lost { background: linear-gradient(160deg, #c9a96b, #8f7246); }
+.pc__lbl { display: inline-flex; align-items: center; gap: 6px; }
+.pc__cur { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.pc__who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pc__who .engine-art, .pc__who .portrait { flex: none; }
+.pc__field--wide { flex: 1; grid-template-columns: minmax(0, 1fr); }
+.pc__wname { font-weight: 700; font-size: 0.9rem; min-width: 0; }
+.pc__step { display: inline-flex; align-items: center; gap: 4px; }
+.pc__ladder li { grid-template-columns: 112px minmax(0, 1fr) 48px; }
+.pc__log li { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.pc__log { list-style: none; padding-left: 0; }
+.pc__tiles li { overflow: hidden; position: relative; }
+.pc__tiles li > img, .pc__tiles li > .engine-art { width: 100%; height: 100%; object-fit: cover; }
+.pc__tiles li > .engine-art { object-fit: contain; padding: 2px; box-sizing: border-box; }
+.pc__tiles li:has(> img) small, .pc__tiles li:has(> .engine-art) small { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; background: rgba(0, 0, 0, 0.55); color: #fff; padding: 1px 0; }
+.pc__log li.is-lose { padding-left: 34px; }
