@@ -189,10 +189,7 @@ function WantedCard({ guide, onChange }) {
 export default function WantedGuides({ guides, onChange }) {
   if (!guides.length) return null;
   return (
-    <section className="wantedguides" aria-labelledby="wanted-title">
-      <p id="wanted-title" className="mini-title">
-        Agents you want <span>making the most of them</span>
-      </p>
+    <section className="wantedguides" aria-label="Agents you want">
       <ul>
         {guides.map((g) => (
           <WantedCard key={g.entry.agent.id} guide={g} onChange={onChange} />

@@ -47,9 +47,6 @@ export default function AccountPanel({ onChange, onRecruited }) {
   const known = Object.keys(acc.agents).length;
   return (
     <div className="account">
-      <p className="mini-title">
-        Your account <span>so the advice matches your copies</span>
-      </p>
       <div className="account__row">
         <input
           className="account__uid"

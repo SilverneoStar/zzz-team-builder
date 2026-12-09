@@ -12,6 +12,7 @@ import {
 } from '../lib/collection.js';
 import { engineChoices } from '../lib/wCheck.js';
 import AccountPanel from './AccountPanel.jsx';
+import Fold from './Fold.jsx';
 import WantedGuides, { CopiesEditor } from './WantedGuides.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
@@ -248,12 +249,20 @@ export default function AgentCollection({ buildsVersion = 0 }) {
         ))}
       </div>
 
-      {view === 'pulls' && <AccountPanel onChange={bump} onRecruited={(ids) => update(new Set([...owned, ...ids]))} />}
+      {view === 'pulls' && (
+        <Fold id="account" sticker="mascot.svg" title="Your account" sub="so the advice matches your copies">
+          <AccountPanel onChange={bump} onRecruited={(ids) => update(new Set([...owned, ...ids]))} />
+        </Fold>
+      )}
       {view === 'pulls' && banners.length > 0 && (
-        <section className="pullpanel" aria-labelledby="pullpanel-title">
-          <p id="pullpanel-title" className="mini-title">
-            Pull or skip <span>banners running now and announced</span>
-          </p>
+        <Fold
+          id="pullskip"
+          sticker="matcha/starry.webp"
+          title="Pull or skip"
+          sub="banners running now and announced"
+          count={banners.length}
+        >
+          <div className="pullpanel">
           <div className="pullpanel__opts">
             <div className="chips" role="radiogroup" aria-label="How you like to pull">
               {[
@@ -299,11 +308,29 @@ export default function AgentCollection({ buildsVersion = 0 }) {
             to enjoy the game. If you like an Agent, pull for them anyway: their teammates can come later, and many
             teams work with standard, free or A-Rank Agents, or ones still to come, not only reruns.
           </p>
-        </section>
+          </div>
+        </Fold>
       )}
-      {view === 'pulls' && <WantedGuides guides={guides} onChange={bump} />}
+      {view === 'pulls' && guides.length > 0 && (
+        <Fold
+          id="wanted"
+          sticker="matcha/heart.webp"
+          title="Agents you want"
+          sub="making the most of them"
+          count={guides.length}
+        >
+          <WantedGuides guides={guides} onChange={bump} />
+        </Fold>
+      )}
       {view === 'pulls' ? (
-        picks.length ? (
+        <Fold
+          id="missing"
+          sticker="stickers/cortado-chill.webp"
+          title="Missing Agents"
+          sub="the ones that fit your account best"
+          count={picks.length || null}
+        >
+        {picks.length ? (
           <ol className="collection__picks">
             {picks.map((p) => (
               <li key={p.agent.id}>
@@ -343,7 +370,13 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           </ol>
         ) : (
           <p className="muted small">Tap the Agents you have first, and this lists the missing ones that fit your account best.</p>
-        )
+        )}
+          <p className="muted small">
+            Ranked by how many recommended teams they’d complete with Agents you have, and how many of your Agents list
+            them as a best teammate, weighed by banner, meta and the rest (see a banner’s Why). Tap a portrait once
+            you’ve recruited them.
+          </p>
+        </Fold>
       ) : (
         <ul className="collection__grid">
           {shown.map((a) => {
@@ -382,13 +415,6 @@ export default function AgentCollection({ buildsVersion = 0 }) {
             );
           })}
         </ul>
-      )}
-      {view === 'pulls' && (
-        <p className="muted small">
-          Ranked by how many recommended teams they’d complete with Agents you have, and how many of your Agents list
-          them as a best teammate. Pull value (0–100) also weighs how often their banner comes back and whether you
-          could get them another way: 70+ is worth pulling, under 45 is worth skipping. Tap a portrait once you’ve recruited them.
-        </p>
       )}
     </section>
   );
