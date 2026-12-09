@@ -144,7 +144,7 @@ export function enginePhases(wEngineId, kind) {
   const text = aRank
     ? `An A-Rank: copies come easily, so merge it up to P5 (${at(5) || 'its passive'} at P5).`
     : kind === 'standard'
-      ? `P1 does the job; more Phases come as you get copies from the Stable Channel or the shop (${at(1)} at P1, ${at(5)} at P5).`
+      ? `P1 does the job. More Phases come as you get copies from the Stable Channel or the shop (${at(1)} at P1, ${at(5)} at P5).`
       : `Most players stop at P1: each extra Phase adds about 15% of the passive (${at(1)} at P1, ${at(5)} at P5), and every Phase is another limited copy.`;
   return { stop, steps, text };
 }

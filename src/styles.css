@@ -15634,3 +15634,25 @@ details.disc-guide + details.disc-guide {
   .wanted__engine, .pullwhy .agentguide li.wanted__engine { grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; }
   .wanted__engine .wcheck__meter { grid-column: 2; }
 }
+
+/* ---- Carousels (Worth pulling): one card at a time on phones, two on wide screens ---- */
+.carousel { position: relative; }
+.carousel__track { list-style: none; margin: 0; padding: 2px 2px 6px; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--per) - 1) * 14px) / var(--per)); column-gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; }
+@media (min-width: 900px) { .carousel__track { grid-auto-columns: calc((100% - (var(--per-wide) - 1) * 14px) / var(--per-wide)); } }
+.carousel__slide { scroll-snap-align: start; min-width: 0; }
+.carousel__slide > .wanted, .carousel__slide > .collection__pick { height: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: 14px; border-top: 1px solid var(--line); }
+.carousel__nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+.carousel__btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.carousel__btn:disabled { opacity: 0.35; cursor: default; }
+.carousel__count { font-weight: 700; font-size: 0.85rem; color: var(--muted); min-width: 64px; text-align: center; }
+.collection__pick { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+.collection__pick p { margin: 4px 0 0; }
+.collection__pick .collection__tile.is-missing .portrait { filter: none; }
+.wanted__teams { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.wanted__team { padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); font-size: 0.78rem; }
+.pullpanel__when, .pullpanel__sum { margin: 2px 0 0; }
+.carousel__slide > .collection__pick { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.carousel__track { align-items: start; }
+.carousel__slide > .wanted, .carousel__slide > .collection__pick { height: auto; }
+.wanted__teams > .muted:last-child { flex-basis: 100%; }
+.carousel__track { transition: height 0.2s; overflow-y: hidden; } @media (prefers-reduced-motion: reduce) { .carousel__track { transition: none; } }

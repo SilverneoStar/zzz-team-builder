@@ -5,6 +5,7 @@ import { availabilityLine } from '../lib/availability.js';
 import { checkEngine, enginePhases } from '../lib/wCheck.js';
 import { ENGINE_TAG } from '../lib/alternatives.js';
 import Portrait from './Portrait.jsx';
+import Carousel from './Carousel.jsx';
 
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 const MARK = { start: 'M0W1: where most stop', goal: 'Long-term goal', fan: 'For favourites' };
@@ -224,11 +225,25 @@ export function AgentGuide({ guide, onChange, copies = true }) {
             />
           </li>
         ))}
-        <li>
-          {done.length
-            ? `Teams you can run: ${done.join('; ')}${e.teams.length > 3 ? ` and ${e.teams.length - 3} more` : ''}.`
-            : 'No full recommended team with your Agents yet.'}
-          {e.near?.length ? ` ${e.near.length} more are one Agent short.` : ''}
+        <li className="wanted__teams">
+          {done.length ? (
+            <>
+              <span>Teams you can run</span>
+              {done.map((t) => (
+                <span key={t} className="wanted__team">
+                  {t}
+                </span>
+              ))}
+              {e.teams.length > 3 && <span className="muted">and {e.teams.length - 3} more.</span>}
+            </>
+          ) : (
+            <span>No full recommended team with your Agents yet.</span>
+          )}
+          {e.near?.length > 0 && (
+            <span className="muted">
+              {e.near.length} more {e.near.length > 1 ? 'are' : 'is'} one Agent short.
+            </span>
+          )}
         </li>
       </ul>
       <PhaseRow engines={guide.engines} />
@@ -244,10 +259,10 @@ export function AgentGuide({ guide, onChange, copies = true }) {
       <p className="wanted__h">Copies</p>
       <Gauge guide={guide} current={have?.mindscape ?? null} />
       <p className="small">
-        Suggested stop: <b>{guide.stop}</b>
+        Suggested stop: <b>{guide.stop}</b>.{' '}
         {guide.longTerm
-          ? ' — they look set to stay useful, so M2 is worth it if you’ll keep using them.'
-          : ' — their W-Engine usually adds more than extra copies.'}
+          ? 'They look set to stay useful, so M2 is worth it if you’ll keep using them.'
+          : 'Their W-Engine usually adds more than extra copies.'}
       </p>
       {copies && guide.owned && <CopiesEditor agentId={a.id} options={guide.engines} onChange={onChange} />}
     </div>
@@ -259,7 +274,7 @@ function WantedCard({ guide, onChange }) {
   const { entry: e, pull } = guide;
   const a = e.agent;
   return (
-    <li className="wanted">
+    <article className="wanted">
       <div className="wanted__head">
         <Portrait agent={a} size="sm" />
         <div>
@@ -272,7 +287,7 @@ function WantedCard({ guide, onChange }) {
         </div>
       </div>
       <AgentGuide guide={guide} onChange={onChange} />
-    </li>
+    </article>
   );
 }
 
@@ -286,11 +301,11 @@ export default function WantedGuides({ guides, onChange }) {
         Their W-Engine picks, teams and how far copies are worth going all count toward a pull value: the same details
         sit under each banner’s Why in Pull or skip.
       </p>
-      <ul>
+      <Carousel label="Agents you want" perView={1} perViewWide={2}>
         {guides.map((g) => (
           <WantedCard key={g.entry.agent.id} guide={g} onChange={onChange} />
         ))}
-      </ul>
+      </Carousel>
     </section>
   );
 }

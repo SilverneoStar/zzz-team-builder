@@ -13,6 +13,7 @@ import {
 import { engineChoices } from '../lib/wCheck.js';
 import AccountPanel from './AccountPanel.jsx';
 import Fold from './Fold.jsx';
+import Carousel from './Carousel.jsx';
 import WantedGuides, { AgentGuide, CopiesEditor } from './WantedGuides.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
@@ -104,7 +105,7 @@ function PullDetails({ pull, wait, agentId, onChange, guide }) {
       </ul>
       <p className="muted small">
         Total {pull.value} out of 100: 70 or more is worth pulling, 45–69 your call, under 45 better saved for
-        another. Bonuses can take it past the factors’ total; capped at 100.
+        another. Bonuses can take it past the factors’ total, capped at 100.
       </p>
     </details>
   );
@@ -300,10 +301,10 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                 <Portrait agent={e.agent} size="sm" />
                 <div>
                   <b>{e.agent.name}</b> <PullBadge pull={pull} />
-                  <p className="small muted">
-                    {availabilityLine(e.avail)}
-                    {pull?.summary ? ` · ${pull.summary}` : pull?.why?.length ? ` · ${pull.why[0]}` : ''}
-                  </p>
+                  <p className="small muted pullpanel__when">{availabilityLine(e.avail)}</p>
+                  {(pull?.summary || pull?.why?.length > 0) && (
+                    <p className="small pullpanel__sum">{pull?.summary ?? pull.why[0]}</p>
+                  )}
                   <PullDetails pull={pull} wait={wait} agentId={e.agent.id} onChange={bump} guide={bannerGuides[e.agent.id]} />
                 </div>
               </li>
@@ -338,9 +339,9 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           count={picks.length || null}
         >
         {picks.length ? (
-          <ol className="collection__picks">
+          <Carousel label="Missing Agents" perView={1} perViewWide={2}>
             {picks.map((p) => (
-              <li key={p.agent.id}>
+              <div key={p.agent.id} className="collection__pick">
                 <button type="button" className="collection__tile is-missing" onClick={() => toggleOwned(p.agent.id)} title="Tap once recruited">
                   <Portrait agent={p.agent} size="md" />
                 </button>
@@ -372,9 +373,9 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                   )}
                   <PullDetails pull={p.pull} />
                 </div>
-              </li>
+              </div>
             ))}
-          </ol>
+          </Carousel>
         ) : (
           <p className="muted small">Tap the Agents you have first, and this lists the missing ones that fit your account best.</p>
         )}

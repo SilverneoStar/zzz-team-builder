@@ -67,7 +67,7 @@ export default function AccountPanel({ onChange, onRecruited }) {
         {known
           ? `Knows ${known} of your Agents${acc.updatedAt ? `, last read ${when(acc.updatedAt)}` : ''}. `
           : ''}
-        Only Agents in your in-game showcase can be read; set others’ copies under a banner’s Why. Kept apart from My
+        Only Agents in your in-game showcase can be read. Set others’ copies under a banner’s Why. Kept apart from My
         builds, so following someone else’s build there won’t change this.
       </p>
     </div>

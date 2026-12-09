@@ -439,7 +439,7 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     parts.push({ label: 'Best W-Engine is easy to get', bonus: 3 });
     why.push(`Their best W-Engine (${wn.best.name}) is ${COST_NAME[wn.bestCost]}.`);
   } else if (wn?.alt) {
-    why.push(`${wn.best.name} is best; ${wn.alt.name} (${COST_NAME[wn.altCost]}) does the job.`);
+    why.push(`${wn.best.name} is best, and ${wn.alt.name} (${COST_NAME[wn.altCost]}) does the job.`);
   }
   // Endgame: Deadly Assault and Shiyu each need their own squads (no Agent twice
   // per mode), so an Agent who lets you field another squad, or a better one, counts.
@@ -546,7 +546,11 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   const teamBit = e.teams.length
     ? `completes ${e.teams.length} team${e.teams.length > 1 ? 's' : ''} with your Agents`
     : 'no full team with your Agents yet';
-  const summary = `${[teamBit, ...highlights].slice(0, 3).join('; ').replace(/^./, (c) => c.toUpperCase())}.`;
+  // Short sentences, each starting with a capital.
+  const summary = [teamBit, ...highlights]
+    .slice(0, 3)
+    .map((x) => `${x.replace(/^./, (c) => c.toUpperCase())}.`)
+    .join(' ');
   return { value, verdict, why, parts, needs, summary };
 }
 
@@ -596,7 +600,7 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
     target = 'M2';
     step = (style === 'deep' ? (longTerm ? 1 : 0.55) : longTerm ? 0.85 : 0.2) * (m === 1 ? 1 : 0.9);
     note =
-      (m === 0 ? 'M2 is the usual next goal, two copies away; M1 alone is a smaller step. ' : 'One more copy reaches M2, the usual stopping point. ') +
+      (m === 0 ? 'M2 is the usual next goal, two copies away. M1 alone is a smaller step. ' : 'One more copy reaches M2, the usual stopping point. ') +
       (longTerm
         ? `Worth it if you’ll use them a long time, and they look set to stay useful (${longWhy}).`
         : style === 'deep'
@@ -608,7 +612,7 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
     note =
       style === 'deep'
         ? `Going deep: ${target} is the next big step for an Agent you’ll keep using.`
-        : 'Most players stop at M2; going further is for favourites.';
+        : 'Most players stop at M2. Going further is for favourites.';
   }
   const parts = [
     factor(`What ${target} adds (typical)`, 40, step),

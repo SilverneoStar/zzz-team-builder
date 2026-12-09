@@ -94,8 +94,8 @@ export const UPCOMING = {
       substats: 'Anomaly Proficiency > ATK % > PEN (estimate)',
       skills: ['core', 'special', 'basic', 'chain', 'assist', 'dodge'],
       notes: [
-        'Her EX Special Attacks are the centre of her kit, so Energy Regen keeps them coming; each 0.12 Energy Regen above 1.2 also gives +10 Anomaly Mastery (up to +140).',
-        'Recitative (Basic Attack in Hunter’s Overture) and Aria (Special Attack) each give 15 Improvised Performance; at 90, hold Basic Attack for Discordant Echo and its Polarity Disorder.',
+        'Her EX Special Attacks are the centre of her kit, so Energy Regen keeps them coming. Each 0.12 Energy Regen above 1.2 also gives +10 Anomaly Mastery (up to +140).',
+        'Recitative (Basic Attack in Hunter’s Overture) and Aria (Special Attack) each give 15 Improvised Performance. At 90, hold Basic Attack for Discordant Echo and its Polarity Disorder.',
         'Her Core Passive gives the whole squad’s Disorder DMG an extra 40% Stun DMG Multiplier on enemies that aren’t Stunned (and at least 140% on Stunned ones), so Disorder teams get the most from her.',
         'Freedom Blues 4-piece cuts the enemy’s Anomaly Buildup RES after her EX Special hits; Chaos Jazz is the personal-damage option.',
         'Her signature, Requiem Araneae, is also in the Filmgoer Thank-You Gift’s W-Engine choice.',
