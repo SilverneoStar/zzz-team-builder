@@ -29,13 +29,15 @@ export default function ToolsPage({ agentId, tool }) {
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Agent pages stay tidy.</p>
         <ToolSwitch
-          current={tool === 'collection' ? 'collection' : tool === 'discs' ? 'disc-checker' : tool === 'pulls' ? 'pull-calculator' : 'tools'}
+          current={tool === 'collection' ? 'collection' : tool === 'discs' ? 'disc-checker' : tool === 'pulls' ? 'pull-calculator' : tool === 'worth' ? 'worth-pulling' : 'tools'}
         />
       </header>
       {tool === 'pulls' ? (
         <PullCalculator />
       ) : tool === 'discs' ? (
         <DiscChecker />
+      ) : tool === 'worth' ? (
+        <AgentCollection key="worth" buildsVersion={allMyBuilds().length} mode="pulls" />
       ) : tool === 'collection' ? (
         <AgentCollection buildsVersion={allMyBuilds().length} />
       ) : (

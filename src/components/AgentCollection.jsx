@@ -123,7 +123,9 @@ function PullDetails({ pull, wait, agentId, onChange, guide }) {
 // "Agent collection" under Tools: tap Agents you've recruited, see who's
 // missing, and which missing ones would complete the most recommended teams
 // with the Agents you already have.
-export default function AgentCollection({ buildsVersion = 0 }) {
+// mode 'pulls' is the Worth pulling tool (#worth-pulling): the same marks,
+// showing only the pull advice.
+export default function AgentCollection({ buildsVersion = 0, mode = 'collection' }) {
   const fromBuilds = useMemo(
     () => new Set(allMyBuilds().map((b) => b.agentId)),
     [buildsVersion], // eslint-disable-line react-hooks/exhaustive-deps
@@ -133,7 +135,8 @@ export default function AgentCollection({ buildsVersion = 0 }) {
   const [wanted, setWanted] = useState(loadWanted);
   // What a tap marks: recruited, or wanted (to pull or build later).
   const [mark, setMark] = useState('owned');
-  const [view, setView] = useState('all');
+  const pullsOnly = mode === 'pulls';
+  const [view, setView] = useState(pullsOnly ? 'pulls' : 'all');
   const [note, setNote] = useState('');
 
   const update = (next) => {
@@ -214,13 +217,19 @@ export default function AgentCollection({ buildsVersion = 0 }) {
   const unsynced = [...fromBuilds].filter((id) => !owned.has(id));
 
   return (
-    <section className="collection" aria-label="Agent collection">
+    <section className="collection" aria-label={pullsOnly ? 'Worth pulling' : 'Agent collection'}>
       <div className="collection__head">
-        <h3 className="myagents__h">Agent collection</h3>
+        <h3 className="myagents__h">{pullsOnly ? 'Worth pulling' : 'Agent collection'}</h3>
         <span className="collection__count">
           <b>{got}</b> / {released.length} recruited
         </span>
       </div>
+      {pullsOnly ? (
+        <p className="muted small">
+          Which banners suit your account, how far to take the Agents you want, and the missing Agents that fit best.
+          It reads the Agents you’ve marked in the <a href="#collection">Agent collection</a>.
+        </p>
+      ) : (
       <p className="muted small">
         Tap the Agents you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the disc
         checker uses both). Kept in this browser only.
@@ -237,12 +246,15 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           </>
         )}
       </p>
+      )}
       {note && (
         <p className="small" role="status">
           {note}
         </p>
       )}
 
+      {!pullsOnly && (
+        <>
       <div className="chips collection__mark" role="group" aria-label="A tap marks">
         <span className="muted small">Tap marks</span>
         <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
@@ -258,13 +270,17 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           ['got', 'Recruited'],
           ['missing', 'Missing'],
           ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
-          ['pulls', 'Worth pulling'],
         ].map(([id, label]) => (
           <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
             {label}
           </button>
         ))}
       </div>
+      <p className="small">
+        Which to pull next? See <a href="#worth-pulling">Worth pulling</a>.
+      </p>
+        </>
+      )}
 
       {view === 'pulls' && (
         <Fold id="account" sticker="mascot.svg" title="Your account" sub="so the advice matches your copies">
