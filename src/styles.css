@@ -15718,3 +15718,5 @@ details.disc-guide + details.disc-guide {
 .pc__tiles li > .engine-art { object-fit: contain; padding: 2px; box-sizing: border-box; }
 .pc__tiles li:has(> img) small, .pc__tiles li:has(> .engine-art) small { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; background: rgba(0, 0, 0, 0.55); color: #fff; padding: 1px 0; }
 .pc__log li.is-lose { padding-left: 34px; }
+.pc__rule { margin: 0; font-size: 0.78rem; color: var(--muted); }
+.pc__box { align-content: start; }

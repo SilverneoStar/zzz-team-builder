@@ -158,9 +158,8 @@ export default function PullCalculator() {
     <section className="tool pc">
       <h3 className="pc__h">Pull calculator</h3>
       <p className="muted small">
-        Your chance of a goal like M0W1 or M2W1 with the searches you have, from your pity on each channel. Uses the
-        official rates (Exclusive Channel 0.6%, S-Rank by 90, 50/50; W-Engine Channel 1.0%, S-Rank by 80, 75/25), with
-        soft pity set so the overall rates match the official 1.6% and 2.0%. Kept in this browser.
+        Your chance of a goal like M0W1 or M2W1 with the searches you have, from your pity on each channel. The Agent
+        and their W-Engine are on separate banners, each with its own pity and odds. Kept in this browser.
       </p>
 
       <div className="pc__grid">
@@ -174,6 +173,7 @@ export default function PullCalculator() {
         </fieldset>
         <fieldset className="pc__box">
           <legend>Exclusive Channel</legend>
+          <p className="pc__rule">0.6% per search, 1.6% overall. S-Rank by 90. 50/50 for the featured Agent.</p>
           <div className="pc__who">
             <Portrait agent={agent} size="md" />
             <label className="pc__field pc__field--wide">
@@ -217,6 +217,7 @@ export default function PullCalculator() {
         </fieldset>
         <fieldset className="pc__box">
           <legend>W-Engine Channel</legend>
+          <p className="pc__rule">Its own banner. 1.0% per search, 2.0% overall. S-Rank by 80. 75/25 for the featured W-Engine.</p>
           <div className="pc__who">
             <WEngineArt w={engine} size={44} />
             <span className="pc__wname">{engine ? engine.name : `No signature W-Engine for ${agent.name} yet`}</span>
@@ -285,7 +286,7 @@ export default function PullCalculator() {
             </ul>
           )}
           <p className="small muted">
-            Pulling {agent.name} first, then {engine ? engine.name : 'the W-Engine'}.
+            Spending on {agent.name} first, then on {engine ? engine.name : 'the W-Engine'} on the W-Engine Channel.
           </p>
         </div>
       )}
