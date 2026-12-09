@@ -110,7 +110,7 @@ export const CORE_LETTERS = ['None', 'A', 'B', 'C', 'D', 'E', 'F'];
 export function myExtrasOf(agentId, all = loadMyBuilds()) {
   const { active, builds } = buildsOf(agentId, all);
   const b = builds.find((x) => x.id === active);
-  return { note: b?.note ?? '', skills: b?.skills ?? null, core: b?.core ?? null };
+  return { note: b?.note ?? '', skills: b?.skills ?? null, core: b?.core ?? null, source: b?.source ?? null };
 }
 
 /** Sets skill levels and/or the Core Skill on one build (patch: { skills?, core? }). */

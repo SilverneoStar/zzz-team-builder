@@ -175,10 +175,20 @@ async function head(ctx, W, a, base, subtitle) {
   ctx.fill();
   ctx.fillStyle = K.muted;
   ctx.font = `500 15px ${MONO}`;
-  ctx.fillText(`ZENLESS ZONE ZERO · ${subtitle.toUpperCase()}`, 40, 72);
+  const line = `ZENLESS ZONE ZERO · ${subtitle.toUpperCase()}`;
+  ctx.fillText(line, 40, 72);
+  if (FOOT_UID) {
+    // The player's showcase UID after the title line, brighter so it reads as theirs.
+    const x = 40 + ctx.measureText(line).width;
+    ctx.fillStyle = K.fg;
+    ctx.fillText(` · ${FOOT_UID}`, x, 72);
+  }
   const mascot = await loadImage(`${base}mascot.svg`);
   if (mascot) ctx.drawImage(mascot, W - 130, 46, 90, 90);
 }
+
+// The build's showcase UID, when the player chose to show it (set per card render; drawn in head()).
+let FOOT_UID = '';
 
 async function foot(ctx, W, H, base) {
   ctx.font = `500 14px ${FONT}`;
@@ -2548,7 +2558,7 @@ const DRAW = { build: drawBuild, farm: drawFarm, guide: drawGuide, mine: drawMin
 /** Renders one of the Agent cards onto a canvas. */
 export async function renderAgentCard(
   agent,
-  { base = '/', kind = 'build', scale = EXPORT_SCALE, loadout = null, shape = 'wide', note = '', skills = null, core = null } = {},
+  { base = '/', kind = 'build', scale = EXPORT_SCALE, loadout = null, shape = 'wide', note = '', skills = null, core = null, source = null } = {},
 ) {
   await document.fonts?.ready;
   const id = DRAW[kind] ? kind : 'build';
@@ -2564,6 +2574,12 @@ export async function renderAgentCard(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   background(ctx, W, H);
-  await DRAW[id](ctx, W, H, agent, base, loadout, tall, { note, skills, core });
+  // Only on the player's own build image, and only when they ticked it.
+  FOOT_UID = (id === 'mine' || id === 'build') && source?.show && source.uid ? `UID ${source.uid}${source.name ? ` · ${source.name}` : ''}` : '';
+  try {
+    await DRAW[id](ctx, W, H, agent, base, loadout, tall, { note, skills, core });
+  } finally {
+    FOOT_UID = '';
+  }
   return canvas;
 }

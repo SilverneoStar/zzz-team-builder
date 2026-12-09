@@ -15595,3 +15595,5 @@ details.disc-guide + details.disc-guide {
 .mgauge__key.is-goal { background: #2b7fa8; }
 .mgauge__key.is-fan { background: #8a6bbf; }
 .mgauge__text { margin: 6px 0 0; max-width: 640px; }
+.mybuild__source { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 8px 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.mybuild__sourceshow { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--muted); }

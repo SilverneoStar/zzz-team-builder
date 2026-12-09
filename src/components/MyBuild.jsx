@@ -179,10 +179,12 @@ export default function MyBuild({ agent: a, team, inActiveTeam, onApply, onExpor
         agent={a}
         onBuild={(lo, extra) => {
           const id = start(lo);
-          if (id && (extra?.skills || extra?.core != null)) {
+          if (id) {
             skillsMyBuild(a.id, id, {
-              ...(extra.skills ? { skills: extra.skills } : {}),
-              ...(extra.core != null ? { core: extra.core } : {}),
+              ...(extra?.skills ? { skills: extra.skills } : {}),
+              ...(extra?.core != null ? { core: extra.core } : {}),
+              // Which showcase it came from (kept with the build; on the image only if they choose).
+              ...(extra?.uid ? { source: { uid: extra.uid, name: extra.name ?? '', show: false } } : {}),
             });
             refresh();
           }
@@ -298,6 +300,25 @@ export default function MyBuild({ agent: a, team, inActiveTeam, onApply, onExpor
           }}
         />
       </label>
+      {current.source?.uid && (
+        <div className="mybuild__source small">
+          <span>
+            From the showcase of UID <b>{current.source.uid}</b>
+            {current.source.name ? ` (${current.source.name})` : ''}
+          </span>
+          <label className="mybuild__sourceshow">
+            <input
+              type="checkbox"
+              checked={Boolean(current.source.show)}
+              onChange={(e) => {
+                skillsMyBuild(a.id, current.id, { source: { ...current.source, show: e.target.checked } });
+                refresh();
+              }}
+            />{' '}
+            Show the UID on the build image
+          </label>
+        </div>
+      )}
       <fieldset className="mybuild__skills">
         <legend>
           Skills <span className="muted">· shown on the build image</span>

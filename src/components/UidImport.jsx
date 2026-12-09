@@ -75,7 +75,7 @@ export default function UidImport({ agent, onBuild }) {
             {me.loadout.mindscape}
             {me.core != null && ` · Core ${CORE[me.core]}`}
           </p>
-          <button className="btn btn--primary" type="button" onClick={() => onBuild(me.loadout, { skills: me.skills, core: me.core })}>
+          <button className="btn btn--primary" type="button" onClick={() => onBuild(me.loadout, { skills: me.skills, core: me.core, uid: uid.trim(), name: found.nickname ?? '' })}>
             Use this build
           </button>
         </div>
