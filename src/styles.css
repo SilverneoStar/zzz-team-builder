@@ -15663,3 +15663,43 @@ details.disc-guide + details.disc-guide {
 .pullval.is-tier-optional { background: #b8642a; }
 .pullval.is-tier-save { background: #9b3d3d; }
 .pullval b { padding: 0 5px; }
+
+/* ---- Pull calculator (Tools) ---- */
+.pc__h { margin: 0 0 4px; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; }
+.pc__h4 { margin: 18px 0 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; text-transform: uppercase; }
+.pc__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 12px 0; }
+.pc__box { margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 8px; min-width: 0; }
+.pc__box legend { padding: 0 6px; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.pc__field { display: grid; grid-template-columns: minmax(0, 1fr) 110px; align-items: center; gap: 4px 8px; font-size: 0.9rem; }
+.pc__field small { grid-column: 2; margin-top: -2px; }
+.pc__field input, .pc__field select { width: 100%; min-width: 0; font: 600 14px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; box-sizing: border-box; }
+.pc__check { display: flex; gap: 6px; align-items: center; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+.pc__total { margin: 2px 0 0; font-size: 0.95rem; }
+.pc__result { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--fg) 3%, transparent); }
+.pc__big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pc__big > b { font-family: var(--font-display); font-size: 3rem; line-height: 1; color: var(--good); }
+.pc__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; }
+.pc__stats div { padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.pc__stats dt { font-size: 0.75rem; color: var(--muted); }
+.pc__stats dd { margin: 2px 0 0; font-weight: 800; }
+.pc__curve { width: 100%; max-width: 520px; height: auto; display: block; margin: 4px 0 8px; }
+.pc__axis, .pc__mid { stroke: var(--line); stroke-width: 1; }
+.pc__mid { stroke-dasharray: 4 4; }
+.pc__line { fill: none; stroke: var(--good); stroke-width: 2.5; stroke-linejoin: round; }
+.pc__you { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.pc__label { font-size: 11px; fill: var(--muted); }
+.pc__ladder { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 5px; max-width: 520px; }
+.pc__ladder li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 48px; gap: 8px; align-items: center; font-size: 0.9rem; }
+.pc__ladder b { text-align: right; font-variant-numeric: tabular-nums; }
+.pc__bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+.pc__bar span { display: block; height: 100%; background: var(--good); border-radius: inherit; }
+.pc__simrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.pc__log { margin: 6px 0; padding-left: 20px; max-height: 180px; overflow: auto; }
+.pc__log .is-win { color: var(--good); font-weight: 700; }
+.pc__play { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; }
+.pc__tiles { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; max-width: 520px; }
+.pc__tiles li { aspect-ratio: 3 / 4; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 0.95rem; background: #5d6170; }
+.pc__tiles li small { font-size: 0.5rem; font-weight: 700; text-transform: uppercase; }
+.pc__tiles .is-A { background: #8a5bd6; }
+.pc__tiles .is-S { background: linear-gradient(160deg, #f6c445, #e08a1c); color: #2a1a00; }
+.pc__tiles .is-S.is-lost { background: linear-gradient(160deg, #c9a96b, #8f7246); }

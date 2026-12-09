@@ -24,6 +24,8 @@ export function parseHash(hash) {
   if (h === 'collection') return { view: 'tools', tool: 'collection' };
   // #disc-checker: Tools' Disc checker.
   if (h === 'disc-checker') return { view: 'tools', tool: 'discs' };
+  // #pull-calculator: Tools' Pull calculator.
+  if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls' };
   if (h === 'endgame') return { view: 'ethereals' };
   // #agent-<id>~mine opens straight on a tab (My build).
   if (h.startsWith('agent-')) {
