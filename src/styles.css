@@ -15549,3 +15549,49 @@ details.disc-guide + details.disc-guide {
 .pullpanel__paid { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; color: var(--muted); cursor: pointer; }
 .pullpanel__opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 10px; }
 .pullpanel__opts .pullpanel__paid { margin: 0; }
+
+/* ---- Your account, copies and Wanted guides (Worth pulling) ---- */
+.account { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.account .mini-title { margin: 0 0 8px; }
+.account__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.account__uid { width: 150px; font: 600 15px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; letter-spacing: 0.04em; }
+.account__err { color: #d9534f; margin: 4px 0; }
+.account__ok { color: var(--good); margin: 4px 0; font-weight: 700; }
+.account p { margin: 4px 0 0; }
+.copies { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 4px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.copies__label { font-weight: 700; font-size: 0.8rem; color: var(--muted); }
+.copies select { font: 500 13px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; max-width: 100%; min-width: 0; }
+.copies__check { flex-basis: 100%; margin: 4px 0 0; }
+.wcheck__meter { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.wcheck__bar { display: inline-block; width: 64px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+.wcheck__bar span { display: block; height: 100%; background: var(--good); border-radius: inherit; }
+.wcheck__meter b { font-size: 0.75rem; }
+.wantedguides { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.wantedguides .mini-title { margin: 0 0 8px; }
+.wantedguides > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.wanted { padding-top: 12px; border-top: 1px dashed var(--line); }
+.wanted:first-child { padding-top: 0; border-top: 0; }
+.wanted__head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; }
+.wanted__head p { margin: 2px 0 0; }
+.wanted__h { margin: 10px 0 4px; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.wanted__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.wanted__tag { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.wanted__engine { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.wanted__name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+@media (max-width: 640px) { .wanted__engine { grid-template-columns: 92px minmax(0, 1fr) auto; } .wcheck__bar { width: 44px; } }
+.mgauge__row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 420px; }
+.mgauge__cell { position: relative; height: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; padding: 4px 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg); cursor: pointer; font: inherit; }
+.mgauge__bar { display: block; width: 60%; border-radius: 4px 4px 0 0; background: #6b6f7a; }
+.mgauge__cell.is-start .mgauge__bar { background: var(--good); }
+.mgauge__cell.is-goal .mgauge__bar { background: #2b7fa8; }
+.mgauge__cell.is-fan .mgauge__bar { background: #8a6bbf; }
+.mgauge__cell.is-have { box-shadow: inset 0 0 0 2px var(--good); }
+.mgauge__cell.is-open { border-color: var(--fg); }
+.mgauge__cell b { font-size: 0.72rem; }
+.mgauge__legend { margin: 6px 0 0; }
+.mgauge__key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.mgauge__key:first-child { margin-left: 0; }
+.mgauge__key.is-start { background: var(--good); }
+.mgauge__key.is-goal { background: #2b7fa8; }
+.mgauge__key.is-fan { background: #8a6bbf; }
+.mgauge__text { margin: 6px 0 0; max-width: 640px; }

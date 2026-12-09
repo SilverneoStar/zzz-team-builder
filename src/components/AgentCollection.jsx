@@ -1,6 +1,18 @@
 import { useMemo, useState } from 'react';
 import { FREE_FOR_NOW, FREE_FROM, shortName } from '../data/game.js';
-import { COLLECTION, bannerVerdicts, loadOwned, loadWanted, saveOwned, saveWanted, worthPulling } from '../lib/collection.js';
+import {
+  COLLECTION,
+  bannerVerdicts,
+  loadOwned,
+  loadWanted,
+  saveOwned,
+  saveWanted,
+  wantedGuide,
+  worthPulling,
+} from '../lib/collection.js';
+import { engineChoices } from '../lib/wCheck.js';
+import AccountPanel from './AccountPanel.jsx';
+import WantedGuides, { CopiesEditor } from './WantedGuides.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 import { availabilityLine } from '../lib/availability.js';
@@ -44,7 +56,7 @@ function PullBadge({ pull }) {
 
 // The detail behind a verdict, folded away until asked for: the reasons, the
 // teammates they work best with, and how the value is worked out.
-function PullDetails({ pull, wait }) {
+function PullDetails({ pull, wait, agentId, onChange }) {
   if (!pull?.parts) return null;
   return (
     <details className="pullwhy">
@@ -65,6 +77,7 @@ function PullDetails({ pull, wait }) {
           </li>
         )}
       </ul>
+      {pull.copy && agentId && <CopiesEditor agentId={agentId} options={engineChoices(agentId)} onChange={onChange} />}
       <p className="pullwhy__h">How it’s worked out</p>
       <ul>
         {pull.parts.map((x) =>
@@ -163,8 +176,15 @@ export default function AgentCollection({ buildsVersion = 0 }) {
       /* not remembered */
     }
   };
-  const picks = useMemo(() => worthPulling(owned, { paid, style }).slice(0, 10), [owned, paid, style]);
-  const banners = useMemo(() => bannerVerdicts(owned, { paid, style }), [owned, paid, style]);
+  // Bumped when Your account changes, so the advice re-reads it.
+  const [accVersion, setAccVersion] = useState(0);
+  const bump = () => setAccVersion((v) => v + 1);
+  const picks = useMemo(() => worthPulling(owned, { paid, style }).slice(0, 10), [owned, paid, style, accVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const banners = useMemo(() => bannerVerdicts(owned, { paid, style }), [owned, paid, style, accVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const guides = useMemo(
+    () => [...wanted].map((id) => wantedGuide(id, owned, { paid, style })).filter(Boolean),
+    [wanted, owned, paid, style, accVersion], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const shown =
     view === 'got'
       ? COLLECTION.filter((a) => owned.has(a.id))
@@ -228,6 +248,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
         ))}
       </div>
 
+      {view === 'pulls' && <AccountPanel onChange={bump} onRecruited={(ids) => update(new Set([...owned, ...ids]))} />}
       {view === 'pulls' && banners.length > 0 && (
         <section className="pullpanel" aria-labelledby="pullpanel-title">
           <p id="pullpanel-title" className="mini-title">
@@ -267,7 +288,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                     {availabilityLine(e.avail)}
                     {pull?.summary ? ` · ${pull.summary}` : pull?.why?.length ? ` · ${pull.why[0]}` : ''}
                   </p>
-                  <PullDetails pull={pull} wait={wait} />
+                  <PullDetails pull={pull} wait={wait} agentId={e.agent.id} onChange={bump} />
                 </div>
               </li>
             ))}
@@ -280,6 +301,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
           </p>
         </section>
       )}
+      {view === 'pulls' && <WantedGuides guides={guides} onChange={bump} />}
       {view === 'pulls' ? (
         picks.length ? (
           <ol className="collection__picks">

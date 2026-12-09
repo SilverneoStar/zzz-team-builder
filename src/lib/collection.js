@@ -21,7 +21,8 @@ import { PASSIVES } from '../data/passives.js';
 import { W_ENGINES } from '../data/wEngines.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { bestBuff, disjointTeams, scoreTeam } from './endgame.js';
-import { myBuildOf } from './myBuilds.js';
+import { copiesOf } from './account.js';
+import { checkEngine, engineChoices } from './wCheck.js';
 
 // Specialties that lead a team as its on-field damage.
 const LEAD_SPECIALTIES = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
@@ -553,12 +554,13 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
  * Pull value for another copy of an Agent you have (or can claim free). Most
  * players aim for M0W1 (the Agent and their signature W-Engine), then M2 only
  * for Agents likely to stay useful a long time, so the next target is W1, then
- * M2, and past M2 it's usually a save. Mindscape and W-Engine come from your
- * build in My builds.
+ * M2, and past M2 it's usually a save. Mindscape and W-Engine come from Your
+ * account (lib/account.js), not My builds.
  */
 export function copyValue(e, owned, { style = 'wide' } = {}) {
   const id = e.agent.id;
-  const build = myBuildOf(id);
+  // From Your account only (not My builds, which can follow someone else's build).
+  const build = copiesOf(id);
   const free = e.acquisition === 'free' && !owned?.has(id);
   const m = Math.min(6, build?.mindscape ?? 0);
   const sig = W_ENGINES.find((w) => w.signatureOf === id);
@@ -577,7 +579,9 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
         ? 'in many teams'
         : 'a new damage dealer';
   const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
-  const have = free ? 'Free to claim (M0).' : `You have M${m}${hasSig ? 'W1' : ''}${build ? '' : ' (set your Mindscape and W-Engine in My builds for a better read)'}.`;
+  const have = free
+    ? 'Free to claim (M0).'
+    : `You have M${m}${hasSig ? 'W1' : ''}${build ? '' : ' (update Your account above, or set their copies, for a better read)'}.`;
   let target;
   let step;
   let note;
@@ -631,6 +635,42 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
     why: [have, note],
     parts,
     copy: true,
+  };
+}
+
+/**
+ * For an Agent marked Wanted: how to make the most of them at M0 and how far
+ * copies are worth going. { entry, pull, engines: [{ kind, id, check }],
+ * mine: { mindscape, wEngine, check } | null, gauge: [{ m, gain, mark }],
+ * longTerm, stop } — gauge gain: what each Mindscape typically adds (0–1);
+ * mark: 'start' (M0W1, where most stop), 'goal' (M2 for long-term Agents),
+ * 'fan' (past that, for favourites). stop: the suggested stopping point.
+ */
+export function wantedGuide(id, owned, opts = {}) {
+  const a = AGENT_BY_ID[id];
+  if (!a) return null;
+  const entry = scoreAgent(a, owned, opts);
+  if (!entry) return null;
+  const pull = entry.avail?.state === 'now' || entry.avail?.state === 'soon' ? pullValue(entry, owned, opts) : null;
+  const meta = entry.strength.meta ?? 0.5;
+  const vers = entry.strength.versatility;
+  const lead = LEAD_SPECIALTIES.has(a.specialty);
+  const longTerm = Boolean(a.voidHunter || meta >= 0.6 || vers >= 0.6 || (entry.strength.isNew && lead));
+  const have = owned?.has(id) ? copiesOf(id) : null;
+  const gauge = NEXT_MINDSCAPE.map((gain, m) => ({
+    m,
+    gain: m === 0 ? 1 : gain,
+    mark: m === 0 ? 'start' : m <= 2 ? (longTerm ? 'goal' : 'fan') : 'fan',
+  }));
+  return {
+    entry,
+    pull,
+    owned: Boolean(owned?.has(id)),
+    engines: engineChoices(id),
+    mine: have?.wEngine ? { ...have, check: checkEngine(id, have.wEngine, have.refinement ?? 1) } : have,
+    gauge,
+    longTerm,
+    stop: longTerm ? 'M2' : 'M0W1',
   };
 }
 
