@@ -15656,3 +15656,10 @@ details.disc-guide + details.disc-guide {
 .carousel__slide > .wanted, .carousel__slide > .collection__pick { height: auto; }
 .wanted__teams > .muted:last-child { flex-basis: 100%; }
 .carousel__track { transition: height 0.2s; overflow-y: hidden; } @media (prefers-reduced-motion: reduce) { .carousel__track { transition: none; } }
+/* Pull value tiers: deep green → green → amber → orange → red. */
+.pullval.is-tier-top { background: #17804a; }
+.pullval.is-tier-rec { background: #2f9e5b; }
+.pullval.is-tier-consider { background: #c98a1a; }
+.pullval.is-tier-optional { background: #b8642a; }
+.pullval.is-tier-save { background: #9b3d3d; }
+.pullval b { padding: 0 5px; }

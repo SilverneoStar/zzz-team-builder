@@ -122,7 +122,7 @@ export function signatureWorth(agentId) {
     verdict === 'pull'
       ? `${sig.check.engine.name} at W1 is a big step over ${altName}: worth pulling if you’ll main them.`
       : verdict === 'maybe'
-        ? `${sig.check.engine.name} at W1 is a step over ${altName}: your call.`
+        ? `${sig.check.engine.name} at W1 is a step over ${altName}: worth considering.`
         : `${altName} does nearly as well as ${sig.check.engine.name} at W1, and is far easier to get: you can skip it.`;
   return { sig: sig.check.engine, alt: alt.check.engine, gap, verdict, text };
 }

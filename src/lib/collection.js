@@ -329,6 +329,16 @@ export function bestSynergyWith(id, owned) {
   return best;
 }
 
+// How a pull value reads (Worth pulling): five steps, each with its own colour.
+export const TIERS = [
+  { id: 'top', min: 85, label: 'Highly recommended' },
+  { id: 'rec', min: 70, label: 'Recommended' },
+  { id: 'consider', min: 55, label: 'Worth considering' },
+  { id: 'optional', min: 45, label: 'Optional' },
+  { id: 'save', min: -Infinity, label: 'Save for another' },
+];
+export const tierOf = (value) => TIERS.find((t) => value >= t.min);
+
 /**
  * How much a banner is worth pulling on for you: { value 0–100, verdict, why }
  * for an Agent on a banner now or announced, else null. Weighs how well they
@@ -551,7 +561,7 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     .slice(0, 3)
     .map((x) => `${x.replace(/^./, (c) => c.toUpperCase())}.`)
     .join(' ');
-  return { value, verdict, why, parts, needs, summary };
+  return { value, verdict, tier: tierOf(value), why, parts, needs, summary };
 }
 
 /**
@@ -625,17 +635,16 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
   const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
   const label = free
     ? 'Claim it free'
-    : verdict === 'pull'
-      ? `Pull for ${target}`
-      : verdict === 'maybe'
-        ? `${target}: your call`
-        : 'Save for another';
+    : tierOf(value).id === 'save'
+      ? 'Save for another'
+      : `${tierOf(value).label} for ${target}`;
   return {
     value,
     verdict: free ? 'claim' : verdict,
+    tier: free ? null : tierOf(value),
     label,
     summary: free
-      ? `Free to claim. For more: ${verdict === 'pull' ? `pulling for ${target} is worth it` : verdict === 'maybe' ? `${target} is your call` : 'better to save for another Agent'}.`
+      ? `Free to claim. For more: ${verdict === 'pull' ? `pulling for ${target} is worth it` : verdict === 'maybe' ? `${target} is worth considering` : 'better to save for another Agent'}.`
       : verdict === 'skip'
         ? `You have M${m}${hasSig ? 'W1' : ''}: better to save for another Agent.`
         : `You have M${m}${hasSig ? 'W1' : ''}: ${target} is the next goal.`,

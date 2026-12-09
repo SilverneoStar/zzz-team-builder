@@ -45,13 +45,17 @@ function howLabel(p) {
   return HOW[p.how];
 }
 
-const VERDICT = { pull: 'Worth pulling', maybe: 'Your call', skip: 'Save for another', claim: 'Claim it free', owned: 'Recruited' };
+const VERDICT = { pull: 'Recommended', maybe: 'Worth considering', skip: 'Save for another', claim: 'Claim it free', owned: 'Recruited' };
 
 function PullBadge({ pull }) {
   if (!pull) return null;
   return (
-    <span className={`pullval is-${pull.verdict}`} title="Pull value: how well this banner suits your account (0–100)">
-      {pull.label ?? VERDICT[pull.verdict]}
+    <span
+      className={`pullval is-${pull.tier ? `tier-${pull.tier.id}` : pull.verdict}`}
+      title="Pull value: how well this banner suits your account, out of 100%"
+    >
+      {pull.tier && pull.value != null && <b>{pull.value}%</b>}
+      {pull.label ?? pull.tier?.label ?? VERDICT[pull.verdict]}
     </span>
   );
 }
@@ -104,8 +108,8 @@ function PullDetails({ pull, wait, agentId, onChange, guide }) {
         )}
       </ul>
       <p className="muted small">
-        Total {pull.value} out of 100: 70 or more is worth pulling, 45–69 your call, under 45 better saved for
-        another. Bonuses can take it past the factors’ total, capped at 100.
+        Total {pull.value}%: 85% or more is highly recommended, 70–84% recommended, 55–69% worth considering, 45–54%
+        optional, and under 45% better saved for another. Bonuses can take it past the factors’ total, capped at 100.
       </p>
     </details>
   );

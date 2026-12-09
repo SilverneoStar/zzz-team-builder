@@ -251,7 +251,7 @@ export function AgentGuide({ guide, onChange, copies = true }) {
         <p className="small wanted__worth">
           <b>W-Engine worth:</b>{' '}
           <span className={`pullval is-${guide.worth.verdict}`}>
-            {{ pull: 'Worth pulling', maybe: 'Your call', skip: 'Can skip' }[guide.worth.verdict]}
+            {{ pull: 'Recommended', maybe: 'Worth considering', skip: 'Can skip' }[guide.worth.verdict]}
           </span>{' '}
           {guide.worth.text}
         </p>
@@ -269,6 +269,16 @@ export function AgentGuide({ guide, onChange, copies = true }) {
   );
 }
 
+/** A pull value's tag: the percentage and its tier. */
+function PullTag({ pull }) {
+  return (
+    <span className={`pullval is-${pull.tier ? `tier-${pull.tier.id}` : pull.verdict}`}>
+      {pull.tier && pull.value != null && <b>{pull.value}%</b>}
+      {pull.label ?? pull.tier?.label}
+    </span>
+  );
+}
+
 /** One Wanted Agent's guide card. */
 function WantedCard({ guide, onChange }) {
   const { entry: e, pull } = guide;
@@ -279,7 +289,7 @@ function WantedCard({ guide, onChange }) {
         <Portrait agent={a} size="sm" />
         <div>
           <b>{a.name}</b>{' '}
-          {pull && <span className={`pullval is-${pull.verdict}`}>{pull.label ?? { pull: 'Worth pulling', maybe: 'Your call', skip: 'Save for another' }[pull.verdict]}</span>}
+          {pull && <PullTag pull={pull} />}
           <p className="small muted">
             {availabilityLine(e.avail) ?? ''}
             {e.offers?.length ? ` · ${e.offers[0].text}` : ''}
