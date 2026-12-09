@@ -1,3 +1,5 @@
+import PullTag, { TagStyleSwitch } from './PullTag.jsx';
+import { useTagStyle } from '../lib/tagStyle.js';
 import { useMemo, useState } from 'react';
 import { FREE_FOR_NOW, FREE_FROM, shortName } from '../data/game.js';
 import {
@@ -45,19 +47,23 @@ function howLabel(p) {
   return HOW[p.how];
 }
 
-const VERDICT = { pull: 'Recommended', maybe: 'Worth considering', skip: 'Save for another', claim: 'Claim it free', owned: 'Recruited' };
+function TotalNote({ value }) {
+  const style = useTagStyle();
+  return style === 'classic' ? (
+    <>
+      Total {value} out of 100: 70 or more is worth pulling, 45–69 your call, under 45 better saved for another. Bonuses
+      can take it past the factors’ total, capped at 100.
+    </>
+  ) : (
+    <>
+      Total {value}%: 85% or more is highly recommended, 70–84% recommended, 55–69% worth considering, 45–54% optional,
+      and under 45% better saved for another. Bonuses can take it past the factors’ total, capped at 100.
+    </>
+  );
+}
 
 function PullBadge({ pull }) {
-  if (!pull) return null;
-  return (
-    <span
-      className={`pullval is-${pull.tier ? `tier-${pull.tier.id}` : pull.verdict}`}
-      title="Pull value: how well this banner suits your account, out of 100%"
-    >
-      {pull.tier && pull.value != null && <b>{pull.value}%</b>}
-      {pull.label ?? pull.tier?.label ?? VERDICT[pull.verdict]}
-    </span>
-  );
+  return <PullTag pull={pull} title="Pull value: how well this banner suits your account, out of 100%" />;
 }
 
 // The detail behind a verdict, folded away until asked for: the reasons, the
@@ -108,8 +114,7 @@ function PullDetails({ pull, wait, agentId, onChange, guide }) {
         )}
       </ul>
       <p className="muted small">
-        Total {pull.value}%: 85% or more is highly recommended, 70–84% recommended, 55–69% worth considering, 45–54%
-        optional, and under 45% better saved for another. Bonuses can take it past the factors’ total, capped at 100.
+        <TotalNote value={pull.value} />
       </p>
     </details>
   );
@@ -294,6 +299,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                 </button>
               ))}
             </div>
+          <TagStyleSwitch />
           <label className="pullpanel__paid small">
             <input type="checkbox" checked={paid} onChange={(ev) => togglePaid(ev.target.checked)} /> Count paid events
             (top-ups)

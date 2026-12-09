@@ -640,6 +640,13 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
       : `${tierOf(value).label} for ${target}`;
   return {
     value,
+    classicLabel: free
+      ? 'Claim it free'
+      : verdict === 'pull'
+        ? `Pull for ${target}`
+        : verdict === 'maybe'
+          ? `${target}: your call`
+          : 'Save for another',
     verdict: free ? 'claim' : verdict,
     tier: free ? null : tierOf(value),
     label,
