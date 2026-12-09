@@ -108,5 +108,12 @@ export function strengthOf(agent) {
   const isNew = Boolean(agent.upcoming || (agent.version && vnum(agent.version) >= NEWEST));
   const vers = versatilityScores().get(agent.id) ?? 0;
   // New Agents are on few lists yet, so don't count that against them.
-  return { meta, versatility: isNew ? Math.max(vers, 0.4) : vers, isNew, estimated: listed == null && kitOut && meta != null };
+  const estimated = listed == null && kitOut && meta != null;
+  // An estimate for a new Agent leans on few teams too, so it doesn't go below the middle-low either.
+  return {
+    meta: estimated && isNew ? Math.max(meta, 0.4) : meta,
+    versatility: isNew ? Math.max(vers, 0.4) : vers,
+    isNew,
+    estimated,
+  };
 }

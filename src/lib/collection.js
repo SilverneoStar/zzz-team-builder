@@ -511,8 +511,9 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
       return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
     });
     if (!strong.length) {
-      value += 6;
-      parts.push({ label: `Strong ${attrName} damage dealer you lack`, bonus: 6 });
+      // Content of that attribute (weakness bosses, Shiyu sides) is hard without one.
+      value += 10;
+      parts.push({ label: `Strong ${attrName} damage dealer you lack`, bonus: 10, gap: `a strong ${attrName} damage dealer you lack` });
       highlights.push(`a strong ${attrName} damage dealer you lack`);
       why.push(
         same.length
@@ -523,7 +524,7 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   }
   if (roleGap) {
     value += 8;
-    parts.push({ label: `Fills a role you lack (${roleName})`, bonus: 8 });
+    parts.push({ label: `Fills a role you lack (${roleName})`, bonus: 8, gap: `your first ${roleName}` });
     why.push(`Fills a role you don’t have yet (${roleName}).`);
     highlights.push(`your first ${roleName}`);
   }
@@ -640,6 +641,7 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
       : `${tierOf(value).label} for ${target}`;
   return {
     value,
+    target,
     classicLabel: free
       ? 'Claim it free'
       : verdict === 'pull'
@@ -698,6 +700,26 @@ export function wantedGuide(id, owned, opts = {}) {
   };
 }
 
+// After a pull value changes: its verdict, tier and labels again.
+function relabel(pull) {
+  const { value, target } = pull;
+  const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
+  const tier = tierOf(value);
+  const have = pull.summary.match(/^You have ([^:]+):/)?.[1];
+  return {
+    ...pull,
+    verdict,
+    tier,
+    label: tier.id === 'save' ? 'Save for another' : `${tier.label} for ${target}`,
+    classicLabel: verdict === 'pull' ? `Pull for ${target}` : verdict === 'maybe' ? `${target}: your call` : 'Save for another',
+    summary: have
+      ? verdict === 'skip'
+        ? `You have ${have}: better to save for another Agent.`
+        : `You have ${have}: ${target} is the next goal.`
+      : pull.summary,
+  };
+}
+
 /**
  * The banners running now and announced, judged for your account: [{ entry,
  * pull, wait }], best first. wait: a better-valued Agent announced after this
@@ -718,6 +740,23 @@ export function bannerVerdicts(owned, opts = {}) {
       (x) => x.entry.avail.state === 'soon' && x.pull?.value != null && x.pull.value >= r.pull.value + 10,
     );
     if (better) r.wait = better.entry;
+  }
+  // More copies of an Agent you have weigh less while another banner fills a
+  // gap in your account (say Kafka when your Electric is weak): a new Agent
+  // usually opens more content than M2 does.
+  const gaps = rows.filter((x) => !x.pull?.copy && x.pull?.parts?.some((p) => p.gap) && (x.pull.value ?? 0) >= 45);
+  for (const r of rows) {
+    if (!r.pull?.copy || r.pull.verdict === 'claim' || !gaps.length) continue;
+    const g = gaps.reduce((a, b) => (b.pull.value > a.pull.value ? b : a));
+    const what = g.pull.parts.find((p) => p.gap).gap;
+    const cut = opts.style === 'deep' ? 6 : 12;
+    const name = g.entry.agent.name.split(' ')[0];
+    r.pull = relabel({
+      ...r.pull,
+      value: Math.max(0, r.pull.value - cut),
+      parts: [...r.pull.parts, { label: `${name}’s banner fills a gap (${what})`, bonus: -cut }],
+      why: [...r.pull.why, `${name} would give you ${what}, which usually opens more content than another copy.`],
+    });
   }
   const rank = (r) => (r.pull?.value ?? -1) + (r.entry.avail.state === 'now' ? 0.5 : 0);
   return rows.sort((x, y) => rank(y) - rank(x));
