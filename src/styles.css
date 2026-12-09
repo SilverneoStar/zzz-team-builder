@@ -15720,3 +15720,6 @@ details.disc-guide + details.disc-guide {
 .pc__log li.is-lose { padding-left: 34px; }
 .pc__rule { margin: 0; font-size: 0.78rem; color: var(--muted); }
 .pc__box { align-content: start; }
+.pc__tiles li:has(> img), .pc__tiles li:has(> .engine-art) { justify-content: flex-start; }
+.pc__tiles .is-B:has(> .engine-art) { background: #4a5a7a; }
+.pc__tiles .is-A:has(> img, > .engine-art) { background: #8a5bd6; }

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { CHANNELS, goalName, plan, pullOnce, pullsFrom, simulatePlan } from '../lib/gacha.js';
-import { AGENT_BY_ID, STANDARD_S_RANKS, signatureOf } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, STANDARD_S_RANKS, W_ENGINES, signatureOf } from '../data/game.js';
 import { BANNERS } from '../data/banners.js';
 import Portrait from './Portrait.jsx';
-import WEngineArt from './WEngineArt.jsx';
+import WEngineArt, { wEngineArtStem } from './WEngineArt.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 // Limited Agents with a banner, newest first, and who's on the channel today.
@@ -13,6 +13,10 @@ const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap((b) => [...(b.agen
   (id) => AGENT_BY_ID[id],
 );
 const STANDARD = [...STANDARD_S_RANKS].filter((id) => AGENT_BY_ID[id]);
+// A and B-Ranks come from every banner: A-Rank Agents and W-Engines, B-Rank W-Engines.
+const A_AGENTS = AGENTS.filter((a) => a.rank === 'A').map((a) => a.id);
+const A_ENGINES = W_ENGINES.filter((w) => w.rank === 'A' && wEngineArtStem(w.id) && !w.upcoming).map((w) => w.id);
+const B_ENGINES = W_ENGINES.filter((w) => w.rank === 'B' && wEngineArtStem(w.id) && !w.upcoming).map((w) => w.id);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /** A currency icon (public/materials/<slug>.webp); hides itself until the file is there. */
@@ -96,12 +100,20 @@ function Curve({ p, pulls }) {
 }
 
 // An S-Rank tile's art: the Agent, or on the W-Engine Channel their W-Engine.
-function TileArt({ ch, id }) {
-  const a = AGENT_BY_ID[id];
-  if (!a) return 'S';
+function TileArt({ ch, t }) {
+  if (t.agentId && AGENT_BY_ID[t.agentId]) {
+    const a = AGENT_BY_ID[t.agentId];
+    return <img src={`${BASE}agents/${a.id}.webp`} alt={a.name} title={a.name} />;
+  }
+  if (t.engineId) {
+    const w = W_ENGINES.find((x) => x.id === t.engineId);
+    return w ? <WEngineArt w={w} size={40} /> : t.rank;
+  }
+  const a = AGENT_BY_ID[t.who];
+  if (!a) return t.rank;
   if (ch === 'agent') return <img src={`${BASE}agents/${a.id}.webp`} alt={a.name} title={a.name} />;
   const w = signatureOf(a.id);
-  return w ? <WEngineArt w={w} size={40} /> : 'S';
+  return w ? <WEngineArt w={w} size={40} /> : t.rank;
 }
 
 // Pull calculator (Tools): the chance of a goal like M0W1 or M2W1 with the
@@ -143,6 +155,11 @@ export default function PullCalculator() {
       const r = pullOnce(play.ch, st);
       st = r.state;
       if (r.rank === 'S') r.who = r.featured ? agent.id : pick(STANDARD);
+      // A-Ranks: mostly Agents on the Exclusive Channel, mostly W-Engines on the W-Engine Channel.
+      else if (r.rank === 'A') {
+        if (Math.random() < (play.ch === 'agent' ? 0.5 : 0.25)) r.agentId = pick(A_AGENTS);
+        else r.engineId = pick(A_ENGINES);
+      } else r.engineId = pick(B_ENGINES);
       tiles.push(r);
       if (r.rank === 'S') {
         sCount += 1;
@@ -363,11 +380,7 @@ export default function PullCalculator() {
             <ul className="pc__tiles" aria-label="Last searches">
               {play.tiles.map((t, i) => (
                 <li key={i} className={`is-${t.rank}${t.rank === 'S' && !t.featured ? ' is-lost' : ''}`}>
-                  {t.rank === 'S' && (play.ch === 'agent' || t.who) ? (
-                    <TileArt ch={play.ch} id={t.who} />
-                  ) : (
-                    t.rank
-                  )}
+                  <TileArt ch={play.ch} t={t} />
                   {t.rank === 'S' && <small>{t.featured ? 'featured' : 'lost'}</small>}
                 </li>
               ))}
