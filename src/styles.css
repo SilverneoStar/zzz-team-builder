@@ -15616,3 +15616,21 @@ details.disc-guide + details.disc-guide {
 .fold__body > .account, .fold__body > .pullpanel, .fold__body > .wantedguides { margin: 0; padding: 0; border: 0; }
 @media (prefers-reduced-motion: reduce) { .fold__sticker, .fold__chev { transition: none; } }
 @media (max-width: 640px) { .fold__sticker { width: 40px; height: 40px; } .fold__title { font-size: 1.1rem; } }
+.wantedguides__note { margin: 0 0 10px; }
+.pullwhy .agentguide { margin: 8px 0 4px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.pullwhy .agentguide .wanted__h:first-child { margin-top: 0; }
+/* The guide inside a banner's Why keeps its own layout (not the breakdown table's). */
+.pullwhy .agentguide ul { max-width: none; display: grid; gap: 5px; margin: 0; }
+.pullwhy .agentguide li { display: block; }
+.pullwhy .agentguide li.wanted__engine { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+@media (max-width: 640px) { .pullwhy .agentguide li.wanted__engine { grid-template-columns: 92px minmax(0, 1fr) auto; } }
+.wanted__worth { margin: 6px 0 0; }
+.phases__row { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 300px; }
+.phases__pick { margin: 0 0 6px; }
+.phases p { margin: 4px 0 0; }
+.wanted__list { max-width: 620px; }
+.wanted__name { overflow-wrap: normal; }
+@media (max-width: 640px) {
+  .wanted__engine, .pullwhy .agentguide li.wanted__engine { grid-template-columns: 92px minmax(0, 1fr); row-gap: 2px; }
+  .wanted__engine .wcheck__meter { grid-column: 2; }
+}

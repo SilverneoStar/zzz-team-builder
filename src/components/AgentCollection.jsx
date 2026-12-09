@@ -13,7 +13,7 @@ import {
 import { engineChoices } from '../lib/wCheck.js';
 import AccountPanel from './AccountPanel.jsx';
 import Fold from './Fold.jsx';
-import WantedGuides, { CopiesEditor } from './WantedGuides.jsx';
+import WantedGuides, { AgentGuide, CopiesEditor } from './WantedGuides.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
 import Portrait from './Portrait.jsx';
 import { availabilityLine } from '../lib/availability.js';
@@ -57,7 +57,7 @@ function PullBadge({ pull }) {
 
 // The detail behind a verdict, folded away until asked for: the reasons, the
 // teammates they work best with, and how the value is worked out.
-function PullDetails({ pull, wait, agentId, onChange }) {
+function PullDetails({ pull, wait, agentId, onChange, guide }) {
   if (!pull?.parts) return null;
   return (
     <details className="pullwhy">
@@ -79,6 +79,8 @@ function PullDetails({ pull, wait, agentId, onChange }) {
         )}
       </ul>
       {pull.copy && agentId && <CopiesEditor agentId={agentId} options={engineChoices(agentId)} onChange={onChange} />}
+      {/* The same details as Agents you want: they're part of what the value weighs. */}
+      {guide && <AgentGuide guide={guide} onChange={onChange} copies={false} />}
       <p className="pullwhy__h">How it’s worked out</p>
       <ul>
         {pull.parts.map((x) =>
@@ -182,6 +184,11 @@ export default function AgentCollection({ buildsVersion = 0 }) {
   const bump = () => setAccVersion((v) => v + 1);
   const picks = useMemo(() => worthPulling(owned, { paid, style }).slice(0, 10), [owned, paid, style, accVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const banners = useMemo(() => bannerVerdicts(owned, { paid, style }), [owned, paid, style, accVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The Agents-you-want details for each banner, shown under its Why.
+  const bannerGuides = useMemo(
+    () => Object.fromEntries(banners.map((b) => [b.entry.agent.id, wantedGuide(b.entry.agent.id, owned, { paid, style })]).filter(([, g]) => g)),
+    [banners], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const guides = useMemo(
     () => [...wanted].map((id) => wantedGuide(id, owned, { paid, style })).filter(Boolean),
     [wanted, owned, paid, style, accVersion], // eslint-disable-line react-hooks/exhaustive-deps
@@ -297,7 +304,7 @@ export default function AgentCollection({ buildsVersion = 0 }) {
                     {availabilityLine(e.avail)}
                     {pull?.summary ? ` · ${pull.summary}` : pull?.why?.length ? ` · ${pull.why[0]}` : ''}
                   </p>
-                  <PullDetails pull={pull} wait={wait} agentId={e.agent.id} onChange={bump} />
+                  <PullDetails pull={pull} wait={wait} agentId={e.agent.id} onChange={bump} guide={bannerGuides[e.agent.id]} />
                 </div>
               </li>
             ))}

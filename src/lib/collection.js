@@ -22,7 +22,7 @@ import { W_ENGINES } from '../data/wEngines.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { bestBuff, disjointTeams, scoreTeam } from './endgame.js';
 import { copiesOf } from './account.js';
-import { checkEngine, engineChoices } from './wCheck.js';
+import { checkEngine, engineChoices, signatureWorth } from './wCheck.js';
 
 // Specialties that lead a team as its on-field damage.
 const LEAD_SPECIALTIES = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
@@ -587,8 +587,11 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
   let note;
   if (sig && !hasSig && engineCost(sig.id) === 'limited' && m < 2) {
     target = 'W1';
-    step = (lead ? 0.9 : 0.65) * (style === 'deep' ? 1.1 : 1);
-    note = `Most players aim for M0W1 first: their W-Engine (${sig.name}) usually adds more than M1.`;
+    // How much the signature adds over an easy stand-in moves this up or down.
+    const worth = signatureWorth(id);
+    const gapK = worth ? Math.max(0.5, Math.min(1.15, 0.55 + worth.gap / 40)) : 1;
+    step = Math.min(1, (lead ? 0.9 : 0.65) * (style === 'deep' ? 1.1 : 1) * gapK);
+    note = `Most players aim for M0W1 first: their W-Engine (${sig.name}) usually adds more than M1.${worth ? ` ${worth.text}` : ''}`;
   } else if (m < 2) {
     target = 'M2';
     step = (style === 'deep' ? (longTerm ? 1 : 0.55) : longTerm ? 0.85 : 0.2) * (m === 1 ? 1 : 0.9);
@@ -667,6 +670,7 @@ export function wantedGuide(id, owned, opts = {}) {
     pull,
     owned: Boolean(owned?.has(id)),
     engines: engineChoices(id),
+    worth: signatureWorth(id),
     mine: have?.wEngine ? { ...have, check: checkEngine(id, have.wEngine, have.refinement ?? 1) } : have,
     gauge,
     longTerm,

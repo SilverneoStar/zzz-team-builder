@@ -10,12 +10,12 @@ const MOVES = /(Basic Attack|Dash Attack|Dodge Counter|EX Special Attack|Special
 const ANOMALY_ONLY = /(Anomaly DMG|Disorder|Abloom|Vortex|Windswept|Laceration|Refringe)/;
 const n = (s) => Number(s);
 
+// "At 3 stacks: DMG +30%" is a condition, not a multiplier, so it isn't read as stacks.
 function stacksOf(sentence) {
   const m =
     sentence.match(/up to (\d+)(?! meters)(?!%)/i) ??
     sentence.match(/max (\d+)/i) ??
     sentence.match(/stacking (\d+) times/i) ??
-    sentence.match(/At (\d+) stacks/i) ??
     (/(stacks|stacking) twice/i.test(sentence) ? [0, '2'] : null);
   const k = m ? n(m[1]) : 1;
   // "+3% for 1s per stack, up to 15 stacks" style: cap silly products.

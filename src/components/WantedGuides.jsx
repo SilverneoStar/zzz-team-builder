@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AGENT_BY_ID, W_ENGINE_BY_ID, shortName } from '../data/game.js';
 import { loadAccount, saveAccount, setCopies } from '../lib/account.js';
 import { availabilityLine } from '../lib/availability.js';
-import { checkEngine } from '../lib/wCheck.js';
+import { checkEngine, enginePhases } from '../lib/wCheck.js';
 import { ENGINE_TAG } from '../lib/alternatives.js';
 import Portrait from './Portrait.jsx';
 
@@ -98,6 +98,63 @@ export function CopiesEditor({ agentId, options, onChange }) {
   );
 }
 
+/** W-Engine Phases (P1–P5): pick a W-Engine, see what each Phase adds and where to stop. */
+function PhaseRow({ engines }) {
+  const [pick, setPick] = useState(engines[0]?.id ?? null);
+  const [open, setOpen] = useState(null);
+  const ph = pick ? enginePhases(pick, engines.find((o) => o.id === pick)?.kind) : null;
+  if (!ph) return null;
+  const stopN = Number(ph.stop.slice(1));
+  return (
+    <div className="phases">
+      <p className="wanted__h">W-Engine Phases</p>
+      {engines.length > 1 && (
+        <div className="chips phases__pick" role="radiogroup" aria-label="W-Engine">
+          {engines.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              className="chip chip--small"
+              aria-checked={pick === o.id}
+              aria-pressed={pick === o.id}
+              onClick={() => {
+                setPick(o.id);
+                setOpen(null);
+              }}
+            >
+              {o.check.engine.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="mgauge__row phases__row" role="list">
+        {ph.steps.map((st) => (
+          <button
+            key={st.p}
+            type="button"
+            role="listitem"
+            className={`mgauge__cell ${st.p <= stopN ? 'is-start' : 'is-fan'}${open === st.p ? ' is-open' : ''}`}
+            onClick={() => setOpen(open === st.p ? null : st.p)}
+            aria-label={`Phase ${st.p}`}
+          >
+            <span className="mgauge__bar" style={{ height: `${40 + (st.p - 1) * 15}%` }} aria-hidden="true" />
+            <b>P{st.p}</b>
+          </button>
+        ))}
+      </div>
+      <p className="small">
+        Suggested: <b>{ph.stop}</b>. {ph.text}
+      </p>
+      {open != null && (
+        <p className="small mgauge__text">
+          <b>P{open}:</b> {ph.steps[open - 1].text || 'Passive grows about 15% per Phase.'}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** The M0–M6 gauge: what each Mindscape typically adds, and where to stop. */
 function Gauge({ guide, current }) {
   const texts = useMindscapes(guide.entry.agent.id);
@@ -136,12 +193,71 @@ function Gauge({ guide, current }) {
   );
 }
 
+/**
+ * What an Agent is like at M0 and how far copies are worth going: W-Engine picks
+ * at each price with how close each is to their best, the teams you can run,
+ * and the M0–M6 gauge. Shown for Wanted Agents and under each banner's Why;
+ * these are among the things the pull value weighs.
+ */
+export function AgentGuide({ guide, onChange, copies = true }) {
+  const e = guide.entry;
+  const a = e.agent;
+  const have = guide.mine;
+  const done = e.teams.slice(0, 3).map((t) => t.members.filter((m) => m !== a.id).map((m) => shortName(AGENT_BY_ID[m])).join(' + '));
+  return (
+    <div className="agentguide">
+      <p className="wanted__h">At M0</p>
+      <ul className="wanted__list small">
+        {guide.engines.map((o) => (
+          <li key={o.id} className="wanted__engine">
+            <span className="wanted__tag">{ENGINE_TAG[o.kind]}</span>
+            <span className="wanted__name">{o.check.engine.name}</span>
+            <Closeness
+              pct={o.check.pct}
+              label={
+                o.kind === 'signature'
+                  ? 'Best'
+                  : o.kind === 'standard' || o.kind === 'a-rank'
+                    ? `≈${o.check.pct}% · W5 ≈${checkEngine(guide.entry.agent.id, o.id, 5)?.pct ?? o.check.pct}%`
+                    : `≈${o.check.pct}%`
+              }
+            />
+          </li>
+        ))}
+        <li>
+          {done.length
+            ? `Teams you can run: ${done.join('; ')}${e.teams.length > 3 ? ` and ${e.teams.length - 3} more` : ''}.`
+            : 'No full recommended team with your Agents yet.'}
+          {e.near?.length ? ` ${e.near.length} more are one Agent short.` : ''}
+        </li>
+      </ul>
+      <PhaseRow engines={guide.engines} />
+      {guide.worth && (
+        <p className="small wanted__worth">
+          <b>W-Engine worth:</b>{' '}
+          <span className={`pullval is-${guide.worth.verdict}`}>
+            {{ pull: 'Worth pulling', maybe: 'Your call', skip: 'Can skip' }[guide.worth.verdict]}
+          </span>{' '}
+          {guide.worth.text}
+        </p>
+      )}
+      <p className="wanted__h">Copies</p>
+      <Gauge guide={guide} current={have?.mindscape ?? null} />
+      <p className="small">
+        Suggested stop: <b>{guide.stop}</b>
+        {guide.longTerm
+          ? ' — they look set to stay useful, so M2 is worth it if you’ll keep using them.'
+          : ' — their W-Engine usually adds more than extra copies.'}
+      </p>
+      {copies && guide.owned && <CopiesEditor agentId={a.id} options={guide.engines} onChange={onChange} />}
+    </div>
+  );
+}
+
 /** One Wanted Agent's guide card. */
 function WantedCard({ guide, onChange }) {
   const { entry: e, pull } = guide;
   const a = e.agent;
-  const have = guide.mine;
-  const done = e.teams.slice(0, 3).map((t) => t.members.filter((m) => m !== a.id).map((m) => shortName(AGENT_BY_ID[m])).join(' + '));
   return (
     <li className="wanted">
       <div className="wanted__head">
@@ -155,31 +271,7 @@ function WantedCard({ guide, onChange }) {
           </p>
         </div>
       </div>
-      <p className="wanted__h">At M0</p>
-      <ul className="wanted__list small">
-        {guide.engines.map((o) => (
-          <li key={o.id} className="wanted__engine">
-            <span className="wanted__tag">{ENGINE_TAG[o.kind]}</span>
-            <span className="wanted__name">{o.check.engine.name}</span>
-            <Closeness pct={o.check.pct} label={o.kind === 'signature' ? 'Best' : `≈${o.check.pct}%`} />
-          </li>
-        ))}
-        <li>
-          {done.length
-            ? `Teams you can run: ${done.join('; ')}${e.teams.length > 3 ? ` and ${e.teams.length - 3} more` : ''}.`
-            : 'No full recommended team with your Agents yet.'}
-          {e.near?.length ? ` ${e.near.length} more are one Agent short.` : ''}
-        </li>
-      </ul>
-      <p className="wanted__h">Copies</p>
-      <Gauge guide={guide} current={have?.mindscape ?? null} />
-      <p className="small">
-        Suggested stop: <b>{guide.stop}</b>
-        {guide.longTerm
-          ? ' — they look set to stay useful, so M2 is worth it if you’ll keep using them.'
-          : ' — their W-Engine usually adds more than extra copies.'}
-      </p>
-      {guide.owned && <CopiesEditor agentId={a.id} options={guide.engines} onChange={onChange} />}
+      <AgentGuide guide={guide} onChange={onChange} />
     </li>
   );
 }
@@ -190,6 +282,10 @@ export default function WantedGuides({ guides, onChange }) {
   if (!guides.length) return null;
   return (
     <section className="wantedguides" aria-label="Agents you want">
+      <p className="small muted wantedguides__note">
+        Their W-Engine picks, teams and how far copies are worth going all count toward a pull value: the same details
+        sit under each banner’s Why in Pull or skip.
+      </p>
       <ul>
         {guides.map((g) => (
           <WantedCard key={g.entry.agent.id} guide={g} onChange={onChange} />
