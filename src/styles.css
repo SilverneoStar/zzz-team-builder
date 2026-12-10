@@ -15832,3 +15832,7 @@ details.disc-guide + details.disc-guide {
   .news-hero > img { max-height: 240px; }
   .news-hero .news-hero__text { position: static; padding: 12px 14px 14px; background: #121418; }
 }
+/* What's New carousels: every card fills the same height, images on top. */
+.news .carousel__track { align-items: stretch; }
+.news .carousel__slide { display: flex; }
+.news .carousel__slide > .news-card { flex: 1; height: auto; box-sizing: border-box; }

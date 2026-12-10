@@ -100,7 +100,7 @@ export default function NewsPage() {
         title="Exclusive Channel"
         sub="this version’s Agents and W-Engines"
       >
-        <Carousel label="Exclusive Channel phases" perView={1} perViewWide={2}>
+        <Carousel steady label="Exclusive Channel phases" perView={1} perViewWide={2}>
           {phases().map(({ phase, list }) => (
             <article key={phase} className="news-card">
               <p className="news-kicker">Phase {phase}</p>
@@ -126,7 +126,7 @@ export default function NewsPage() {
         sub="claims, check-in and gifts"
         count={FREE.length}
       >
-        <Carousel label="Free this version" perView={1} perViewWide={3}>
+        <Carousel steady label="Free this version" perView={1} perViewWide={3}>
           {FREE.map((f) => (
             <Card key={f.name} image={f.image} title={f.name} text={f.text} />
           ))}
@@ -143,7 +143,7 @@ export default function NewsPage() {
         sub="what’s on this version"
         count={EVENTS.length}
       >
-        <Carousel label="Events" perView={1} perViewWide={3}>
+        <Carousel steady label="Events" perView={1} perViewWide={3}>
           {EVENTS.map((e) => (
             <Card key={e.name} image={e.image} title={e.name} kicker={e.when} text={e.text} />
           ))}
@@ -151,7 +151,7 @@ export default function NewsPage() {
       </Fold>
 
       <Fold id="news-extras" sticker="stickers/cortado-chill.webp" title="Outfits and changes" defaultOpen={false}>
-        <Carousel label="Outfits and changes" perView={1} perViewWide={3}>
+        <Carousel steady label="Outfits and changes" perView={1} perViewWide={3}>
           {EXTRAS.flatMap((g) =>
             g.items.map((x) => <Card key={x.name} image={x.image} title={x.name} kicker={g.title} text={x.text} />),
           )}
