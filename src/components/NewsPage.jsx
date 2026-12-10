@@ -2,13 +2,14 @@
 // with a countdown to the next phase or version (data in data/news.js).
 import { AGENT_BY_ID, signatureOf } from '../data/game.js';
 import { BANNERS } from '../data/banners.js';
-import { CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, VERSION } from '../data/news.js';
+import { CHANNEL_NOTE, CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, PHASE_IMAGES, VERSION } from '../data/news.js';
 import Countdown from './Countdown.jsx';
 import Portrait from './Portrait.jsx';
 import WEngineArt from './WEngineArt.jsx';
 
 const BASE = import.meta.env.BASE_URL;
-const day = (iso) => new Date(`${iso}T12:00:00+08:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const day = (iso) =>
+  new Date(`${iso}T12:00:00+08:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
 // This version's Exclusive Channel, a card per phase (phases can overlap).
 function phases() {
@@ -29,21 +30,18 @@ export default function NewsPage() {
       <header className="page__head">
         <h2 className="page__title">What’s New</h2>
         <p className="muted">
-          Version {VERSION.id}, out since {VERSION.release}. From the official {VERSION.id} Special Program and banner posts.
+          Version {VERSION.id}, out since {VERSION.release}. From the official {VERSION.id} Special Program and banner
+          posts.
         </p>
       </header>
 
       <Countdown milestones={MILESTONES} />
 
-      <section className="news-hero news-hero--agents">
-        <div className="news-hero__faces" aria-hidden="true">
-          {VERSION.heroes.map((id) => (
-            <img key={id} src={`${BASE}agents/${id}.webp`} alt="" loading="lazy" decoding="async" />
-          ))}
-        </div>
+      <section className="news-hero">
+        <img src={`${BASE}${VERSION.image}`} alt="" decoding="async" />
         <div className="news-hero__text">
           <span className="news-kicker">Version {VERSION.id}</span>
-          <strong>{VERSION.heroes.map((id) => AGENT_BY_ID[id]?.name.split(' ')[0]).join(' · ')}</strong>
+          <strong>{VERSION.title}</strong>
           <span className="muted">{VERSION.story}</span>
         </div>
       </section>
@@ -54,6 +52,16 @@ export default function NewsPage() {
           {phases().map(({ phase, list }) => (
             <article key={phase} className="news-card">
               <p className="news-kicker">Phase {phase}</p>
+              {(PHASE_IMAGES[phase] ?? []).map((im) => (
+                <img
+                  key={im.src}
+                  className="news-img"
+                  src={`${BASE}${im.src}`}
+                  alt={im.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
               <ul className="news-boards">
                 {list.map((x) => {
                   const a = AGENT_BY_ID[x.id];
@@ -83,6 +91,7 @@ export default function NewsPage() {
             </article>
           ))}
         </div>
+        <p className="muted news-sub">{CHANNEL_NOTE}</p>
         <p className="muted news-sub">
           See which suit your account in <a href="#worth-pulling">Worth pulling</a>, or your odds in the{' '}
           <a href="#pull-calculator">Pull calculator</a>.
@@ -92,10 +101,11 @@ export default function NewsPage() {
       <section>
         <h3 className="section-title">Free this version</h3>
         <ul className="news-list">
-          {FREE.map(([name, text]) => (
-            <li key={name} className="news-card">
-              <strong>{name}</strong>
-              <span className="news-small">{text}</span>
+          {FREE.map((f) => (
+            <li key={f.name} className="news-card">
+              {f.image && <img className="news-img" src={`${BASE}${f.image}`} alt="" loading="lazy" decoding="async" />}
+              <strong>{f.name}</strong>
+              <span className="news-small">{f.text}</span>
             </li>
           ))}
         </ul>
@@ -122,6 +132,7 @@ export default function NewsPage() {
         <ul className="news-list">
           {EVENTS.map((e) => (
             <li key={e.name} className="news-card">
+              {e.image && <img className="news-img" src={`${BASE}${e.image}`} alt="" loading="lazy" decoding="async" />}
               <strong>{e.name}</strong>
               <span className="news-kicker">{e.when}</span>
               <span className="news-small">{e.text}</span>
@@ -134,10 +145,13 @@ export default function NewsPage() {
         <section key={g.title}>
           <h3 className="section-title">{g.title}</h3>
           <ul className="news-list">
-            {g.items.map(([name, text]) => (
-              <li key={name} className="news-card">
-                <strong>{name}</strong>
-                <span className="news-small">{text}</span>
+            {g.items.map((x) => (
+              <li key={x.name} className="news-card">
+                {x.image && (
+                  <img className="news-img" src={`${BASE}${x.image}`} alt="" loading="lazy" decoding="async" />
+                )}
+                <strong>{x.name}</strong>
+                <span className="news-small">{x.text}</span>
               </li>
             ))}
           </ul>

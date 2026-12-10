@@ -1,50 +1,76 @@
 // What's New: the current version, from the Version 3.4 Special Program
-// (Nov 20, 2026) and the official banner posts. Dates are server time (Asia,
-// UTC+8) unless marked. Add the next version when its program airs.
+// (Nov 20, 2026) and the official posts and images. Dates are server time
+// (Asia, UTC+8). Images in public/news. Add the next version when its
+// program airs.
 
-// For the countdown. The update and second-phase times aren't in the posts,
-// so these use the usual opening hours. `expected`: not announced yet.
+// For the countdown. Phase 2's opening hour isn't in the posts, so it uses
+// the usual one. `expected`: not announced yet.
 export const MILESTONES = [
   { label: '3.4 Phase 2', detail: 'Kafka’s debut and Alice’s rerun', at: '2027-01-01T12:00:00+08:00' },
-  { label: 'Version 3.5', detail: 'When Kafka’s banner ends', at: '2027-01-21T11:00:00+08:00', expected: true },
+  { label: 'Phase 1 ends', detail: 'Last day for Sunbringer and Robin’s channels', at: '2027-01-12T15:00:00+08:00' },
+  { label: 'Version 3.5', detail: 'When Kafka’s channel ends', at: '2027-01-21T11:00:00+08:00', expected: true },
 ];
 
 export const VERSION = {
   id: '3.4',
   release: 'Dec 2, 2026',
+  image: 'news/v34-sunbringer.webp',
+  title: 'Sunbringer · Robin · Kafka',
   story:
     'The Honkai: Star Rail crossover: Kafka and Robin come to New Eridu to film a movie. The story goes on with Truvia’s plot, Roscaelifer and Helios Academy.',
-  heroes: ['sunbringer', 'robin-hsr', 'kafka'],
 };
 
+// Channel posters by phase (the Agents come from data/banners.js).
+export const PHASE_IMAGES = {
+  1: [{ src: 'news/v34-phase1.webp', alt: 'Sunbringer with Dragonfire Mirage and Robin with Iridescent Starsong, until Jan 12, 14:59' }],
+  2: [
+    { src: 'news/kafka-debut.webp', alt: 'Kafka, Final Act’s Nocturne, with Requiem Araneae, Jan 1 to 21' },
+    { src: 'news/alice-rerun.webp', alt: 'Alice, Sworn to Noble Courage, with Practiced Perfection, Jan 1 to 12' },
+  ],
+};
+export const CHANNEL_NOTE = 'Phase 1 channels run until Jan 12, 14:59. Kafka’s runs Jan 1 to 21 and Alice’s Jan 1 to 12.';
+
 export const FREE = [
-  ['Robin (S-Rank)', 'Free to claim by logging in during 3.4 or 3.5, with materials to reach Level 40 and a Drive Disc set with main stats chosen for her.'],
-  ['Pom-Pom (Bangboo)', 'For finishing the crossover event Lost in a Theatrical Dream.'],
-  ['1,600 Polychromes', 'From the login event starting Jan 1.'],
-  ['About 2,320 Polychromes', 'From this version’s events in all, the login event included.'],
+  {
+    name: 'Robin (limited S-Rank)',
+    image: 'news/robin-claim.webp',
+    text: 'Log in to claim her during 3.4 or 3.5, with materials to reach Level 40 and a set of Drive Discs with her recommended main stats.',
+  },
+  {
+    name: 'Check-in rewards',
+    text: '2,320 Polychromes, 10 Encrypted Master Tapes, 10 Boopons and a Pom-Pom accessory.',
+  },
+  { name: 'Pom-Pom (A-Rank Bangboo)', image: 'news/pom-pom.webp', text: 'From the crossover event Lost in a Theatrical Dream.' },
+  { name: 'Gameplay gift', text: '2 of Pyrois’s Mindscapes and a W-Engine overclock material, from Enigma of the Labyrinth.' },
 ];
 
 export const EVENTS = [
-  { name: 'Lost in a Theatrical Dream', when: '3.4', text: 'The crossover event with Kafka and Robin. Finish it for Pom-Pom.' },
-  { name: 'Operation Maximum Decibels', when: '3.4', text: 'A music event with Robin’s song “Sway to My Beat in Cosmos” and others.' },
-  { name: 'Enigma of the Labyrinth', when: 'Updated in 3.4', text: 'Two Agent Focuses and the Twilight Afterimage, for Pyrois fans.' },
-  { name: 'Login event', when: 'From Jan 1', text: '1,600 Polychromes.' },
-  { name: 'Spending event', when: 'From Dec 2', text: 'Details in game.' },
+  { name: 'Lost in a Theatrical Dream', when: 'Crossover event', image: 'news/theatrical-dream.webp', text: 'Kafka and Robin in New Eridu. Finish it for Pom-Pom, a title and more.' },
+  { name: 'Operation Maximum Decibels', when: 'Music event', image: 'news/max-decibels.webp', text: 'With Pom-Pom and Robin’s songs. Polychromes and Boopons among the rewards.' },
+  { name: 'Enigma of the Labyrinth: Dark Dungeon Survival', when: 'Updated mode', image: 'news/enigma-dungeon.webp', text: 'Pyrois’s Mindscapes and a W-Engine overclock material among the rewards.' },
+  { name: 'Enigma of the Labyrinth: Auction Tycoon', when: 'Updated mode', image: 'news/enigma-auction.webp', text: 'Auction Tycoon and Processing Gold gameplay updates.' },
+  { name: 'Opening Act: Enter the Knight', when: 'Event', image: 'news/enter-the-knight.webp', text: 'A stage show with a Bangboo knight.' },
+  { name: 'Speak Your Mind Tea Party!', when: 'Event', image: 'news/tea-party.webp', text: 'A tea party with Sunbringer.' },
+  { name: 'Unbelievable Heart!', when: 'Event', image: 'news/unbelievable-heart.webp', text: 'Pour your heart into a love note. Polychromes among the rewards.' },
+  { name: 'Snap! Tracking Hot Topics!', when: 'Event', image: 'news/snap-hot-topics.webp', text: 'Battle and take a photo.' },
+  {
+    name: 'Filmgoer Thank-You Gift (paid, top-ups)',
+    when: 'Until Jan 13, 05:59',
+    image: 'news/filmgoer-gift.webp',
+    text: 'Reach top-up totals for rewards: pick an S-Rank Agent (Yuzuha, Ju Fufu or Evelyn) and a W-Engine (Kafka’s signature among them), plus Sunbringer wallpaper, namecard and menu decorations.',
+  },
 ];
 
 export const EXTRAS = [
   {
     title: 'Outfits',
-    items: [
-      ['Robin', 'A new outfit, from Dec 2.'],
-      ['Sunbringer', 'A new outfit, from Dec 2.'],
-    ],
+    items: [{ name: 'Sunbringer: Moonlit Promenade', image: 'news/sunbringer-outfit.webp', text: 'A new outfit for all three, from Dec 2.' }],
   },
   {
     title: 'Changes',
     items: [
-      ['Vivian and Ju Fufu', 'Enhanced in 3.4. Both are named as strong teammates for Kafka.'],
-      ['Sunbringer', 'The first three-in-one Agent: Eldreda, Lindverne and Dracaene, each with their own weapon and skills, swapped between in battle.'],
+      { name: 'Vivian and Ju Fufu', text: 'Enhanced in 3.4. Both are named as strong teammates for Kafka.' },
+      { name: 'Sunbringer', text: 'The first three-in-one Agent: Eldreda, Lindverne and Dracaene, each with their own weapon and skills, swapped between in battle.' },
     ],
   },
 ];
@@ -52,7 +78,7 @@ export const EXTRAS = [
 export const CODES = { list: [], note: 'No codes running right now. The 3.4 program’s code, SUNCHASER, ended on Nov 22.' };
 
 export const FUTURE = [
-  ['Version 3.5', 'Expected when Kafka’s banner ends on Jan 21. Robin can still be claimed free in 3.5.'],
+  ['Version 3.5', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
   ['In Honkai: Star Rail', 'Astra Yao and Ellen Joe join Honkai: Star Rail for its side of the crossover, with Astra Yao free there.'],
   ['DJMAX RESPECT V', 'A collaboration with the rhythm game, some time in 2027.'],
 ];
