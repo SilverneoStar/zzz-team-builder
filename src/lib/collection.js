@@ -580,6 +580,21 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
   const m = Math.min(6, build?.mindscape ?? 0);
   const sig = W_ENGINES.find((w) => w.signatureOf === id);
   const hasSig = Boolean(sig && build?.wEngine === sig.id);
+  // Seven copies is M6, the most there is: nothing more to pull for.
+  if (m >= 6 && !free)
+    return {
+      value: null,
+      verdict: 'owned',
+      tier: null,
+      label: 'Maxed out (M6)',
+      classicLabel: 'Maxed out (M6)',
+      summary: `You have M6${hasSig ? 'W1' : ''}: every Mindscape is on, so there’s nothing more to pull for here.${
+        sig && !hasSig ? ` Their W-Engine (${sig.name}) is on its own banner.` : ''
+      }`,
+      why: ['Every Mindscape is on. Seven copies is the most an Agent can have.'],
+      parts: [],
+      copy: true,
+    };
   const meta = e.strength.meta ?? 0.5;
   const vers = e.strength.versatility;
   const scarcity = e.avail.runs <= 1 ? 0.85 : e.avail.runs === 2 ? 0.65 : 0.45;
@@ -746,7 +761,7 @@ export function bannerVerdicts(owned, opts = {}) {
   // usually opens more content than M2 does.
   const gaps = rows.filter((x) => !x.pull?.copy && x.pull?.parts?.some((p) => p.gap) && (x.pull.value ?? 0) >= 45);
   for (const r of rows) {
-    if (!r.pull?.copy || r.pull.verdict === 'claim' || !gaps.length) continue;
+    if (!r.pull?.copy || r.pull.value == null || r.pull.verdict === 'claim' || !gaps.length) continue;
     const g = gaps.reduce((a, b) => (b.pull.value > a.pull.value ? b : a));
     const what = g.pull.parts.find((p) => p.gap).gap;
     const cut = opts.style === 'deep' ? 6 : 12;
