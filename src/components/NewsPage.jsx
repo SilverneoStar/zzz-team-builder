@@ -2,7 +2,7 @@
 // with a countdown to the next phase or version (data in data/news.js).
 import { AGENT_BY_ID, signatureOf } from '../data/game.js';
 import { BANNERS } from '../data/banners.js';
-import { CHANNEL_NOTE, CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, PHASE_IMAGES, VERSION } from '../data/news.js';
+import { CHANNEL_NOTE, CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, AGENT_IMAGES, VERSION } from '../data/news.js';
 import Countdown from './Countdown.jsx';
 import Portrait from './Portrait.jsx';
 import WEngineArt from './WEngineArt.jsx';
@@ -52,16 +52,6 @@ export default function NewsPage() {
           {phases().map(({ phase, list }) => (
             <article key={phase} className="news-card">
               <p className="news-kicker">Phase {phase}</p>
-              {(PHASE_IMAGES[phase] ?? []).map((im) => (
-                <img
-                  key={im.src}
-                  className="news-img"
-                  src={`${BASE}${im.src}`}
-                  alt={im.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ))}
               <ul className="news-boards">
                 {list.map((x) => {
                   const a = AGENT_BY_ID[x.id];
@@ -69,6 +59,15 @@ export default function NewsPage() {
                   if (!a) return null;
                   return (
                     <li key={x.id}>
+                      {AGENT_IMAGES[x.id] && (
+                        <img
+                          className="news-img news-img--channel"
+                          src={`${BASE}${AGENT_IMAGES[x.id].src}`}
+                          alt={AGENT_IMAGES[x.id].alt}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
                       <a href={`#agent-${x.id}`} className="news-board">
                         <Portrait agent={a} size="sm" />
                         <span>

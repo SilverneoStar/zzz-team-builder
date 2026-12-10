@@ -20,13 +20,12 @@ export const VERSION = {
     'The Honkai: Star Rail crossover: Kafka and Robin come to New Eridu to film a movie. The story goes on with Truvia’s plot, Roscaelifer and Helios Academy.',
 };
 
-// Channel posters by phase (the Agents come from data/banners.js).
-export const PHASE_IMAGES = {
-  1: [{ src: 'news/v34-phase1.webp', alt: 'Sunbringer with Dragonfire Mirage and Robin with Iridescent Starsong, until Jan 12, 14:59' }],
-  2: [
-    { src: 'news/kafka-debut.webp', alt: 'Kafka, Final Act’s Nocturne, with Requiem Araneae, Jan 1 to 21' },
-    { src: 'news/alice-rerun.webp', alt: 'Alice, Sworn to Noble Courage, with Practiced Perfection, Jan 1 to 12' },
-  ],
+// Each Agent's channel image, shown with them.
+export const AGENT_IMAGES = {
+  sunbringer: { src: 'news/ch-sunbringer.webp', alt: 'Sunbringer with Dragonfire Mirage' },
+  'robin-hsr': { src: 'news/ch-robin.webp', alt: 'Robin with Iridescent Starsong' },
+  kafka: { src: 'news/kafka-debut.webp', alt: 'Kafka, Final Act’s Nocturne, with Requiem Araneae' },
+  'alice-thymefield': { src: 'news/alice-rerun.webp', alt: 'Alice, Sworn to Noble Courage, with Practiced Perfection' },
 };
 export const CHANNEL_NOTE = 'Phase 1 channels run until Jan 12, 14:59. Kafka’s runs Jan 1 to 21 and Alice’s Jan 1 to 12.';
 
