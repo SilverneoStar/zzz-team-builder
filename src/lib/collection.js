@@ -580,18 +580,19 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
   const m = Math.min(6, build?.mindscape ?? 0);
   const sig = W_ENGINES.find((w) => w.signatureOf === id);
   const hasSig = Boolean(sig && build?.wEngine === sig.id);
-  // Seven copies is M6, the most there is: nothing more to pull for.
-  if (m >= 6 && !free)
+  // W-Engine Phase of their signature (W1 to W5), W0 with a stand-in.
+  const phase = hasSig ? Math.max(1, Math.min(5, build?.refinement ?? 1)) : 0;
+  const tag = `M${m}W${phase}`;
+  // M6W5 is the most there is: every Mindscape and the signature at Phase 5.
+  if (m >= 6 && !free && (!sig || phase >= 5))
     return {
       value: null,
       verdict: 'owned',
       tier: null,
-      label: 'Maxed out (M6)',
-      classicLabel: 'Maxed out (M6)',
-      summary: `You have M6${hasSig ? 'W1' : ''}: every Mindscape is on, so there’s nothing more to pull for here.${
-        sig && !hasSig ? ` Their W-Engine (${sig.name}) is on its own banner.` : ''
-      }`,
-      why: ['Every Mindscape is on. Seven copies is the most an Agent can have.'],
+      label: `Maxed out (${sig ? 'M6W5' : 'M6'})`,
+      classicLabel: `Maxed out (${sig ? 'M6W5' : 'M6'})`,
+      summary: `You have ${sig ? 'M6W5' : 'M6'}: every Mindscape${sig ? ' and W-Engine Phase' : ''} is on, so there’s nothing more to pull for here.`,
+      why: [`Every Mindscape${sig ? ' and W-Engine Phase' : ''} is on. That’s the most an Agent can have.`],
       parts: [],
       copy: true,
     };
@@ -611,11 +612,18 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
   const factor = (label, max, n) => ({ label, max, points: Math.round(max * n) });
   const have = free
     ? 'Free to claim (M0).'
-    : `You have M${m}${hasSig ? 'W1' : ''}${build ? '' : ' (update Your account above, or set their copies, for a better read)'}.`;
+    : `You have ${tag}${build ? '' : ' (update Your account above, or set their copies, for a better read)'}.`;
   let target;
   let step;
   let note;
-  if (sig && !hasSig && engineCost(sig.id) === 'limited' && m < 2) {
+  if (m >= 6) {
+    // Every Mindscape is on: only their W-Engine's Phases are left, on its own banner.
+    target = `W${phase + 1}`;
+    step = style === 'deep' ? 0.5 : 0.1;
+    note = hasSig
+      ? `Every Mindscape is on. More copies of ${sig.name} raise its Phase, up to W5, from the W-Engine banner.`
+      : `Every Mindscape is on. Their W-Engine (${sig.name}) is the one thing left, from the W-Engine banner.`;
+  } else if (sig && !hasSig && engineCost(sig.id) === 'limited' && m < 2) {
     target = 'W1';
     // How much the signature adds over an easy stand-in moves this up or down.
     const worth = signatureWorth(id);
@@ -670,8 +678,8 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
     summary: free
       ? `Free to claim. For more: ${verdict === 'pull' ? `pulling for ${target} is worth it` : verdict === 'maybe' ? `${target} is worth considering` : 'better to save for another Agent'}.`
       : verdict === 'skip'
-        ? `You have M${m}${hasSig ? 'W1' : ''}: better to save for another Agent.`
-        : `You have M${m}${hasSig ? 'W1' : ''}: ${target} is the next goal.`,
+        ? `You have ${tag}: better to save for another Agent.`
+        : `You have ${tag}: ${target} is the next goal.`,
     why: [have, note],
     parts,
     copy: true,
