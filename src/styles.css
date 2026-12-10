@@ -15822,3 +15822,7 @@ details.disc-guide + details.disc-guide {
 .news-img--channel { margin-bottom: 4px; }
 .news-boards { gap: 14px; }
 .news-list .news-card { align-content: start; }
+.news .fold { margin-top: 4px; }
+.news .fold__body { display: grid; gap: 10px; }
+.news .carousel__slide > .news-card { height: 100%; align-content: start; }
+.news .carousel .news-img { aspect-ratio: 16 / 9; object-fit: cover; }
