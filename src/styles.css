@@ -15826,3 +15826,9 @@ details.disc-guide + details.disc-guide {
 .news .fold__body { display: grid; gap: 10px; }
 .news .carousel__slide > .news-card { height: 100%; align-content: start; }
 .news .carousel .news-img { aspect-ratio: 16 / 9; object-fit: cover; }
+.news-hero > img { object-position: 50% 28%; }
+/* Phones: the title sits under the art so it doesn't cover faces. */
+@media (max-width: 640px) {
+  .news-hero > img { max-height: 240px; }
+  .news-hero .news-hero__text { position: static; padding: 12px 14px 14px; background: #121418; }
+}
