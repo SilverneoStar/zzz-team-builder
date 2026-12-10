@@ -2,10 +2,11 @@ import { startTransition, useEffect, useState } from 'react';
 
 // Tiny hash router: #builder, #my-agents, #agents, #agent-<id>, #w-engines,
 // #w-engines-<specialty>, #w-engine-<id>, #drive-discs, #drive-disc-<id>,
-// #bangboo, #ethereals (or #endgame), #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
+// #news, #bangboo, #ethereals (or #endgame), #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
 // app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },
+  { id: 'news', label: 'What’s New' },
   { id: 'my-agents', label: 'My Agents' },
   { id: 'agents', label: 'Agents' },
   { id: 'w-engines', label: 'W-Engines' },

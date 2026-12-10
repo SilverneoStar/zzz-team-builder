@@ -40,8 +40,10 @@ const PAGE_CODE = {
   glossary: () => import('./components/GlossaryPage.jsx'),
   tools: () => import('./components/ToolsPage.jsx'),
   'w-engines': () => import('./components/WEnginesPage.jsx'),
+  news: () => import('./components/NewsPage.jsx'),
 };
 const AgentsPage = lazyPage(PAGE_CODE.agents);
+const NewsPage = lazyPage(PAGE_CODE.news);
 const BangbooPage = lazyPage(PAGE_CODE.bangboo);
 const MyAgentsPage = lazyPage(PAGE_CODE['my-agents']);
 const MusicRoom = lazyPage(PAGE_CODE.music);
@@ -241,6 +243,7 @@ export default function App() {
           />
         )}
         {route.view === 'glossary' && <GlossaryPage />}
+        {route.view === 'news' && <NewsPage />}
         {route.view === 'tools' && <ToolsPage agentId={route.agentId} tool={route.tool} />}
       </Suspense>
       </ErrorBoundary>
