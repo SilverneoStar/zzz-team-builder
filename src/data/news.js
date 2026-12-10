@@ -40,7 +40,11 @@ export const FREE = [
     text: '2,320 Polychromes, 10 Encrypted Master Tapes, 10 Boopons and a Pom-Pom accessory.',
   },
   { name: 'Pom-Pom (A-Rank Bangboo)', image: 'news/pom-pom.webp', text: 'From the crossover event Lost in a Theatrical Dream.' },
-  { name: 'Gameplay gift', text: '2 of Pyrois’s Mindscapes and a W-Engine overclock material, from Enigma of the Labyrinth.' },
+  {
+    name: 'Version rewards for Pyrois',
+    image: 'news/pyrois-rewards.webp',
+    text: 'Agent Focus: Pyrois ×2 (unlocks Mindscapes) and Twilight Afterimage (overclocks the W-Engine Sol Exuvia), both from the store in Enigma of the Labyrinth.',
+  },
 ];
 
 export const EVENTS = [
@@ -63,12 +67,23 @@ export const EVENTS = [
 export const EXTRAS = [
   {
     title: 'Outfits',
-    items: [{ name: 'Sunbringer: Moonlit Promenade', image: 'news/sunbringer-outfit.webp', text: 'A new outfit for all three, from Dec 2.' }],
+    items: [
+      { name: 'Sunbringer: Moonlit Promenade', image: 'news/sunbringer-outfit.webp', text: 'A new outfit for all three, from Dec 2.' },
+      {
+        name: 'Robin: Cosmic Beat',
+        image: 'news/robin-outfit.webp',
+        text: 'In the Outfit Store at a limited-time price during its promotion, then at full price in Today’s Outfit.',
+      },
+    ],
   },
   {
     title: 'Changes',
     items: [
-      { name: 'Vivian and Ju Fufu', text: 'Enhanced in 3.4. Both are named as strong teammates for Kafka.' },
+      {
+        name: 'Agent enhancement: Vivian and Ju Fufu',
+        image: 'news/enhancement.webp',
+        text: 'If you have them, unlock their potential through the new Potential Vision system. Both are named as strong teammates for Kafka.',
+      },
       { name: 'Sunbringer', text: 'The first three-in-one Agent: Eldreda, Lindverne and Dracaene, each with their own weapon and skills, swapped between in battle.' },
     ],
   },
