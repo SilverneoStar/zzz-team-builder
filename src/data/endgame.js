@@ -146,11 +146,11 @@ export const DEADLY_ASSAULT = {
 };
 
 export const SHIYU_DEFENSE = {
-  id: '2026-11-27',
+  id: '2026-12-11',
   label: 'Shiyu Defense: Critical Node',
-  start: '2026-11-27',
-  // Two-week rotation, like the last one (13–26 Nov).
-  end: '2026-12-10',
+  start: '2026-12-11',
+  // Two-week rotation, like the last ones.
+  end: '2026-12-24',
   note: 'The score check is Stage 5: three rooms, each needing its own squad, so no Agent can be in two rooms.',
   stages: [
     {
@@ -165,83 +165,87 @@ export const SHIYU_DEFENSE = {
       buffs: [],
       sides: [
         {
-          // Three waves, with City Guardboo, Airspace Patrolboo and Special Anti-Riotboo.
-          name: 'Conqueror',
-          art: 'enemies/sd-1127-1.webp',
-          weak: ['electric', 'wind'],
-          resist: ['physical'],
+          // Two waves, with Special Offensive – Lightfoot Rover and Special Offensive – Strike Jaeger.
+          // Defensive Assists against its hand attacks Impair its spiked hammers: it loses its
+          // damage reduction and takes more Daze.
+          name: 'Metamorphosed – Tepes',
+          art: 'enemies/sd-1211-1.webp',
+          weak: ['fire', 'electric'],
+          resist: ['ice'],
           buffs: [
             {
-              id: 'sd-1127-1',
+              id: 'sd-1211-1',
               name: 'Room 1',
               text: [
-                'Attack Agents’ Wind DMG +30% and CRIT DMG +40%.',
-                'After an Agent uses an EX Special Attack, attacks ignore 20% of the enemy’s Wind RES for 15s (repeat triggers reset the duration).',
+                'Agents’ DEF +15%, and Sharp DMG +20%.',
+                'Armorer Agents’ attacks ignore 20% of the enemy’s Fire RES. After a Defensive Assist hits, it also builds 5% Daze.',
               ],
-              favors: { specialty: { attack: 3, stun: 1 }, attribute: { wind: 3, electric: 1.5 } },
+              favors: { specialty: { armorer: 3, defense: 1, stun: 1 }, attribute: { fire: 2.5, electric: 2 } },
             },
           ],
-          // Made for Severian (Wind Attack); Electric Attack teams also hit its weakness.
+          // An Armorer room: Sunbringer or Claret.
           ranked: true,
           picks: [
-            ['severian-lowell', 'roxy-ifrita-pryce', ['astra-yao', 'sunna']],
-            ['severian-lowell', 'norma-hollowell', 'astra-yao'],
-            ['asaba-harumasa', 'trigger', 'astra-yao'],
-            ['soldier-0-anby', 'trigger', 'orphie-magnusson-and-magus'],
+            ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
+            ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
+            ['sunbringer', 'koleda-belobog', 'robin-hsr'],
+            ['claret-flint', 'norma-hollowell', 'alexandrina-sebastiane'],
           ],
         },
         {
-          // Two waves, with Lahmu and Doppelganger – Pulchra. (Doppelganger – Starlight – Billy was
-          // listed here by mistake in the game's description; kept for later: weak to Fire and
-          // Electric, resists Physical, art in enemies/doppelganger-starlight-billy.webp.)
-          name: 'Miasmic – Terror Raptor',
-          art: 'enemies/sd-1127-2.webp',
-          weak: ['fire', 'electric'],
+          // Two waves, with Frenzied Maniac and Wicked Wraith. Three Defensive Assists in a row
+          // stop its rolling attack, and it opens a Miasmic Field after taking enough DMG.
+          name: 'Miasma Ravager – Avarus',
+          art: 'enemies/sd-1211-2.webp',
+          weak: ['fire', 'ether'],
+          resist: ['ice'],
+          buffs: [
+            {
+              id: 'sd-1211-2',
+              name: 'Room 2',
+              text: [
+                'Anomaly Agents’ Fire Anomaly Buildup Rate +10%, and Fire Anomaly DMG +10%.',
+                'When Attribute Anomaly DMG lands a critical hit, the squad recovers 20 Energy and gains Anomaly Proficiency +60 for 20s (once every 20s).',
+              ],
+              favors: { specialty: { anomaly: 3, stun: 1, support: 1 }, attribute: { fire: 3, ether: 2 }, anomalyPair: true },
+            },
+          ],
+          // Fire or Ether Anomaly: Phoenix, Aria or Burnice.
+          ranked: true,
+          picks: [
+            ['phoenix-reffaella', 'velina-airgid', 'ukinami-yuzuha'],
+            ['aria', 'nangong-yu', 'sunna'],
+            ['burnice-white', 'nangong-yu', 'ukinami-yuzuha'],
+            ['phoenix-reffaella', 'nangong-yu', 'astra-yao'],
+            ['burnice-white', 'vivian-banshee', 'astra-yao'],
+          ],
+        },
+        {
+          // Two waves, with Miasmic – Frenzied Maniac and Miasmic – Trinox. It shows its core
+          // during some moves or after a parry: hitting the core deals more DMG and Impairs it.
+          name: 'Airspace Sentinel',
+          art: 'enemies/sd-1211-3.webp',
+          weak: ['ice', 'wind'],
           resist: ['ether'],
           buffs: [
             {
-              id: 'sd-1127-2',
-              name: 'Room 2',
-              text: [
-                'Armorer Agents’ DEF +15%, and Sharp DMG +15%.',
-                'When an Agent’s attack hits an enemy, it ignores 10% of the enemy’s Fire RES and Electric RES.',
-              ],
-              favors: { specialty: { armorer: 3, attack: 1, stun: 1 }, attribute: { fire: 2, electric: 2 } },
-            },
-          ],
-          // An Armorer room: Claret, or Sunbringer once she's out (2 Dec); Fire Attack as a fallback.
-          ranked: true,
-          picks: [
-            ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
-            ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
-            ['claret-flint', 'norma-hollowell', 'alexandrina-sebastiane'],
-            ['evelyn-chevalier', 'ju-fufu', 'astra-yao'],
-          ],
-        },
-        {
-          // Two waves, with Ionized – Farbauti and Ionized – Dullahan.
-          name: 'Miasmic – Thracian',
-          art: 'enemies/sd-1127-3.webp',
-          weak: ['wind', 'ether'],
-          resist: ['electric'],
-          buffs: [
-            {
-              id: 'sd-1127-3',
+              id: 'sd-1211-3',
               name: 'Room 3',
               text: [
-                'Agents’ Anomaly Proficiency +30. After an enemy is Stunned, its Stun recovery rate drops by 10% for 15s (repeat triggers reset the duration).',
-                'In Ether Veil, Agents’ ATK +15% and attacks ignore 20% of the enemy’s Ether RES.',
+                'Attack Agents’ Wind DMG +30%, and ATK +10%.',
+                'After an EX Special Attack, attacks ignore 20% of the enemy’s Wind RES and Basic Attack DMG +40% for 15s (repeat triggers reset the duration).',
               ],
-              favors: { specialty: { anomaly: 3, stun: 1 }, attribute: { ether: 2, wind: 2 }, anomalyPair: true },
+              favors: { specialty: { attack: 3, stun: 1, support: 1 }, attribute: { wind: 3, ice: 2.5 } },
             },
           ],
-          // Ether or Wind Anomaly; Nangong Yu and Sunna both bring Ether Veil.
+          // Wind or Ice Attack: Severian, Sigrid or Hugo.
           ranked: true,
           picks: [
-            ['aria', 'nangong-yu', 'sunna'],
-            ['aria', 'nangong-yu', 'ukinami-yuzuha'],
-            ['vivian-banshee', 'jane-doe', 'ukinami-yuzuha'],
-            ['velina-airgid', 'remielle-dan', 'ukinami-yuzuha'],
+            ['severian-lowell', 'norma-hollowell', 'astra-yao'],
+            ['sigrid-de-lazur', 'von-lycaon', 'sunna'],
+            ['hugo-vlad', 'von-lycaon', 'lighter'],
+            ['severian-lowell', 'dialyn', 'sunna'],
+            ['sigrid-de-lazur', 'norma-hollowell', 'sunna'],
           ],
         },
       ],

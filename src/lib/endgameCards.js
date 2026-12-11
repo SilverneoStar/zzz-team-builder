@@ -522,10 +522,12 @@ async function drawShiyu(ctx, base, custom) {
       score && rankFor(score, st.ranks),
       RANK_COLOR[rankFor(score, st.ranks)],
     );
-    const comp = ids ? teamComp(ids, side, Boolean(custom)) : custom ? 'Not filled in' : '';
+    let comp = ids ? teamComp(ids, side, Boolean(custom)) : custom ? 'Not filled in' : '';
     if (comp) {
       ctx.fillStyle = K.muted;
       ctx.font = `500 15px ${FONT}`;
+      // Too long for the column: name only the lead's attribute instead of cutting it short.
+      if (ids && ctx.measureText(comp).width > 340) comp = teamComp(ids, side, true);
       ctx.fillText(fit(ctx, comp, 340), W - 40 - 340, y + 62);
     }
     await teamPortraits(ctx, ids, base, W - 40 - 340, y + 76, 96, 12);
