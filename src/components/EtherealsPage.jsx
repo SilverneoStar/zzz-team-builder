@@ -57,11 +57,38 @@ function Attrs({ ids, label, empty = 'None' }) {
   );
 }
 
+// The other enemies in a room's waves, before and with the boss.
+function WaveEnemies({ list, note }) {
+  return (
+    <details className="eg-adds" open>
+      <summary>
+        Also in the waves <span className="muted">({list.length})</span>
+      </summary>
+      <ul>
+        {list.map((e) => (
+          <li key={e.name} className="eg-add">
+            {e.art && <img className="eg-add__art" src={`${BASE}${e.art}`} alt="" loading="lazy" decoding="async" />}
+            <div className="eg-add__body">
+              <b>{e.name}</b>
+              <Attrs ids={e.weak} label="Weak to" />
+              <Attrs ids={e.resist} label="Resists" />
+              {e.note && <p className="small muted">{e.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {note && <p className="small eg-adds__note">{note}</p>}
+    </details>
+  );
+}
+
 function BuffCard({ buff, highlight }) {
   return (
     <div className={`eg-buff${highlight ? ' is-best' : ''}`}>
       <b className={buff.icon ? 'eg-buff__name' : undefined}>
-        {buff.icon && <img className="eg-buff__icon" src={`${BASE}${buff.icon}`} alt="" loading="lazy" decoding="async" />}
+        {buff.icon && (
+          <img className="eg-buff__icon" src={`${BASE}${buff.icon}`} alt="" loading="lazy" decoding="async" />
+        )}
         {buff.name}
       </b>
       {buff.text.map((t) => (
@@ -385,6 +412,7 @@ function Shiyu({ onLoadTeam, mine, onMine, onExportMine }) {
                   </div>
                   <Attrs ids={side.weak} label="Weak to" />
                   <Attrs ids={side.resist} label="Resists" />
+                  {side.enemies?.length > 0 && <WaveEnemies list={side.enemies} note={side.enemiesNote} />}
                   {side.waves && (
                     <ol className="eg-waves">
                       {side.waves.map((w, k) => (

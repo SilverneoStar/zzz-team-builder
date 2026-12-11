@@ -170,6 +170,23 @@ export const SHIYU_DEFENSE = {
           // damage reduction and takes more Daze.
           name: 'Metamorphosed – Tepes',
           art: 'enemies/sd-1211-1.webp',
+          // The other enemies in the room's two waves, from the in-game intel.
+          enemies: [
+            {
+              name: 'Special Offensive – Lightfoot Rover',
+              art: 'enemies/sd-1211-1a.webp',
+              weak: ['fire', 'electric'],
+              resist: ['ice'],
+              note: 'Summons two drones that fly near a target and self-destruct.',
+            },
+            {
+              name: 'Special Offensive – Strike Jaeger',
+              art: 'enemies/sd-1211-1b.webp',
+              weak: ['electric'],
+              resist: [],
+              note: 'Slides in close or throws knives that explode after a delay.',
+            },
+          ],
           weak: ['fire', 'electric'],
           resist: ['ice'],
           buffs: [
@@ -197,6 +214,23 @@ export const SHIYU_DEFENSE = {
           // stop its rolling attack, and it opens a Miasmic Field after taking enough DMG.
           name: 'Miasma Ravager – Avarus',
           art: 'enemies/sd-1211-2.webp',
+          enemies: [
+            {
+              name: 'Frenzied Maniac',
+              art: 'enemies/sd-1211-2a.webp',
+              weak: ['fire'],
+              resist: ['electric'],
+              note: 'Blocks attacks, then counters after blocking for a while.',
+            },
+            {
+              name: 'Wicked Wraith',
+              art: 'enemies/sd-1211-2b.webp',
+              weak: ['fire'],
+              resist: ['electric'],
+              note: 'Follows up its attacks with an Ether Shotshell.',
+            },
+          ],
+          enemiesNote: 'Both resist Electric.',
           weak: ['fire', 'ether'],
           resist: ['ice'],
           buffs: [
@@ -225,6 +259,24 @@ export const SHIYU_DEFENSE = {
           // during some moves or after a parry: hitting the core deals more DMG and Impairs it.
           name: 'Airspace Sentinel',
           art: 'enemies/sd-1211-3.webp',
+          enemies: [
+            {
+              name: 'Miasmic – Frenzied Maniac',
+              art: 'enemies/sd-1211-3a.webp',
+              weak: ['ether'],
+              resist: ['physical'],
+              note: 'Attacks from stealth. With Trinox it Perfect Dodges, then they team up for a Coordinated Attack.',
+            },
+            {
+              name: 'Miasmic – Trinox',
+              art: 'enemies/sd-1211-3b.webp',
+              weak: ['ether'],
+              resist: ['physical'],
+              note: 'Parries to deflect DMG, then Block Counters. When one of the pair falls, the other enters Frenzy.',
+            },
+          ],
+          // The waves are weak to Ether, which the Sentinel resists.
+          enemiesNote: 'Unlike the Sentinel, both are weak to Ether.',
           weak: ['ice', 'wind'],
           resist: ['ether'],
           buffs: [
