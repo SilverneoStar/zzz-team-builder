@@ -15846,3 +15846,19 @@ details.disc-guide + details.disc-guide {
 .eg-add__body > b { font-size: 0.86rem; line-height: 1.2; }
 .eg-add__body p { margin: 0; }
 .eg-adds__note { margin: 8px 0 2px; font-weight: 600; }
+
+/* Why: reasons beside how it's worked out, with dividers; stacked on narrow screens. */
+.pullwhy__cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.pullwhy__col { min-width: 0; }
+.pullwhy__col + .pullwhy__col { border-left: 1px solid var(--line); padding-left: 16px; margin-left: 16px; }
+.pullwhy__col > .pullwhy__h:first-child { margin-top: 0; }
+.pullwhy__cols .pullwhy__reasons { max-width: none !important; }
+.pullwhy__cols ul { max-width: none; }
+.pullwhy__sub { padding-top: 8px; border-top: 1px dashed var(--line); }
+.pullwhy__total { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+.pullwhy li.is-minus b { color: var(--danger); }
+.pullwhy__more { margin-top: 10px; }
+@media (max-width: 760px) {
+  .pullwhy__cols { grid-template-columns: minmax(0, 1fr); }
+  .pullwhy__col + .pullwhy__col { border-left: 0; margin-left: 0; padding-left: 0; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+}

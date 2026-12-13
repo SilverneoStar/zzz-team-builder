@@ -73,49 +73,68 @@ function PullDetails({ pull, wait, agentId, onChange, guide }) {
   return (
     <details className="pullwhy">
       <summary>Why</summary>
-      <ul className="pullwhy__reasons">
-        {pull.why.map((w) => (
-          <li key={w}>{w}</li>
-        ))}
-        {wait && <li>Worth saving for {shortName(wait.agent)} instead.</li>}
-        {pull.needs && (
-          <li>
-            Works best with {pull.needs.text}.{' '}
-            {pull.needs.yours.length
-              ? `Yours: ${pull.needs.yours.slice(0, 4).map(shortName).join(', ')}${
-                  pull.needs.yours.length > 4 ? ` and ${pull.needs.yours.length - 4} more` : ''
-                }.`
-              : 'You don’t have one yet.'}
-          </li>
-        )}
-      </ul>
-      {pull.copy && agentId && <CopiesEditor agentId={agentId} options={engineChoices(agentId)} onChange={onChange} />}
-      {/* The same details as Agents you want: they're part of what the value weighs. */}
-      {guide && <AgentGuide guide={guide} onChange={onChange} copies={false} />}
-      <p className="pullwhy__h">How it’s worked out</p>
-      <ul>
-        {pull.parts.map((x) =>
-          x.bonus != null ? (
-            <li key={x.label} className="is-bonus">
-              <span>{x.label}</span>
-              <b>{x.bonus > 0 ? `+${x.bonus}` : `−${-x.bonus}`}</b>
-            </li>
-          ) : (
-            <li key={x.label}>
-              <span>{x.label}</span>
-              <span className="pullwhy__bar" aria-hidden="true">
-                <span style={{ width: `${(x.points / x.max) * 100}%` }} />
-              </span>
-              <b>
-                {Math.round(x.points)} / {x.max}
-              </b>
-            </li>
-          ),
-        )}
-      </ul>
-      <p className="muted small">
-        <TotalNote value={pull.value} />
-      </p>
+      <div className="pullwhy__cols">
+        <section className="pullwhy__col">
+          <p className="pullwhy__h">Reasons</p>
+          <ul className="pullwhy__reasons">
+            {pull.why.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+            {wait && <li>Worth saving for {shortName(wait.agent)} instead.</li>}
+            {pull.needs && (
+              <li>
+                Works best with {pull.needs.text}.{' '}
+                {pull.needs.yours.length
+                  ? `Yours: ${pull.needs.yours.slice(0, 4).map(shortName).join(', ')}${
+                      pull.needs.yours.length > 4 ? ` and ${pull.needs.yours.length - 4} more` : ''
+                    }.`
+                  : 'You don’t have one yet.'}
+              </li>
+            )}
+          </ul>
+        </section>
+        <section className="pullwhy__col">
+          <p className="pullwhy__h">How it’s worked out</p>
+          <ul>
+            {pull.parts
+              .filter((x) => x.bonus == null)
+              .map((x) => (
+                <li key={x.label}>
+                  <span>{x.label}</span>
+                  <span className="pullwhy__bar" aria-hidden="true">
+                    <span style={{ width: `${(x.points / x.max) * 100}%` }} />
+                  </span>
+                  <b>
+                    {Math.round(x.points)} / {x.max}
+                  </b>
+                </li>
+              ))}
+          </ul>
+          {pull.parts.some((x) => x.bonus != null) && (
+            <>
+              <p className="pullwhy__h pullwhy__sub">Bonuses and penalties</p>
+              <ul>
+                {pull.parts
+                  .filter((x) => x.bonus != null)
+                  .map((x) => (
+                    <li key={x.label} className={x.bonus < 0 ? 'is-bonus is-minus' : 'is-bonus'}>
+                      <span>{x.label}</span>
+                      <b>{x.bonus > 0 ? `+${x.bonus}` : `−${-x.bonus}`}</b>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
+          <p className="muted small pullwhy__total">
+            <TotalNote value={pull.value} />
+          </p>
+        </section>
+      </div>
+      <div className="pullwhy__more">
+        {pull.copy && agentId && <CopiesEditor agentId={agentId} options={engineChoices(agentId)} onChange={onChange} />}
+        {/* The same details as Agents you want: they're part of what the value weighs. */}
+        {guide && <AgentGuide guide={guide} onChange={onChange} copies={false} />}
+      </div>
     </details>
   );
 }
