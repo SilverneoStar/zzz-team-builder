@@ -329,6 +329,67 @@ export function bestSynergyWith(id, owned) {
   return best;
 }
 
+// ---- Coverage: Attack, Stun and Support, and the partners some Agents can't do without ----
+const isStrongAgent = (m) => {
+  const st = strengthOf(m);
+  return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
+};
+// Stun, and Support with Defense (both back a damage dealer up).
+const BACKUP_GROUP = { stun: ['stun'], support: ['support', 'defense'], defense: ['support', 'defense'] };
+const BACKUP_NAME = { stun: 'Stun', support: 'Support', defense: 'Support' };
+const teamsOf = (id) => BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
+
+/**
+ * For a Stun, Support or Defense Agent: which of your S-Rank damage dealers they
+ * join a recommended team with (either side's lists), and how well that kind
+ * of backup is covered already.
+ */
+export function backupCoverage(id, owned) {
+  const a = AGENT_BY_ID[id];
+  const group = BACKUP_GROUP[a?.specialty];
+  if (!group || !owned?.size) return null;
+  const mine = [...owned].map((x) => AGENT_BY_ID[x]).filter(Boolean);
+  // Your S-Rank damage dealers, strongest first.
+  const carries = mine
+    .filter((m) => m.rank === 'S' && LEAD_SPECIALTIES.has(m.specialty))
+    .sort((x, y) => isStrongAgent(y) - isStrongAgent(x));
+  const joins = carries.filter(
+    (c) => teamsOf(c.id).some((t) => t.includes(id)) || teamsOf(id).some((t) => t.includes(c.id)),
+  );
+  const same = mine.filter((m) => m.rank === 'S' && group.includes(m.specialty));
+  return { carries, joins, same, strongSame: same.filter(isStrongAgent), name: BACKUP_NAME[a.specialty] };
+}
+
+// Agents whose kit leans on certain partners: without them, the value is held at a ceiling.
+const PARTNERS = {
+  'remielle-dan': {
+    cap: 54,
+    check: (o) => {
+      const anomaly = [...o].map((x) => AGENT_BY_ID[x]).filter((m) => m && m.specialty === 'anomaly' && m.id !== 'remielle-dan');
+      const miss = [];
+      if (!o.has('velina-airgid')) miss.push('Velina');
+      if (anomaly.length < 2) miss.push(`${2 - anomaly.length} more Anomaly Agent${anomaly.length ? '' : 's'}`);
+      return miss.length ? `Her bonus needs an all-Anomaly squad, and her teams lean on Velina: you’re missing ${miss.join(' and ')}.` : null;
+    },
+  },
+  'phoenix-reffaella': {
+    cap: 69,
+    check: (o) =>
+      o.has('velina-airgid') || o.has('remielle-dan') ? null : 'At her best next to Velina or Remielle, and you have neither.',
+  },
+  'ye-shunguang': {
+    cap: 69,
+    check: (o) => (o.has('sunna') || o.has('zhao') ? null : 'Her best teams are built round Sunna or Zhao, and you have neither.'),
+  },
+  'soldier-0-anby': {
+    cap: 64,
+    check: (o) =>
+      o.has('trigger') || o.has('pulchra-fellini')
+        ? null
+        : 'Leans on Aftershock teammates (Trigger in every top team, Pulchra at a pinch), and you have neither.',
+  },
+};
+
 // How a pull value reads (Worth pulling): five steps, each with its own colour.
 export const TIERS = [
   { id: 'top', min: 85, label: 'Highly recommended' },
@@ -345,7 +406,9 @@ export const tierOf = (value) => TIERS.find((t) => value >= t.min);
  * fit your Agents, how strong they are in the current endgame (meta), how many
  * teams they fit (versatility), how rare their banners are, whether they lead
  * a team, their Synergy with your Agents, whether they fill a role you lack (or one few Agents have), Void
- * Hunters, and whether you could get them another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
+ * Hunters, how well a Stun or Support Agent backs up your damage dealers,
+ * partners some Agents can't do without (a ceiling until you have them),
+ * and whether you could get them another way. verdict: 'pull' (70+), 'maybe' (45–69) or 'skip'.
  */
 export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   const st = e.avail?.state;
@@ -528,6 +591,27 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     why.push(`Fills a role you don’t have yet (${roleName}).`);
     highlights.push(`your first ${roleName}`);
   }
+  // Stun and Support: worth more when they back up the damage dealers you have.
+  const cov = backupCoverage(e.agent.id, owned);
+  if (cov?.carries.length) {
+    if (cov.joins.length) {
+      const b = Math.min(8, cov.joins.length * 4);
+      value += b;
+      parts.push({ label: `Backs up ${cov.joins.length} of your damage dealers`, bonus: b });
+      why.push(`In recommended teams with your ${cov.joins.slice(0, 3).map(shortName).join(', ')}.`);
+    } else {
+      value -= 6;
+      parts.push({ label: 'Not in your damage dealers’ teams', bonus: -6 });
+      why.push(`Not in a recommended team with any of your S-Rank damage dealers (${cov.carries.slice(0, 3).map(shortName).join(', ')}).`);
+      highlights.push('doesn’t back up your damage dealers');
+    }
+    if (!roleGap && cov.same.length && !cov.strongSame.length && cov.joins.length) {
+      value += 6;
+      parts.push({ label: `Strong ${cov.name} you lack`, bonus: 6, gap: `a strong ${cov.name} Agent you lack` });
+      why.push(`Your ${cov.name} Agents (${cov.same.slice(0, 3).map(shortName).join(', ')}) rate lower in the current endgame and team lists.`);
+      highlights.push(`a strong ${cov.name} Agent you lack`);
+    }
+  }
   if (sameRole.length <= 3) {
     value += 5;
     parts.push({ label: `Rare role (${sameRole.length} ${roleName} Agents)`, bonus: 5 });
@@ -550,6 +634,17 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     );
   }
   if (e.avail.runs >= 3) why.push('They’ve had several reruns, so another is likely.');
+  // Partners they can't do without: held at a ceiling until you have them.
+  const pn = owned?.size && PARTNERS[e.agent.id];
+  const missingPartners = pn ? pn.check(owned) : null;
+  if (missingPartners) {
+    why.unshift(missingPartners);
+    highlights.unshift('missing key partners');
+    if (value > pn.cap) {
+      parts.push({ label: 'Missing key partners (value capped)', bonus: pn.cap - Math.round(value) });
+      value = pn.cap;
+    }
+  }
   value = Math.round(Math.max(0, Math.min(100, value)));
   const needs = partnerNeeds(e.agent.id, owned);
   const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
