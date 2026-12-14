@@ -15,8 +15,11 @@ const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap((b) => [...(b.agen
 const STANDARD = [...STANDARD_S_RANKS].filter((id) => AGENT_BY_ID[id]);
 // A and B-Ranks come from every banner: A-Rank Agents and W-Engines, B-Rank W-Engines.
 const A_AGENTS = AGENTS.filter((a) => a.rank === 'A').map((a) => a.id);
-const A_ENGINES = W_ENGINES.filter((w) => w.rank === 'A' && wEngineArtStem(w.id) && !w.upcoming).map((w) => w.id);
-const B_ENGINES = W_ENGINES.filter((w) => w.rank === 'B' && wEngineArtStem(w.id) && !w.upcoming).map((w) => w.id);
+// Event W-Engines are free rewards and never come from a search.
+const EVENT_ENGINES = new Set(['gilded-blossom', 'cauldron-of-clarity', 'the-simmering-pot', 'candlelit-scheme']);
+const inSearch = (w) => wEngineArtStem(w.id) && !w.upcoming && !w.event && !EVENT_ENGINES.has(w.id);
+const A_ENGINES = W_ENGINES.filter((w) => w.rank === 'A' && inSearch(w)).map((w) => w.id);
+const B_ENGINES = W_ENGINES.filter((w) => w.rank === 'B' && inSearch(w)).map((w) => w.id);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 /** A currency icon (public/materials/<slug>.webp); hides itself until the file is there. */
@@ -99,21 +102,83 @@ function Curve({ p, pulls }) {
   );
 }
 
-// An S-Rank tile's art: the Agent, or on the W-Engine Channel their W-Engine.
-function TileArt({ ch, t }) {
+// What a search gave: its art (the Agent, or a W-Engine) and name.
+function tileInfo(ch, t) {
+  const engine = (w) => (w ? { art: <WEngineArt w={w} size={96} />, name: w.name, engine: true } : { name: `${t.rank}-Rank` });
   if (t.agentId && AGENT_BY_ID[t.agentId]) {
     const a = AGENT_BY_ID[t.agentId];
-    return <img src={`${BASE}agents/${a.id}.webp`} alt={a.name} title={a.name} />;
+    return { art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />, name: a.name };
   }
-  if (t.engineId) {
-    const w = W_ENGINES.find((x) => x.id === t.engineId);
-    return w ? <WEngineArt w={w} size={40} /> : t.rank;
-  }
+  if (t.engineId) return engine(W_ENGINES.find((x) => x.id === t.engineId));
   const a = AGENT_BY_ID[t.who];
-  if (!a) return t.rank;
-  if (ch === 'agent') return <img src={`${BASE}agents/${a.id}.webp`} alt={a.name} title={a.name} />;
-  const w = signatureOf(a.id);
-  return w ? <WEngineArt w={w} size={40} /> : t.rank;
+  if (!a) return { name: `${t.rank}-Rank` };
+  if (ch === 'agent') return { art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />, name: a.name };
+  return engine(signatureOf(a.id));
+}
+
+// Search results as a row of old TVs switching on, S-Rank first.
+function TvResults({ ch, tiles }) {
+  const order = { S: 0, A: 1, B: 2 };
+  const sorted = tiles.map((t, i) => ({ t, i })).sort((a, b) => order[a.t.rank] - order[b.t.rank] || a.i - b.i);
+  const sCount = tiles.filter((t) => t.rank === 'S').length;
+  return (
+    <div className="zz-reveal" role="status">
+      <div className="zz-reveal__head">
+        <b>Results ×{tiles.length}</b>
+        {sCount > 0 && <span className="zz-reveal__s">{sCount} S-Rank</span>}
+      </div>
+      <ul className={`zz-reveal__grid${tiles.length === 1 ? ' is-one' : ''}`}>
+        {sorted.map(({ t, i }, n) => {
+          const info = tileInfo(ch, t);
+          return (
+            <li key={`${i}-${t.rank}`} className={`zz-tv is-${t.rank}${info.engine ? ' is-engine' : ''}`} style={{ '--n': n }} title={info.name}>
+              <span className="zz-tv__case">
+                <span className="zz-tv__screen">
+                  <span className="zz-tv__art">{info.art}</span>
+                  <b className="zz-tv__rank">{t.rank}</b>
+                  {t.rank === 'S' && <span className="zz-tv__tag">{t.featured ? 'Featured' : ch === 'agent' ? 'Lost 50/50' : 'Lost 75/25'}</span>}
+                </span>
+                <span className="zz-tv__panel" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+              <small className="zz-tv__name">{info.name}</small>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+// Every S-Rank so far this session, folded away until you open it.
+function SRankLog({ ch, log }) {
+  if (!log.length) return null;
+  return (
+    <details className="pc-slog">
+      <summary>
+        S-Ranks pulled <span className="pc-slog__n">{log.length}</span>
+      </summary>
+      <ol>
+        {log.map((t, k) => {
+          const info = tileInfo(ch, t);
+          return (
+            <li key={k} className={t.featured ? 'is-win' : 'is-lose'}>
+              <span className="pc-slog__art">{info.art}</span>
+              <span>
+                <b>{info.name}</b>
+                <small className="muted">
+                  Search {t.at} · pity {t.pity} · {t.featured ? 'featured' : `lost the ${ch === 'agent' ? '50/50' : '75/25'}`}
+                </small>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+  );
 }
 
 // Pull calculator (Tools): the chance of a goal like M0W1 or M2W1 with the
@@ -145,13 +210,16 @@ export default function PullCalculator() {
   }, [s]);
 
   const [sim, setSim] = useState(null);
-  const [play, setPlay] = useState({ ch: 'agent', state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0 });
+  const fresh = (ch) => ({ ch, state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0, log: [] });
+  const [play, setPlay] = useState(() => fresh('agent'));
   const doPull = (n) => {
     let st = play.state;
     const tiles = [];
     let sCount = 0;
     let feat = 0;
+    const log = [];
     for (let i = 0; i < n; i++) {
+      const pity = st.pity + 1;
       const r = pullOnce(play.ch, st);
       st = r.state;
       if (r.rank === 'S') r.who = r.featured ? agent.id : pick(STANDARD);
@@ -164,9 +232,10 @@ export default function PullCalculator() {
       if (r.rank === 'S') {
         sCount += 1;
         if (r.featured) feat += 1;
+        log.push({ ...r, at: play.total + i + 1, pity });
       }
     }
-    setPlay({ ...play, state: st, tiles, total: play.total + n, s: play.s + sCount, featured: play.featured + feat });
+    setPlay({ ...play, state: st, tiles, total: play.total + n, s: play.s + sCount, featured: play.featured + feat, log: [...play.log, ...log] });
   };
   const chance = goal.chance(pulls);
   const none = !s.agents && !s.engines;
@@ -355,7 +424,7 @@ export default function PullCalculator() {
                 className="chip chip--small"
                 aria-checked={play.ch === id}
                 aria-pressed={play.ch === id}
-                onClick={() => setPlay({ ch: id, state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0 })}
+                onClick={() => setPlay(fresh(id))}
               >
                 {c.name}
               </button>
@@ -371,21 +440,13 @@ export default function PullCalculator() {
             <button
               type="button"
               className="btn btn--quiet btn--small"
-              onClick={() => setPlay({ ...play, state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0 })}
+              onClick={() => setPlay(fresh(play.ch))}
             >
               Reset
             </button>
           </div>
-          {play.tiles.length > 0 && (
-            <ul className="pc__tiles" aria-label="Last searches">
-              {play.tiles.map((t, i) => (
-                <li key={i} className={`is-${t.rank}${t.rank === 'S' && !t.featured ? ' is-lost' : ''}`}>
-                  <TileArt ch={play.ch} t={t} />
-                  {t.rank === 'S' && <small>{t.featured ? 'featured' : 'lost'}</small>}
-                </li>
-              ))}
-            </ul>
-          )}
+          {play.tiles.length > 0 && <TvResults ch={play.ch} tiles={play.tiles} />}
+          <SRankLog ch={play.ch} log={play.log} />
           <p className="small muted">
             {play.total} searches · {play.s} S-Rank{play.s === 1 ? '' : 's'} ({play.featured} featured) · pity {play.state.pity}
             {play.state.guaranteed ? ' · next S-Rank guaranteed' : ''}. Just for fun: real results use your account’s pity.
