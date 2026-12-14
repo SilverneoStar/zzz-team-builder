@@ -15,9 +15,10 @@ const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap((b) => [...(b.agen
 const STANDARD = [...STANDARD_S_RANKS].filter((id) => AGENT_BY_ID[id]);
 // A and B-Ranks come from every banner: A-Rank Agents and W-Engines, B-Rank W-Engines.
 const A_AGENTS = AGENTS.filter((a) => a.rank === 'A').map((a) => a.id);
-// Event W-Engines are free rewards and never come from a search.
+// Event W-Engines (free rewards) and Battle Pass (New Eridu City Fund) W-Engines are left out of the simulator.
 const EVENT_ENGINES = new Set(['gilded-blossom', 'cauldron-of-clarity', 'the-simmering-pot', 'candlelit-scheme']);
-const inSearch = (w) => wEngineArtStem(w.id) && !w.upcoming && !w.event && !EVENT_ENGINES.has(w.id);
+const PASS_ENGINES = new Set(['electro-lip-gloss', 'spring-embrace', 'six-shooter', 'unfettered-game-ball', 'cannon-rotor']);
+const inSearch = (w) => wEngineArtStem(w.id) && !w.upcoming && !w.event && !EVENT_ENGINES.has(w.id) && !PASS_ENGINES.has(w.id);
 const A_ENGINES = W_ENGINES.filter((w) => w.rank === 'A' && inSearch(w)).map((w) => w.id);
 const B_ENGINES = W_ENGINES.filter((w) => w.rank === 'B' && inSearch(w)).map((w) => w.id);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
