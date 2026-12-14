@@ -9,7 +9,7 @@ import SetCompare from './SetCompare.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import AgentCollection from './AgentCollection.jsx';
 import DiscChecker from './DiscChecker.jsx';
-import PullCalculator from './PullCalculator.jsx';
+import PullCalculator, { PullSimulator } from './PullCalculator.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
 
 // Tools: bigger helpers that would crowd an Agent's page. Compare gear (two
@@ -29,11 +29,13 @@ export default function ToolsPage({ agentId, tool }) {
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Agent pages stay tidy.</p>
         <ToolSwitch
-          current={tool === 'collection' ? 'collection' : tool === 'discs' ? 'disc-checker' : tool === 'pulls' ? 'pull-calculator' : tool === 'worth' ? 'worth-pulling' : 'tools'}
+          current={tool === 'collection' ? 'collection' : tool === 'discs' ? 'disc-checker' : tool === 'pulls' ? 'pull-calculator' : tool === 'sim' ? 'pull-simulator' : tool === 'worth' ? 'worth-pulling' : 'tools'}
         />
       </header>
       {tool === 'pulls' ? (
         <PullCalculator />
+      ) : tool === 'sim' ? (
+        <PullSimulator />
       ) : tool === 'discs' ? (
         <DiscChecker />
       ) : tool === 'worth' ? (

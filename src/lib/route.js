@@ -27,6 +27,8 @@ export function parseHash(hash) {
   if (h === 'disc-checker') return { view: 'tools', tool: 'discs' };
   // #pull-calculator: Tools' Pull calculator.
   if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls' };
+  // #pull-simulator: Tools' Pull simulator (search for fun).
+  if (h === 'pull-simulator') return { view: 'tools', tool: 'sim' };
   // #worth-pulling: Tools' Worth pulling (banner and Agent advice).
   if (h === 'worth-pulling') return { view: 'tools', tool: 'worth' };
   if (h === 'endgame') return { view: 'ethereals' };

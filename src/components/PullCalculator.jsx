@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CHANNELS, goalName, plan, pullOnce, pullsFrom, simulatePlan } from '../lib/gacha.js';
 import { AGENTS, AGENT_BY_ID, STANDARD_S_RANKS, W_ENGINES, signatureOf } from '../data/game.js';
 import { BANNERS } from '../data/banners.js';
+import { inSignalSearch } from '../data/engineSources.js';
 import Portrait from './Portrait.jsx';
 import WEngineArt, { wEngineArtStem } from './WEngineArt.jsx';
 
@@ -15,10 +16,8 @@ const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap((b) => [...(b.agen
 const STANDARD = [...STANDARD_S_RANKS].filter((id) => AGENT_BY_ID[id]);
 // A and B-Ranks come from every banner: A-Rank Agents and W-Engines, B-Rank W-Engines.
 const A_AGENTS = AGENTS.filter((a) => a.rank === 'A').map((a) => a.id);
-// Event W-Engines (free rewards) and Battle Pass (New Eridu City Fund) W-Engines are left out of the simulator.
-const EVENT_ENGINES = new Set(['gilded-blossom', 'cauldron-of-clarity', 'the-simmering-pot', 'candlelit-scheme']);
-const PASS_ENGINES = new Set(['electro-lip-gloss', 'spring-embrace', 'six-shooter', 'unfettered-game-ball', 'cannon-rotor']);
-const inSearch = (w) => wEngineArtStem(w.id) && !w.upcoming && !w.event && !EVENT_ENGINES.has(w.id) && !PASS_ENGINES.has(w.id);
+// Event and New Eridu City Fund W-Engines never come from a search.
+const inSearch = (w) => wEngineArtStem(w.id) && !w.upcoming && !w.event && inSignalSearch(w.id);
 const A_ENGINES = W_ENGINES.filter((w) => w.rank === 'A' && inSearch(w)).map((w) => w.id);
 const B_ENGINES = W_ENGINES.filter((w) => w.rank === 'B' && inSearch(w)).map((w) => w.id);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -31,6 +30,7 @@ function Cur({ slug }) {
 }
 
 const KEY = 'zzz-team-builder:pullCalc';
+const SIM_KEY = 'zzz-team-builder:pullSimAgent';
 const load = () => {
   try {
     return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
@@ -237,33 +237,6 @@ export default function PullCalculator() {
   }, [s]);
 
   const [sim, setSim] = useState(null);
-  const fresh = (ch) => ({ ch, state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0, log: [] });
-  const [play, setPlay] = useState(() => fresh('agent'));
-  const doPull = (n) => {
-    let st = play.state;
-    const tiles = [];
-    let sCount = 0;
-    let feat = 0;
-    const log = [];
-    for (let i = 0; i < n; i++) {
-      const pity = st.pity + 1;
-      const r = pullOnce(play.ch, st);
-      st = r.state;
-      if (r.rank === 'S') r.who = r.featured ? agent.id : pick(STANDARD);
-      // A-Ranks: mostly Agents on the Exclusive Channel, mostly W-Engines on the W-Engine Channel.
-      else if (r.rank === 'A') {
-        if (Math.random() < (play.ch === 'agent' ? 0.5 : 0.25)) r.agentId = pick(A_AGENTS);
-        else r.engineId = pick(A_ENGINES);
-      } else r.engineId = pick(B_ENGINES);
-      tiles.push(r);
-      if (r.rank === 'S') {
-        sCount += 1;
-        if (r.featured) feat += 1;
-        log.push({ ...r, at: play.total + i + 1, pity });
-      }
-    }
-    setPlay({ ...play, state: st, tiles, total: play.total + n, s: play.s + sCount, featured: play.featured + feat, log: [...play.log, ...log] });
-  };
   const chance = goal.chance(pulls);
   const none = !s.agents && !s.engines;
 
@@ -272,7 +245,8 @@ export default function PullCalculator() {
       <h3 className="pc__h">Pull calculator</h3>
       <p className="muted small">
         Your chance of a goal like M0W1 or M2W1 with the searches you have, from your pity on each channel. The Agent
-        and their W-Engine are on separate banners, each with its own pity and odds. Kept in this browser.
+        and their W-Engine are on separate banners, each with its own pity and odds. Kept in this browser. For a
+        search for fun, try the <a href="#pull-simulator">Pull simulator</a>.
       </p>
 
       <div className="pc__grid">
@@ -441,44 +415,130 @@ export default function PullCalculator() {
           </ol>
         )}
 
-        <div className="pc__play">
-          <div className="chips" role="radiogroup" aria-label="Channel">
-            {Object.entries(CHANNELS).map(([id, c]) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                className="chip chip--small"
-                aria-checked={play.ch === id}
-                aria-pressed={play.ch === id}
-                onClick={() => setPlay(fresh(id))}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-          <div className="pc__simrow">
-            <button type="button" className="btn btn--small" onClick={() => doPull(1)}>
-              Search ×1
-            </button>
-            <button type="button" className="btn btn--small" onClick={() => doPull(10)}>
-              Search ×10
-            </button>
+      </div>
+    </section>
+  );
+}
+
+// Pull simulator (Tools): search for fun on the Exclusive or W-Engine Channel,
+// with the results switching on as TVs and every S-Rank kept in a list.
+export function PullSimulator() {
+  const [agentId, setAgentId] = useState(() => {
+    try {
+      return localStorage.getItem(SIM_KEY) || load().agent;
+    } catch {
+      return load().agent;
+    }
+  });
+  const agent = AGENT_BY_ID[agentId] ?? AGENT_BY_ID[NOW[0]] ?? AGENT_BY_ID[LIMITED[0]];
+  const engine = signatureOf(agent.id);
+  const pickAgent = (id) => {
+    setAgentId(id);
+    setPlay((p) => fresh(p.ch));
+    try {
+      localStorage.setItem(SIM_KEY, id);
+    } catch {
+      /* not remembered */
+    }
+  };
+  const fresh = (ch) => ({ ch, state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0, log: [] });
+  const [play, setPlay] = useState(() => fresh('agent'));
+  const doPull = (n) => {
+    let st = play.state;
+    const tiles = [];
+    let sCount = 0;
+    let feat = 0;
+    const log = [];
+    for (let i = 0; i < n; i++) {
+      const pity = st.pity + 1;
+      const r = pullOnce(play.ch, st);
+      st = r.state;
+      if (r.rank === 'S') r.who = r.featured ? agent.id : pick(STANDARD);
+      // A-Ranks: mostly Agents on the Exclusive Channel, mostly W-Engines on the W-Engine Channel.
+      else if (r.rank === 'A') {
+        if (Math.random() < (play.ch === 'agent' ? 0.5 : 0.25)) r.agentId = pick(A_AGENTS);
+        else r.engineId = pick(A_ENGINES);
+      } else r.engineId = pick(B_ENGINES);
+      tiles.push(r);
+      if (r.rank === 'S') {
+        sCount += 1;
+        if (r.featured) feat += 1;
+        log.push({ ...r, at: play.total + i + 1, pity });
+      }
+    }
+    setPlay({ ...play, state: st, tiles, total: play.total + n, s: play.s + sCount, featured: play.featured + feat, log: [...play.log, ...log] });
+  };
+
+  return (
+    <section className="tool pc">
+      <h3 className="pc__h">Pull simulator</h3>
+      <p className="muted small">
+        Search for fun with the real odds: 50/50 on the Exclusive Channel, 75/25 on the W-Engine Channel. A and B-Ranks
+        come from every banner, without event or New Eridu City Fund W-Engines. Your odds for a goal are in the{' '}
+        <a href="#pull-calculator">Pull calculator</a>.
+      </p>
+      <div className="pc__who">
+        {play.ch === 'agent' ? <Portrait agent={agent} size="md" /> : <WEngineArt w={engine} size={44} />}
+        <label className="pc__field pc__field--wide">
+          <span className="sr-only">Featured Agent</span>
+          <select value={agent.id} onChange={(e) => pickAgent(e.target.value)}>
+            {NOW.length > 0 && (
+              <optgroup label="On the channel now">
+                {NOW.map((id) => (
+                  <option key={id} value={id}>
+                    {AGENT_BY_ID[id]?.name ?? id}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Other limited Agents">
+              {LIMITED.filter((id) => !NOW.includes(id)).map((id) => (
+                <option key={id} value={id}>
+                  {AGENT_BY_ID[id].name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        {play.ch === 'engine' && <span className="pc__wname">{engine ? engine.name : `No signature W-Engine for ${agent.name} yet`}</span>}
+      </div>
+      <div className="pc__play">
+        <div className="chips" role="radiogroup" aria-label="Channel">
+          {Object.entries(CHANNELS).map(([id, c]) => (
             <button
+              key={id}
               type="button"
-              className="btn btn--quiet btn--small"
-              onClick={() => setPlay(fresh(play.ch))}
+              role="radio"
+              className="chip chip--small"
+              aria-checked={play.ch === id}
+              aria-pressed={play.ch === id}
+              onClick={() => setPlay(fresh(id))}
             >
-              Reset
+              {c.name}
             </button>
-          </div>
-          {play.tiles.length > 0 && <TvResults ch={play.ch} tiles={play.tiles} />}
-          <SRankLog ch={play.ch} log={play.log} />
-          <p className="small muted">
-            {play.total} searches · {play.s} S-Rank{play.s === 1 ? '' : 's'} ({play.featured} featured) · pity {play.state.pity}
-            {play.state.guaranteed ? ' · next S-Rank guaranteed' : ''}. Just for fun: real results use your account’s pity.
-          </p>
+          ))}
         </div>
+        <div className="pc__simrow">
+          <button type="button" className="btn btn--small" onClick={() => doPull(1)}>
+            Search ×1
+          </button>
+          <button type="button" className="btn btn--small" onClick={() => doPull(10)}>
+            Search ×10
+          </button>
+          <button
+            type="button"
+            className="btn btn--quiet btn--small"
+            onClick={() => setPlay(fresh(play.ch))}
+          >
+            Reset
+          </button>
+        </div>
+        {play.tiles.length > 0 && <TvResults ch={play.ch} tiles={play.tiles} />}
+        <SRankLog ch={play.ch} log={play.log} />
+        <p className="small muted">
+          {play.total} searches · {play.s} S-Rank{play.s === 1 ? '' : 's'} ({play.featured} featured) · pity {play.state.pity}
+          {play.state.guaranteed ? ' · next S-Rank guaranteed' : ''}. Just for fun: real results use your account’s pity.
+        </p>
       </div>
     </section>
   );
