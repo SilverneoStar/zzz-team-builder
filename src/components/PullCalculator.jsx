@@ -117,7 +117,23 @@ function tileInfo(ch, t) {
 }
 
 // Search results as a row of old TVs switching on, S-Rank first.
+const VIEW_KEY = 'zzz-team-builder:pullView';
 function TvResults({ ch, tiles }) {
+  const [view, setView] = useState(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'tv';
+    } catch {
+      return 'tv';
+    }
+  });
+  const pickView = (v) => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* not remembered */
+    }
+  };
   const order = { S: 0, A: 1, B: 2 };
   const sorted = tiles.map((t, i) => ({ t, i })).sort((a, b) => order[a.t.rank] - order[b.t.rank] || a.i - b.i);
   const sCount = tiles.filter((t) => t.rank === 'S').length;
@@ -126,8 +142,18 @@ function TvResults({ ch, tiles }) {
       <div className="zz-reveal__head">
         <b>Results ×{tiles.length}</b>
         {sCount > 0 && <span className="zz-reveal__s">{sCount} S-Rank</span>}
+        <span className="zz-reveal__view" role="radiogroup" aria-label="Show results as">
+          {[
+            ['tv', 'TVs'],
+            ['grid', 'Grid'],
+          ].map(([v, label]) => (
+            <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => pickView(v)}>
+              {label}
+            </button>
+          ))}
+        </span>
       </div>
-      <ul className={`zz-reveal__grid${tiles.length === 1 ? ' is-one' : ''}`}>
+      <ul className={`zz-reveal__grid${tiles.length === 1 ? ' is-one' : ''}${view === 'grid' ? ' is-grid' : ''}`}>
         {sorted.map(({ t, i }, n) => {
           const info = tileInfo(ch, t);
           return (
