@@ -143,7 +143,7 @@ function useKeepAwake(on) {
   return supported;
 }
 
-const ROOM_DEFAULTS = { order: 'file', awake: false, hidden: [], showHidden: false, hide: [], wide: false, source: 'all', kind: 'all', moving: true, viz: 'bars', bars: 'classic', mine: [], tempo: {}, moods: {}, volume: 80, muted: false };
+const ROOM_DEFAULTS = { order: 'new', awake: false, hidden: [], showHidden: false, hide: [], wide: false, source: 'all', kind: 'all', moving: true, viz: 'bars', bars: 'classic', mine: [], tempo: {}, moods: {}, volume: 80, muted: false };
 // Look-and-feel settings both Tea Rooms share. The two sites are on the same
 // GitHub Pages address, so they can read the same browser storage; songs,
 // hidden songs and tempos stay per site.
