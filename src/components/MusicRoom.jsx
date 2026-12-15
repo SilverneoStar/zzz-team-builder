@@ -279,15 +279,17 @@ function sortSongs(list, order, byAlbum) {
   const cmp = (a, b) => {
     if (order === 'az') return byName(a.key, b.key);
     if (order === 'za') return byName(b.key, a.key);
+    // By date, with the official albums before the fan uploads.
+    const f = (a.fan ? 1 : 0) - (b.fan ? 1 : 0);
     const d = (a.date || '').localeCompare(b.date || '');
-    return (order === 'new' ? -d : d) || byName(a.key, b.key);
+    return f || (order === 'new' ? -d : d) || byName(a.key, b.key);
   };
-  if (!byAlbum) return list.map((x) => ({ x, key: x.name || '', date: x.date })).sort(cmp).map((e) => e.x);
+  if (!byAlbum) return list.map((x) => ({ x, key: x.name || '', date: x.date, fan: x.fan })).sort(cmp).map((e) => e.x);
   const groups = [];
   list.forEach((x) => {
     const g = groups[groups.length - 1];
     if (g && g.key === (x.album || '')) g.songs.push(x);
-    else groups.push({ key: x.album || '', date: x.date, songs: [x] });
+    else groups.push({ key: x.album || '', date: x.date, fan: x.fan, songs: [x] });
   });
   return groups.sort(cmp).flatMap((g) => g.songs);
 }
