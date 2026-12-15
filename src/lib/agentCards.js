@@ -715,7 +715,7 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
   }
   const eng = engineList(a, b);
   const icons = await loadEngines(eng.ids.slice(0, 5), base);
-  const discs = await loadDiscs([...b.fourPiece.slice(0, 3), ...b.twoPiece.slice(0, 3)], base);
+  const discs = await loadDiscs([...b.fourPiece, ...b.twoPiece], base);
   const infoEnd = infoBlock(ctx, a, 214, 194, tall ? W - 254 : 860, 1, await loadFactionLogo(a, base));
   if (tall) return drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng);
   // Wide: the top team in the open space right of the chips.
@@ -1261,7 +1261,7 @@ async function drawGuide(ctx, W, H, a, base) {
   const [art, icons, discs, ...rest] = await Promise.all([
     loadAgentArt(a, base),
     loadEngines(b?.wEngines.slice(0, 3) ?? [], base),
-    loadDiscs(b ? [...b.fourPiece.slice(0, 2), ...b.twoPiece.slice(0, 3)] : [], base),
+    loadDiscs(b ? [...b.fourPiece, ...b.twoPiece] : [], base),
     ...ids.map((id) => loadAgentArt(id, base)),
   ]);
   const arts = Object.fromEntries(ids.map((id, i) => [id, rest[i]]));
