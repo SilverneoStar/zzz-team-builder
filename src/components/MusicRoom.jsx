@@ -100,6 +100,9 @@ const PLAY = 'M8 5v14l11-7z';
 const PAUSE = 'M7 5h4v14H7zM13 5h4v14h-4z';
 const NEXT = 'M6 6l8.5 6L6 18zM16 6h2v12h-2z';
 const PREV = 'M18 6l-8.5 6L18 18zM6 6h2v12H6z';
+// Skip a whole album: double arrows.
+const PREV_ALBUM = 'M12 6l-8 6 8 6zM21 6l-8 6 8 6z';
+const NEXT_ALBUM = 'M12 6l8 6-8 6zM3 6l8 6-8 6z';
 const VOL_HIGH = 'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z';
 const VOL_LOW = 'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z';
 const MUTED = 'M4 9v6h4l5 4V5L8 9zM16 9.4 17.4 8l2.1 2.1L21.6 8 23 9.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z';
@@ -748,6 +751,19 @@ export default function MusicRoom() {
   const tapped = song ? room.tempo[song.id] : null;
   const bpm = tapped || song?.bpm || 100;
   const taps = useRef([]);
+  // Where each album starts in the list, for skipping a whole album.
+  const albumStarts = useMemo(
+    () => playable.reduce((out, x, i) => (i === 0 || x.list || playable[i - 1].list || playable[i - 1].album !== x.album ? [...out, i] : out), []),
+    [playable],
+  );
+  // Back: the start of the album before this one; on: the next album's first song (both wrap round).
+  const skipAlbum = (dir) => {
+    if (albumStarts.length < 2) return;
+    let k = albumStarts.length - 1;
+    while (k > 0 && albumStarts[k] > Math.max(0, yt.index)) k -= 1;
+    const n = (k + dir + albumStarts.length) % albumStarts.length;
+    yt.playAt(albumStarts[n]);
+  };
   const barsRef = useRef(null);
   const pulseRef = useRef(null);
   // The song's type: what the reader picked for it, else a guess from its name.
@@ -914,6 +930,16 @@ export default function MusicRoom() {
           >
             <Icon d={SHUFFLE} />
           </button>
+          <button
+            type="button"
+            className="music__btn music__btn--album"
+            onClick={() => skipAlbum(-1)}
+            aria-label="Previous album"
+            title="Previous album"
+            disabled={!yt.ready || albumStarts.length < 2}
+          >
+            <Icon d={PREV_ALBUM} />
+          </button>
           <button type="button" className="music__btn" onClick={yt.prev} aria-label="Previous track" disabled={!yt.ready}>
             <Icon d={PREV} />
           </button>
@@ -928,6 +954,16 @@ export default function MusicRoom() {
           </button>
           <button type="button" className="music__btn" onClick={yt.next} aria-label="Next track" disabled={!yt.ready}>
             <Icon d={NEXT} />
+          </button>
+          <button
+            type="button"
+            className="music__btn music__btn--album"
+            onClick={() => skipAlbum(1)}
+            aria-label="Next album"
+            title="Next album"
+            disabled={!yt.ready || albumStarts.length < 2}
+          >
+            <Icon d={NEXT_ALBUM} />
           </button>
         </div>
         <div className="music__volume">

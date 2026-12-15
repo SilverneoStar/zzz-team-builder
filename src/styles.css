@@ -15925,3 +15925,6 @@ details.disc-guide + details.disc-guide {
 .is-grid .zz-tv__name { font-size: 0.58rem; }
 @media (max-width: 760px) { .zz-reveal__grid.is-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .zz-reveal__grid { align-items: start; }
+
+/* Album skip buttons beside previous and next */
+.music__btn--album svg { width: 18px; height: 18px; }
