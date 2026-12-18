@@ -6,6 +6,7 @@ import { navigate } from '../lib/route.js';
 import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
 import SetCompare from './SetCompare.jsx';
+import CompareTool from './CompareTool.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import AgentCollection from './AgentCollection.jsx';
 import DiscChecker from './DiscChecker.jsx';
@@ -40,11 +41,15 @@ export default function ToolsPage({ agentId, tool }) {
                     ? 'pull-simulator'
                     : tool === 'worth'
                       ? 'worth-pulling'
-                      : 'tools'
+                      : tool === 'compare'
+                        ? 'compare'
+                        : 'tools'
           }
         />
       </header>
-      {tool === 'pulls' ? (
+      {tool === 'compare' ? (
+        <CompareTool />
+      ) : tool === 'pulls' ? (
         <PullCalculator />
       ) : tool === 'sim' ? (
         <PullSimulator />

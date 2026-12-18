@@ -28,6 +28,8 @@ export function parseHash(hash) {
   if (h === 'disc-checker') return { view: 'tools', tool: 'discs' };
   // #pull-calculator: Tools' Pull calculator.
   if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls' };
+  // #compare: Tools' Compare (two teams, Agents or builds).
+  if (h === 'compare') return { view: 'tools', tool: 'compare' };
   // #pull-simulator: Tools' Pull simulator (search for fun).
   if (h === 'pull-simulator') return { view: 'tools', tool: 'sim' };
   // #worth-pulling: Tools' Worth pulling (banner and Agent advice).

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { gearBuildOf } from '../lib/builds.js';
-import { DRIVE_DISC_BY_ID, W_ENGINES, W_ENGINE_BY_ID, discSets, shortName } from '../data/game.js';
+import { AGENT_BY_ID, DRIVE_DISC_BY_ID, W_ENGINES, W_ENGINE_BY_ID, discSets, shortName } from '../data/game.js';
 import { showBeta, useShowBeta } from '../lib/betaInfo.js';
 import { BETA_POTENTIAL, ROMAN, hasPotential } from '../data/potentials.js';
 import WEngineArt from './WEngineArt.jsx';
 import { discBonuses, normaliseDiscs } from '../lib/discs.js';
 import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
-import { compareBase, compareSets } from '../lib/setCompare.js';
+import { compareBase, compareSets, newerThanGuides, setPurpose } from '../lib/setCompare.js';
 import DiscArt from './DiscArt.jsx';
 
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
@@ -152,10 +152,134 @@ function SetPicker({ label, value, onChange, agent }) {
   );
 }
 
-function rankText(r, kind) {
-  if (r === 0) return `#1 ${kind}`;
-  if (r > 0) return `#${r + 1} ${kind}`;
-  return `Not in the build`;
+// Where a piece sits in the guide's build, or that it's newer than the guides.
+function guideText(r, item) {
+  if (r >= 0) return `#${r + 1} guide pick`;
+  if (newerThanGuides(item)) return `New in ${item.version}`;
+  return 'Not a guide pick';
+}
+
+const STAT_NAME = { 'DMG%': 'DMG', 'Daze%': 'Daze', 'ATK%': 'ATK', 'Impact%': 'Impact', 'PEN Ratio': 'DEF ignored' };
+const TYPE_NAME = { armorer: 'Armorer', attack: 'Attack', anomaly: 'Anomaly', stun: 'Stun', rupture: 'Rupture' };
+
+// A squad buff in a few words, e.g. "Sharp DMG +8%" or "CRIT DMG +30%".
+function buffText(e) {
+  const name = e.for === 'armorer' && e.stat === 'DMG%' ? 'Sharp DMG' : (STAT_NAME[e.stat] ?? e.stat);
+  const unit = e.stat === 'ATK' || e.stat === 'Impact' || e.stat === 'Anomaly Proficiency' ? '' : '%';
+  return `${name} +${e.value}${unit}`;
+}
+
+// One piece of a side (W-Engine, 4-piece or 2-piece): what it does, and what turns on for the Agent.
+function Piece({ title, item, extra, purpose, lines, effects, name }) {
+  return (
+    <div className="setcmp__piece">
+      <b className="setcmp__piece-name">
+        {title}
+        {newerThanGuides(item) && <span className="setcmp__new">New in {item.version}</span>}
+      </b>
+      {extra && <span className="muted small">{extra}</span>}
+      {purpose && <p className="setcmp__purpose">{purpose}</p>}
+      {lines.map((l, i) => (
+        <p key={i} className="setcmp__piece-text">
+          {l}
+        </p>
+      ))}
+      {effects.length > 0 && <span className="setcmp__piece-for">For {name}</span>}
+      {effects.length > 0 && (
+        <ul className="setcmp__piece-fx" aria-label={`For ${name}`}>
+          {effects.map((e, i) => (
+            <li key={i} className={e.on ? 'is-on' : 'is-off'}>
+              <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text.replace(/^[^:]+:\s*/, '')}
+              {e.part && <em> · only some hits</em>}
+              {!e.on && e.why && <em> · {e.why}</em>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// How one side works: each piece, then what it gives the team. Also used by the Compare tool.
+export function HowItWorks({ k, s, name, mates = [] }) {
+  const we = W_ENGINE_BY_ID[s.w];
+  const four = DRIVE_DISC_BY_ID[s.four];
+  const two = DRIVE_DISC_BY_ID[s.two];
+  // A squad buff meant for another Agent type (Sharp DMG for Armorers) is listed under the team, not the wearer.
+  const fx = (slot) => s.effects.filter((e) => e.slot === slot && !e.other && !(e.squad && e.for));
+  // The same buff from one source in steps (King of the Summit's 15% + 15%) shows as one line.
+  const helped = [];
+  for (const e of s.helped) {
+    const same = helped.find((h) => h.from === e.from && h.stat === e.stat && h.for === e.for);
+    if (same) same.value += e.value;
+    else helped.push({ ...e });
+  }
+  return (
+    <div className="setcmp__how-side">
+      <span className="setcmp__badge">{k}</span>
+      {we && (
+        <Piece
+          title={we.name}
+          item={we}
+          extra={`${we.rank}-rank ${we.specialty[0].toUpperCase()}${we.specialty.slice(1)} W-Engine · ${we.passive?.name ?? ''}`}
+          purpose={
+            we.signatureOf && AGENT_BY_ID[we.signatureOf]
+              ? `${shortName(AGENT_BY_ID[we.signatureOf])}’s signature.`
+              : null
+          }
+          lines={we.passive?.effect ?? []}
+          effects={fx('w')}
+          name={name}
+        />
+      )}
+      {four && (
+        <Piece
+          title={four.name}
+          item={four}
+          extra="4-piece"
+          purpose={setPurpose(four.id)}
+          lines={[four.fourPiece]}
+          effects={s.needOk ? fx('four') : [{ text: `: ${name} can’t turn on this 4-piece`, on: false }]}
+          name={name}
+        />
+      )}
+      {two && (
+        <Piece
+          title={two.name}
+          item={two}
+          extra={`2-piece · ${two.twoPiece}`}
+          lines={[]}
+          effects={fx('two')}
+          name={name}
+        />
+      )}
+      <div className="setcmp__team">
+        <b>For the team</b>
+        {!helped.length ? (
+          <p className="muted small">No squad buffs from this side.</p>
+        ) : (
+          <ul>
+            {helped.map((e, i) => (
+              <li key={i}>
+                <span>
+                  {buffText(e)} <em>· {e.from.replace(/ P\d$/, '')}</em>
+                </span>
+                <span className="setcmp__who">
+                  {mates.length
+                    ? e.who.length
+                      ? `helps ${e.who.map((id) => shortName(AGENT_BY_ID[id])).join(' and ')}`
+                      : 'no one in this team uses it'
+                    : e.for
+                      ? `helps ${TYPE_NAME[e.for] ?? e.for} teammates`
+                      : 'helps the squad'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
 }
 
 // Compare two gear setups side by side.
@@ -168,6 +292,16 @@ export default function SetCompare({ agent: a, bare = false }) {
   const [potential, setPotential] = useState(() => mine?.potential ?? 0);
   const beta = useShowBeta();
   const canPotential = hasPotential(a.id) || (BETA_POTENTIAL.has(a.id) && beta);
+  // The teammates squad buffs are counted for: one of the Agent's best teams, or none.
+  const teams = useMemo(
+    () =>
+      (gearBuildOf(a.id)?.teams ?? [])
+        .map((t) => t.filter((id) => id !== a.id && AGENT_BY_ID[id]))
+        .filter((t) => t.length),
+    [a.id],
+  );
+  const [teamIx, setTeamIx] = useState(0);
+  const mates = useMemo(() => teams[teamIx] ?? [], [teams, teamIx]);
   const [kit, setKit] = useState(null);
   useEffect(() => {
     let live = true;
@@ -180,9 +314,9 @@ export default function SetCompare({ agent: a, bare = false }) {
   const res = useMemo(
     () =>
       A.two && B.two && base.loadout
-        ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape, canPotential ? potential : 0)
+        ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape, canPotential ? potential : 0, mates)
         : null,
-    [a.id, A, B, base, core, kit, mindscape, potential, canPotential],
+    [a.id, A, B, base, core, kit, mindscape, potential, canPotential, mates],
   );
   const name = shortName(a);
 
@@ -262,6 +396,19 @@ export default function SetCompare({ agent: a, bare = false }) {
         )}
         <span className="muted small">{name}’s own, the same on both sides.</span>
       </div>
+      {teams.length > 0 && (
+        <label className="setcmp__field setcmp__teampick">
+          <span>Team</span>
+          <select value={teamIx} onChange={(e) => setTeamIx(Number(e.target.value))}>
+            {teams.map((t, i) => (
+              <option key={i} value={i}>
+                With {t.map((id) => shortName(AGENT_BY_ID[id])).join(' and ')}
+              </option>
+            ))}
+            <option value={-1}>No team (squad buffs count in full)</option>
+          </select>
+        </label>
+      )}
       <div className="setcmp__picks">
         <SetPicker label="A" value={A} agent={a} onChange={(v) => setPair({ A: v, B })} />
         <span className="setcmp__vs" aria-hidden="true">
@@ -308,29 +455,25 @@ export default function SetCompare({ agent: a, bare = false }) {
                     </div>
                   )}
                   <div>
+                    <dt title={`How much of what the gear does turns on for ${name}`}>Gear fit</dt>
+                    <dd>{Math.round(s.effectFit.all * 100)}%</dd>
+                  </div>
+                  <div>
                     <dt>W-Engine</dt>
-                    <dd>{rankText(s.rankW, 'pick')}</dd>
+                    <dd>{guideText(s.rankW, W_ENGINE_BY_ID[s.w])}</dd>
                   </div>
                   <div>
                     <dt>4-piece</dt>
-                    <dd>{s.needOk ? rankText(s.rank4, 'pick') : 'Can’t turn on'}</dd>
+                    <dd>{s.needOk ? guideText(s.rank4, DRIVE_DISC_BY_ID[s.four]) : 'Can’t turn on'}</dd>
                   </div>
                   <div>
                     <dt>2-piece</dt>
-                    <dd>{rankText(s.rank2, 'pick')}</dd>
+                    <dd>{guideText(s.rank2, DRIVE_DISC_BY_ID[s.two])}</dd>
                   </div>
-                  {(s.squad['DMG%'] > 0 || s.squad['CRIT DMG'] > 0 || s.squad.ATK > 0) && (
+                  {s.helped.length > 0 && (
                     <div>
-                      <dt>Squad buff</dt>
-                      <dd>
-                        {[
-                          s.squad.ATK && `ATK +${s.squad.ATK}`,
-                          s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`,
-                          s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`,
-                        ]
-                          .filter(Boolean)
-                          .join(', ')}
-                      </dd>
+                      <dt>Team buffs</dt>
+                      <dd>{[...new Set(s.helped.map((e) => e.from))].length} from this side</dd>
                     </div>
                   )}
                 </dl>
@@ -364,38 +507,38 @@ export default function SetCompare({ agent: a, bare = false }) {
             ))}
           </div>
 
-          <details className="setcmp__effects">
-            <summary>What each side turns on</summary>
-            {[
-              ['A', res.A.effects.filter((e) => e.set !== 'kit')],
-              ['B', res.B.effects.filter((e) => e.set !== 'kit')],
-              [`${name} (both sides)`, res.A.effects.filter((e) => e.set === 'kit')],
-            ].map(([k, list]) => (
-              <ul key={k}>
-                <li className="setcmp__effects-head">
-                  {k.length === 1 ? <span className="setcmp__badge">{k}</span> : <b>{k}</b>}
-                </li>
-                {k.length > 1 && !list.length && (
-                  <li className="is-off">Nothing in their kit this comparison counts.</li>
-                )}
-                {list.map((e, i) => (
-                  <li key={i} className={e.on ? 'is-on' : 'is-off'}>
-                    <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
-                    {e.part && <em> · counted at half, only some hits</em>}
-                    {!e.on && e.why && <em> · {e.why}</em>}
-                  </li>
-                ))}
+          <h5 className="setcmp__chart-title">How each side works</h5>
+          <div className="setcmp__how">
+            <HowItWorks k="A" s={res.A} name={name} mates={mates} />
+            <HowItWorks k="B" s={res.B} name={name} mates={mates} />
+          </div>
+          {res.A.effects.some((e) => e.set === 'kit') && (
+            <details className="setcmp__effects">
+              <summary>{name}’s own buffs (both sides)</summary>
+              <ul>
+                {res.A.effects
+                  .filter((e) => e.set === 'kit')
+                  .map((e, i) => (
+                    <li key={i} className={e.on ? 'is-on' : 'is-off'}>
+                      <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
+                      {e.part && <em> · only some hits</em>}
+                      {!e.on && e.why && <em> · {e.why}</em>}
+                    </li>
+                  ))}
               </ul>
-            ))}
-          </details>
+            </details>
+          )}
           <p className="muted small">
-            Fit: 40 from where the W-Engine and sets sit in the recommended build, 30 from stat goals on the Agent
-            screen, 30 from{' '}
+            Fit: 20 from what the gear does for {name}, 20 from the guide picks (gear newer than the guides is rated on
+            what it does instead), 30 from stat goals on the Agent screen, 30 from{' '}
             {res.outputName === 'Daze'
               ? 'Daze (18) and squad buffs (12)'
               : res.outputName
                 ? `${res.outputName} in combat`
                 : 'squad buffs'}
+            {mates.length
+              ? `, with squad buffs counted for ${mates.map((id) => shortName(AGENT_BY_ID[id])).join(' and ')}`
+              : ''}
             . Buffs are at full stacks, with W-Engine passives grown 15% per Phase, so real fights land a bit lower for
             both.
           </p>

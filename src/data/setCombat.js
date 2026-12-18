@@ -2,7 +2,8 @@
 // stat buffs at full stacks, read from the set text in data/driveDiscs.js.
 // `when(ctx)` says whether the Agent can turn it on (ctx: { attr, specialty,
 // screen }), `why` is shown when it can't. `squad` marks buffs for the whole
-// squad, `part` buffs that only cover some hits (counted at half).
+// squad, `part` buffs that only cover some hits (counted at half), `for` the
+// Agent type a squad buff helps (e.g. Sharp DMG: Armorer).
 //
 // Stats: 'ATK%', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'Anomaly Proficiency', 'Daze%',
 // 'PEN Ratio' (ignored DEF).
@@ -24,7 +25,7 @@ export const SET_COMBAT = {
   'crimson-wing-nocturne': [
     { stat: 'CRIT DMG', value: 30 },
     { stat: 'Daze%', value: 5 },
-    { stat: 'DMG%', value: 8, squad: true, part: true, when: (c) => c.specialty === 'stun' && (c.screen?.['CRIT Rate'] ?? 0) >= 50, why: 'Stun Agents at 50%+ CRIT Rate', note: 'squad Sharp DMG, so Armorer hits' },
+    { stat: 'DMG%', value: 8, squad: true, for: 'armorer', when: (c) => c.specialty === 'stun' && (c.screen?.['CRIT Rate'] ?? 0) >= 50, why: 'Stun Agents at 50%+ CRIT Rate', note: 'Sharp DMG, so Armorer hits' },
   ],
   'dawns-bloom': [
     { stat: 'DMG%', value: 20, part: true, note: 'Basic Attacks' },
