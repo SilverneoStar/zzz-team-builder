@@ -33,7 +33,8 @@ import Portrait from './Portrait.jsx';
 import RankBadge from './RankBadge.jsx';
 import { AttributeTag } from './AttributeGlyph.jsx';
 import { SpecialtyTag } from './SpecialtyIcon.jsx';
-import { HowItWorks, PairTabs } from './SetCompare.jsx';
+import { HowItWorks } from './SetCompare.jsx';
+import Carousel from './Carousel.jsx';
 
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 const MODE_KEY = 'zzz-team-builder:compareMode';
@@ -99,6 +100,25 @@ function Bars({ rows }) {
         };
       })}
     />
+  );
+}
+
+// One card of the results carousel, with its title.
+function Slide({ title, children }) {
+  return (
+    <div className="cmp__slide">
+      <h5 className="setcmp__chart-title">{title}</h5>
+      {children}
+    </div>
+  );
+}
+
+// The results as a carousel: one card at a time on phones, two side by side on wide screens.
+function Results({ label, children }) {
+  return (
+    <Carousel label={label} perView={1} perViewWide={2}>
+      {children}
+    </Carousel>
   );
 }
 
@@ -311,61 +331,68 @@ function CompareTeams({ agents }) {
               Both teams use {names(shared)}, so they can’t run side by side in Deadly Assault or Shiyu Defense.
             </p>
           )}
-          <h5 className="setcmp__chart-title">Synergy</h5>
-          <Bars
-            rows={[
-              { k: 'Score', a: ra.syn.score, b: rb.syn.score, min: 100, fmt: (v) => `${v} / 100` },
-              ...ra.syn.parts
-                .filter((p) => !p.bonus && !p.penalty && p.max > 0)
-                .map((p) => ({
-                  k: p.id,
-                  label: p.label,
-                  a: p.points,
-                  b: rb.syn.parts.find((q) => q.id === p.id)?.points ?? 0,
-                  min: p.max,
-                  fmt: (v) => `${Math.round((v ?? 0) * 10) / 10} / ${p.max}`,
-                })),
-            ]}
-          />
-          <h5 className="setcmp__chart-title">Deadly Assault {DEADLY_ASSAULT.id}</h5>
-          <Table
-            rows={ra.assault.map((x, i) => {
-              const fa = x.fit;
-              const fb = rb.assault[i].fit;
-              const txt = (f, ids) =>
-                ids.length < 3
-                  ? 'Needs 3 Agents'
-                  : f
-                    ? `${f.score} · ${f.reasons[0].replace(' hits its weakness', '')}`
-                    : 'Misses its weakness';
-              return {
-                label: x.boss.name,
-                a: txt(fa, ra.ids),
-                b: txt(fb, rb.ids),
-                win:
-                  (fa?.score ?? -99) > (fb?.score ?? -99) ? 'A' : (fb?.score ?? -99) > (fa?.score ?? -99) ? 'B' : null,
-              };
-            })}
-          />
-          <h5 className="setcmp__chart-title">Cortado’s checks</h5>
-          <PairTabs label="Team">
+          <Results label="Team results">
+            <Slide key="syn" title="Synergy">
+              <Bars
+                rows={[
+                  { k: 'Score', a: ra.syn.score, b: rb.syn.score, min: 100, fmt: (v) => `${v} / 100` },
+                  ...ra.syn.parts
+                    .filter((p) => !p.bonus && !p.penalty && p.max > 0)
+                    .map((p) => ({
+                      k: p.id,
+                      label: p.label,
+                      a: p.points,
+                      b: rb.syn.parts.find((q) => q.id === p.id)?.points ?? 0,
+                      min: p.max,
+                      fmt: (v) => `${Math.round((v ?? 0) * 10) / 10} / ${p.max}`,
+                    })),
+                ]}
+              />
+            </Slide>
+            <Slide key="da" title={`Deadly Assault ${DEADLY_ASSAULT.id}`}>
+              <Table
+                rows={ra.assault.map((x, i) => {
+                  const fa = x.fit;
+                  const fb = rb.assault[i].fit;
+                  const txt = (f, ids) =>
+                    ids.length < 3
+                      ? 'Needs 3 Agents'
+                      : f
+                        ? `${f.score} · ${f.reasons[0].replace(' hits its weakness', '')}`
+                        : 'Misses its weakness';
+                  return {
+                    label: x.boss.name,
+                    a: txt(fa, ra.ids),
+                    b: txt(fb, rb.ids),
+                    win:
+                      (fa?.score ?? -99) > (fb?.score ?? -99)
+                        ? 'A'
+                        : (fb?.score ?? -99) > (fa?.score ?? -99)
+                          ? 'B'
+                          : null,
+                  };
+                })}
+              />
+            </Slide>
             {[
               ['A', ra],
               ['B', rb],
             ].map(([k, r]) => (
-              <div key={k} className="setcmp__how-side">
-                <span className="setcmp__badge">{k}</span>
-                <ul className="setcmp__piece-fx">
-                  {r.checks.length === 0 && <li className="muted">Nothing to flag.</li>}
-                  {r.checks.map((c, i) => (
-                    <li key={i} className={c.tone === 'ok' || c.tone === 'tip' ? 'is-on' : 'is-off'}>
-                      <span aria-hidden="true">{c.tone === 'ok' ? '✓' : c.tone === 'tip' ? '•' : '!'}</span> {c.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <Slide key={`checks-${k}`} title={`Cortado’s checks · ${k}`}>
+                <div className="setcmp__how-side">
+                  <span className="setcmp__badge">{k}</span>
+                  <ul className="setcmp__piece-fx">
+                    {r.checks.length === 0 && <li className="muted">Nothing to flag.</li>}
+                    {r.checks.map((c, i) => (
+                      <li key={i} className={c.tone === 'ok' || c.tone === 'tip' ? 'is-on' : 'is-off'}>
+                        <span aria-hidden="true">{c.tone === 'ok' ? '✓' : c.tone === 'tip' ? '•' : '!'}</span> {c.text}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Slide>
             ))}
-          </PairTabs>
+          </Results>
         </>
       )}
     </>
@@ -490,73 +517,88 @@ function CompareAgents({ agents }) {
       {A && B && (
         <>
           <Verdict {...verdict} />
-          <Table
-            rows={[
-              { label: 'Faction', a: A.a.faction, b: B.a.faction },
-              { label: 'Released', a: A.a.version ? `v${A.a.version}` : '—', b: B.a.version ? `v${B.a.version}` : '—' },
-              { label: 'Banner', a: bannerShort(A.av), b: bannerShort(B.av) },
-              {
-                label: 'Team usage',
-                a: A.st.meta == null ? 'New' : `${Math.round(A.st.meta * 100)}%`,
-                b: B.st.meta == null ? 'New' : `${Math.round(B.st.meta * 100)}%`,
-                win:
-                  (A.st.meta ?? 0) > (B.st.meta ?? 0) + 0.05
-                    ? 'A'
-                    : (B.st.meta ?? 0) > (A.st.meta ?? 0) + 0.05
-                      ? 'B'
-                      : null,
-              },
-              { label: 'Additional Ability', a: passiveCondition(A.a.id) ?? '—', b: passiveCondition(B.a.id) ?? '—' },
-              {
-                label: 'Gear',
-                a: gearText(A.b),
-                b: gearText(B.b),
-              },
-              {
-                label: 'Best team',
-                a: A.b?.teams?.[0] ? names(A.b.teams[0].filter((x) => x !== A.a.id)) : '—',
-                b: B.b?.teams?.[0] ? names(B.b.teams[0].filter((x) => x !== B.a.id)) : '—',
-              },
-            ]}
-          />
-          {A.stats && B.stats && (
-            <>
-              <h5 className="setcmp__chart-title">Level 60, recommended build</h5>
-              <Bars rows={keys.map((k) => ({ k, a: A.stats[k], b: B.stats[k], min: /CRIT Rate/.test(k) ? 100 : 1 }))} />
-            </>
-          )}
-          <h5 className="setcmp__chart-title">Deadly Assault {DEADLY_ASSAULT.id}</h5>
-          <Table
-            rows={A.assault.map((x, i) => ({
-              label: x.boss.name,
-              a: x.text,
-              b: B.assault[i].text,
-              win: x.score > B.assault[i].score ? 'A' : B.assault[i].score > x.score ? 'B' : null,
-            }))}
-          />
-          <h5 className="setcmp__chart-title">Together</h5>
-          <ul className="setcmp__piece-fx cmp__together">
-            <li className={together ? 'is-on' : 'is-off'}>
-              <span aria-hidden="true">{together ? '✓' : '✕'}</span>{' '}
-              {together
-                ? `In ${together} recommended team${together > 1 ? 's' : ''} together`
-                : 'Not in a recommended team together'}
-            </li>
-            {links.map((l) => (
-              <li key={l} className="is-on">
-                <span aria-hidden="true">✓</span> Kit link: {l}
-              </li>
-            ))}
-            {[A.a, B.a].map((x) => {
-              const p = pair.byId[x.id];
-              return p?.known ? (
-                <li key={x.id} className={p.active ? 'is-on' : 'is-off'}>
-                  <span aria-hidden="true">{p.active ? '✓' : '✕'}</span> {shortName(x)}’s Additional Ability{' '}
-                  {p.active ? 'is on with the other' : 'needs someone else'}
+          <Results label="Agent results">
+            <Slide key="profile" title="Profile">
+              <Table
+                rows={[
+                  { label: 'Faction', a: A.a.faction, b: B.a.faction },
+                  {
+                    label: 'Released',
+                    a: A.a.version ? `v${A.a.version}` : '—',
+                    b: B.a.version ? `v${B.a.version}` : '—',
+                  },
+                  { label: 'Banner', a: bannerShort(A.av), b: bannerShort(B.av) },
+                  {
+                    label: 'Team usage',
+                    a: A.st.meta == null ? 'New' : `${Math.round(A.st.meta * 100)}%`,
+                    b: B.st.meta == null ? 'New' : `${Math.round(B.st.meta * 100)}%`,
+                    win:
+                      (A.st.meta ?? 0) > (B.st.meta ?? 0) + 0.05
+                        ? 'A'
+                        : (B.st.meta ?? 0) > (A.st.meta ?? 0) + 0.05
+                          ? 'B'
+                          : null,
+                  },
+                  {
+                    label: 'Additional Ability',
+                    a: passiveCondition(A.a.id) ?? '—',
+                    b: passiveCondition(B.a.id) ?? '—',
+                  },
+                  {
+                    label: 'Gear',
+                    a: gearText(A.b),
+                    b: gearText(B.b),
+                  },
+                  {
+                    label: 'Best team',
+                    a: A.b?.teams?.[0] ? names(A.b.teams[0].filter((x) => x !== A.a.id)) : '—',
+                    b: B.b?.teams?.[0] ? names(B.b.teams[0].filter((x) => x !== B.a.id)) : '—',
+                  },
+                ]}
+              />
+            </Slide>
+            {A.stats && B.stats && (
+              <Slide key="stats" title="Level 60, recommended build">
+                <Bars
+                  rows={keys.map((k) => ({ k, a: A.stats[k], b: B.stats[k], min: /CRIT Rate/.test(k) ? 100 : 1 }))}
+                />
+              </Slide>
+            )}
+            <Slide key="da" title={`Deadly Assault ${DEADLY_ASSAULT.id}`}>
+              <Table
+                rows={A.assault.map((x, i) => ({
+                  label: x.boss.name,
+                  a: x.text,
+                  b: B.assault[i].text,
+                  win: x.score > B.assault[i].score ? 'A' : B.assault[i].score > x.score ? 'B' : null,
+                }))}
+              />
+            </Slide>
+            <Slide key="together" title="Together">
+              <ul className="setcmp__piece-fx cmp__together">
+                <li className={together ? 'is-on' : 'is-off'}>
+                  <span aria-hidden="true">{together ? '✓' : '✕'}</span>{' '}
+                  {together
+                    ? `In ${together} recommended team${together > 1 ? 's' : ''} together`
+                    : 'Not in a recommended team together'}
                 </li>
-              ) : null;
-            })}
-          </ul>
+                {links.map((l) => (
+                  <li key={l} className="is-on">
+                    <span aria-hidden="true">✓</span> Kit link: {l}
+                  </li>
+                ))}
+                {[A.a, B.a].map((x) => {
+                  const p = pair.byId[x.id];
+                  return p?.known ? (
+                    <li key={x.id} className={p.active ? 'is-on' : 'is-off'}>
+                      <span aria-hidden="true">{p.active ? '✓' : '✕'}</span> {shortName(x)}’s Additional Ability{' '}
+                      {p.active ? 'is on with the other' : 'needs someone else'}
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+            </Slide>
+          </Results>
         </>
       )}
     </>
@@ -717,72 +759,65 @@ function CompareBuilds({ agents }) {
       {A && B && (
         <>
           {verdict && <Verdict {...verdict} />}
-          {A.screen && B.screen && (
-            <>
-              <h5 className="setcmp__chart-title">Agent screen</h5>
-              <Bars rows={keys.map((k) => ({ k, a: A.screen[k], b: B.screen[k], min: k === 'CRIT Rate' ? 100 : 1 }))} />
-            </>
-          )}
-          {A.side && B.side && (
-            <>
-              <h5 className="setcmp__chart-title">In combat, at full stacks</h5>
-              <Bars
-                rows={['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%']
-                  .concat(
-                    a.specialty === 'stun'
-                      ? ['Impact', 'Daze%']
-                      : a.specialty === 'anomaly'
-                        ? ['Anomaly Proficiency']
-                        : [],
-                  )
-                  .map((k) => ({
-                    k,
-                    label: k === 'DMG%' ? 'DMG bonus' : k === 'Daze%' ? 'Daze bonus' : k,
-                    a: A.side.inCombat[k],
-                    b: B.side.inCombat[k],
-                    min: k === 'CRIT Rate' ? 100 : 1,
-                  }))}
-              />
-            </>
-          )}
-          <Table
-            rows={[
-              {
-                label: 'Stat goals',
-                a: A.goals ? `${A.goals.met} of ${A.goals.total}` : '—',
-                b: B.goals ? `${B.goals.met} of ${B.goals.total}` : '—',
-                win:
-                  (A.goals?.met ?? 0) > (B.goals?.met ?? 0)
-                    ? 'A'
-                    : (B.goals?.met ?? 0) > (A.goals?.met ?? 0)
-                      ? 'B'
-                      : null,
-              },
-              {
-                label: 'Team buffs',
-                a: A.side?.squadList.length ? `${A.side.squadList.length}` : 'None',
-                b: B.side?.squadList.length ? `${B.side.squadList.length}` : 'None',
-              },
-            ]}
-          />
-          {A.side && B.side && (
-            <>
-              <h5 className="setcmp__chart-title">What each build gives {shortName(a)}</h5>
-              <PairTabs label="Build">
-                {[
-                  ['A', A.side],
-                  ['B', B.side],
-                ].map(([k, sd]) => (
+          <Results label="Build results">
+            {A.screen && B.screen && (
+              <Slide key="screen" title="Agent screen">
+                <Bars
+                  rows={keys.map((k) => ({ k, a: A.screen[k], b: B.screen[k], min: k === 'CRIT Rate' ? 100 : 1 }))}
+                />
+                <Table
+                  rows={[
+                    {
+                      label: 'Stat goals',
+                      a: A.goals ? `${A.goals.met} of ${A.goals.total}` : '—',
+                      b: B.goals ? `${B.goals.met} of ${B.goals.total}` : '—',
+                      win:
+                        (A.goals?.met ?? 0) > (B.goals?.met ?? 0)
+                          ? 'A'
+                          : (B.goals?.met ?? 0) > (A.goals?.met ?? 0)
+                            ? 'B'
+                            : null,
+                    },
+                  ]}
+                />
+              </Slide>
+            )}
+            {A.side && B.side && (
+              <Slide key="combat" title="In combat, at full stacks">
+                <Bars
+                  rows={['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%']
+                    .concat(
+                      a.specialty === 'stun'
+                        ? ['Impact', 'Daze%']
+                        : a.specialty === 'anomaly'
+                          ? ['Anomaly Proficiency']
+                          : [],
+                    )
+                    .map((k) => ({
+                      k,
+                      label: k === 'DMG%' ? 'DMG bonus' : k === 'Daze%' ? 'Daze bonus' : k,
+                      a: A.side.inCombat[k],
+                      b: B.side.inCombat[k],
+                      min: k === 'CRIT Rate' ? 100 : 1,
+                    }))}
+                />
+              </Slide>
+            )}
+            {A.side &&
+              B.side &&
+              [
+                ['A', A.side],
+                ['B', B.side],
+              ].map(([k, sd]) => (
+                <Slide key={`gives-${k}`} title={`What build ${k} gives ${shortName(a)}`}>
                   <HowItWorks
-                    key={k}
                     k={k}
                     s={{ ...sd, helped: sd.squadList.map((e) => ({ ...e, who: [] })) }}
                     name={shortName(a)}
                   />
-                ))}
-              </PairTabs>
-            </>
-          )}
+                </Slide>
+              ))}
+          </Results>
           <p className="muted small">
             The guide’s builds use their main stats with typical substats. Your saved builds use your own discs.
           </p>

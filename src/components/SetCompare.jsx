@@ -8,6 +8,7 @@ import { discBonuses, normaliseDiscs } from '../lib/discs.js';
 import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 import { compareBase, compareSets, newerThanGuides, setPurpose } from '../lib/setCompare.js';
 import DiscArt from './DiscArt.jsx';
+import Carousel from './Carousel.jsx';
 
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 
@@ -197,20 +198,12 @@ function Piece({ title, item, extra, purpose, lines, effects, name }) {
   );
 }
 
-// A and B side by side; on phones, one at a time with A / B tabs. Also used by the Compare tool.
+// A and B as a carousel: one at a time on phones (swipe), side by side on wide screens. Also used by the Compare tool.
 export function PairTabs({ label, children }) {
-  const [side, setSide] = useState('A');
   return (
-    <>
-      <div className="setcmp__pairtabs" role="tablist" aria-label={label}>
-        {['A', 'B'].map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}>
-            <span className="setcmp__badge">{k}</span> {label}
-          </button>
-        ))}
-      </div>
-      <div className={`setcmp__how is-show-${side}`}>{children}</div>
-    </>
+    <Carousel label={label} perView={1} perViewWide={2}>
+      {children}
+    </Carousel>
   );
 }
 
@@ -512,7 +505,7 @@ export default function SetCompare({ agent: a, bare = false }) {
           </div>
 
           <h5 className="setcmp__chart-title">What each side gives</h5>
-          <PairTabs label="Side">
+          <PairTabs label="What each side gives">
             <HowItWorks k="A" s={res.A} name={name} mates={mates} />
             <HowItWorks k="B" s={res.B} name={name} mates={mates} />
           </PairTabs>
