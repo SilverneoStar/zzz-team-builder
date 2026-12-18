@@ -357,10 +357,12 @@ async function drawDeadlyAssault(ctx, base, custom) {
     const score = custom?.scores?.[i];
     teamHead(ctx, teamLabel(custom), x + 16, y + 8, colW - 32, score, score && starsFor(score, da.stars ?? []));
     const size = Math.min(70, (colW - 32 - 16) / 3);
-    const comp = ids ? teamComp(ids, boss, Boolean(custom)) : custom ? 'Not filled in' : '';
+    let comp = ids ? teamComp(ids, boss, Boolean(custom)) : custom ? 'Not filled in' : '';
     if (comp) {
       ctx.fillStyle = K.muted;
       ctx.font = `500 13px ${FONT}`;
+      // Too long with every weakness named: name the lead's attribute instead.
+      if (ids && ctx.measureText(comp).width > colW - 32) comp = teamComp(ids, boss, true);
       ctx.fillText(fit(ctx, comp, colW - 32), x + 16, y + 28);
     }
     await teamPortraits(ctx, ids, base, x + 16, y + 40, size, 8);
