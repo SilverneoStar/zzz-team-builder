@@ -19,15 +19,26 @@ export const DEADLY_ASSAULT = {
   note: 'Pick one buff for each boss (the same buff can be picked more than once). An Agent can only be used against one boss per run.',
   // Score needed on each boss for 1, 2 and 3 stars (3 stars = S rank).
   stars: [6000, 14000, 20000],
-  // The extra boss for players who earn all 9 stars. Weaknesses still to be added.
+  // The extra boss for players who earn all 9 stars.
   bonus: {
     title: 'Adversity',
-    unlock: 'Unlocks once you earn all 9 stars (3 stars on each of the three bosses). Score = damage + Performance Points, and your best score of the season is kept.',
+    unlock: 'Unlocks once you earn all 9 stars (3 stars on each of the three bosses). Level 70, 3-minute limit. Score = damage + Performance Points, and your best score of the season is kept.',
     name: 'Integrated – Stagnant Aberrant',
     art: 'enemies/da-3-4-2-adversity.webp',
-    weak: [],
+    // As in its last Adversity run (Oct 2026): Fire weak, no resistance.
+    weak: ['fire'],
     resist: [],
-    mechanics: [],
+    mechanics: [
+      'Suited to Armorer Agents.',
+      'Each Attribute Anomaly gives it 1 Blight Mark of that attribute. When Maim DMG removes its Gash, it gains 2 non-Attribute Blight Marks for 10s.',
+    ],
+    favors: { specialty: { armorer: 2 }, attribute: { fire: 1.5 } },
+    ranked: true,
+    // Sunbringer's team cleared it for 3 stars (30,267).
+    picks: [
+      ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
+      ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
+    ],
   },
   buffs: [
     {
