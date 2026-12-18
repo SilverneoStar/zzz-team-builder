@@ -22,22 +22,26 @@ export const DEADLY_ASSAULT = {
   // The extra boss for players who earn all 9 stars.
   bonus: {
     title: 'Adversity',
-    unlock: 'Unlocks once you earn all 9 stars (3 stars on each of the three bosses). Level 70, 3-minute limit. Score = damage + Performance Points, and your best score of the season is kept.',
+    unlock: 'Unlocks once you earn all 9 stars (3 stars on each of the three bosses). Level 70, 3-minute limit, stars at 10,000, 20,000 and 30,000 points. Score = damage + Performance Points, and your best score of the season is kept.',
     name: 'Integrated – Stagnant Aberrant',
     art: 'enemies/da-3-4-2-adversity.webp',
-    // As in its last Adversity run (Oct 2026): Fire weak, no resistance.
-    weak: ['fire'],
+    weak: ['fire', 'electric'],
     resist: [],
     mechanics: [
-      'Suited to Armorer Agents.',
-      'Each Attribute Anomaly gives it 1 Blight Mark of that attribute. When Maim DMG removes its Gash, it gains 2 non-Attribute Blight Marks for 10s.',
+      'Suited to Armorer and Anomaly Agents. It raises its Corruptive Barrier again and again and switches between many weapons. It can’t be Dazed during the first barrier, so break through and Stun it as soon as you can. Later barriers keep charging and grow stronger, and heavy damage holds the charge back.',
+      'Each Attribute Anomaly gives it 1 Blight Mark of that attribute for 10s (up to 3, and the same attribute resets the timer). Each Blight Mark makes it take 10% more Attribute Anomaly DMG, and its Corruptive Barrier take 25% more DMG.',
+      'When Maim removes its Gash, the whole squad’s Sharp DMG rises by 40% and its Corruptive Barrier takes 25% more DMG, up to 2 stacks for 60s.',
+      'Impaired or Shutdown raises the whole squad’s Anomaly Proficiency by 40 and Laceration DMG by 15% for 15s.',
+      'Performance Points: 1,000 for Impaired, 500 per counter of its Control Skill, 1,500 for stopping a Corruptive Barrier charge and leaving it Impaired, and a Shutdown with a Counter Assist during its Control Skill gives what’s left from that skill, up to 5,000.',
     ],
-    favors: { specialty: { armorer: 2 }, attribute: { fire: 1.5 } },
+    favors: { specialty: { armorer: 2, anomaly: 2 }, attribute: { fire: 1.5, electric: 1.5 }, anyAttribute: true },
     ranked: true,
-    // Sunbringer's team cleared it for 3 stars (30,267).
+    // Armorer (Sunbringer or Claret) or Anomaly (Phoenix, or Kafka) teams.
     picks: [
       ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
       ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
+      ['phoenix-reffaella', 'velina-airgid', 'remielle-dan'],
+      ['kafka', 'nangong-yu', 'ukinami-yuzuha'],
     ],
   },
   buffs: [
