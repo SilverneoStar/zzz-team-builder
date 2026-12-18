@@ -152,13 +152,6 @@ function SetPicker({ label, value, onChange, agent }) {
   );
 }
 
-// Where a piece sits in the guide's build, or that it's newer than the guides.
-function guideText(r, item) {
-  if (r >= 0) return `#${r + 1} guide pick`;
-  if (newerThanGuides(item)) return `New in ${item.version}`;
-  return 'Not a guide pick';
-}
-
 const STAT_NAME = { 'DMG%': 'DMG', 'Daze%': 'Daze', 'ATK%': 'ATK', 'Impact%': 'Impact', 'PEN Ratio': 'DEF ignored' };
 const TYPE_NAME = { armorer: 'Armorer', attack: 'Attack', anomaly: 'Anomaly', stun: 'Stun', rupture: 'Rupture' };
 
@@ -179,12 +172,16 @@ function Piece({ title, item, extra, purpose, lines, effects, name }) {
       </b>
       {extra && <span className="muted small">{extra}</span>}
       {purpose && <p className="setcmp__purpose">{purpose}</p>}
-      {lines.map((l, i) => (
-        <p key={i} className="setcmp__piece-text">
-          {l}
-        </p>
-      ))}
-      {effects.length > 0 && <span className="setcmp__piece-for">For {name}</span>}
+      {lines.length > 0 && (
+        <details className="setcmp__gametext">
+          <summary>Game text</summary>
+          {lines.map((l, i) => (
+            <p key={i} className="setcmp__piece-text">
+              {l}
+            </p>
+          ))}
+        </details>
+      )}
       {effects.length > 0 && (
         <ul className="setcmp__piece-fx" aria-label={`For ${name}`}>
           {effects.map((e, i) => (
@@ -197,6 +194,23 @@ function Piece({ title, item, extra, purpose, lines, effects, name }) {
         </ul>
       )}
     </div>
+  );
+}
+
+// A and B side by side; on phones, one at a time with A / B tabs. Also used by the Compare tool.
+export function PairTabs({ label, children }) {
+  const [side, setSide] = useState('A');
+  return (
+    <>
+      <div className="setcmp__pairtabs" role="tablist" aria-label={label}>
+        {['A', 'B'].map((k) => (
+          <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}>
+            <span className="setcmp__badge">{k}</span> {label}
+          </button>
+        ))}
+      </div>
+      <div className={`setcmp__how is-show-${side}`}>{children}</div>
+    </>
   );
 }
 
@@ -249,7 +263,7 @@ export function HowItWorks({ k, s, name, mates = [] }) {
           item={two}
           extra={`2-piece · ${two.twoPiece}`}
           lines={[]}
-          effects={fx('two')}
+          effects={fx('two').filter((e) => !e.screen)}
           name={name}
         />
       )}
@@ -364,12 +378,8 @@ export default function SetCompare({ agent: a, bare = false }) {
     <section className={`setcmp${bare ? ' setcmp--bare' : ''}`}>
       {!bare && <h4 className="micro-title">Compare gear</h4>}
       <p className="muted small">
-        Both sides use{' '}
-        {base.own
-          ? 'the discs in your saved build'
-          : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}
-        , with only the W-Engine and sets swapped. Their Core Passive, Additional Ability, Mindscapes and Potential
-        count on both sides.
+        Same discs on both sides ({base.own ? 'your saved build' : 'recommended main stats, typical substats'}), only
+        the W-Engine and sets swap.
       </p>
       <div className="setcmp__agentrow">
         <label className="setcmp__field">
@@ -458,22 +468,16 @@ export default function SetCompare({ agent: a, bare = false }) {
                     <dt title={`How much of what the gear does turns on for ${name}`}>Gear fit</dt>
                     <dd>{Math.round(s.effectFit.all * 100)}%</dd>
                   </div>
-                  <div>
-                    <dt>W-Engine</dt>
-                    <dd>{guideText(s.rankW, W_ENGINE_BY_ID[s.w])}</dd>
-                  </div>
-                  <div>
-                    <dt>4-piece</dt>
-                    <dd>{s.needOk ? guideText(s.rank4, DRIVE_DISC_BY_ID[s.four]) : 'Can’t turn on'}</dd>
-                  </div>
-                  <div>
-                    <dt>2-piece</dt>
-                    <dd>{guideText(s.rank2, DRIVE_DISC_BY_ID[s.two])}</dd>
-                  </div>
+                  {!s.needOk && (
+                    <div>
+                      <dt>4-piece</dt>
+                      <dd>Can’t turn on</dd>
+                    </div>
+                  )}
                   {s.helped.length > 0 && (
                     <div>
                       <dt>Team buffs</dt>
-                      <dd>{[...new Set(s.helped.map((e) => e.from))].length} from this side</dd>
+                      <dd>{[...new Set(s.helped.map((e) => e.from))].length}</dd>
                     </div>
                   )}
                 </dl>
@@ -507,11 +511,11 @@ export default function SetCompare({ agent: a, bare = false }) {
             ))}
           </div>
 
-          <h5 className="setcmp__chart-title">How each side works</h5>
-          <div className="setcmp__how">
+          <h5 className="setcmp__chart-title">What each side gives</h5>
+          <PairTabs label="Side">
             <HowItWorks k="A" s={res.A} name={name} mates={mates} />
             <HowItWorks k="B" s={res.B} name={name} mates={mates} />
-          </div>
+          </PairTabs>
           {res.A.effects.some((e) => e.set === 'kit') && (
             <details className="setcmp__effects">
               <summary>{name}’s own buffs (both sides)</summary>
@@ -529,18 +533,13 @@ export default function SetCompare({ agent: a, bare = false }) {
             </details>
           )}
           <p className="muted small">
-            Fit: 20 from what the gear does for {name}, 20 from the guide picks (gear newer than the guides is rated on
-            what it does instead), 30 from stat goals on the Agent screen, 30 from{' '}
+            Fit: 40 from what the gear does for {name}, 25 from stat goals, 35 from{' '}
             {res.outputName === 'Daze'
-              ? 'Daze (18) and squad buffs (12)'
+              ? 'Daze and squad buffs'
               : res.outputName
                 ? `${res.outputName} in combat`
                 : 'squad buffs'}
-            {mates.length
-              ? `, with squad buffs counted for ${mates.map((id) => shortName(AGENT_BY_ID[id])).join(' and ')}`
-              : ''}
-            . Buffs are at full stacks, with W-Engine passives grown 15% per Phase, so real fights land a bit lower for
-            both.
+            . Buffs at full stacks.
           </p>
         </>
       )}

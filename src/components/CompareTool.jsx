@@ -20,7 +20,7 @@ import { synergyScore } from '../lib/synergy.js';
 import { teamChecks } from '../lib/checks.js';
 import { scoreTeam } from '../lib/endgame.js';
 import { kitLinksBetween, passiveCondition, passiveStatus } from '../lib/analyze.js';
-import { availability, availabilityLine } from '../lib/availability.js';
+import { availability } from '../lib/availability.js';
 import { strengthOf } from '../lib/meta.js';
 import { gearBuildOf, recommendedLoadout } from '../lib/builds.js';
 import { estimateStats, buildGoals } from '../lib/statEstimate.js';
@@ -33,7 +33,7 @@ import Portrait from './Portrait.jsx';
 import RankBadge from './RankBadge.jsx';
 import { AttributeTag } from './AttributeGlyph.jsx';
 import { SpecialtyTag } from './SpecialtyIcon.jsx';
-import { HowItWorks } from './SetCompare.jsx';
+import { HowItWorks, PairTabs } from './SetCompare.jsx';
 
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 const MODE_KEY = 'zzz-team-builder:compareMode';
@@ -83,34 +83,22 @@ function AgentSelect({ value, onChange, label, agents, allowEmpty = false }) {
   );
 }
 
-// A/B bars for a few numbers, like Compare gear's chart.
+// A/B numbers as a compact table, the higher one marked.
 function Bars({ rows }) {
   return (
-    <div className="setcmp__chart">
-      {rows.map((r) => {
-        const max = Math.max(r.a ?? 0, r.b ?? 0, r.min ?? 1);
-        return (
-          <div key={r.k} className="setcmp__row">
-            <span className="setcmp__label">{r.label ?? r.k}</span>
-            <div className="setcmp__bars">
-              {[
-                ['A', r.a],
-                ['B', r.b],
-              ].map(([k, v]) => (
-                <div key={k} className={`setcmp__bar setcmp__bar--${k}`}>
-                  <span className="setcmp__track">
-                    <i style={{ width: `${Math.max(2, ((v ?? 0) / max) * 100)}%` }} />
-                  </span>
-                  <span className="setcmp__val">
-                    <b>{k}</b> {r.fmt ? r.fmt(v) : fmt(r.k, v)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
+    <Table
+      rows={rows.map((r) => {
+        const a = r.a ?? 0;
+        const b = r.b ?? 0;
+        const show = (v) => (r.fmt ? r.fmt(v) : fmt(r.k, v));
+        return {
+          label: r.label ?? r.k,
+          a: show(r.a),
+          b: show(r.b),
+          win: Math.abs(a - b) < 1e-6 ? null : a > b ? 'A' : 'B',
+        };
       })}
-    </div>
+    />
   );
 }
 
@@ -345,7 +333,11 @@ function CompareTeams({ agents }) {
               const fa = x.fit;
               const fb = rb.assault[i].fit;
               const txt = (f, ids) =>
-                ids.length < 3 ? 'Needs 3 Agents' : f ? `${f.score} · ${f.reasons[0]}` : 'No one hits its weakness';
+                ids.length < 3
+                  ? 'Needs 3 Agents'
+                  : f
+                    ? `${f.score} · ${f.reasons[0].replace(' hits its weakness', '')}`
+                    : 'Misses its weakness';
               return {
                 label: x.boss.name,
                 a: txt(fa, ra.ids),
@@ -355,25 +347,8 @@ function CompareTeams({ agents }) {
               };
             })}
           />
-          <h5 className="setcmp__chart-title">Additional Abilities</h5>
-          <Table
-            rows={[
-              {
-                label: 'Turned on',
-                a: `${ra.passives.active} of ${ra.passives.total}`,
-                b: `${rb.passives.active} of ${rb.passives.total}`,
-                win:
-                  ra.passives.active > rb.passives.active ? 'A' : rb.passives.active > ra.passives.active ? 'B' : null,
-              },
-              {
-                label: 'Off',
-                a: names(ra.ids.filter((id) => ra.passives.byId[id]?.known && !ra.passives.byId[id].active)) || 'None',
-                b: names(rb.ids.filter((id) => rb.passives.byId[id]?.known && !rb.passives.byId[id].active)) || 'None',
-              },
-            ]}
-          />
           <h5 className="setcmp__chart-title">Cortado’s checks</h5>
-          <div className="setcmp__how">
+          <PairTabs label="Team">
             {[
               ['A', ra],
               ['B', rb],
@@ -390,11 +365,7 @@ function CompareTeams({ agents }) {
                 </ul>
               </div>
             ))}
-          </div>
-          <p className="muted small">
-            Teams without saved gear are checked with each Agent’s recommended build. Deadly Assault scores need a
-            damage dealer who hits the boss’s weakness.
-          </p>
+          </PairTabs>
         </>
       )}
     </>
@@ -402,6 +373,21 @@ function CompareTeams({ agents }) {
 }
 
 // ---------- Two Agents ----------
+
+// A banner in a few words: "On now, 5 days left", "Last ran v1.7, 18 months ago".
+function bannerShort(av) {
+  if (!av?.state) return 'Standard';
+  if (av.state === 'now') return `On now, ${av.days} day${av.days === 1 ? '' : 's'} left`;
+  if (av.state === 'soon') return `Coming in v${av.banner.v}`;
+  const m = Math.round(av.days / 30.4);
+  return `Last ran v${av.banner.v}, ${m < 2 ? `${av.days} days` : `${m} months`} ago`;
+}
+
+// An Agent's usual W-Engine and 4-piece, and what the 4-piece is for.
+const gearText = (b) =>
+  b
+    ? `${W_ENGINE_BY_ID[b.wEngines?.[0]]?.name ?? '—'} · ${DRIVE_DISC_BY_ID[b.fourPiece?.[0]]?.name ?? '—'}. ${setPurpose(b.fourPiece?.[0]) ?? ''}`
+    : '—';
 
 // One Agent's numbers: Level 60 stats with their recommended build (Core F).
 function agentReport(id) {
@@ -508,7 +494,7 @@ function CompareAgents({ agents }) {
             rows={[
               { label: 'Faction', a: A.a.faction, b: B.a.faction },
               { label: 'Released', a: A.a.version ? `v${A.a.version}` : '—', b: B.a.version ? `v${B.a.version}` : '—' },
-              { label: 'Banner', a: availabilityLine(A.av) ?? 'Standard', b: availabilityLine(B.av) ?? 'Standard' },
+              { label: 'Banner', a: bannerShort(A.av), b: bannerShort(B.av) },
               {
                 label: 'Team usage',
                 a: A.st.meta == null ? 'New' : `${Math.round(A.st.meta * 100)}%`,
@@ -522,23 +508,9 @@ function CompareAgents({ agents }) {
               },
               { label: 'Additional Ability', a: passiveCondition(A.a.id) ?? '—', b: passiveCondition(B.a.id) ?? '—' },
               {
-                label: 'Signature W-Engine',
-                a: signatureOf(A.a.id)?.name ?? 'None',
-                b: signatureOf(B.a.id)?.name ?? 'None',
-              },
-              {
-                label: 'Guide W-Engine',
-                a: W_ENGINE_BY_ID[A.b?.wEngines?.[0]]?.name ?? '—',
-                b: W_ENGINE_BY_ID[B.b?.wEngines?.[0]]?.name ?? '—',
-              },
-              {
-                label: 'Guide discs',
-                a: A.b
-                  ? `${DRIVE_DISC_BY_ID[A.b.fourPiece[0]]?.name ?? '—'}: ${setPurpose(A.b.fourPiece[0]) ?? ''}`
-                  : '—',
-                b: B.b
-                  ? `${DRIVE_DISC_BY_ID[B.b.fourPiece[0]]?.name ?? '—'}: ${setPurpose(B.b.fourPiece[0]) ?? ''}`
-                  : '—',
+                label: 'Gear',
+                a: gearText(A.b),
+                b: gearText(B.b),
               },
               {
                 label: 'Best team',
@@ -795,8 +767,8 @@ function CompareBuilds({ agents }) {
           />
           {A.side && B.side && (
             <>
-              <h5 className="setcmp__chart-title">What each build offers {shortName(a)}</h5>
-              <div className="setcmp__how">
+              <h5 className="setcmp__chart-title">What each build gives {shortName(a)}</h5>
+              <PairTabs label="Build">
                 {[
                   ['A', A.side],
                   ['B', B.side],
@@ -808,7 +780,7 @@ function CompareBuilds({ agents }) {
                     name={shortName(a)}
                   />
                 ))}
-              </div>
+              </PairTabs>
             </>
           )}
           <p className="muted small">
@@ -845,7 +817,7 @@ export default function CompareTool() {
   return (
     <section className="tool setcmp cmp">
       <h3 className="mini-title">Compare</h3>
-      <p className="muted small">Put two teams, two Agents or two builds side by side and see what sets them apart.</p>
+      <p className="muted small">Two teams, Agents or builds side by side.</p>
       <div className="cmp__modes" role="tablist" aria-label="What to compare">
         {MODES.map((m) => (
           <button

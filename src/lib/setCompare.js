@@ -12,15 +12,12 @@
 // - Output: a relative number for what the Agent does most. Damage dealers:
 //   ATK (Sheer Force for Rupture) × crit × DMG% × PEN; Anomaly: ATK × Anomaly
 //   Proficiency × DMG% × PEN; Stun: Impact × Daze. Support and Defense have none.
-// - Fit: 0–100 from
-//   - guide picks (20): where the W-Engine and sets sit in the community build.
-//     Gear newer than the guides (GUIDES_UP_TO) is rated on what it does instead,
-//     so a new set isn't marked down for being new;
-//   - what the gear does for this Agent (20): how many of its effects turn on,
+// - Fit: 0–100 from what the gear gives, not from guide rankings:
+//   - what it does for this Agent (40): how many of its effects turn on,
 //     weighted by the stats their role uses (effectFit);
-//   - stat goals reached (30);
-//   - Output against the other side (30). Support and Defense swap Output for
-//     squad buffs; Stun splits it 18 Daze, 12 squad buffs. Squad buffs count by
+//   - stat goals reached (25);
+//   - Output against the other side (35). Support and Defense swap Output for
+//     squad buffs; Stun splits it 21 Daze, 14 squad buffs. Squad buffs count by
 //     how many teammates they help, when a team is picked.
 import { SET_FIT } from '../data/discFit.js';
 import { SET_COMBAT } from '../data/setCombat.js';
@@ -434,21 +431,6 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
 }
 
 /**
- * Guide points (20) for a side. A piece the guide lists scores by its place;
- * one newer than the guides scores from what it does (fit 0–1), up to a #2
- * pick; an older one the guide leaves out gets a little.
- */
-function guidePoints(s, fit) {
-  const newW = newerThanGuides(W_ENGINE_BY_ID[s.w]);
-  const new4 = newerThanGuides(DRIVE_DISC_BY_ID[s.four]);
-  const new2 = newerThanGuides(DRIVE_DISC_BY_ID[s.two]);
-  const w = s.rankW === 0 ? 6 : s.rankW === 1 ? 5 : s.rankW > 1 ? 4 : newW ? 5 * fit.w : 1.5;
-  const four = !s.needOk ? 0 : s.rank4 === 0 ? 9 : s.rank4 === 1 ? 7.5 : s.rank4 > 1 ? 6 : new4 ? 7.5 * fit.four : 2;
-  const two = s.rank2 === 0 ? 5 : s.rank2 > 0 ? 4 : new2 ? 4 * fit.two : 1;
-  return w + four + two;
-}
-
-/**
  * Both sides, scored against each other. Null when the Agent can't be worked out.
  * team: the teammates' ids, so squad buffs count by who they help.
  */
@@ -467,20 +449,18 @@ export function compareSets(agentId, loadout, a, b, core, kit = null, mindscape 
   for (const s of [A, B]) {
     s.effectFit = effectFit(s, agent, team);
     s.helped = s.squadList.map((e) => ({ ...e, who: mates.filter((m) => helps(e, m)).map((m) => m.id) }));
-    const guide = guidePoints(s, s.effectFit);
-    const does = 20 * s.effectFit.all;
-    const rec = guide + does;
-    const goals = s.goalScore == null ? 22 : 30 * s.goalScore;
+    const does = 40 * s.effectFit.all;
+    const goals = s.goalScore == null ? 18 : 25 * s.goalScore;
     let out;
     const sq = sqOf(s);
     if (s.output != null && best > 0 && s.outputName === 'Daze')
       // Stun Agents: Daze and what they give the squad both count.
-      out = 18 * (s.output / best) ** 4 + (squadBest > 0 ? 12 * (sq / squadBest) : 12);
+      out = 21 * (s.output / best) ** 4 + (squadBest > 0 ? 14 * (sq / squadBest) : 14);
     else if (s.output != null && best > 0)
-      out = 30 * (s.output / best) ** 4; // a 5% gap ≈ 6 points
-    else out = squadBest > 0 ? 30 * (sq / squadBest) : 22;
-    s.fit = Math.round(rec + goals + out);
-    s.parts = { guide: Math.round(guide), does: Math.round(does), goals: Math.round(goals), out: Math.round(out) };
+      out = 35 * (s.output / best) ** 4; // a 5% gap ≈ 7 points
+    else out = squadBest > 0 ? 35 * (sq / squadBest) : 26;
+    s.fit = Math.round(does + goals + out);
+    s.parts = { does: Math.round(does), goals: Math.round(goals), out: Math.round(out) };
   }
   const gain = A.output && B.output ? (B.output / A.output - 1) * 100 : null;
   return { A, B, gain, outputName: A.outputName };

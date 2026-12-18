@@ -16908,6 +16908,10 @@ details.disc-guide + details.disc-guide {
   border-top: 1px solid var(--line);
   font-size: 13px;
 }
+.setcmp__how-side > .setcmp__piece:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
 .setcmp__piece-name {
   display: flex;
   flex-wrap: wrap;
@@ -16928,6 +16932,54 @@ details.disc-guide + details.disc-guide {
   margin: 0;
   font-weight: 600;
   line-height: 1.4;
+}
+.setcmp__gametext summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+}
+.setcmp__gametext[open] summary {
+  margin-bottom: 4px;
+}
+/* A / B tabs for the side-by-side sections, shown on phones only. */
+.setcmp__pairtabs {
+  display: none;
+}
+@media (max-width: 560px) {
+  .setcmp__pairtabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .setcmp__pairtabs button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font: 600 13px var(--font-body);
+  }
+  .setcmp__pairtabs button[aria-selected='true'] {
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+  .setcmp__pairtabs button:nth-child(2) .setcmp__badge {
+    background: var(--cmp-b);
+    color: var(--fg);
+    outline: 1px solid var(--muted);
+  }
+  .setcmp__how.is-show-A > :nth-child(2),
+  .setcmp__how.is-show-B > :nth-child(1) {
+    display: none;
+  }
+  .setcmp__how > * > .setcmp__badge {
+    display: none;
+  }
 }
 .setcmp__piece-text {
   margin: 0;
@@ -17064,11 +17116,24 @@ details.disc-guide + details.disc-guide {
   margin: 10px 0 0;
 }
 @media (max-width: 560px) {
+  /* A and B pickers stay side by side on phones, in a smaller size. */
   .setcmp__picks {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
   .setcmp__vs {
-    justify-self: center;
+    display: none;
+  }
+  .setcmp__side {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .setcmp__side .setcmp__field select {
+    font-size: 13px;
+    padding: 6px 4px;
+  }
+  .setcmp__side .setcmp__field {
+    font-size: 10px;
   }
   .setcmp__kpis {
     gap: 8px;
@@ -17132,6 +17197,12 @@ details.disc-guide + details.disc-guide {
   display: grid;
   grid-template-columns: 1fr 72px;
   gap: 8px;
+}
+@media (max-width: 560px) {
+  .setcmp__wrow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
 }
 .setcmp__ms {
   max-width: 260px;
