@@ -86,4 +86,3 @@ export function teamChecks(members, bangboo, loadouts = {}) {
   return out;
 }
 
-export const issueCount = (checks) => checks.filter((x) => x.tone === 'warn' || x.tone === 'bad').length;

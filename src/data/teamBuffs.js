@@ -16,21 +16,6 @@
 
 const DEALERS = ['attack', 'anomaly', 'armorer'];
 
-export const BUFF_KINDS = {
-  pen: 'PEN / DEF ignore',
-  sheer: 'Sheer DMG',
-  sharp: 'Sharp DMG',
-  chain: 'Chain Attack',
-  aftershock: 'Aftershock DMG',
-  crit: 'CRIT DMG',
-  duo: 'Duo buffs',
-  stun: 'Stun windows',
-  anomaly: 'Anomaly DMG',
-  element: 'Attribute DMG',
-  res: 'RES reduction',
-  general: 'Squad ATK / DMG',
-};
-
 export const TEAM_BUFFS = [
   // PEN Ratio and DEF ignore: everyone but Rupture Agents.
   { agent: 'alexandrina-sebastiane', kind: 'pen', text: 'raises the squad’s PEN Ratio', to: { specialties: DEALERS, notRupture: true } },

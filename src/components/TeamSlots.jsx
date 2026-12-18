@@ -1,12 +1,4 @@
-import {
-  AGENT_BY_ID,
-  ATTRIBUTE_BY_ID,
-  BANGBOO,
-  BANGBOO_BY_ID,
-  DRIVE_DISC_BY_ID,
-  SPECIALTY_BY_ID,
-  W_ENGINE_BY_ID,
-} from '../data/game.js';
+import { AGENT_BY_ID, ATTRIBUTE_BY_ID, BANGBOO, BANGBOO_BY_ID, W_ENGINE_BY_ID } from '../data/game.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
 import AttributeGlyph from './AttributeGlyph.jsx';
 import BangbooArt from './BangbooArt.jsx';

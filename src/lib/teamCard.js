@@ -276,40 +276,6 @@ export function rankFace(ctx, rank, x, y, size) {
   ctx.restore();
 }
 
-/**
- * Draws a card code in the box (x, y = top, w × h), as big as fits: on one
- * line when it's short, wrapped at its dashes onto more lines when it carries
- * substats. Returns the font size used.
- */
-export function drawCode(ctx, code, x, y, w, h, { max = 20, min = 9 } = {}) {
-  const groups = code.split('-');
-  const linesAt = (size) => {
-    ctx.font = `600 ${size}px ${MONO}`;
-    const lines = [];
-    let cur = '';
-    groups.forEach((g) => {
-      const next = cur ? `${cur}-${g}` : g;
-      if (cur && ctx.measureText(next).width > w) {
-        lines.push(`${cur}-`);
-        cur = g;
-      } else cur = next;
-    });
-    if (cur) lines.push(cur);
-    return lines;
-  };
-  let size = max;
-  let lines = linesAt(size);
-  while (size > min && lines.length * size * 1.2 > h) {
-    size -= 1;
-    lines = linesAt(size);
-  }
-  ctx.fillStyle = '#e6e6e6';
-  ctx.textBaseline = 'top';
-  lines.forEach((l, i) => ctx.fillText(l, x, y + i * size * 1.2));
-  ctx.textBaseline = 'alphabetic';
-  return size;
-}
-
 // QR codes on images carry the team or build code ("ZZZ:" + the code), so
 // "Read a code from an image" on the site reads it exactly, even from a
 // re-shared or cropped picture. Letters, digits and ":" only, so the QR code

@@ -28,7 +28,6 @@ function wantedStats(agentId) {
 }
 
 const statOf = (w) => w?.advanced?.stat ?? null;
-const maxNum = (x) => Number(String(x ?? '').replace('%', '')) || 0;
 
 /** A one-line summary of a W-Engine's passive, from its parsed buffs (top two). */
 export function passiveSummary(w, phase = 1) {

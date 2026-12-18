@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { materialIcon } from '../lib/materialIcons.js';
-import { AGENT_BY_ID, ATTRIBUTE_BY_ID, SPECIALTY_BY_ID, shortName, signatureOf } from '../data/game.js';
+import { ATTRIBUTE_BY_ID, SPECIALTY_BY_ID, shortName, signatureOf } from '../data/game.js';
 import { AGENT_MATS_KNOWN, ESTIMATED_MATS, SKILL_COUNT, materialsFor, planFor, sharedWith } from '../data/materials.js';
 import { CORE_LETTERS, SKILL_ORDER, myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 import MiniAgents from './MiniAgents.jsx';

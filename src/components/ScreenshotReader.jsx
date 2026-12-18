@@ -3,7 +3,7 @@
 // the six Drive Disc screens. Everything is read on this device
 // (lib/screenshots.js); the pictures aren't uploaded or kept.
 import { useRef, useState } from 'react';
-import { AGENT_BY_ID, DRIVE_DISC_BY_ID, W_ENGINE_BY_ID } from '../data/game.js';
+import { AGENT_BY_ID, W_ENGINE_BY_ID } from '../data/game.js';
 import { readScreenshot } from '../lib/screenshots.js';
 import { normaliseDiscs } from '../lib/discs.js';
 

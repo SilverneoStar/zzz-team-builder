@@ -299,15 +299,6 @@ export function endgameGain(id, owned) {
 // ---- Copies you already have: what the next Mindscape adds, typically ----
 // M1–M2 usually change the most; M3 and M5 mostly raise skill levels; M6 is often a big step.
 const NEXT_MINDSCAPE = [0, 0.75, 0.85, 0.3, 0.5, 0.3, 0.7];
-const MINDSCAPE_NOTE = [
-  '',
-  'M1 usually adds a lot.',
-  'M2 is often the biggest step.',
-  'M3 mostly raises skill levels.',
-  'M4 usually adds a useful effect.',
-  'M5 mostly raises skill levels.',
-  'M6 is often a big step.',
-];
 
 /**
  * The best Synergy score they reach with two of your Agents (squads are

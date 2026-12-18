@@ -150,5 +150,5 @@ export function statFixes(agentId, loadout, core, goals, mine) {
     picks.sort((a, b) => b.reaches - a.reaches || b.gain - a.gain);
     out.push(...picks.slice(0, g === short[0] ? 4 : 1));
   }
-  return out.map(({ lo, ...o }) => o);
+  return out.map(({ lo: _lo, ...o }) => o);
 }

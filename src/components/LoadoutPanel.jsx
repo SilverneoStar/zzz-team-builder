@@ -36,7 +36,6 @@ import { ENGINE_PICKS } from '../data/enginePicks.js';
 import RankBadge from './RankBadge.jsx';
 import MemberPicker from './MemberPicker.jsx';
 import { activeStats, gearBuildOf, recommendationFor, subPriority } from '../lib/builds.js';
-import { BUILDS } from '../data/builds.js';
 import { gradeDisc } from '../lib/discGrade.js';
 import { discPlan } from '../lib/discPlan.js';
 import { statLookup } from '../lib/statEstimate.js';

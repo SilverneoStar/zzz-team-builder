@@ -10,7 +10,6 @@ import {
   ATTRIBUTE_BY_ID,
   BANGBOO_BY_ID,
   DRIVE_DISC_BY_ID,
-  SPECIALTY_BY_ID,
   W_ENGINE_BY_ID,
   acquisition,
   shortName,
@@ -43,7 +42,7 @@ import { discPlan, planLine } from './discPlan.js';
 import { shownFaction } from './memberArt.js';
 import { ROMAN, hasPotential } from '../data/potentials.js';
 import { SKILL_PRIORITY } from '../data/skillPriority.js';
-import { ENGINE_TAG, STANDARD_W_ENGINES, discOptions, engineOptions } from './alternatives.js';
+import { ENGINE_TAG, STANDARD_W_ENGINES, engineOptions } from './alternatives.js';
 
 const loadFactionLogo = async (a, base) => {
   const src = factionLogo(shownFaction(a).logo, base);
@@ -2476,80 +2475,6 @@ function drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic, grad
       ctx.fillText(up.trim(), sx + sw, ty + 24 + k * 21);
       ctx.textAlign = 'left';
     }
-  });
-}
-
-/** A disc's substats over up to two lines: "CRIT DMG +1 · ATK% · …", favoured ones bright. */
-function drawSubs(ctx, subs, fav, x, y, w) {
-  ctx.font = `600 14px ${FONT}`;
-  let cx = x;
-  let line = 0;
-  subs.forEach((sub, i) => {
-    const t = `${sub.stat}${sub.up ? ` +${sub.up}` : ''}`;
-    const sep = i ? '  ·  ' : '';
-    const tw = ctx.measureText(sep + t).width;
-    if (i && cx + tw > x + w) {
-      line += 1;
-      cx = x;
-      if (line > 1) return;
-    } else if (sep) {
-      ctx.fillStyle = K.dim;
-      ctx.fillText(sep, cx, y + line * 20);
-      cx += ctx.measureText(sep).width;
-    }
-    if (line > 1) return;
-    ctx.fillStyle = fav.has(sub.stat) ? '#f5b544' : K.dim;
-    ctx.fillText(fit(ctx, t, x + w - cx), cx, y + line * 20);
-    cx += ctx.measureText(t).width;
-  });
-}
-
-/** Alternative W-Engines, one per row with what kind of pick each is. */
-function drawAltEngines(ctx, opts, icons, x0, y, w0, rowH, count, cols = 1) {
-  const x = x0;
-  const w = w0;
-  if (!opts.length) {
-    ctx.fillStyle = K.muted;
-    ctx.font = `500 15px ${FONT}`;
-    ctx.fillText('No other W-Engines listed yet.', x, y + 20);
-    return;
-  }
-  // Side by side when the panel is short: two columns of rows.
-  const cw = w0 / cols;
-  opts.slice(0, count * cols).forEach((o, k) => {
-    const e = W_ENGINE_BY_ID[o.id];
-    const i = Math.floor(k / cols);
-    const ry = y + i * rowH;
-    const x = x0 + (k % cols) * cw;
-    const w = cw - (cols > 1 ? 12 : 0);
-    engineIcon(ctx, icons[o.id], x, ry, rowH - 6);
-    ctx.fillStyle = K.fg;
-    ctx.font = `600 17px ${FONT}`;
-    ctx.fillText(fit(ctx, e.name, w - rowH - 8), x + rowH + 4, ry + rowH / 2 - 2);
-    ctx.fillStyle = K.dim;
-    ctx.font = `500 12px ${MONO}`;
-    ctx.fillText(fit(ctx, ENGINE_TAG[o.kind].toUpperCase(), w - rowH - 8), x + rowH + 4, ry + rowH / 2 + 15);
-    // Rank on the icon's corner, beside the picture it belongs to.
-    rankBadge(ctx, e.rank, x + rowH - 12, ry + rowH - 14, 11);
-  });
-}
-
-/** Alternative Drive Disc sets: up to two 4-piece and two 2-piece. */
-function drawAltDiscs(ctx, alt, discs, x, y, w, h) {
-  let ry = y + 6;
-  [
-    ['4-PIECE', alt.four.slice(0, 2)],
-    ['2-PIECE', alt.two.slice(0, 2)],
-  ].forEach(([title, all]) => {
-    // Only as many as fit the panel (a short panel leaves out the 2nd of each).
-    const room = Math.floor((y + h - ry - 32 + 22) / 30);
-    const ids = all.slice(0, Math.max(0, room));
-    if (!ids.length) return;
-    ctx.fillStyle = K.dim;
-    ctx.font = `500 13px ${MONO}`;
-    ctx.fillText(title, x, ry);
-    drawSets(ctx, ids, x, ry + 32, w, 2, 30, discs, title === '2-PIECE');
-    ry += 32 + ids.length * 30 + 6;
   });
 }
 

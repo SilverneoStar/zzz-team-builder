@@ -78,5 +78,3 @@ export const SKILL_PRIORITY = {
   'von-lycaon': ['special', 'assist', 'chain', 'basic', 'dodge'],
 };
 
-/** Label for a place in the order: the first is maxed first, the next two follow, the rest come later. */
-export const priorityTier = (i) => ['Max first', 'Then', 'Next'][i] ?? 'Later';

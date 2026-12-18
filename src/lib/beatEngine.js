@@ -1192,7 +1192,7 @@ export function useBeatEngine({ barsRef, canvasRef, viz, bpm, playing, mood = 's
     // Embers: a row of flames along the bottom that leap on each beat, with
     // sparks drifting up; every fourth beat they flare (Emberburst) and throw
     // a burst of sparkles.
-    const drawEmbers = (dt) => {
+    const drawEmbers = () => {
       const k = canvasOf();
       if (!k) return st.playing;
       const { c, ctx, w, h, dpr } = k;
@@ -1704,7 +1704,7 @@ export function useBeatEngine({ barsRef, canvasRef, viz, bpm, playing, mood = 's
               : viz === 'bloom'
                 ? drawBloom(dt)
                 : viz === 'embers'
-                  ? drawEmbers(dt)
+                  ? drawEmbers()
                   : SPECTRUM.has(viz)
                     ? drawSpectrum(viz, dt)
                     : drawBars(dt);

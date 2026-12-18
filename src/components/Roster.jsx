@@ -1,12 +1,6 @@
 import { SpecialtyTag } from './SpecialtyIcon.jsx';
 import { useState } from 'react';
-import {
-  AGENTS,
-  AGENT_BY_ID,
-  ATTRIBUTE_BY_ID,
-  SPECIALTY_BY_ID,
-  baseAttribute,
-} from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, ATTRIBUTE_BY_ID, baseAttribute } from '../data/game.js';
 import { kitLinksBetween } from '../lib/analyze.js';
 import Portrait from './Portrait.jsx';
 import RankBadge from './RankBadge.jsx';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AGENTS, AGENT_BY_ID, ATTRIBUTE_BY_ID, baseAttribute, shortName } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, ATTRIBUTE_BY_ID, baseAttribute } from '../data/game.js';
 import { BUILDS } from '../data/builds.js';
 import { BANGBOO_MATS, BANGBOO_SKILLS, BANGBOO_STATS, needMet, needText } from '../data/bangbooSkills.js';
 import SwipeTabs from './SwipeTabs.jsx';

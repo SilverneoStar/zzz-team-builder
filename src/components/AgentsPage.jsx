@@ -2,14 +2,7 @@
 // faction; see AgentFilters.jsx), grid or list view, and the selected Agent's details on top.
 import { SpecialtyTag } from './SpecialtyIcon.jsx';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  AGENTS,
-  AGENT_BY_ID,
-  ATTRIBUTES,
-  ATTRIBUTE_BY_ID,
-  SPECIALTIES,
-  SPECIALTY_BY_ID,
-} from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, ATTRIBUTES, SPECIALTIES } from '../data/game.js';
 import { navigate } from '../lib/route.js';
 import AgentDetail from './AgentDetail.jsx';
 import { AttributeTag } from './AttributeGlyph.jsx';
