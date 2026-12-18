@@ -38,8 +38,8 @@ export const DEADLY_ASSAULT = {
     ranked: true,
     // Armorer (Sunbringer or Claret) or Anomaly (Phoenix, or Kafka) teams.
     picks: [
-      ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
-      ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
+      ['sunbringer', 'trigger', 'robin-hsr'],
+      ['claret-flint', 'koleda-belobog', 'alexandrina-sebastiane'],
       ['phoenix-reffaella', 'velina-airgid', 'remielle-dan'],
       ['kafka', 'nangong-yu', 'ukinami-yuzuha'],
     ],
@@ -94,7 +94,7 @@ export const DEADLY_ASSAULT = {
       buff: 'da-1',
       picks: [
         ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
-        ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
+        ['claret-flint', 'norma-hollowell', 'alexandrina-sebastiane'],
       ],
     },
     {
@@ -115,10 +115,11 @@ export const DEADLY_ASSAULT = {
       resist: ['electric'],
       ranked: true,
       buff: 'da-2',
-      // Ye Shunguang with her partners (she needs Sunna or Zhao).
+      // Physical (Ye Shunguang), Ice (Hugo) or Wind (Severian), each with a Stunner.
       picks: [
         ['ye-shunguang', 'dialyn', 'sunna'],
-        ['ye-shunguang', 'zhao', 'sunna'],
+        ['hugo-vlad', 'von-lycaon', 'lighter'],
+        ['severian-lowell', 'qingyi', 'astra-yao'],
       ],
     },
     {
@@ -140,10 +141,10 @@ export const DEADLY_ASSAULT = {
       resist: [],
       ranked: true,
       buff: 'da-3',
-      // Velina's Wind Anomaly team with Remielle (who needs Velina and Anomaly teammates).
+      // Velina's Wind Anomaly teams: with Remielle (who needs Velina), or Promeia and Yuzuha.
       picks: [
         ['velina-airgid', 'remielle-dan', 'aria'],
-        ['velina-airgid', 'vivian-banshee', 'remielle-dan'],
+        ['velina-airgid', 'promeia', 'ukinami-yuzuha'],
       ],
     },
   ],
