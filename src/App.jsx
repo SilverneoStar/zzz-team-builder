@@ -83,6 +83,7 @@ function PageLoading() {
   );
 }
 
+// The app shell: header, menu and the page for the current route.
 export default function App() {
   const [state, dispatch] = useReducer(teamsReducer, null, () => initialState(loadState()));
   const route = useHashRoute();
@@ -196,56 +197,56 @@ export default function App() {
       </header>
 
       <ErrorBoundary resetKey={route.view}>
-      <Suspense fallback={<PageLoading />}>
-        {route.view === 'agents' && (
-          <AgentsPage
-            agentId={route.agentId}
-            tab={route.tab}
-            activeTeam={active}
-            onAdd={addFromIndex}
-            onApplyBuild={(agentId, loadout) => {
-              dispatch({ type: 'setLoadout', agentId, patch: loadout });
-              dispatch({
-                type: 'notice',
-                text: `Equipped the recommended build on ${AGENT_BY_ID[agentId].name} in “${active.name}”.`,
-              });
-            }}
-            onLoadTeam={(team) => {
-              dispatch({ type: 'import', ...team });
-              navigate('builder');
-            }}
-          />
-        )}
-        {route.view === 'my-agents' && (
-          <MyAgentsPage
-            onLoadTeam={(team) => {
-              dispatch({ type: 'import', ...team, name: team.name ?? 'Shared team' });
-              navigate('builder');
-            }}
-          />
-        )}
-        {route.view === 'w-engines' && <WEnginesPage specialty={route.specialty} wEngineId={route.wEngineId} />}
-        {route.view === 'drive-discs' && <DriveDiscsPage discId={route.discId} />}
-        {route.view === 'music' && <MusicRoom />}
-        {route.view === 'bangboo' && (
-          <BangbooPage
-            bangbooId={route.bangbooId}
-            activeTeam={active}
-            onPick={(id) => dispatch({ type: 'setBangboo', id })}
-          />
-        )}
-        {route.view === 'ethereals' && (
-          <EtherealsPage
-            onLoadTeam={(team) => {
-              dispatch({ type: 'import', ...team });
-              navigate('builder');
-            }}
-          />
-        )}
-        {route.view === 'glossary' && <GlossaryPage />}
-        {route.view === 'news' && <NewsPage />}
-        {route.view === 'tools' && <ToolsPage agentId={route.agentId} tool={route.tool} />}
-      </Suspense>
+        <Suspense fallback={<PageLoading />}>
+          {route.view === 'agents' && (
+            <AgentsPage
+              agentId={route.agentId}
+              tab={route.tab}
+              activeTeam={active}
+              onAdd={addFromIndex}
+              onApplyBuild={(agentId, loadout) => {
+                dispatch({ type: 'setLoadout', agentId, patch: loadout });
+                dispatch({
+                  type: 'notice',
+                  text: `Equipped the recommended build on ${AGENT_BY_ID[agentId].name} in “${active.name}”.`,
+                });
+              }}
+              onLoadTeam={(team) => {
+                dispatch({ type: 'import', ...team });
+                navigate('builder');
+              }}
+            />
+          )}
+          {route.view === 'my-agents' && (
+            <MyAgentsPage
+              onLoadTeam={(team) => {
+                dispatch({ type: 'import', ...team, name: team.name ?? 'Shared team' });
+                navigate('builder');
+              }}
+            />
+          )}
+          {route.view === 'w-engines' && <WEnginesPage specialty={route.specialty} wEngineId={route.wEngineId} />}
+          {route.view === 'drive-discs' && <DriveDiscsPage discId={route.discId} />}
+          {route.view === 'music' && <MusicRoom />}
+          {route.view === 'bangboo' && (
+            <BangbooPage
+              bangbooId={route.bangbooId}
+              activeTeam={active}
+              onPick={(id) => dispatch({ type: 'setBangboo', id })}
+            />
+          )}
+          {route.view === 'ethereals' && (
+            <EtherealsPage
+              onLoadTeam={(team) => {
+                dispatch({ type: 'import', ...team });
+                navigate('builder');
+              }}
+            />
+          )}
+          {route.view === 'glossary' && <GlossaryPage />}
+          {route.view === 'news' && <NewsPage />}
+          {route.view === 'tools' && <ToolsPage agentId={route.agentId} tool={route.tool} />}
+        </Suspense>
       </ErrorBoundary>
 
       {route.view === 'builder' && (
@@ -335,9 +336,15 @@ export default function App() {
 
       <footer className="foot">
         <SocialLinks>
-          <p className="foot__notes">Your teams are saved only in this browser on this device. Nobody else can see or change them. Game data is compiled from community sources and may lag behind patches; only released and officially announced content is included.</p>
+          <p className="foot__notes">
+            Your teams are saved only in this browser on this device. Nobody else can see or change them. Game data is
+            compiled from community sources and may lag behind patches; only released and officially announced content
+            is included.
+          </p>
         </SocialLinks>
-        <p className="foot__legal">Zenless Zone Zero and all related content belong to HoYoverse. This is a fan-made site.</p>
+        <p className="foot__legal">
+          Zenless Zone Zero and all related content belong to HoYoverse. This is a fan-made site.
+        </p>
       </footer>
     </div>
   );

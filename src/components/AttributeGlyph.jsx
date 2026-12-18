@@ -18,6 +18,7 @@ const ICONS = new Set([
   'auric-ink',
 ]);
 
+// An attribute's icon.
 export default function AttributeGlyph({ attribute, size = 14, title }) {
   const a = ATTRIBUTE_BY_ID[attribute];
   if (!a) return null;
@@ -74,6 +75,7 @@ export default function AttributeGlyph({ attribute, size = 14, title }) {
   );
 }
 
+// An attribute's icon with its name.
 export function AttributeTag({ attribute }) {
   const a = ATTRIBUTE_BY_ID[attribute];
   if (!a) return <span>—</span>;

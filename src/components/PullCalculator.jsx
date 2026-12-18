@@ -9,10 +9,17 @@ import WEngineArt, { wEngineArtStem } from './WEngineArt.jsx';
 const BASE = import.meta.env.BASE_URL;
 // Limited Agents with a banner, newest first, and who's on the channel today.
 const today = new Date().toISOString().slice(0, 10);
-const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end).flatMap((b) => [...(b.agents ?? []), ...(b.reruns ?? [])]);
-const LIMITED = [...new Set(BANNERS.slice().reverse().flatMap((b) => [...(b.agents ?? []), ...(b.reruns ?? [])]))].filter(
-  (id) => AGENT_BY_ID[id],
-);
+const NOW = BANNERS.filter((b) => b.start <= today && today <= b.end).flatMap((b) => [
+  ...(b.agents ?? []),
+  ...(b.reruns ?? []),
+]);
+const LIMITED = [
+  ...new Set(
+    BANNERS.slice()
+      .reverse()
+      .flatMap((b) => [...(b.agents ?? []), ...(b.reruns ?? [])]),
+  ),
+].filter((id) => AGENT_BY_ID[id]);
 const STANDARD = [...STANDARD_S_RANKS].filter((id) => AGENT_BY_ID[id]);
 // A and B-Ranks come from every banner: A-Rank Agents and W-Engines, B-Rank W-Engines.
 const A_AGENTS = AGENTS.filter((a) => a.rank === 'A').map((a) => a.id);
@@ -51,6 +58,7 @@ const DEFAULTS = {
 };
 const pct = (x) => `${x >= 0.995 && x < 1 ? '>99' : x > 0 && x < 0.005 ? '<1' : Math.round(x * 100)}%`;
 
+// A number field.
 function Num({ label, value, onChange, max, suffix, icon }) {
   return (
     <label className="pc__field">
@@ -82,7 +90,12 @@ function Curve({ p, pulls }) {
   pts.push(`${W},0`);
   const x = Math.min(W, (pulls / max) * W);
   return (
-    <svg className="pc__curve" viewBox={`-2 -6 ${W + 4} ${H + 24}`} role="img" aria-label={`Chance curve up to ${max} searches`}>
+    <svg
+      className="pc__curve"
+      viewBox={`-2 -6 ${W + 4} ${H + 24}`}
+      role="img"
+      aria-label={`Chance curve up to ${max} searches`}
+    >
       <line x1="0" y1={H} x2={W} y2={H} className="pc__axis" />
       <line x1="0" y1={H / 2} x2={W} y2={H / 2} className="pc__mid" />
       <polyline points={pts.join(' ')} className="pc__line" />
@@ -105,7 +118,8 @@ function Curve({ p, pulls }) {
 
 // What a search gave: its art (the Agent, or a W-Engine) and name.
 function tileInfo(ch, t) {
-  const engine = (w) => (w ? { art: <WEngineArt w={w} size={96} />, name: w.name, engine: true } : { name: `${t.rank}-Rank` });
+  const engine = (w) =>
+    w ? { art: <WEngineArt w={w} size={96} />, name: w.name, engine: true } : { name: `${t.rank}-Rank` };
   if (t.agentId && AGENT_BY_ID[t.agentId]) {
     const a = AGENT_BY_ID[t.agentId];
     return { art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />, name: a.name };
@@ -119,6 +133,7 @@ function tileInfo(ch, t) {
 
 // Search results as a row of old TVs switching on, S-Rank first.
 const VIEW_KEY = 'zzz-team-builder:pullView';
+// Pull results as TVs or a grid.
 function TvResults({ ch, tiles }) {
   const [view, setView] = useState(() => {
     try {
@@ -158,12 +173,21 @@ function TvResults({ ch, tiles }) {
         {sorted.map(({ t, i }, n) => {
           const info = tileInfo(ch, t);
           return (
-            <li key={`${i}-${t.rank}`} className={`zz-tv is-${t.rank}${info.engine ? ' is-engine' : ''}`} style={{ '--n': n }} title={info.name}>
+            <li
+              key={`${i}-${t.rank}`}
+              className={`zz-tv is-${t.rank}${info.engine ? ' is-engine' : ''}`}
+              style={{ '--n': n }}
+              title={info.name}
+            >
               <span className="zz-tv__case">
                 <span className="zz-tv__screen">
                   <span className="zz-tv__art">{info.art}</span>
                   <b className="zz-tv__rank">{t.rank}</b>
-                  {t.rank === 'S' && <span className="zz-tv__tag">{t.featured ? 'Featured' : ch === 'agent' ? 'Lost 50/50' : 'Lost 75/25'}</span>}
+                  {t.rank === 'S' && (
+                    <span className="zz-tv__tag">
+                      {t.featured ? 'Featured' : ch === 'agent' ? 'Lost 50/50' : 'Lost 75/25'}
+                    </span>
+                  )}
                 </span>
                 <span className="zz-tv__panel" aria-hidden="true">
                   <i />
@@ -197,7 +221,8 @@ function SRankLog({ ch, log }) {
               <span>
                 <b>{info.name}</b>
                 <small className="muted">
-                  Search {t.at} · pity {t.pity} · {t.featured ? 'featured' : `lost the ${ch === 'agent' ? '50/50' : '75/25'}`}
+                  Search {t.at} · pity {t.pity} ·{' '}
+                  {t.featured ? 'featured' : `lost the ${ch === 'agent' ? '50/50' : '75/25'}`}
                 </small>
               </span>
             </li>
@@ -224,7 +249,11 @@ export default function PullCalculator() {
   const pulls = pullsFrom(s.poly, s.tapes);
   const agent = AGENT_BY_ID[s.agent] ?? AGENT_BY_ID[LIMITED[0]];
   const engine = signatureOf(agent.id);
-  const goal = useMemo(() => plan(s), [s.agents, s.engines, s.agentPity, s.agentGuaranteed, s.enginePity, s.engineGuaranteed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const goal = useMemo(
+    () => plan(s),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s.agents, s.engines, s.agentPity, s.agentGuaranteed, s.enginePity, s.engineGuaranteed],
+  );
   // Steps on the way: M0, M0W1, M1W1… up to the goal (Agent copies first, then the W-Engine).
   const ladder = useMemo(() => {
     const steps = [];
@@ -245,15 +274,20 @@ export default function PullCalculator() {
       <h3 className="pc__h">Pull calculator</h3>
       <p className="muted small">
         Your chance of a goal like M0W1 or M2W1 with the searches you have, from your pity on each channel. The Agent
-        and their W-Engine are on separate banners, each with its own pity and odds. Kept in this browser. For a
-        search for fun, try the <a href="#pull-simulator">Pull simulator</a>.
+        and their W-Engine are on separate banners, each with its own pity and odds. Kept in this browser. For a search
+        for fun, try the <a href="#pull-simulator">Pull simulator</a>.
       </p>
 
       <div className="pc__grid">
         <fieldset className="pc__box">
           <legend>Your searches</legend>
           <Num label="Polychromes" icon="polychrome" value={s.poly} onChange={(v) => set({ poly: v })} />
-          <Num label="Encrypted Master Tapes" icon="encrypted-master-tape" value={s.tapes} onChange={(v) => set({ tapes: v })} />
+          <Num
+            label="Encrypted Master Tapes"
+            icon="encrypted-master-tape"
+            value={s.tapes}
+            onChange={(v) => set({ tapes: v })}
+          />
           <p className="pc__total">
             = <b>{pulls}</b> searches
           </p>
@@ -298,13 +332,19 @@ export default function PullCalculator() {
           </label>
           <Num label="Pity now" value={s.agentPity} max={89} onChange={(v) => set({ agentPity: v })} suffix="of 90" />
           <label className="pc__check">
-            <input type="checkbox" checked={s.agentGuaranteed} onChange={(e) => set({ agentGuaranteed: e.target.checked })} />{' '}
+            <input
+              type="checkbox"
+              checked={s.agentGuaranteed}
+              onChange={(e) => set({ agentGuaranteed: e.target.checked })}
+            />{' '}
             Guaranteed (lost the last 50/50)
           </label>
         </fieldset>
         <fieldset className="pc__box">
           <legend>W-Engine Channel</legend>
-          <p className="pc__rule">Its own banner. 1.0% per search, 2.0% overall. S-Rank by 80. 75/25 for the featured W-Engine.</p>
+          <p className="pc__rule">
+            Its own banner. 1.0% per search, 2.0% overall. S-Rank by 80. 75/25 for the featured W-Engine.
+          </p>
           <div className="pc__who">
             <WEngineArt w={engine} size={44} />
             <span className="pc__wname">{engine ? engine.name : `No signature W-Engine for ${agent.name} yet`}</span>
@@ -322,7 +362,11 @@ export default function PullCalculator() {
           </label>
           <Num label="Pity now" value={s.enginePity} max={79} onChange={(v) => set({ enginePity: v })} suffix="of 80" />
           <label className="pc__check">
-            <input type="checkbox" checked={s.engineGuaranteed} onChange={(e) => set({ engineGuaranteed: e.target.checked })} />{' '}
+            <input
+              type="checkbox"
+              checked={s.engineGuaranteed}
+              onChange={(e) => set({ engineGuaranteed: e.target.checked })}
+            />{' '}
             Guaranteed (lost the last 75/25)
           </label>
         </fieldset>
@@ -392,7 +436,9 @@ export default function PullCalculator() {
           {sim && (
             <span className="small">
               Got <b>{goalName(sim.agents, sim.engines)}</b> using {sim.used} of {pulls} searches
-              {sim.agents >= s.agents && sim.engines >= s.engines ? ` (${pulls - sim.used} left).` : ', short of the goal.'}
+              {sim.agents >= s.agents && sim.engines >= s.engines
+                ? ` (${pulls - sim.used} left).`
+                : ', short of the goal.'}
             </span>
           )}
         </div>
@@ -414,7 +460,6 @@ export default function PullCalculator() {
             ))}
           </ol>
         )}
-
       </div>
     </section>
   );
@@ -441,7 +486,15 @@ export function PullSimulator() {
       /* not remembered */
     }
   };
-  const fresh = (ch) => ({ ch, state: { pity: 0, guaranteed: false }, tiles: [], total: 0, s: 0, featured: 0, log: [] });
+  const fresh = (ch) => ({
+    ch,
+    state: { pity: 0, guaranteed: false },
+    tiles: [],
+    total: 0,
+    s: 0,
+    featured: 0,
+    log: [],
+  });
   const [play, setPlay] = useState(() => fresh('agent'));
   const doPull = (n) => {
     let st = play.state;
@@ -466,7 +519,15 @@ export function PullSimulator() {
         log.push({ ...r, at: play.total + i + 1, pity });
       }
     }
-    setPlay({ ...play, state: st, tiles, total: play.total + n, s: play.s + sCount, featured: play.featured + feat, log: [...play.log, ...log] });
+    setPlay({
+      ...play,
+      state: st,
+      tiles,
+      total: play.total + n,
+      s: play.s + sCount,
+      featured: play.featured + feat,
+      log: [...play.log, ...log],
+    });
   };
 
   return (
@@ -500,7 +561,9 @@ export function PullSimulator() {
             </optgroup>
           </select>
         </label>
-        {play.ch === 'engine' && <span className="pc__wname">{engine ? engine.name : `No signature W-Engine for ${agent.name} yet`}</span>}
+        {play.ch === 'engine' && (
+          <span className="pc__wname">{engine ? engine.name : `No signature W-Engine for ${agent.name} yet`}</span>
+        )}
       </div>
       <div className="pc__play">
         <div className="chips" role="radiogroup" aria-label="Channel">
@@ -525,19 +588,17 @@ export function PullSimulator() {
           <button type="button" className="btn btn--small" onClick={() => doPull(10)}>
             Search ×10
           </button>
-          <button
-            type="button"
-            className="btn btn--quiet btn--small"
-            onClick={() => setPlay(fresh(play.ch))}
-          >
+          <button type="button" className="btn btn--quiet btn--small" onClick={() => setPlay(fresh(play.ch))}>
             Reset
           </button>
         </div>
         {play.tiles.length > 0 && <TvResults ch={play.ch} tiles={play.tiles} />}
         <SRankLog ch={play.ch} log={play.log} />
         <p className="small muted">
-          {play.total} searches · {play.s} S-Rank{play.s === 1 ? '' : 's'} ({play.featured} featured) · pity {play.state.pity}
-          {play.state.guaranteed ? ' · next S-Rank guaranteed' : ''}. Just for fun: real results use your account’s pity.
+          {play.total} searches · {play.s} S-Rank{play.s === 1 ? '' : 's'} ({play.featured} featured) · pity{' '}
+          {play.state.pity}
+          {play.state.guaranteed ? ' · next S-Rank guaranteed' : ''}. Just for fun: real results use your account’s
+          pity.
         </p>
       </div>
     </section>

@@ -11,17 +11,38 @@ import { normaliseDiscs } from './discs.js';
 /** The relay's address, e.g. 'https://zzz-enka.<name>.workers.dev'. Empty = call Enka directly. */
 export const ENKA_RELAY = 'https://zzz-enka.starneosilver.workers.dev';
 
-const url = (uid) => (ENKA_RELAY ? `${ENKA_RELAY.replace(/\/$/, '')}/zzz/${uid}` : `https://enka.network/api/zzz/uid/${uid}`);
+const url = (uid) =>
+  ENKA_RELAY ? `${ENKA_RELAY.replace(/\/$/, '')}/zzz/${uid}` : `https://enka.network/api/zzz/uid/${uid}`;
 
 // Enka property ids → the site's stat names.
 const MAIN = {
-  11102: 'HP%', 12102: 'ATK%', 13102: 'DEF%', 20103: 'CRIT Rate', 21103: 'CRIT DMG', 31203: 'Anomaly Proficiency',
-  23103: 'PEN Ratio', 31503: 'Attribute DMG', 31603: 'Attribute DMG', 31703: 'Attribute DMG', 31803: 'Attribute DMG',
-  31903: 'Attribute DMG', 31402: 'Anomaly Mastery', 12202: 'Impact', 30502: 'Energy Regen',
+  11102: 'HP%',
+  12102: 'ATK%',
+  13102: 'DEF%',
+  20103: 'CRIT Rate',
+  21103: 'CRIT DMG',
+  31203: 'Anomaly Proficiency',
+  23103: 'PEN Ratio',
+  31503: 'Attribute DMG',
+  31603: 'Attribute DMG',
+  31703: 'Attribute DMG',
+  31803: 'Attribute DMG',
+  31903: 'Attribute DMG',
+  31402: 'Anomaly Mastery',
+  12202: 'Impact',
+  30502: 'Energy Regen',
 };
 const SUB = {
-  11103: 'HP', 11102: 'HP%', 12103: 'ATK', 12102: 'ATK%', 13103: 'DEF', 13102: 'DEF%', 20103: 'CRIT Rate',
-  21103: 'CRIT DMG', 23203: 'PEN', 31203: 'Anomaly Proficiency',
+  11103: 'HP',
+  11102: 'HP%',
+  12103: 'ATK',
+  12102: 'ATK%',
+  13103: 'DEF',
+  13102: 'DEF%',
+  20103: 'CRIT Rate',
+  21103: 'CRIT DMG',
+  23203: 'PEN',
+  31203: 'Anomaly Proficiency',
 };
 const RANK = { 4: 'S', 3: 'A', 2: 'B' };
 const ATTR = { 31503: 'physical', 31603: 'fire', 31703: 'ice', 31803: 'electric', 31903: 'ether' };

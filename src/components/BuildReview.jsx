@@ -8,6 +8,7 @@ import { AGENT_BY_ID } from '../data/game.js';
 import { goalsOf } from '../lib/statGoals.js';
 import StatProgress from './StatProgress.jsx';
 
+// Cortado's notes on a saved build.
 export default function BuildReview({ agentId, loadout }) {
   const r = useMemo(() => reviewBuild(agentId, loadout), [agentId, loadout]);
   const goals = goalsOf(agentId).length > 0;
@@ -22,7 +23,10 @@ export default function BuildReview({ agentId, loadout }) {
       </section>
     );
   return (
-    <section className="syn review" aria-label={r.rank ? `Build review: ${r.score} out of 100, rank ${r.rank}` : 'Build review'}>
+    <section
+      className="syn review"
+      aria-label={r.rank ? `Build review: ${r.score} out of 100, rank ${r.rank}` : 'Build review'}
+    >
       {r.rank && <RankCortado rank={r.rank} />}
       <div className="syn__body">
         <span className="syn__label">Cortado’s build review</span>
@@ -55,8 +59,8 @@ export default function BuildReview({ agentId, loadout }) {
         </ul>
         <p className="muted small">
           Main stats count 40% and substats 60%{r.hasSubs ? '' : ' once you add them'}. Points come off for HoYoLAB stat
-          goals missed by more than 5%, or passed by a lot on stats where extra does nothing (up to −20 in all),
-          once all six discs are entered or you type your in-game numbers below. Rates the stats, not your levels.
+          goals missed by more than 5%, or passed by a lot on stats where extra does nothing (up to −20 in all), once
+          all six discs are entered or you type your in-game numbers below. Rates the stats, not your levels.
         </p>
       </div>
       {goals && (

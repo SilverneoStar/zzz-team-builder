@@ -8,6 +8,7 @@ import RankBadge from './RankBadge.jsx';
 import { BANGBOO_SCALE, bangbooArt } from './BangbooArt.jsx';
 import BangbooDetail from './BangbooDetail.jsx';
 
+// The Bangboo page: list and details.
 export default function BangbooPage({ bangbooId, activeTeam, onPick }) {
   const [rank, setRank] = useState('all');
   const [query, setQuery] = useState('');
@@ -83,8 +84,10 @@ export default function BangbooPage({ bangbooId, activeTeam, onPick }) {
                           <AttributeGlyph attribute={b.attribute} size={12} />
                           {ATTRIBUTE_BY_ID[b.attribute].name}
                         </>
+                      ) : b.soon ? (
+                        'Coming in 3.4'
                       ) : (
-                        b.soon ? 'Coming in 3.4' : 'No attribute'
+                        'No attribute'
                       )}
                     </span>
                     <span className="muted small">Ver {b.version}</span>

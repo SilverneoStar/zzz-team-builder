@@ -14,6 +14,7 @@ const read = () => {
 };
 let current = read();
 
+// Set the tag style.
 export function setTagStyle(style) {
   current = style === 'classic' ? 'classic' : 'tiers';
   try {
@@ -24,6 +25,7 @@ export function setTagStyle(style) {
   subs.forEach((f) => f());
 }
 
+// Hook: the tag style.
 export const useTagStyle = () =>
   useSyncExternalStore(
     (f) => (subs.add(f), () => subs.delete(f)),
@@ -31,4 +33,10 @@ export const useTagStyle = () =>
     () => 'tiers',
   );
 
-export const CLASSIC = { pull: 'Worth pulling', maybe: 'Your call', skip: 'Save for another', claim: 'Claim it free', owned: 'Recruited' };
+export const CLASSIC = {
+  pull: 'Worth pulling',
+  maybe: 'Your call',
+  skip: 'Save for another',
+  claim: 'Claim it free',
+  owned: 'Recruited',
+};

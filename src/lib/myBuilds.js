@@ -7,6 +7,7 @@ import { decodeTeam } from './share.js';
 // can be copied into a team and shared with the same short code as team images.
 const KEY = 'zzz-team-builder:myBuilds';
 
+// Read all saved builds.
 export function loadMyBuilds() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -36,7 +37,7 @@ export function buildsOf(agentId, all = loadMyBuilds()) {
   const v = all[agentId];
   if (!v) return { active: null, builds: [] };
   if (!Array.isArray(v.builds)) return { active: 'b1', builds: [{ id: 'b1', name: 'Build 1', loadout: v }] };
-  const active = v.builds.some((b) => b.id === v.active) ? v.active : v.builds[0]?.id ?? null;
+  const active = v.builds.some((b) => b.id === v.active) ? v.active : (v.builds[0]?.id ?? null);
   return { active, builds: v.builds };
 }
 const fill = (agentId, lo) => loadoutOf({ loadouts: { [agentId]: lo } }, agentId);
@@ -90,9 +91,13 @@ export function addMyBuild(agentId, loadout, name) {
   return { ok, id, replaced: ok ? replaced : null };
 }
 
+// Set a build's note.
 export function noteMyBuild(agentId, id, note) {
   const book = buildsOf(agentId);
-  return put(agentId, { ...book, builds: book.builds.map((b) => (b.id === id ? { ...b, note: note.slice(0, NOTE_MAX) } : b)) });
+  return put(agentId, {
+    ...book,
+    builds: book.builds.map((b) => (b.id === id ? { ...b, note: note.slice(0, NOTE_MAX) } : b)),
+  });
 }
 export const NOTE_MAX = 160;
 
@@ -113,11 +118,16 @@ export function skillsMyBuild(agentId, id, patch) {
   return put(agentId, { ...book, builds: book.builds.map((b) => (b.id === id ? { ...b, ...patch } : b)) });
 }
 
+// Pick the active build.
 export const setActiveBuild = (agentId, id) => put(agentId, { ...buildsOf(agentId), active: id });
 
+// Rename a build.
 export function renameMyBuild(agentId, id, name) {
   const book = buildsOf(agentId);
-  return put(agentId, { ...book, builds: book.builds.map((b) => (b.id === id ? { ...b, name: name.slice(0, 24) } : b)) });
+  return put(agentId, {
+    ...book,
+    builds: book.builds.map((b) => (b.id === id ? { ...b, name: name.slice(0, 24) } : b)),
+  });
 }
 
 /** Removes one build (the active one by default); the next one becomes active. */
@@ -126,7 +136,7 @@ export function deleteMyBuild(agentId, id) {
   const gone = id ?? book.active;
   const i = book.builds.findIndex((b) => b.id === gone);
   const builds = book.builds.filter((b) => b.id !== gone);
-  const active = book.active === gone ? builds[Math.min(i, builds.length - 1)]?.id ?? null : book.active;
+  const active = book.active === gone ? (builds[Math.min(i, builds.length - 1)]?.id ?? null) : book.active;
   return put(agentId, { active, builds });
 }
 

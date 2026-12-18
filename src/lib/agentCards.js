@@ -221,7 +221,14 @@ async function loadDiscs(ids, base) {
 }
 
 /** Agent name block with portrait, used at the top of every card. */
-function agentBlock(ctx, a, art, x, y, { w = 150, h = 190, lean = 28, nameSize = 52, nameW = 760, roles = null, minSize = 32 } = {}) {
+function agentBlock(
+  ctx,
+  a,
+  art,
+  x,
+  y,
+  { w = 150, h = 190, lean = 28, nameSize = 52, nameW = 760, roles = null, minSize = 32 } = {},
+) {
   const color = ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888';
   slantedArt(ctx, { x, y, w, h, lean, art, agent: a, color, radius: 10, border: 8, metal: true });
   // In the open corner beside the frame's slanted bottom-right edge.
@@ -324,7 +331,9 @@ function infoBlock(ctx, a, x, y, w, targetLines = 1, logo = null) {
       return Math.max(px, cx);
     }
     ctx.font = `500 16px ${FONT}`;
-    wrap(ctx, t.targets.join(' · '), w - 96, targetLines).forEach((l, i) => fillNumbers(ctx, l, x + 90, y + 58 + i * 22));
+    wrap(ctx, t.targets.join(' · '), w - 96, targetLines).forEach((l, i) =>
+      fillNumbers(ctx, l, x + 90, y + 58 + i * 22),
+    );
     return x + w;
   }
   return px;
@@ -432,7 +441,6 @@ function drawPriority(ctx, ids, icons, x, y, w, size = 30, stacked = true) {
   });
 }
 
-
 // ---------- build data ----------
 
 /**
@@ -506,7 +514,11 @@ function drawEngineRows(ctx, ids, icons, x, y, w, rowH, count, tags = {}, effect
     ctx.font = `500 13px ${MONO}`;
     const stat = e.advanced ? `${e.advanced.stat} ${e.advanced.max}` : '';
     ctx.fillText(
-      fit(ctx, `${(tags[id] ?? (i === 0 ? 'BEST' : `#${i + 1}`)).toUpperCase()}${stat ? ` · ${stat}` : ''}`, w - rowH - 60),
+      fit(
+        ctx,
+        `${(tags[id] ?? (i === 0 ? 'BEST' : `#${i + 1}`)).toUpperCase()}${stat ? ` · ${stat}` : ''}`,
+        w - rowH - 60,
+      ),
       x + rowH + 4,
       ry + rowH / 2 + 18,
     );
@@ -721,7 +733,9 @@ async function drawBuild(ctx, W, H, a, base, _lo, tall) {
   const best = teamTiers(a.id, b.teams, b.cardTeams)[0];
   const gx = Math.max(infoEnd + 40, 760);
   if (best && W - 40 - gx >= 300) {
-    const tArts = Object.fromEntries(await Promise.all(best.team.map(async (id) => [id, await loadAgentArt(id, base)])));
+    const tArts = Object.fromEntries(
+      await Promise.all(best.team.map(async (id) => [id, await loadAgentArt(id, base)])),
+    );
     ctx.fillStyle = K.dim;
     ctx.font = `600 13px ${MONO}`;
     ctx.fillText(`TOP TEAM · ${best.label.split(' · ')[0].toUpperCase()}`, gx, 160);
@@ -806,7 +820,15 @@ async function bangbooAndPriority(ctx, a, b, base, x, y, w, h = 104) {
     const px = bg ? x + bw + 16 : x;
     const pw = x + w - px;
     panel(ctx, px, y, pw, h, 'Skill priority', a.upcoming ? 'subject to change' : 'level first →');
-    drawPriority(ctx, order, await loadSkillIcons(order, base), px + 12, y + 44 + Math.max(0, (h - 116) / 2), pw - 24, bg ? 28 : 32);
+    drawPriority(
+      ctx,
+      order,
+      await loadSkillIcons(order, base),
+      px + 12,
+      y + 44 + Math.max(0, (h - 116) / 2),
+      pw - 24,
+      bg ? 28 : 32,
+    );
   }
   return h;
 }
@@ -847,11 +869,15 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
     const ex = [a.id, ...team.filter((id) => id !== a.id)];
     const status = passiveStatus(ex).byId[a.id];
     const skillFile = SKILL_FILES[`../data/skills/${a.id}.json`];
-    const abText = skillFile ? (await skillFile())?.ability?.text?.replace(/\s*\(.*?(wiki|numbers).*?\)\s*$/i, '') : null;
+    const abText = skillFile
+      ? (await skillFile())?.ability?.text?.replace(/\s*\(.*?(wiki|numbers).*?\)\s*$/i, '')
+      : null;
     const specs = p?.specialties ?? [];
     const [arts, specIcons, attrIcon, factionImg] = await Promise.all([
       Promise.all(ex.map(async (id) => [id, await loadAgentArt(id, base)])).then(Object.fromEntries),
-      Promise.all(specs.map(async (sp) => [sp, await loadImage(`${base}specialties/${sp}.png`)])).then(Object.fromEntries),
+      Promise.all(specs.map(async (sp) => [sp, await loadImage(`${base}specialties/${sp}.png`)])).then(
+        Object.fromEntries,
+      ),
       p?.attribute ? loadRoleIcons(base, [a]).then((r) => Object.values(r.attr)[0]) : null,
       p?.faction ? loadFactionLogo(a, base) : null,
     ]);
@@ -883,7 +909,15 @@ async function drawBuildTall(ctx, W, H, a, base, b, icons, discs, eng) {
       ctx.fillText(label, cx + (img ? 32 : 10), cy + 19);
       cx += w + 6;
     };
-    const SPEC = { attack: 'Attack', anomaly: 'Anomaly', rupture: 'Rupture', stun: 'Stun', armorer: 'Armorer', defense: 'Defense', support: 'Support' };
+    const SPEC = {
+      attack: 'Attack',
+      anomaly: 'Anomaly',
+      rupture: 'Rupture',
+      stun: 'Stun',
+      armorer: 'Armorer',
+      defense: 'Defense',
+      support: 'Support',
+    };
     if (p?.note) chip(null, p.note.replace(/^Any Agent who can /, ''));
     else specs.forEach((sp) => chip(specIcons[sp], SPEC[sp] ?? sp));
     if (p?.attribute) chip(attrIcon, 'Same attribute');
@@ -1163,10 +1197,20 @@ async function drawAbilityFormula(ctx, a, base, art, x, y, w) {
   ctx.font = `700 17px ${FONT}`;
   ctx.fillText(fit(ctx, p?.name ?? 'Not published yet', w), x, y + 24);
   if (!p) return 30;
-  const SPEC = { attack: 'Attack', anomaly: 'Anomaly', rupture: 'Rupture', stun: 'Stun', armorer: 'Armorer', defense: 'Defense', support: 'Support' };
+  const SPEC = {
+    attack: 'Attack',
+    anomaly: 'Anomaly',
+    rupture: 'Rupture',
+    stun: 'Stun',
+    armorer: 'Armorer',
+    defense: 'Defense',
+    support: 'Support',
+  };
   const specs = p.specialties ?? [];
   const [specIcons, roles, factionImg] = await Promise.all([
-    Promise.all(specs.map(async (sp) => [sp, await loadImage(`${base}specialties/${sp}.png`)])).then(Object.fromEntries),
+    Promise.all(specs.map(async (sp) => [sp, await loadImage(`${base}specialties/${sp}.png`)])).then(
+      Object.fromEntries,
+    ),
     p.attribute ? loadRoleIcons(base, [a]) : null,
     p.faction ? loadFactionLogo(a, base) : null,
   ]);
@@ -1366,7 +1410,11 @@ async function drawGuide(ctx, W, H, a, base) {
   // (promotion, every skill, Core and the W-Engine) as one total.
   const extras = m
     ? [
-        mergeItems([...m.promotion, ...m.skill.map(perSkill), ...m.core, ...(eng?.items ?? [])].filter((it) => it.kind === 'denny').map((it) => [it]))[0],
+        mergeItems(
+          [...m.promotion, ...m.skill.map(perSkill), ...m.core, ...(eng?.items ?? [])]
+            .filter((it) => it.kind === 'denny')
+            .map((it) => [it]),
+        )[0],
         perSkill(m.skill.find((it) => it.kind === 'pass')),
       ].filter(Boolean)
     : [];
@@ -1527,7 +1575,10 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
         ctx.font = `700 20px ${FONT}`;
         const room = colW - ctx.measureText(val).width - 10;
         ctx.font = `500 15px ${FONT}`;
-        const nm = ctx.measureText(statShort(r.stat)).width > room ? TILE_SHORT[r.stat] ?? statShort(r.stat) : statShort(r.stat);
+        const nm =
+          ctx.measureText(statShort(r.stat)).width > room
+            ? (TILE_SHORT[r.stat] ?? statShort(r.stat))
+            : statShort(r.stat);
         shrink(ctx, nm, room, 500, 15, 12);
         ctx.fillText(nm, cx2, cy2);
         ctx.fillStyle = K.fg;
@@ -1695,7 +1746,8 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     ctx.font = `700 12px ${FONT}`;
     // A variant attribute (Genesis Flare) falls back to its base one (Fire), as the game's disc says.
     const baseAttr = ATTRIBUTE_BY_ID[ATTRIBUTE_BY_ID[a.attribute]?.base]?.name;
-    if (st === 'Attribute DMG' && baseAttr && ctx.measureText(mainText).width > mw) mainText = `${baseAttr} DMG${max ? ` ${max}` : ''}`;
+    if (st === 'Attribute DMG' && baseAttr && ctx.measureText(mainText).width > mw)
+      mainText = `${baseAttr} DMG${max ? ` ${max}` : ''}`;
     shrink(ctx, mainText, mw, 700, 15, 11);
     ctx.fillText(mainText, lx, ty + 46);
     const subs = (d.subs ?? []).slice(0, 4);
@@ -1753,7 +1805,16 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
       );
     }
     sets.forEach((id, i) =>
-      drawSetCompact(ctx, id, counts.find((c) => c.id === id).count, discArt[id], bx + 20, btop + 72 + i * 54, lw2 - 40, 14),
+      drawSetCompact(
+        ctx,
+        id,
+        counts.find((c) => c.id === id).count,
+        discArt[id],
+        bx + 20,
+        btop + 72 + i * 54,
+        lw2 - 40,
+        14,
+      ),
     );
     panel(ctx, rx, btop, rw, bh, mTitle);
     drawUnlocks(ctx, unlocks, rx + 20, btop + 70, rw - 40, 26, 15, btop + bh - 10);
@@ -1782,7 +1843,11 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     if (!sets.length) {
       ctx.fillStyle = K.muted;
       ctx.font = `500 16px ${FONT}`;
-      ctx.fillText(fit(ctx, 'No set bonus yet: two discs of a set give its 2-piece bonus.', bw - 40), bx + 20, btop + 74);
+      ctx.fillText(
+        fit(ctx, 'No set bonus yet: two discs of a set give its 2-piece bonus.', bw - 40),
+        bx + 20,
+        btop + 74,
+      );
     }
     let ry = btop + 46;
     sets.forEach((id, i) => {
@@ -1901,7 +1966,15 @@ async function drawMine(ctx, W, H, a, base, lo, tall, { note = '', skills = null
     if (notesPanel) {
       panel(ctx, 40, ay, nw, ah, 'Cortado’s notes', review?.score != null ? `${review.score}/100` : null);
       const short = ah < 110;
-      drawReviewNotes(ctx, short ? { ...review, notes: (review?.notes ?? []).slice(0, 1) } : review, 60, ay + (short ? 52 : 62), nw - 40, ah - 56, short ? 1 : 2);
+      drawReviewNotes(
+        ctx,
+        short ? { ...review, notes: (review?.notes ?? []).slice(0, 1) } : review,
+        60,
+        ay + (short ? 52 : 62),
+        nw - 40,
+        ah - 56,
+        short ? 1 : 2,
+      );
     }
     // Skill levels: a panel beside the QR code, filling the space down to the footer,
     // or a row under the notes panel.
@@ -1985,10 +2058,23 @@ const SPEC_STATS = {
 };
 const PCT_STATS = new Set(['CRIT Rate', 'CRIT DMG', 'PEN Ratio']);
 // Short names the community uses, so long stat names aren't cut off.
-const STAT_SHORT = { 'PEN Ratio': 'PEN%', 'Energy Regen': 'ER', 'Anomaly Proficiency': 'AP', 'Anomaly Mastery': 'AM', 'Sheer Force': 'Sheer Force' };
+const STAT_SHORT = {
+  'PEN Ratio': 'PEN%',
+  'Energy Regen': 'ER',
+  'Anomaly Proficiency': 'AP',
+  'Anomaly Mastery': 'AM',
+  'Sheer Force': 'Sheer Force',
+};
 const statShort = (st) => STAT_SHORT[st] ?? st;
 // Tighter still for the wide card's disc tiles (the usual community shorthand).
-const TILE_SHORT = { 'CRIT Rate': 'CRIT%', 'CRIT DMG': 'C.DMG', 'Anomaly Proficiency': 'AP', 'Anomaly Mastery': 'AM', 'PEN Ratio': 'PEN%', 'Energy Regen': 'ER' };
+const TILE_SHORT = {
+  'CRIT Rate': 'CRIT%',
+  'CRIT DMG': 'C.DMG',
+  'Anomaly Proficiency': 'AP',
+  'Anomaly Mastery': 'AM',
+  'PEN Ratio': 'PEN%',
+  'Energy Regen': 'ER',
+};
 
 /**
  * The build's stats (worked out the way the Agent screen shows them at Lv.60 out of combat,
@@ -2003,7 +2089,9 @@ function buildStats(a, lo, core) {
     .map((g) => ({ ...g, have: have(g.stat), typed: Number.isFinite(typed[g.stat]) }))
     .filter((g) => Number.isFinite(g.have));
   const shown = (SPEC_STATS[a.specialty] ?? SPEC_STATS.attack)
-    .filter((st) => !goals.some((g) => g.stat === st) && Number.isFinite(have(st)) && !(st === 'Energy Regen' && !have(st)))
+    .filter(
+      (st) => !goals.some((g) => g.stat === st) && Number.isFinite(have(st)) && !(st === 'Energy Regen' && !have(st)),
+    )
     .map((st) => ({ stat: st, have: have(st), pct: PCT_STATS.has(st) }));
   const fav = activeStats(a.id);
   const mods = lo.discs.reduce((n, d) => n + activeRolls(d, fav), 0);
@@ -2019,12 +2107,15 @@ function buildStats(a, lo, core) {
   const next = plan.some((p) => p.action === 'reroll' || p.action === 'replace')
     ? { stat: 'Discs', text: `${planLine(plan)}.` }
     : rr
-    ? { stat: `Re-roll slot ${rr.slot}`, text: `${rr.wasted} of ${rr.total} rolls on ${rr.off.join(', ')}. Aim for ${rr.aim.join(', ')}.${rr.then ? ` Slot ${rr.then} next.` : ''}` }
-    : focus
-    ? { stat: focus.stat, text: focus.text }
-    : goals.length
-      ? { stat: null, text: 'All stat goals reached.' }
-      : null;
+      ? {
+          stat: `Re-roll slot ${rr.slot}`,
+          text: `${rr.wasted} of ${rr.total} rolls on ${rr.off.join(', ')}. Aim for ${rr.aim.join(', ')}.${rr.then ? ` Slot ${rr.then} next.` : ''}`,
+        }
+      : focus
+        ? { stat: focus.stat, text: focus.text }
+        : goals.length
+          ? { stat: null, text: 'All stat goals reached.' }
+          : null;
   return { goals, shown, mods, rolls, next };
 }
 
@@ -2124,7 +2215,11 @@ function drawStatsPanel(ctx, st, x, y, w, h, review = null) {
   ctx.fillStyle = K.dim;
   ctx.font = `500 12px ${FONT}`;
   ctx.fillText(
-    fit(ctx, 'Worked out from the build at Lv.60, out of combat (no 4-piece or team buffs). Slanted numbers are estimates; upright ones you typed in.', w - 40),
+    fit(
+      ctx,
+      'Worked out from the build at Lv.60, out of combat (no 4-piece or team buffs). Slanted numbers are estimates; upright ones you typed in.',
+      w - 40,
+    ),
     x + 20,
     y + h - 14,
   );
@@ -2211,7 +2306,7 @@ async function unlockLines(a, lo) {
   if (!kit) return [];
   const m = Math.min(6, lo.mindscape ?? 0);
   const out = (kit.mindscapes ?? []).slice(0, m).map((t, i) => ({ tag: `M${i + 1}`, text: mindShort(t) }));
-  const p = hasPotential(a.id) ? lo.potential ?? 0 : 0;
+  const p = hasPotential(a.id) ? (lo.potential ?? 0) : 0;
   const pot = kit.potential;
   if (p && pot) {
     const aw = pot.awakened;
@@ -2278,8 +2373,11 @@ function shortCandidates(text) {
   return out.filter((c, i) => c && out.indexOf(c) === i);
 }
 
+// Shorten text until it fits the width.
 export function shortenToFit(ctx, text, w, size = 14, weight = 500, min = 11.5) {
-  const t = String(text ?? '').trim().replace(/\.$/, '');
+  const t = String(text ?? '')
+    .trim()
+    .replace(/\.$/, '');
   const tries = [t, ...shortCandidates(t).map((c) => c.replace(/\.$/, ''))];
   for (let fs = size; fs >= min; fs -= 0.5) {
     ctx.font = `${weight} ${fs}px ${FONT}`;
@@ -2365,7 +2463,10 @@ function drawReviewNotes(ctx, review, x, y, w, h, perNote = 2) {
     ctx.fillStyle = K.muted;
     ctx.font = `500 15px ${FONT}`;
     // A reviewed build with nothing left to flag is on track; no review means no substats yet.
-    const t = review?.score != null ? 'Nothing else to flag: the build is on track.' : 'Add main stats and substats to your discs and Cortado will review them.';
+    const t =
+      review?.score != null
+        ? 'Nothing else to flag: the build is on track.'
+        : 'Add main stats and substats to your discs and Cortado will review them.';
     ctx.fillText(fit(ctx, t, w), x, y + 4);
     return;
   }
@@ -2387,7 +2488,13 @@ function drawReviewNotes(ctx, review, x, y, w, h, perNote = 2) {
 
 /** One disc as a wide row (tall image): disc, slot, set, main stat | substats. */
 /** A disc's grade (S–D) as a small round badge, coloured like the rank badges. */
-const GRADE_STOPS = { S: ['#ffe866', '#ff9d3a', '#ff3d8f'], A: ['#ff7ad9', '#e04cff', '#9c46ff'], B: ['#c35bff', '#7f7dff', '#47d9ff'], C: ['#9aa0a8', '#7a8088'], D: ['#62676e', '#4c5157'] };
+const GRADE_STOPS = {
+  S: ['#ffe866', '#ff9d3a', '#ff3d8f'],
+  A: ['#ff7ad9', '#e04cff', '#9c46ff'],
+  B: ['#c35bff', '#7f7dff', '#47d9ff'],
+  C: ['#9aa0a8', '#7a8088'],
+  D: ['#62676e', '#4c5157'],
+};
 function gradeBadge(ctx, grade, cx, cy, r) {
   const stops = GRADE_STOPS[grade];
   if (!stops) return;
@@ -2483,7 +2590,17 @@ const DRAW = { build: drawBuild, farm: drawFarm, guide: drawGuide, mine: drawMin
 /** Renders one of the Agent cards onto a canvas. */
 export async function renderAgentCard(
   agent,
-  { base = '/', kind = 'build', scale = EXPORT_SCALE, loadout = null, shape = 'wide', note = '', skills = null, core = null, source = null } = {},
+  {
+    base = '/',
+    kind = 'build',
+    scale = EXPORT_SCALE,
+    loadout = null,
+    shape = 'wide',
+    note = '',
+    skills = null,
+    core = null,
+    source = null,
+  } = {},
 ) {
   await document.fonts?.ready;
   const id = DRAW[kind] ? kind : 'build';
@@ -2500,7 +2617,10 @@ export async function renderAgentCard(
   ctx.imageSmoothingQuality = 'high';
   background(ctx, W, H);
   // Only on the player's own build image, and only when they ticked it.
-  FOOT_UID = (id === 'mine' || id === 'build') && source?.show && source.uid ? `UID ${source.uid}${source.name ? ` · ${source.name}` : ''}` : '';
+  FOOT_UID =
+    (id === 'mine' || id === 'build') && source?.show && source.uid
+      ? `UID ${source.uid}${source.name ? ` · ${source.name}` : ''}`
+      : '';
   try {
     await DRAW[id](ctx, W, H, agent, base, loadout, tall, { note, skills, core });
   } finally {

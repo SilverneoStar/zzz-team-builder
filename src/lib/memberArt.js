@@ -30,6 +30,7 @@ export const memberIndex = (agent) => {
   return n && i >= 0 && i < n ? i : -1;
 };
 
+// Remember which member's art to show.
 export function setMemberIndex(agentId, i) {
   picks = { ...picks, [agentId]: i };
   try {

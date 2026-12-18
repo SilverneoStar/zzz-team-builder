@@ -41,7 +41,8 @@ export const ENGINE_TAG = {
 export function engineOptions(agentId) {
   const list = (BUILDS[agentId]?.wEngines ?? []).filter((id) => W_ENGINE_BY_ID[id]);
   const sig = signatureOf(agentId);
-  const sigId = sig && !sig.beta && !sig.nameTbd ? sig.id : list.find((id) => W_ENGINE_BY_ID[id].signatureOf === agentId);
+  const sigId =
+    sig && !sig.beta && !sig.nameTbd ? sig.id : list.find((id) => W_ENGINE_BY_ID[id].signatureOf === agentId);
   const rest = list.filter((id) => id !== sigId);
   const s = (id) => W_ENGINE_BY_ID[id].rank === 'S';
   const out = [];
@@ -58,7 +59,9 @@ export function engineOptions(agentId) {
   if (standard) out.push({ id: standard, kind: 'standard' });
   // An A-Rank signature already is the free-to-play pick.
   const sigIsA = sigId && W_ENGINE_BY_ID[sigId].rank === 'A';
-  const aRank = rest.find((id) => W_ENGINE_BY_ID[id].rank === 'A') ?? (sigIsA ? null : (GENERAL_A[agent?.specialty] ?? []).find(fits));
+  const aRank =
+    rest.find((id) => W_ENGINE_BY_ID[id].rank === 'A') ??
+    (sigIsA ? null : (GENERAL_A[agent?.specialty] ?? []).find(fits));
   if (aRank) out.push({ id: aRank, kind: 'a-rank' });
   return out;
 }

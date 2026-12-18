@@ -14,6 +14,7 @@ export const PRESETS = [
   { name: 'Severian · Norma · Astra', members: ['severian-lowell', 'norma-hollowell', 'astra-yao'], bangboo: null },
 ];
 
+// Each preset member with their signature W-Engine.
 export function presetLoadouts(members) {
   return Object.fromEntries(
     members.filter(Boolean).map((id) => [id, { wEngine: signatureOf(id)?.id ?? null }]),

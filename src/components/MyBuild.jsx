@@ -1,3 +1,4 @@
+// An Agent's My build tab: the reader's own saved builds, editable and exportable.
 import { buildGoals } from '../lib/statEstimate.js';
 import { useState } from 'react';
 import LoadoutPanel from './LoadoutPanel.jsx';
@@ -89,7 +90,10 @@ export default function MyBuild({ agent: a, team, inActiveTeam, onApply, onExpor
           {(() => {
             const g = buildGoals(a.id, b.loadout, b.core);
             return g ? (
-              <small className={`mybuild__goals${g.met === g.total ? ' is-done' : ''}`} title="Stat goals this build meets">
+              <small
+                className={`mybuild__goals${g.met === g.total ? ' is-done' : ''}`}
+                title="Stat goals this build meets"
+              >
                 {g.met}/{g.total}
               </small>
             ) : null;
@@ -166,7 +170,9 @@ export default function MyBuild({ agent: a, team, inActiveTeam, onApply, onExpor
           const id = start(lo);
           if (id && (extra?.levels || extra?.core != null)) {
             skillsMyBuild(a.id, id, {
-              ...(extra.levels ? { skills: Object.fromEntries(SKILL_ORDER.map((k, i) => [k, extra.levels[i] ?? null])) } : {}),
+              ...(extra.levels
+                ? { skills: Object.fromEntries(SKILL_ORDER.map((k, i) => [k, extra.levels[i] ?? null])) }
+                : {}),
               ...(extra.core != null ? { core: extra.core } : {}),
             });
             refresh();
@@ -243,46 +249,46 @@ export default function MyBuild({ agent: a, team, inActiveTeam, onApply, onExpor
     <div className="mybuild">
       {switcher}
       <div className="mybuild__top">
-      <label className="field mybuild__name">
-        <span>Build name</span>
-        <input
-          value={current.name}
-          maxLength={24}
-          onChange={(e) => {
-            renameMyBuild(a.id, current.id, e.target.value);
-            refresh();
-          }}
-          onBlur={(e) => {
-            if (!e.target.value.trim()) {
-              renameMyBuild(a.id, current.id, `Build ${book.builds.indexOf(current) + 1}`);
+        <label className="field mybuild__name">
+          <span>Build name</span>
+          <input
+            value={current.name}
+            maxLength={24}
+            onChange={(e) => {
+              renameMyBuild(a.id, current.id, e.target.value);
               refresh();
-            }
-          }}
-        />
-      </label>
-        <div className="mybuild__delete">
-        {confirmDelete ? (
-          <>
-            <button
-              className="btn btn--danger"
-              onClick={() => {
-                deleteMyBuild(a.id, current.id);
+            }}
+            onBlur={(e) => {
+              if (!e.target.value.trim()) {
+                renameMyBuild(a.id, current.id, `Build ${book.builds.indexOf(current) + 1}`);
                 refresh();
-                setConfirmDelete(false);
-                flash(`${current.name} deleted`);
-              }}
-            >
-              Delete it
+              }
+            }}
+          />
+        </label>
+        <div className="mybuild__delete">
+          {confirmDelete ? (
+            <>
+              <button
+                className="btn btn--danger"
+                onClick={() => {
+                  deleteMyBuild(a.id, current.id);
+                  refresh();
+                  setConfirmDelete(false);
+                  flash(`${current.name} deleted`);
+                }}
+              >
+                Delete it
+              </button>
+              <button className="btn btn--quiet" onClick={() => setConfirmDelete(false)}>
+                Keep
+              </button>
+            </>
+          ) : (
+            <button className="btn btn--quiet" onClick={() => setConfirmDelete(true)}>
+              Delete this build
             </button>
-            <button className="btn btn--quiet" onClick={() => setConfirmDelete(false)}>
-              Keep
-            </button>
-          </>
-        ) : (
-          <button className="btn btn--quiet" onClick={() => setConfirmDelete(true)}>
-            Delete this build
-          </button>
-        )}
+          )}
         </div>
       </div>
       <label className="field mybuild__note">
@@ -444,4 +450,3 @@ export default function MyBuild({ agent: a, team, inActiveTeam, onApply, onExpor
     </div>
   );
 }
-

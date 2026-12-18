@@ -125,7 +125,9 @@ export default function BangbooDetail({ bangboo: b, activeTeam, onPick, onClose 
       </p>
     </section>
   ) : (
-    <p className="muted small">{b.soon ? `${b.name}’s skills haven’t been revealed yet.` : `${b.name}’s skills aren’t listed yet.`}</p>
+    <p className="muted small">
+      {b.soon ? `${b.name}’s skills haven’t been revealed yet.` : `${b.name}’s skills aren’t listed yet.`}
+    </p>
   );
 
   const best = (
@@ -226,6 +228,7 @@ export default function BangbooDetail({ bangboo: b, activeTeam, onPick, onClose 
   );
 }
 
+// Whether the squad turns this ability on.
 function AbilityStatus({ ability: [name, need], squad }) {
   const known = !need.faction || AGENTS.some((a) => [need.faction].flat().includes(a.faction));
   const met = squad.length && known ? needMet(need, squad, baseAttribute) : null;
@@ -244,6 +247,7 @@ function AbilityStatus({ ability: [name, need], squad }) {
   );
 }
 
+// One collapsible skill block.
 function Skill({ title, name, extra, badge, children }) {
   return (
     <details className="skills__group">
@@ -260,6 +264,7 @@ function Skill({ title, name, extra, badge, children }) {
   );
 }
 
+// The Additional Ability, with a level picker.
 function Ability({ ability: [name, need, text, values], squad }) {
   const [lv, setLv] = useState(4);
   const keys = Object.keys(values);

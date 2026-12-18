@@ -6,6 +6,7 @@ import Portrait from './Portrait.jsx';
 // behind a "+n more" button.
 export const MINI_LIMIT = 3;
 
+// A row of small Agent portraits.
 export default function MiniAgents({ ids, limit = MINI_LIMIT, full = false }) {
   const [open, setOpen] = useState(false);
   const list = ids.map((id) => AGENT_BY_ID[id]).filter(Boolean);

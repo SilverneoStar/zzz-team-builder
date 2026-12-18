@@ -4,10 +4,14 @@
 // below says where the points came from (see lib/synergy.js).
 import { useMemo, useState } from 'react';
 import { MASCOT_HATS, Star, Tail } from './Mascot.jsx';
-import { SYNERGY_MOODS as MOODS, SYNERGY_RANKS, SYNERGY_RANK_STOPS as RANK_STOPS, synergyScore } from '../lib/synergy.js';
+import {
+  SYNERGY_MOODS as MOODS,
+  SYNERGY_RANKS,
+  SYNERGY_RANK_STOPS as RANK_STOPS,
+  synergyScore,
+} from '../lib/synergy.js';
 
 const BASE = import.meta.env.BASE_URL;
-
 
 /** Cortado with the rank letter on its face screen. */
 export function RankCortado({ rank }) {
@@ -77,6 +81,7 @@ export function RankCortado({ rank }) {
   );
 }
 
+// The team's synergy score and reasons.
 export default function SynergyScore({ members, bangboo, loadouts }) {
   const [open, setOpen] = useState(false);
   const result = useMemo(() => synergyScore(members, bangboo, loadouts), [members, bangboo, loadouts]);
@@ -105,8 +110,8 @@ export default function SynergyScore({ members, bangboo, loadouts }) {
             : next
               ? `${next.min - score} more for ${next.rank}.`
               : 'Top rank.'}{' '}
-          {geared ? 'Includes the equipped gear. ' : 'Equip W-Engines and Drive Discs to count gear too. '}A guide
-          to how well the squad fits together, not to its damage.
+          {geared ? 'Includes the equipped gear. ' : 'Equip W-Engines and Drive Discs to count gear too. '}A guide to
+          how well the squad fits together, not to its damage.
         </p>
         <button type="button" className="rec-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Hide breakdown' : 'Show breakdown'}
@@ -117,10 +122,23 @@ export default function SynergyScore({ members, bangboo, loadouts }) {
               <li key={p.id}>
                 <span className="syn__part-head">
                   <b>{p.label}</b>
-                  <span>{p.penalty ? (p.points < 0 ? `−${-p.points}` : '0') : p.bonus ? `+${p.points}` : `${p.points}/${p.max}`}</span>
+                  <span>
+                    {p.penalty
+                      ? p.points < 0
+                        ? `−${-p.points}`
+                        : '0'
+                      : p.bonus
+                        ? `+${p.points}`
+                        : `${p.points}/${p.max}`}
+                  </span>
                 </span>
                 <span className="syn__part-bar">
-                  <span style={{ width: `${(Math.abs(p.points) / p.max) * 100}%`, ...(p.penalty ? { background: '#e0623a' } : {}) }} />
+                  <span
+                    style={{
+                      width: `${(Math.abs(p.points) / p.max) * 100}%`,
+                      ...(p.penalty ? { background: '#e0623a' } : {}),
+                    }}
+                  />
                 </span>
                 <span className="muted small">{p.detail}</span>
               </li>

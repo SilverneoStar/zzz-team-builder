@@ -12,6 +12,7 @@ const saved = () => {
   }
 };
 
+// The light / dark switch.
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(() => saved() ?? (systemDark() ? 'dark' : 'light'));
   useEffect(() => {

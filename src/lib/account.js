@@ -8,6 +8,7 @@ import { AGENT_BY_ID } from '../data/game.js';
 
 const KEY = 'zzz-team-builder:account';
 
+// Read the saved account.
 export function loadAccount() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -18,6 +19,7 @@ export function loadAccount() {
   return { uid: '', name: '', updatedAt: 0, agents: {} };
 }
 
+// Save the account.
 export function saveAccount(acc) {
   try {
     localStorage.setItem(KEY, JSON.stringify(acc));

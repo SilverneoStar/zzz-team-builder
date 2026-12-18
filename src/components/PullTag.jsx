@@ -35,7 +35,9 @@ export function TagStyleSwitch() {
           className="chip chip--small"
           aria-checked={style === id}
           aria-pressed={style === id}
-          title={id === 'classic' ? 'Worth pulling, Your call or Save for another' : 'A percentage and one of five tiers'}
+          title={
+            id === 'classic' ? 'Worth pulling, Your call or Save for another' : 'A percentage and one of five tiers'
+          }
           onClick={() => setTagStyle(id)}
         >
           {label}

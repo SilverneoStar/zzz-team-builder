@@ -26,11 +26,23 @@ export default function MaterialsTab({ agent: a }) {
   const mindscape = myBuildOf(a.id)?.mindscape ?? 0;
   // My build's skill levels include Mindscape bonuses (+2 at M3 and M5); the cost is on the base level.
   const baseLevels = extras.skills
-    ? SKILL_ORDER.map((k) => Math.max(1, Math.min(12, (extras.skills[k] ?? 1) - (mindscape >= 5 ? 4 : mindscape >= 3 ? 2 : 0))))
+    ? SKILL_ORDER.map((k) =>
+        Math.max(1, Math.min(12, (extras.skills[k] ?? 1) - (mindscape >= 5 ? 4 : mindscape >= 3 ? 2 : 0))),
+      )
     : null;
-  const skillPairs = mine ? mine.map((f) => [f, Math.max(f, skill[1])]) : Array(allSkills ? SKILL_COUNT : 1).fill(skill);
+  const skillPairs = mine
+    ? mine.map((f) => [f, Math.max(f, skill[1])])
+    : Array(allSkills ? SKILL_COUNT : 1).fill(skill);
   const m = full && planFor(a.id, { level, skills: skillPairs, core });
-  const isFull = level[0] === 1 && level[1] === 60 && !mine && skill[0] === 1 && skill[1] === 12 && allSkills && core[0] === 0 && core[1] === 6;
+  const isFull =
+    level[0] === 1 &&
+    level[1] === 60 &&
+    !mine &&
+    skill[0] === 1 &&
+    skill[1] === 12 &&
+    allSkills &&
+    core[0] === 0 &&
+    core[1] === 6;
   if (!m) {
     return (
       <section className="mats">
@@ -69,35 +81,32 @@ export default function MaterialsTab({ agent: a }) {
           fromLabel={mine ? 'Your build' : null}
           extra={
             <span className="mats__switch" role="radiogroup" aria-label="Skills to count">
-              {[
-                ['all', `All ${SKILL_COUNT}`],
-                ['one', 'One'],
-                ...(baseLevels ? [['mine', 'From my build']] : []),
-              ].map(([v, l]) => {
-                const on = v === 'mine' ? !!mine : !mine && (v === 'all') === allSkills;
-                return (
-                  <button
-                    key={v}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    className={`skills__level${on ? ' is-on' : ''}`}
-                    onClick={() => {
-                      if (v === 'mine') {
-                        setMine(baseLevels);
-                        // Its Core Skill too, when the build has one.
-                        if (extras.core != null) setCore([extras.core, Math.max(extras.core, core[1])]);
-                      }
-                      else {
-                        setMine(null);
-                        setAllSkills(v === 'all');
-                      }
-                    }}
-                  >
-                    {l}
-                  </button>
-                );
-              })}
+              {[['all', `All ${SKILL_COUNT}`], ['one', 'One'], ...(baseLevels ? [['mine', 'From my build']] : [])].map(
+                ([v, l]) => {
+                  const on = v === 'mine' ? !!mine : !mine && (v === 'all') === allSkills;
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      className={`skills__level${on ? ' is-on' : ''}`}
+                      onClick={() => {
+                        if (v === 'mine') {
+                          setMine(baseLevels);
+                          // Its Core Skill too, when the build has one.
+                          if (extras.core != null) setCore([extras.core, Math.max(extras.core, core[1])]);
+                        } else {
+                          setMine(null);
+                          setAllSkills(v === 'all');
+                        }
+                      }}
+                    >
+                      {l}
+                    </button>
+                  );
+                },
+              )}
             </span>
           }
         />
@@ -208,7 +217,11 @@ function PlanRow({ label, from, to, options, onChange, extra, fromLabel }) {
       {fromLabel ? (
         <span className="mats__planfixed">{fromLabel}</span>
       ) : (
-        <select aria-label={`${label} from`} value={from} onChange={(e) => onChange([Number(e.target.value), Math.max(Number(e.target.value), to)])}>
+        <select
+          aria-label={`${label} from`}
+          value={from}
+          onChange={(e) => onChange([Number(e.target.value), Math.max(Number(e.target.value), to)])}
+        >
           {options.map(([v, l]) => (
             <option key={v} value={v}>
               {l}
@@ -217,7 +230,11 @@ function PlanRow({ label, from, to, options, onChange, extra, fromLabel }) {
         </select>
       )}
       <span aria-hidden="true">→</span>
-      <select aria-label={`${label} to`} value={to} onChange={(e) => onChange([Math.min(from ?? 0, Number(e.target.value)), Number(e.target.value)])}>
+      <select
+        aria-label={`${label} to`}
+        value={to}
+        onChange={(e) => onChange([Math.min(from ?? 0, Number(e.target.value)), Number(e.target.value)])}
+      >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}
@@ -259,6 +276,7 @@ export function MatList({ items }) {
   );
 }
 
+// A collapsible group of materials.
 function Group({ title, note, items, action, children, closed = false }) {
   return (
     <details className="skills__group" open={!closed}>
@@ -275,6 +293,7 @@ function Group({ title, note, items, action, children, closed = false }) {
   );
 }
 
+// Agents who farm the same thing.
 function Shared({ label, ids }) {
   if (!ids.length) return null;
   return (

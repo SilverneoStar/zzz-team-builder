@@ -11,14 +11,17 @@ import { emptyDiscs, normaliseDiscs } from './discs.js';
 // Loadouts are per team, so one Agent can be geared differently in two teams.
 
 let counter = 0;
+// A new unique id.
 export const newId = () => `t${Date.now().toString(36)}${(counter++).toString(36)}`;
 const emptyMembers = () => Array(TEAM_SIZE).fill(null);
 
+// A new team.
 export function makeTeam(name, members = emptyMembers(), loadouts = {}, bangboo = null) {
   const m = Array.from({ length: TEAM_SIZE }, (_, i) => members[i] ?? null);
   return { id: newId(), name, members: m, bangboo, loadouts: structuredClone(loadouts) };
 }
 
+// Default loadout.
 export const emptyLoadout = () => ({
   wEngine: null,
   refinement: 1,
@@ -27,6 +30,7 @@ export const emptyLoadout = () => ({
   discs: emptyDiscs(),
 });
 
+// An Agent's loadout in a team.
 export function loadoutOf(team, agentId) {
   // Merge with defaults so loadouts saved before new fields existed still work.
   const saved = team.loadouts?.[agentId] ?? {};
@@ -35,6 +39,7 @@ export function loadoutOf(team, agentId) {
   return { ...rest, discs: normaliseDiscs(saved.discs, { disc4, disc2, main }) };
 }
 
+// Starting state, from saved teams.
 export function initialState(saved) {
   if (saved) {
     // Older saves or hand-edited storage: keep only Agents that still exist.
@@ -67,6 +72,7 @@ function updateActive(state, fn) {
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Number(n) || 0));
 
+// All team changes.
 export function teamsReducer(state, action) {
   const active = state.teams.find((t) => t.id === state.activeId);
   switch (action.type) {

@@ -64,9 +64,7 @@ export default function AccountPanel({ onChange, onRecruited }) {
       {state.error && <p className="small account__err">{state.error}</p>}
       {state.msg && <p className="small account__ok">{state.msg}</p>}
       <p className="small muted">
-        {known
-          ? `Knows ${known} of your Agents${acc.updatedAt ? `, last read ${when(acc.updatedAt)}` : ''}. `
-          : ''}
+        {known ? `Knows ${known} of your Agents${acc.updatedAt ? `, last read ${when(acc.updatedAt)}` : ''}. ` : ''}
         Only Agents in your in-game showcase can be read. Set others’ copies under a banner’s Why. Kept apart from My
         builds, so following someone else’s build there won’t change this.
       </p>

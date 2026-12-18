@@ -112,11 +112,13 @@ const WITH_ICON = new Set([
   'concentrated-cooling-fluid',
 ]);
 const BASE = import.meta.env.BASE_URL;
+// A material name as a file-safe slug.
 export const materialSlug = (name) =>
   name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+// Path to a material's icon, or null.
 export const materialIcon = (name, base = BASE) => {
   const slug = materialSlug(name);
   return WITH_ICON.has(slug) ? `${base}materials/${slug}.webp` : null;

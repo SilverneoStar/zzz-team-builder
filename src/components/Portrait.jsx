@@ -6,8 +6,10 @@ import { memberArt, useMemberIndex } from '../lib/memberArt.js';
 // Looks for public/agents/<id>.webp. If the file is missing, falls back to
 // the Agent's initials on their attribute colour.
 const BASE = import.meta.env.BASE_URL;
+// Path to an Agent's art.
 export const agentArt = (id) => `${BASE}agents/${id}.webp`;
 
+// An Agent's portrait.
 export default function Portrait({ agent, size = 'md' }) {
   // Agents with several members show the one the reader picked.
   const member = useMemberIndex(agent);

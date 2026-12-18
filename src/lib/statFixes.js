@@ -13,12 +13,47 @@ import { estimateStats } from './statEstimate.js';
 import { fmt } from './statGoals.js';
 
 // The disc main stat and substat that raise each goal stat.
-const MAIN_FOR = { 'Sheer Force': 'HP%', ATK: 'ATK%', HP: 'HP%', DEF: 'DEF%', 'CRIT Rate': 'CRIT Rate', 'CRIT DMG': 'CRIT DMG', 'Anomaly Proficiency': 'Anomaly Proficiency', 'Anomaly Mastery': 'Anomaly Mastery', 'Energy Regen': 'Energy Regen', Impact: 'Impact', 'PEN Ratio': 'PEN Ratio' };
-const SUB_FOR = { 'Sheer Force': 'HP%', ATK: 'ATK%', HP: 'HP%', DEF: 'DEF%', 'CRIT Rate': 'CRIT Rate', 'CRIT DMG': 'CRIT DMG', 'Anomaly Proficiency': 'Anomaly Proficiency' };
-const TWO_FOR = { 'Sheer Force': 'hp', ATK: 'atk', HP: 'hp', DEF: 'def', 'CRIT Rate': 'critRate', 'CRIT DMG': 'critDmg', 'Anomaly Proficiency': 'ap', 'Anomaly Mastery': 'am', 'Energy Regen': 'er', Impact: 'impact', 'PEN Ratio': 'pen' };
+const MAIN_FOR = {
+  'Sheer Force': 'HP%',
+  ATK: 'ATK%',
+  HP: 'HP%',
+  DEF: 'DEF%',
+  'CRIT Rate': 'CRIT Rate',
+  'CRIT DMG': 'CRIT DMG',
+  'Anomaly Proficiency': 'Anomaly Proficiency',
+  'Anomaly Mastery': 'Anomaly Mastery',
+  'Energy Regen': 'Energy Regen',
+  Impact: 'Impact',
+  'PEN Ratio': 'PEN Ratio',
+};
+const SUB_FOR = {
+  'Sheer Force': 'HP%',
+  ATK: 'ATK%',
+  HP: 'HP%',
+  DEF: 'DEF%',
+  'CRIT Rate': 'CRIT Rate',
+  'CRIT DMG': 'CRIT DMG',
+  'Anomaly Proficiency': 'Anomaly Proficiency',
+};
+const TWO_FOR = {
+  'Sheer Force': 'hp',
+  ATK: 'atk',
+  HP: 'hp',
+  DEF: 'def',
+  'CRIT Rate': 'critRate',
+  'CRIT DMG': 'critDmg',
+  'Anomaly Proficiency': 'ap',
+  'Anomaly Mastery': 'am',
+  'Energy Regen': 'er',
+  Impact: 'impact',
+  'PEN Ratio': 'pen',
+};
 const MAIN_LABEL = { 'Attribute DMG': 'Attribute DMG' };
 
-const copy = (lo) => ({ ...lo, discs: normaliseDiscs(lo.discs ?? []).map((d) => ({ ...d, subs: (d.subs ?? []).map((x) => ({ ...x })) })) });
+const copy = (lo) => ({
+  ...lo,
+  discs: normaliseDiscs(lo.discs ?? []).map((d) => ({ ...d, subs: (d.subs ?? []).map((x) => ({ ...x })) })),
+});
 const rolls = (subs) => subs.reduce((n, x) => n + 1 + (x.up ?? 0), 0);
 
 /**
@@ -40,7 +75,9 @@ export function statFixes(agentId, loadout, core, goals, mine) {
   const after = (est, stat) => est[stat] + shift(stat);
   // Other goals a change would push under their target.
   const hurts = (est) =>
-    goals.filter((g) => Number.isFinite(mine[g.stat]) && mine[g.stat] >= g.value && after(est, g.stat) < g.value).map((g) => g.stat);
+    goals
+      .filter((g) => Number.isFinite(mine[g.stat]) && mine[g.stat] >= g.value && after(est, g.stat) < g.value)
+      .map((g) => g.stat);
 
   const out = [];
   for (const g of short.slice(0, 2)) {
@@ -56,8 +93,17 @@ export function statFixes(agentId, loadout, core, goals, mine) {
       bits.push(reaches ? 'reaches the goal' : `still ${fmt(g.value - now, g.pct)} short`);
       let text = `${bits[0]} (${bits[1]})`;
       if (cost) text += `. ${cost}`;
-      if (broken.length) text += `. ${broken.join(' and ')} would drop under ${broken.length > 1 ? 'their goals' : 'its goal'}`;
-      opts.push({ stat: g.stat, kind, cost, text: `${text}.`, reaches: reaches && !broken.length, gain: gain / g.value, lo });
+      if (broken.length)
+        text += `. ${broken.join(' and ')} would drop under ${broken.length > 1 ? 'their goals' : 'its goal'}`;
+      opts.push({
+        stat: g.stat,
+        kind,
+        cost,
+        text: `${text}.`,
+        reaches: reaches && !broken.length,
+        gain: gain / g.value,
+        lo,
+      });
     };
 
     // 1. Main stat on slots 4–6.
@@ -83,7 +129,7 @@ export function statFixes(agentId, loadout, core, goals, mine) {
         const lo = copy(loadout);
         const d = lo.discs[i];
         const mainHere = i < 3 ? null : d.main;
-        if (mainHere === sub || i < 3 && sub === ['HP', 'ATK', 'DEF'][i]) return;
+        if (mainHere === sub || (i < 3 && sub === ['HP', 'ATK', 'DEF'][i])) return;
         const dead = d.subs.filter((x) => !fav.has(x.stat) && x.stat !== sub);
         const n = rolls(dead);
         if (n < 2) return;
@@ -92,7 +138,12 @@ export function statFixes(agentId, loadout, core, goals, mine) {
         if (had) had.up = (had.up ?? 0) + n;
         else d.subs.push({ stat: sub, up: n - 1 });
         const what = dead.map((x) => `${x.stat}${x.up ? ` +${x.up}` : ''}`).join(', ');
-        judge(lo, `Slot ${i + 1} with its ${n} rolls on ${what} landing on ${sub} instead (a replacement or re-rolled disc)`, '', 'sub');
+        judge(
+          lo,
+          `Slot ${i + 1} with its ${n} rolls on ${what} landing on ${sub} instead (a replacement or re-rolled disc)`,
+          '',
+          'sub',
+        );
       });
     }
 
@@ -107,7 +158,12 @@ export function statFixes(agentId, loadout, core, goals, mine) {
           const lo = copy(loadout);
           lo.discs.forEach((d) => d.set === two && (d.set = s.id));
           const sameKey = DRIVE_DISC_SETS.filter((x) => SET_FIT[x.id]?.two === key && x.id !== four).map((x) => x.name);
-          judge(lo, `2-piece ${sameKey.join(' / ')} instead of ${DRIVE_DISC_BY_ID[two].name}`, `You’d lose ${DRIVE_DISC_BY_ID[two].twoPiece}`, 'two');
+          judge(
+            lo,
+            `2-piece ${sameKey.join(' / ')} instead of ${DRIVE_DISC_BY_ID[two].name}`,
+            `You’d lose ${DRIVE_DISC_BY_ID[two].twoPiece}`,
+            'two',
+          );
         });
     }
 
@@ -118,7 +174,8 @@ export function statFixes(agentId, loadout, core, goals, mine) {
     // No single change gets there: try the two biggest that touch different discs.
     if (picks.length > 1 && !picks.some((o) => o.reaches)) {
       const orig = normaliseDiscs(loadout.discs ?? []);
-      const changed = (lo) => lo.discs.map((d, i) => (JSON.stringify(d) !== JSON.stringify(orig[i]) ? i : -1)).filter((i) => i >= 0);
+      const changed = (lo) =>
+        lo.discs.map((d, i) => (JSON.stringify(d) !== JSON.stringify(orig[i]) ? i : -1)).filter((i) => i >= 0);
       const ranked = [...opts].sort((a, b) => b.gain - a.gain);
       let best = null;
       for (let i = 0; i < ranked.length && !best; i++)
@@ -127,7 +184,10 @@ export function statFixes(agentId, loadout, core, goals, mine) {
           const B = changed(ranked[j].lo);
           if (B.some((x) => A.includes(x))) continue;
           const both = copy(ranked[i].lo);
-          B.forEach((x) => (both.discs[x] = { ...ranked[j].lo.discs[x], subs: ranked[j].lo.discs[x].subs.map((y) => ({ ...y })) }));
+          B.forEach(
+            (x) =>
+              (both.discs[x] = { ...ranked[j].lo.discs[x], subs: ranked[j].lo.discs[x].subs.map((y) => ({ ...y })) }),
+          );
           const est = estimateStats(agentId, both, core);
           const now = after(est, g.stat);
           const broken = hurts(est);
@@ -142,7 +202,10 @@ export function statFixes(agentId, loadout, core, goals, mine) {
           text: `${name(ranked[best.i])} + ${name(ranked[best.j]).replace(/^Slot/, 'slot')}: ${g.stat} ${fmt(best.now, g.pct)} (${best.now >= g.value ? 'reaches the goal' : `still ${fmt(g.value - best.now, g.pct)} short`}).`,
           reaches: !best.partial,
           gain: (best.now - mine[g.stat]) / g.value,
-          cost: [ranked[best.i].cost, ranked[best.j].cost].filter(Boolean).map((c) => c.replace(/^You’d lose /, '').replace(/, which.*$/, '')).join(' and '),
+          cost: [ranked[best.i].cost, ranked[best.j].cost]
+            .filter(Boolean)
+            .map((c) => c.replace(/^You’d lose /, '').replace(/, which.*$/, ''))
+            .join(' and '),
         });
       }
     }

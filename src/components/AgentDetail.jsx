@@ -27,6 +27,7 @@ import { myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// One Agent's page: art, info and the Build, Teams, Skills and Materials tabs.
 export default function AgentDetail({
   agent: a,
   inActiveTeam,

@@ -42,6 +42,7 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const terms = [...new Set([...STATS, ...attrNames, ...SPECIALTIES])].sort((a, b) => b.length - a.length);
 const RE = new RegExp(`(\\d[\\d,.]*%?|\\b(?:${terms.map(esc).join('|')})\\b)`, 'g');
 
+// Text with game keywords highlighted.
 export default function Keywords({ text }) {
   return text.split(RE).map((part, i) => {
     if (!part) return null;

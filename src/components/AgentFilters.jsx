@@ -25,9 +25,11 @@ export function matchesAgentFilters(a, f) {
   );
 }
 
+// True when any Agent filter is set.
 export const anyAgentFilter = (f) =>
   f.attribute.length > 0 || f.specialty.length > 0 || f.rank.length > 0 || f.faction !== 'all';
 
+// One labelled row of filter buttons.
 function Row({ label, children }) {
   return (
     <div className="afilter__row" role="group" aria-label={`Filter by ${label.toLowerCase()}`}>
@@ -37,6 +39,7 @@ function Row({ label, children }) {
   );
 }
 
+// One on/off filter button.
 function Toggle({ on, name, onClick, children }) {
   return (
     <button type="button" className="afilter__btn" aria-pressed={on} aria-label={name} title={name} onClick={onClick}>
@@ -45,6 +48,7 @@ function Toggle({ on, name, onClick, children }) {
   );
 }
 
+// The Agent filters: attribute, specialty, rank and faction.
 export default function AgentFilters({ filters, setFilters, idPrefix = '' }) {
   const flip = (key, value) =>
     setFilters((f) => ({
@@ -55,14 +59,24 @@ export default function AgentFilters({ filters, setFilters, idPrefix = '' }) {
     <div className="afilter">
       <Row label="Attribute">
         {BASE_ATTRIBUTES.map((a) => (
-          <Toggle key={a.id} name={a.name} on={filters.attribute.includes(a.id)} onClick={() => flip('attribute', a.id)}>
+          <Toggle
+            key={a.id}
+            name={a.name}
+            on={filters.attribute.includes(a.id)}
+            onClick={() => flip('attribute', a.id)}
+          >
             <AttributeGlyph attribute={a.id} size={20} />
           </Toggle>
         ))}
       </Row>
       <Row label="Specialty">
         {SPECIALTIES.map((s) => (
-          <Toggle key={s.id} name={s.name} on={filters.specialty.includes(s.id)} onClick={() => flip('specialty', s.id)}>
+          <Toggle
+            key={s.id}
+            name={s.name}
+            on={filters.specialty.includes(s.id)}
+            onClick={() => flip('specialty', s.id)}
+          >
             <SpecialtyIcon specialty={s.id} size={20} />
           </Toggle>
         ))}

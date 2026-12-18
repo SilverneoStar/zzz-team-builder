@@ -38,7 +38,9 @@ function estimateMeta(id) {
   let sum = 0;
   let n = 0;
   for (const [target, buffs] of targets()) {
-    const best = suggestTeams(target, buffs, 5).find((t) => !t.reasons?.includes('Recommended pick')) ?? suggestTeams(target, buffs, 1)[0];
+    const best =
+      suggestTeams(target, buffs, 5).find((t) => !t.reasons?.includes('Recommended pick')) ??
+      suggestTeams(target, buffs, 1)[0];
     const top = best ? (scoreTeam(best.ids, target, buffs)?.score ?? 0) : 0;
     const hers = Math.max(0, ...mine.map((ids) => scoreTeam(ids, target, buffs)?.score ?? 0));
     if (top > 0) {
@@ -59,6 +61,7 @@ function normalise(counts) {
   return new Map([...counts].map(([k, v]) => [k, Math.min(1, v / top)]));
 }
 
+// How often each Agent appears in recommended teams.
 export function metaScores() {
   if (metaCache) return metaCache;
   const n = new Map();
@@ -74,6 +77,7 @@ export function metaScores() {
   return metaCache;
 }
 
+// How many different teams each Agent fits.
 export function versatilityScores() {
   if (versCache) return versCache;
   const lists = [

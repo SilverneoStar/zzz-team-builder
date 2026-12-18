@@ -13,7 +13,18 @@ const AGENT_STATS = { ...AGENT_STATS_BETA, ...RELEASED };
 const num = (v) => (v == null ? 0 : Number(String(v).replace(/[,%]/g, '')) || 0);
 const ALIAS = { 'Crit Rate': 'CRIT Rate', Attack: 'ATK', Defense: 'DEF' };
 // A 2-piece's stat key -> the stat it adds to.
-const TWO = { atk: 'ATK%', hp: 'HP%', def: 'DEF%', critRate: 'CRIT Rate', critDmg: 'CRIT DMG', ap: 'Anomaly Proficiency', am: 'Anomaly Mastery%', er: 'Energy Regen%', pen: 'PEN Ratio', impact: 'Impact%' };
+const TWO = {
+  atk: 'ATK%',
+  hp: 'HP%',
+  def: 'DEF%',
+  critRate: 'CRIT Rate',
+  critDmg: 'CRIT DMG',
+  ap: 'Anomaly Proficiency',
+  am: 'Anomaly Mastery%',
+  er: 'Energy Regen%',
+  pen: 'PEN Ratio',
+  impact: 'Impact%',
+};
 
 /**
  * { ATK, HP, DEF, 'CRIT Rate', 'CRIT DMG', 'Anomaly Proficiency', 'Anomaly Mastery',
@@ -35,7 +46,8 @@ export function estimateStats(agentId, loadout, core, extra = null) {
   const add = {};
   const plus = (k, v) => (add[k] = (add[k] ?? 0) + v);
   for (const t of discStatTotals(discs)) {
-    const k = { 'Anomaly Mastery': 'Anomaly Mastery%', 'Energy Regen': 'Energy Regen%', Impact: 'Impact%' }[t.stat] ?? t.stat;
+    const k =
+      { 'Anomaly Mastery': 'Anomaly Mastery%', 'Energy Regen': 'Energy Regen%', Impact: 'Impact%' }[t.stat] ?? t.stat;
     plus(k, t.value);
   }
   let wBase = { ATK: 0, DEF: 0 };
@@ -44,7 +56,14 @@ export function estimateStats(agentId, loadout, core, extra = null) {
     wBase[ALIAS[w.base.stat] ?? w.base.stat] = num(w.base.max);
     const st = ALIAS[w.advanced.stat] ?? w.advanced.stat;
     const pct = String(w.advanced.max).includes('%');
-    const k = { ATK: 'ATK%', HP: 'HP%', DEF: 'DEF%', 'Anomaly Mastery': 'Anomaly Mastery%', 'Energy Regen': 'Energy Regen%', Impact: 'Impact%' }[st];
+    const k = {
+      ATK: 'ATK%',
+      HP: 'HP%',
+      DEF: 'DEF%',
+      'Anomaly Mastery': 'Anomaly Mastery%',
+      'Energy Regen': 'Energy Regen%',
+      Impact: 'Impact%',
+    }[st];
     plus(pct && k ? k : st, num(w.advanced.max));
   }
   for (const id of discBonuses(discs).twos) {

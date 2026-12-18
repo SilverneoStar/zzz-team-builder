@@ -29,6 +29,7 @@ function readSetting() {
   }
 }
 
+// Hook: the display size setting.
 export function useDisplayScale() {
   const [setting, setSetting] = useState(readSetting);
   const [width, setWidth] = useState(() => window.innerWidth);

@@ -51,6 +51,7 @@ const ALL = [...GLOSSARY, ...FACTION_ENTRIES];
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
+// The Glossary page.
 export default function GlossaryPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
@@ -86,7 +87,8 @@ export default function GlossaryPage() {
     const q = query.trim().toLowerCase();
     // Under All, items only appear for a search; under Items, one group at a time.
     if (category === 'all' ? !q : category !== 'Items') return [];
-    const hit = (it) => !q || [it.name, ...it.names, it.text, ...it.get, it.group].some((s) => s.toLowerCase().includes(q));
+    const hit = (it) =>
+      !q || [it.name, ...it.names, it.text, ...it.get, it.group].some((s) => s.toLowerCase().includes(q));
     return ITEM_GROUPS.filter((g) => q || g === itemGroup)
       .map((g) => ({ g, items: ITEMS.filter((it) => it.group === g && hit(it)) }))
       .filter((x) => x.items.length);
@@ -107,7 +109,12 @@ export default function GlossaryPage() {
         <h2 className="page__title">Glossary</h2>
         <p className="muted">
           Game terms used across ZZZ and this app.{' '}
-          <a href="#glossary" onClick={(e) => (e.preventDefault(), document.getElementById('g-handbook')?.scrollIntoView({ behavior: 'smooth' }))}>
+          <a
+            href="#glossary"
+            onClick={(e) => (
+              e.preventDefault(), document.getElementById('g-handbook')?.scrollIntoView({ behavior: 'smooth' })
+            )}
+          >
             Download it as a handbook ↓
           </a>
         </p>
@@ -177,11 +184,16 @@ export default function GlossaryPage() {
         <section key={g.cat} className="gloss-group" aria-labelledby={`g-${slug(g.cat)}`}>
           <div className="gloss-group__head">
             <h3 id={`g-${slug(g.cat)}`} className="gloss-group__title">
-            <button type="button" className="gloss-group__toggle" aria-expanded={isOpen(g.cat)} onClick={() => toggle(g.cat)}>
-              {g.cat}
-              <span className="chip__n">{g.entries.length}</span>
-            </button>
-          </h3>
+              <button
+                type="button"
+                className="gloss-group__toggle"
+                aria-expanded={isOpen(g.cat)}
+                onClick={() => toggle(g.cat)}
+              >
+                {g.cat}
+                <span className="chip__n">{g.entries.length}</span>
+              </button>
+            </h3>
             {g.cat === 'Factions' && isOpen(g.cat) && <ViewToggle view={view} onChange={setView} />}
           </div>
           {!isOpen(g.cat) ? null : g.cat === 'Factions' && view === 'grid' ? (
@@ -263,7 +275,9 @@ export default function GlossaryPage() {
           <h3 id="g-items" className="gloss-group__title">
             Items
           </h3>
-          <p className="muted small">What each material is for, where to get it, and which Agents or W-Engines use it.</p>
+          <p className="muted small">
+            What each material is for, where to get it, and which Agents or W-Engines use it.
+          </p>
           {itemGroups.map(({ g, items }) => (
             <div key={g} className="items-group">
               <h4 className="micro-title">{g}</h4>
@@ -305,6 +319,7 @@ export default function GlossaryPage() {
 const USED_SHOWN = 8;
 const TIER_LABEL = ['T1', 'T2', 'T3'];
 
+// One material and the Agents who use it.
 function ItemCard({ item: it }) {
   const [open, setOpen] = useState(false);
   const used = open ? it.agents : it.agents.slice(0, USED_SHOWN);

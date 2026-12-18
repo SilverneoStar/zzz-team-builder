@@ -31,7 +31,8 @@ function bestFor(team, i, self, accept, pool) {
   let best = null;
   let bestScore = -1;
   for (const c of AGENTS) {
-    if (!pool.has(c.id) || c.upcoming || c.beta || c.specialty !== m.specialty || team.includes(c.id) || !accept(c.id)) continue;
+    if (!pool.has(c.id) || c.upcoming || c.beta || c.specialty !== m.specialty || team.includes(c.id) || !accept(c.id))
+      continue;
     const trial = team.map((x, j) => (j === i ? c.id : x));
     const st = passiveStatus(trial).byId;
     let s = 0;
@@ -112,7 +113,11 @@ export function teamTiers(self, teams, pinned) {
   // Tiers nobody could fill: more of the listed teams, labelled by what they are.
   for (const t of teams) {
     if (out.length >= 4) break;
-    for (const [tier, label] of [['premium', 'Premium · limited S-Ranks'], ['solid', 'Solid · limited + standard S'], ['f2p', 'F2P · standard S / A-Ranks']]) {
+    for (const [tier, label] of [
+      ['premium', 'Premium · limited S-Ranks'],
+      ['solid', 'Solid · limited + standard S'],
+      ['f2p', 'F2P · standard S / A-Ranks'],
+    ]) {
       if (add(tier, label, t)) break;
     }
   }

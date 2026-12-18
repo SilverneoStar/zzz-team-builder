@@ -1,3 +1,4 @@
+// The loadout editor: W-Engine, Mindscape, Potential and the six Drive Disc slots.
 import StatProgress from './StatProgress.jsx';
 import { goalsOf, loadMyStats } from '../lib/statGoals.js';
 import { SpecialtyTag } from './SpecialtyIcon.jsx';
@@ -47,7 +48,9 @@ import { setShowBeta, useShowBeta } from '../lib/betaInfo.js';
 export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats = true }) {
   const showBeta = useShowBeta();
   // Drive Disc sets to pick from: beta sets only with beta info on, or while one is equipped.
-  const discOptions = DRIVE_DISC_SETS.filter((d) => !d.beta || showBeta || (loadout.discs ?? []).some((x) => x?.set === d.id));
+  const discOptions = DRIVE_DISC_SETS.filter(
+    (d) => !d.beta || showBeta || (loadout.discs ?? []).some((x) => x?.set === d.id),
+  );
   // A beta W-Engine stays in the list while it's equipped, even with beta info hidden.
   const equipped = loadout.wEngine && W_ENGINE_BY_ID[loadout.wEngine];
   const fits = [
@@ -102,10 +105,7 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
   const pickOf = (id) => picks.find((p) => p.id === id);
   // Whether this Agent has anything beta to show, for the beta switch.
   const betaPotential = BETA_POTENTIAL.has(agent.id);
-  const hasBeta =
-    recAll?.beta ||
-    betaPotential ||
-    (ENGINE_PICKS[agent.id] ?? []).some((p) => p.beta);
+  const hasBeta = recAll?.beta || betaPotential || (ENGINE_PICKS[agent.id] ?? []).some((p) => p.beta);
   // (Upcoming W-Engines of the same specialty alone don't show the switch: it
   // read as if the Agent herself were in beta. They still list when it's on.)
   const useEngine = () => rec?.best && onChange({ wEngine: rec.best });
@@ -334,18 +334,30 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
               <ul>
                 {plan.map((p) => (
                   <li key={p.slot} className={`discplan__row is-${p.action}`}>
-                    <button type="button" className="discplan__slot" onClick={() => setSlot(p.slot)} aria-label={`Open slot ${p.slot}`}>
+                    <button
+                      type="button"
+                      className="discplan__slot"
+                      onClick={() => setSlot(p.slot)}
+                      aria-label={`Open slot ${p.slot}`}
+                    >
                       <span className={`disc-grade disc-grade--${p.grade}`}>{p.grade}</span>
                       <span>Slot {p.slot}</span>
                     </button>
                     <span className="discplan__what">
                       <b>{p.label}</b> · {p.why}
-                      {(p.action === 'reroll' || p.action === 'replace') && p.aim.length > 0 && <> · look for <b>{p.aim.join(', ')}</b></>}
+                      {(p.action === 'reroll' || p.action === 'replace') && p.aim.length > 0 && (
+                        <>
+                          {' '}
+                          · look for <b>{p.aim.join(', ')}</b>
+                        </>
+                      )}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="muted small">Grades: S great · A good · B fine · C weak · D poor for this build. Tap a slot to edit it.</p>
+              <p className="muted small">
+                Grades: S great · A good · B fine · C weak · D poor for this build. Tap a slot to edit it.
+              </p>
             </div>
           )}
 
@@ -355,7 +367,10 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
                 <span className="disc-slot__n">{slot}</span>
                 <b>Slot {slot}</b>
                 {grades[slot - 1] && (
-                  <span className={`disc-grade disc-grade--${grades[slot - 1].grade}`} title="How well this disc suits the build">
+                  <span
+                    className={`disc-grade disc-grade--${grades[slot - 1].grade}`}
+                    title="How well this disc suits the build"
+                  >
                     {grades[slot - 1].grade} · {Math.round(grades[slot - 1].pct * 100)}%
                   </span>
                 )}
@@ -430,7 +445,13 @@ export default function LoadoutPanel({ agent, loadout, onChange, onClose, stats 
             </p>
           )}
 
-          <DiscTotals discs={discs} label={statLabel} agentId={agent.id} specialty={agent.specialty} specialtyName={SPECIALTY_BY_ID[agent.specialty]?.name} />
+          <DiscTotals
+            discs={discs}
+            label={statLabel}
+            agentId={agent.id}
+            specialty={agent.specialty}
+            specialtyName={SPECIALTY_BY_ID[agent.specialty]?.name}
+          />
 
           {stats && goalsOf(agent.id).length > 0 && (
             <details className="loadout__statprog" open={Object.keys(loadMyStats(agent.id)).length > 0}>
@@ -490,7 +511,9 @@ function SubStats({ agentId, disc, slot, onChange }) {
   const fav = subPriority(agentId);
   const rank = (st) => (fav.has(st) ? fav.get(st) : 99);
   const free = (stat) =>
-    SUB_STATS.filter((st) => st !== own && (st === stat || !subs.some((x) => x.stat === st))).sort((a, b) => rank(a) - rank(b));
+    SUB_STATS.filter((st) => st !== own && (st === stat || !subs.some((x) => x.stat === st))).sort(
+      (a, b) => rank(a) - rank(b),
+    );
   const mark = (st) => (fav.has(st) ? ' · Rec.' : '');
   // Stats the game counts as active modifiers for this Agent show in orange, like in-game;
   // the rest stay muted.
@@ -515,7 +538,10 @@ function SubStats({ agentId, disc, slot, onChange }) {
         </p>
       )}
       {subs.map((x, i) => (
-        <div key={x.stat} className={`subs__row${fav.size && !fav.has(x.stat) ? ' is-off' : ''}${act.has(x.stat) ? ' is-active' : ''}`}>
+        <div
+          key={x.stat}
+          className={`subs__row${fav.size && !fav.has(x.stat) ? ' is-off' : ''}${act.has(x.stat) ? ' is-active' : ''}`}
+        >
           <select value={x.stat} onChange={(e) => set(i, { stat: e.target.value })} aria-label={`Substat ${i + 1}`}>
             {free(x.stat).map((st) => (
               <option key={st} value={st}>
@@ -525,16 +551,33 @@ function SubStats({ agentId, disc, slot, onChange }) {
             ))}
           </select>
           <span className="subs__ups" role="group" aria-label={`${x.stat} upgrades`}>
-            <button type="button" className="stepper__btn" disabled={!x.up} onClick={() => set(i, { up: x.up - 1 })} aria-label={`Fewer ${x.stat} upgrades`}>
+            <button
+              type="button"
+              className="stepper__btn"
+              disabled={!x.up}
+              onClick={() => set(i, { up: x.up - 1 })}
+              aria-label={`Fewer ${x.stat} upgrades`}
+            >
               −
             </button>
             <b className="subs__up">+{x.up}</b>
-            <button type="button" className="stepper__btn" disabled={used >= cap} onClick={() => set(i, { up: x.up + 1 })} aria-label={`More ${x.stat} upgrades`}>
+            <button
+              type="button"
+              className="stepper__btn"
+              disabled={used >= cap}
+              onClick={() => set(i, { up: x.up + 1 })}
+              aria-label={`More ${x.stat} upgrades`}
+            >
               +
             </button>
           </span>
           <span className="subs__val">{formatStat(x.stat, subValue(disc.rank, x.stat, x.up))}</span>
-          <button type="button" className="subs__x" onClick={() => onChange({ subs: subs.filter((_, k) => k !== i) })} aria-label={`Remove ${x.stat}`}>
+          <button
+            type="button"
+            className="subs__x"
+            onClick={() => onChange({ subs: subs.filter((_, k) => k !== i) })}
+            aria-label={`Remove ${x.stat}`}
+          >
             ×
           </button>
         </div>
@@ -569,6 +612,7 @@ function SubStats({ agentId, disc, slot, onChange }) {
 // (matches ACTIVE_FULL in lib/synergy.js).
 const ACTIVE_TOP = { anomaly: 20, rupture: 30, stun: 30, defense: 30, attack: 30, armorer: 30 };
 
+// Stat totals from the equipped discs.
 function DiscTotals({ discs, label, agentId, specialty, specialtyName }) {
   const totals = discStatTotals(discs);
   if (!totals.length) return null;
@@ -608,6 +652,7 @@ function DiscTotals({ discs, label, agentId, specialty, specialtyName }) {
   );
 }
 
+// A minus / value / plus control.
 function Stepper({ label, value, min, max, format, onChange, disabled }) {
   return (
     <div className="stepper" role="group" aria-label={label}>

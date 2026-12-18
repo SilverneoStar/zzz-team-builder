@@ -4,6 +4,7 @@
 const KEY = 'zzz-team-builder:uid';
 const NAME = 'zzz-team-builder:uidName';
 
+// Read the saved UID.
 export function getMyUid() {
   try {
     return { uid: localStorage.getItem(KEY) ?? '', name: localStorage.getItem(NAME) ?? '' };
@@ -12,6 +13,7 @@ export function getMyUid() {
   }
 }
 
+// Save the UID.
 export function saveMyUid(uid, name = '') {
   try {
     localStorage.setItem(KEY, uid);
@@ -23,6 +25,7 @@ export function saveMyUid(uid, name = '') {
   }
 }
 
+// Forget the UID.
 export function forgetMyUid() {
   try {
     localStorage.removeItem(KEY);

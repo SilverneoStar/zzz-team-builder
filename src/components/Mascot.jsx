@@ -69,6 +69,7 @@ const PIPS = {
     [1, 1],
   ],
 };
+// One die face, for Cortado's dice emote.
 function Die({ cx, cy, value, fill, className }) {
   const s = 7.6;
   return (
@@ -216,6 +217,7 @@ export const Star = ({ x, y, s = 1, className }) => (
   </g>
 );
 
+// Cortado, the mascot, with hats and emotes.
 export default function Mascot() {
   const [hat, setHat] = useState(loadHat);
   const [emote, setEmote] = useState(null); // { id, n }

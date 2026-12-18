@@ -97,6 +97,7 @@ export default function Teammates({ agent: a }) {
   );
 }
 
+// A group of good teammates.
 function Group({ title, note, list, tags }) {
   const [open, setOpen] = useState(false);
   if (!list.length) return null;

@@ -14,7 +14,8 @@ const LEAD = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
 // How close each place in the recommended list usually is to the best, roughly.
 const BY_PLACE = [100, 88, 80, 72, 66, 60];
 
-const listOf = (agentId) => (BUILDS[agentId]?.wEngines ?? UPCOMING[agentId]?.engines ?? []).filter((id) => W_ENGINE_BY_ID[id]);
+const listOf = (agentId) =>
+  (BUILDS[agentId]?.wEngines ?? UPCOMING[agentId]?.engines ?? []).filter((id) => W_ENGINE_BY_ID[id]);
 
 /** The stats the Agent wants: their Disc 4–6 main stats and substat priorities (builds, or the trial build for new Agents). */
 function wantedStats(agentId) {
@@ -22,9 +23,19 @@ function wantedStats(agentId) {
   const main = b.main ?? {};
   // Disc 4–6 main stats plus the substat priority line.
   const words = [...(Array.isArray(main) ? main : Object.values(main)), b.substats ?? ''].join(' > ');
-  return ['CRIT Rate', 'CRIT DMG', 'ATK', 'Anomaly Proficiency', 'Anomaly Mastery', 'PEN Ratio', 'Impact', 'Energy Regen', 'HP', 'DEF', 'Sheer Force'].filter(
-    (st) => words.includes(st) || (st === 'PEN Ratio' && /\bPEN\b/.test(words)),
-  );
+  return [
+    'CRIT Rate',
+    'CRIT DMG',
+    'ATK',
+    'Anomaly Proficiency',
+    'Anomaly Mastery',
+    'PEN Ratio',
+    'Impact',
+    'Energy Regen',
+    'HP',
+    'DEF',
+    'Sheer Force',
+  ].filter((st) => words.includes(st) || (st === 'PEN Ratio' && /\bPEN\b/.test(words)));
 }
 
 const statOf = (w) => w?.advanced?.stat ?? null;
@@ -35,7 +46,10 @@ export function passiveSummary(w, phase = 1) {
   if (!buffs.length) return w?.passive?.name ?? '';
   return buffs
     .slice(0, 2)
-    .map((b) => `${b.stat} +${b.value}${/%|Ratio|Rate|DMG/.test(b.stat) && !/flat/i.test(b.stat) ? '%' : ''}${b.squad ? ' (squad)' : ''}`)
+    .map(
+      (b) =>
+        `${b.stat} +${b.value}${/%|Ratio|Rate|DMG/.test(b.stat) && !/flat/i.test(b.stat) ? '%' : ''}${b.squad ? ' (squad)' : ''}`,
+    )
     .join(', ');
 }
 
@@ -52,7 +66,8 @@ export function checkEngine(agentId, wEngineId, refinement = 1) {
   const best = W_ENGINE_BY_ID[list[0]] ?? null;
   const place = list.indexOf(wEngineId);
   const fitsSpecialty = w.specialty === agent.specialty;
-  const fitsAttr = !w.attributes || w.attributes.includes(agent.attribute) || w.attributes.includes(baseAttribute(agent.attribute));
+  const fitsAttr =
+    !w.attributes || w.attributes.includes(agent.attribute) || w.attributes.includes(baseAttribute(agent.attribute));
   let pct;
   if (place >= 0) pct = BY_PLACE[Math.min(place, BY_PLACE.length - 1)];
   else if (fitsSpecialty && fitsAttr) pct = w.rank === 'S' ? 60 : 50;
@@ -66,7 +81,8 @@ export function checkEngine(agentId, wEngineId, refinement = 1) {
   if (place !== 0) pct = Math.min(lead ? 95 : 99, Math.round(pct + (Math.max(1, refinement) - 1) * (lead ? 1.5 : 2.5)));
   const notes = [];
   if (place === 0) notes.push('Their best W-Engine.');
-  else if (place > 0) notes.push(`No. ${place + 1} in their recommended W-Engines${best ? ` (best: ${best.name})` : ''}.`);
+  else if (place > 0)
+    notes.push(`No. ${place + 1} in their recommended W-Engines${best ? ` (best: ${best.name})` : ''}.`);
   else notes.push(`Not in their recommended W-Engines${best ? `; best: ${best.name}` : ''}.`);
   if (!fitsSpecialty) notes.push(`Made for ${w.specialty} Agents, so its passive may not work for them.`);
   else if (!fitsAttr) notes.push('Its passive favours another attribute.');
@@ -112,7 +128,14 @@ export function signatureWorth(agentId) {
     .map((o) => ({ ...o, w5: checkEngine(agentId, o.id, 5) }))
     .sort((x, y) => y.w5.pct - x.w5.pct);
   const alt = alts[0];
-  if (!alt) return { sig: sig.check.engine, alt: null, gap: 30, verdict: 'pull', text: `${sig.check.engine.name} has no easy stand-in in their picks.` };
+  if (!alt)
+    return {
+      sig: sig.check.engine,
+      alt: null,
+      gap: 30,
+      verdict: 'pull',
+      text: `${sig.check.engine.name} has no easy stand-in in their picks.`,
+    };
   const gap = sig.check.pct - alt.w5.pct;
   const verdict = gap >= 15 ? 'pull' : gap >= 6 ? 'maybe' : 'skip';
   const kindName = alt.kind === 'a-rank' ? 'A-Rank' : 'standard';

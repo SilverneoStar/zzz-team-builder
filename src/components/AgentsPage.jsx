@@ -45,6 +45,7 @@ function compare(a, b, col, dir) {
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// The Agents page: search, filters and the Agent list.
 export default function AgentsPage({ agentId, tab, activeTeam, onAdd, onApplyBuild, onLoadTeam }) {
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useAgentFilters();

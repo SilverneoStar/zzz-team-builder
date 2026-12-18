@@ -33,7 +33,8 @@ const names = (ids) => ids.map((id) => AGENT_BY_ID[id]?.name ?? id).join(', ');
 /** One line saying what happened after saving builds from a code or showcase. */
 function summary(r) {
   const parts = [];
-  if (r.added.length) parts.push(`Saved ${r.added.length === 1 ? 'a build' : `${r.added.length} builds`} for ${names(r.added)}.`);
+  if (r.added.length)
+    parts.push(`Saved ${r.added.length === 1 ? 'a build' : `${r.added.length} builds`} for ${names(r.added)}.`);
   if (r.already.length) parts.push(`Already saved: ${names(r.already)}.`);
   if (r.replaced?.length) parts.push(`At 6 builds, so the oldest one made room: ${names(r.replaced)}.`);
   if (r.full.length) parts.push(`Couldn’t save in this browser: ${names(r.full)}.`);
@@ -147,7 +148,12 @@ function ShowcaseImport({ onSaved, me, nonce, onMine }) {
   const look = async (given) => {
     const u = (typeof given === 'string' ? given : uid).trim();
     if (!validUid(u)) {
-      setSt({ busy: false, error: 'A UID is 8 to 10 digits (Profile in the game, or the corner of any screen).', found: null, pick: {} });
+      setSt({
+        busy: false,
+        error: 'A UID is 8 to 10 digits (Profile in the game, or the corner of any screen).',
+        found: null,
+        pick: {},
+      });
       return;
     }
     setSt({ busy: true, error: '', found: null, pick: {}, uid: u });
@@ -184,7 +190,10 @@ function ShowcaseImport({ onSaved, me, nonce, onMine }) {
       {
         name: 'Showcase',
         extras: Object.fromEntries(
-          chosen.map((x) => [x.agentId, { ...(x.skills ? { skills: x.skills } : {}), ...(x.core != null ? { core: x.core } : {}) }]),
+          chosen.map((x) => [
+            x.agentId,
+            { ...(x.skills ? { skills: x.skills } : {}), ...(x.core != null ? { core: x.core } : {}) },
+          ]),
         ),
       },
     );
@@ -239,7 +248,9 @@ function ShowcaseImport({ onSaved, me, nonce, onMine }) {
           )}
           <p>
             {st.found.nickname ? <strong>{st.found.nickname}</strong> : 'This player'}
-            {known.length ? ` has ${known.length} Agent${known.length > 1 ? 's' : ''} in their showcase:` : ' has no Agents in their showcase yet.'}
+            {known.length
+              ? ` has ${known.length} Agent${known.length > 1 ? 's' : ''} in their showcase:`
+              : ' has no Agents in their showcase yet.'}
           </p>
           <div className="myagents__pick">
             {known.map((x) => (
@@ -275,6 +286,7 @@ function ShowcaseImport({ onSaved, me, nonce, onMine }) {
   );
 }
 
+// The My Agents page: the reader's saved builds.
 export default function MyAgentsPage({ onLoadTeam }) {
   const [version, setVersion] = useState(0);
   const builds = useMemo(() => allMyBuilds(), [version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -396,8 +408,8 @@ export default function MyAgentsPage({ onLoadTeam }) {
           </form>
         )}
         <p className="muted small">
-          Kept in this browser only. With it saved, “Update my builds” brings in your showcase in one tap, and UID imports
-          fill it in for you. Looking up someone else’s UID doesn’t change it.
+          Kept in this browser only. With it saved, “Update my builds” brings in your showcase in one tap, and UID
+          imports fill it in for you. Looking up someone else’s UID doesn’t change it.
         </p>
       </section>
 
@@ -439,7 +451,10 @@ export default function MyAgentsPage({ onLoadTeam }) {
                     style={{ '--el': el }}
                     onClick={() => open(b)}
                     title={`${a.name} · ${n} build${n > 1 ? 's' : ''}\n${g.builds
-                      .map((x) => `${x.active ? '• ' : '  '}${x.name}${x.addedAt ? ` (added ${shortDate(x.addedAt)})` : ''}${goalText(x)}`)
+                      .map(
+                        (x) =>
+                          `${x.active ? '• ' : '  '}${x.name}${x.addedAt ? ` (added ${shortDate(x.addedAt)})` : ''}${goalText(x)}`,
+                      )
                       .join('\n')}`}
                   >
                     <span className="myagents__art">
@@ -536,7 +551,9 @@ export default function MyAgentsPage({ onLoadTeam }) {
                   >
                     Scan a QR code
                   </button>
-                  <p className="muted small shots__hint">With your camera, from a team or build image on another screen.</p>
+                  <p className="muted small shots__hint">
+                    With your camera, from a team or build image on another screen.
+                  </p>
                 </div>
               )}
               <ScreenshotReader codesOnly onCode={(t) => setFound(t)} />

@@ -6,7 +6,8 @@
 // Heuristic: written against the passive texts as they are worded on this site.
 
 const ATTRS = 'Physical|Fire|Ice|Electric|Ether|Wind';
-const MOVES = /(Basic Attack|Dash Attack|Dodge Counter|EX Special Attack|Special Attack|Ultimate|Chain Attack|Aftershock|Assist)s?\s+(?:and\s+\w+\s+\w+\s+)?(?:[A-Z][a-z]+\s+)?(?:DMG|Daze)/;
+const MOVES =
+  /(Basic Attack|Dash Attack|Dodge Counter|EX Special Attack|Special Attack|Ultimate|Chain Attack|Aftershock|Assist)s?\s+(?:and\s+\w+\s+\w+\s+)?(?:[A-Z][a-z]+\s+)?(?:DMG|Daze)/;
 const ANOMALY_ONLY = /(Anomaly DMG|Disorder|Abloom|Vortex|Windswept|Laceration|Refringe)/;
 const n = (s) => Number(s);
 
@@ -37,19 +38,31 @@ export function parseBuffs(effects) {
   for (const block of effects) {
     // Conditions on who can use it, for the whole block.
     let only = null;
-    const who = block.match(/^(Ice|Fire|Ether|Electric|Physical|Wind) Agents:/) ?? block.match(/Only works for (\w+) Agents/);
+    const who =
+      block.match(/^(Ice|Fire|Ether|Electric|Physical|Wind) Agents:/) ?? block.match(/Only works for (\w+) Agents/);
     if (who) only = who[1].toLowerCase();
     for (const raw of block.split(/(?<=\.)\s+(?=[A-Z])/)) {
       const s = raw.trim();
       if (!s || /Energy (Regen|Generation)|gain [\d.]+ Energy|less DMG|DMG taken|attacker's DMG/i.test(s)) continue;
-      const squad = /all squad members|every squad member|all Agents|whole squad|all friendly|squad’s|squad's|the squad gets|the squad gains|squad gets/i.test(s) && !/other squad members|everyone else/i.test(s);
+      const squad =
+        /all squad members|every squad member|all Agents|whole squad|all friendly|squad’s|squad's|the squad gets|the squad gains|squad gets/i.test(
+          s,
+        ) && !/other squad members|everyone else/i.test(s);
       const others = /other squad members|everyone else/i.test(s);
       const multi = /stack|each|stacking/i.test(s);
       let k = multi ? stacksOf(s) : 1;
       // "Each X stack gives …" with the cap in the next sentence.
       if (k === 1 && /each [\w\s]*stack/i.test(s)) k = stacksOf(block);
       const push = (stat, value, extra = {}) =>
-        out.push({ stat, value: Math.round(value * k * 10) / 10, squad: squad || others, others, only, note: s, ...extra });
+        out.push({
+          stat,
+          value: Math.round(value * k * 10) / 10,
+          squad: squad || others,
+          others,
+          only,
+          note: s,
+          ...extra,
+        });
       let rest = s;
       const take = (re, fn) => {
         rest = rest.replace(re, (...m) => {
@@ -58,21 +71,35 @@ export function parseBuffs(effects) {
         });
       };
       // Ignored RES / DEF.
-      take(new RegExp(`ignores? ([\\d.]+)% of (?:the target's |the enemy's |enemy )?(${ATTRS}) RES`, 'gi'), (m) => push('DMG%', n(m[1]) / k, { attr: m[2].toLowerCase(), res: true }));
-      take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?(?:\w+ )?(?:RES)/gi, (m) => push('DMG%', n(m[1]) / k, { res: true }));
-      take(/ignore ([\d.]+)% of (?:the target's |the enemy's |enemy )?DEF|ignore (?:[\d.]+)% of enemy DEF|DEF -([\d.]+)%/gi, (m) => push('PEN Ratio', n(m[1] ?? m[2] ?? 20) / k));
+      take(new RegExp(`ignores? ([\\d.]+)% of (?:the target's |the enemy's |enemy )?(${ATTRS}) RES`, 'gi'), (m) =>
+        push('DMG%', n(m[1]) / k, { attr: m[2].toLowerCase(), res: true }),
+      );
+      take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?(?:\w+ )?(?:RES)/gi, (m) =>
+        push('DMG%', n(m[1]) / k, { res: true }),
+      );
+      take(
+        /ignore ([\d.]+)% of (?:the target's |the enemy's |enemy )?DEF|ignore (?:[\d.]+)% of enemy DEF|DEF -([\d.]+)%/gi,
+        (m) => push('PEN Ratio', n(m[1] ?? m[2] ?? 20) / k),
+      );
       take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?DEF/gi, (m) => push('PEN Ratio', n(m[1]) / k));
       // Attribute DMG.
-      take(new RegExp(`(${ATTRS}) (?:Sheer |Sharp )?DMG(?: from Basic and Dash Attacks)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ATTRS}) DMG`, 'g'), (m) => {
-        const attr = (m[1] ?? m[4]).toLowerCase();
-        const v = n(m[2] ?? m[3]);
-        const part = /Basic|Dash|from Basic/.test(m[0]) || /Dash Attack/.test(s.split(m[0])[0].slice(-20));
-        push('DMG%', v, { attr, part });
-      });
+      take(
+        new RegExp(
+          `(${ATTRS}) (?:Sheer |Sharp )?DMG(?: from Basic and Dash Attacks)? \\+([\\d.]+)%|\\+([\\d.]+)% (${ATTRS}) DMG`,
+          'g',
+        ),
+        (m) => {
+          const attr = (m[1] ?? m[4]).toLowerCase();
+          const v = n(m[2] ?? m[3]);
+          const part = /Basic|Dash|from Basic/.test(m[0]) || /Dash Attack/.test(s.split(m[0])[0].slice(-20));
+          push('DMG%', v, { attr, part });
+        },
+      );
       // Anomaly-only DMG.
       if (ANOMALY_ONLY.test(rest)) {
-        take(/\+([\d.]+)%[^.]*?(Anomaly|Disorder|Abloom|Vortex|Windswept|Laceration)|(?:Anomaly|Disorder|Abloom|Vortex|Windswept|Laceration)[\w\s]*DMG(?: dealt)? \+([\d.]+)%/g, (m) =>
-          push('DMG%', n(m[1] ?? m[3]), { anomalyOnly: true }),
+        take(
+          /\+([\d.]+)%[^.]*?(Anomaly|Disorder|Abloom|Vortex|Windswept|Laceration)|(?:Anomaly|Disorder|Abloom|Vortex|Windswept|Laceration)[\w\s]*DMG(?: dealt)? \+([\d.]+)%/g,
+          (m) => push('DMG%', n(m[1] ?? m[3]), { anomalyOnly: true }),
         );
       }
       // Stats.
@@ -82,15 +109,28 @@ export function parseBuffs(effects) {
       take(/Impact \+([\d.]+)%|Impact \+([\d.]+)% each/g, (m) => push('Impact%', n(m[1] ?? m[2])));
       take(/Impact \+(\d+)(?!%)/g, (m) => push('Impact', n(m[1])));
       take(/Sheer Force \+(\d+)/g, (m) => push('Sheer Force', n(m[1])));
-      take(/Anomaly Proficiency \+(\d+)|\+(\d+) Anomaly Proficiency/g, (m) => push('Anomaly Proficiency', n(m[1] ?? m[2])));
+      take(/Anomaly Proficiency \+(\d+)|\+(\d+) Anomaly Proficiency/g, (m) =>
+        push('Anomaly Proficiency', n(m[1] ?? m[2])),
+      );
       take(/([\d.]+)% more Daze/g, (m) => push('Daze%', n(m[1])));
-      take(/Daze[^+.]*?\+([\d.]+)%|\+([\d.]+)% Daze/g, (m) => push('Daze%', n(m[1] ?? m[2]), { part: /Basic|Dash|Dodge|Aftershock|Assist/.test(s) && !/EX Special Attack, Chain/.test(s) }));
+      take(/Daze[^+.]*?\+([\d.]+)%|\+([\d.]+)% Daze/g, (m) =>
+        push('Daze%', n(m[1] ?? m[2]), {
+          part: /Basic|Dash|Dodge|Aftershock|Assist/.test(s) && !/EX Special Attack, Chain/.test(s),
+        }),
+      );
       take(/([\d.]+)% more DMG/g, (m) => push('DMG%', n(m[1]), { part: true }));
       // Plain DMG last, so the ones above don't count twice.
-      take(/(?:DMG|DMG dealt) \+([\d.]+)%|\+([\d.]+)% (?:DMG|to that skill's DMG)|deal \+?([\d.]+)% DMG|DMG by ([\d.]+)%|DMG \+([\d.]+)% per stack/g, (m) => {
-        const v = n(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5]);
-        push('DMG%', v, { part: MOVES.test(s) || /that skill|Basic Attack DMG|Ultimate DMG|against targets below|below 50%|from behind/i.test(s) });
-      });
+      take(
+        /(?:DMG|DMG dealt) \+([\d.]+)%|\+([\d.]+)% (?:DMG|to that skill's DMG)|deal \+?([\d.]+)% DMG|DMG by ([\d.]+)%|DMG \+([\d.]+)% per stack/g,
+        (m) => {
+          const v = n(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5]);
+          push('DMG%', v, {
+            part:
+              MOVES.test(s) ||
+              /that skill|Basic Attack DMG|Ultimate DMG|against targets below|below 50%|from behind/i.test(s),
+          });
+        },
+      );
     }
   }
   return out.filter((b) => b.value > 0);
@@ -108,19 +148,46 @@ const AWAKENED_BUFFS = {
   ],
   // Ju Fufu: Tiger's Roar Chain Attack / Ultimate final DMG for the squad, Hu Wei Daze.
   'Righteous Soul': (i) => [
-    { stat: 'DMG%', value: [3, 4.7, 6.4, 8.1, 10][i], squad: true, part: true, note: 'Chain Attack final DMG in Tiger’s Roar' },
-    { stat: 'DMG%', value: [8, 12, 16, 20, 25][i], squad: true, part: true, note: 'Ultimate final DMG in Tiger’s Roar' },
+    {
+      stat: 'DMG%',
+      value: [3, 4.7, 6.4, 8.1, 10][i],
+      squad: true,
+      part: true,
+      note: 'Chain Attack final DMG in Tiger’s Roar',
+    },
+    {
+      stat: 'DMG%',
+      value: [8, 12, 16, 20, 25][i],
+      squad: true,
+      part: true,
+      note: 'Ultimate final DMG in Tiger’s Roar',
+    },
     { stat: 'Daze%', value: [16, 24, 32, 40, 50][i], part: true, note: 'Hu Wei Basic and Dash Attacks' },
   ],
   // S0 Anby: Voltage Surge's squad Aftershock bonus rises from 25% to 34–50%.
-  Electropulse: (i) => [{ stat: 'DMG%', value: [34, 38, 42, 46, 50][i] - 25, squad: true, part: true, note: 'squad Aftershock DMG, on top of the 25% before' }],
+  Electropulse: (i) => [
+    {
+      stat: 'DMG%',
+      value: [34, 38, 42, 46, 50][i] - 25,
+      squad: true,
+      part: true,
+      note: 'squad Aftershock DMG, on top of the 25% before',
+    },
+  ],
   // Burnice: +1–2% DMG per 0.1 initial Energy Regen past 1.8, up to +20%.
-  'Boiling Point Party': (i) => [{ stat: 'DMG%', value: Math.min(20, [1, 1.25, 1.5, 1.75, 2][i] * 10), note: 'with 2.8+ Energy Regen' }],
+  'Boiling Point Party': (i) => [
+    { stat: 'DMG%', value: Math.min(20, [1, 1.25, 1.5, 1.75, 2][i] * 10), note: 'with 2.8+ Energy Regen' },
+  ],
   // Rina: each 1% of her PEN Ratio gives the squad 3–8 ATK (up to 576),
   // counted at a typical 70% PEN Ratio.
   'Perfect Service': (i) => [
     { stat: 'PEN Ratio', value: 1.6 },
-    { stat: 'ATK', value: Math.min(576, Math.round([3, 4.2, 5.5, 6.7, 8][i] * 70)), squad: true, note: 'flat, at about 70% PEN Ratio' },
+    {
+      stat: 'ATK',
+      value: Math.min(576, Math.round([3, 4.2, 5.5, 6.7, 8][i] * 70)),
+      squad: true,
+      note: 'flat, at about 70% PEN Ratio',
+    },
   ],
 };
 
@@ -134,15 +201,33 @@ export function kitBuffs(kit, core = 6, mindscape = 0, potential = 0) {
   const lvl = Math.min(6, Math.max(0, core ?? 6));
   const fill = (c) => {
     const vals = Object.values(c?.values ?? {});
-    return (c?.text ?? '').replace(/\{(\d+)\}/g, (_, i) => String(vals[Number(i)]?.[lvl] ?? '').split(' / ')[0].replace(/,/g, ''));
+    return (c?.text ?? '').replace(/\{(\d+)\}/g, (_, i) =>
+      String(vals[Number(i)]?.[lvl] ?? '')
+        .split(' / ')[0]
+        .replace(/,/g, ''),
+    );
   };
   // Kit numbers over +60% are nearly always for one skill or hit type.
-  const tag = (list, from) => list.filter((b) => b.stat === 'ATK' || b.value <= 100).map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
-  const out = [...tag(parseBuffs([fill(kit.core)]), 'Core Passive'), ...tag(parseBuffs([kit.ability?.text ?? '']), 'Additional Ability')];
+  const tag = (list, from) =>
+    list
+      .filter((b) => b.stat === 'ATK' || b.value <= 100)
+      .map((b) => ({ ...b, from, part: b.part || ((b.stat === 'DMG%' || b.stat === 'CRIT DMG') && b.value > 60) }));
+  const out = [
+    ...tag(parseBuffs([fill(kit.core)]), 'Core Passive'),
+    ...tag(parseBuffs([kit.ability?.text ?? '']), 'Additional Ability'),
+  ];
   // "ATK equal to 30% of her initial ATK, up to 1050" (Sunna): a squad ATK buff
   // that scales with the Agent's own ATK; sideOf works out the value.
   const share = fill(kit.core).match(/ATK equal to (\d+(?:\.\d+)?)% of (?:her|his|their) initial ATK, up to (\d+)/i);
-  if (share) out.push({ stat: 'ATK', value: Number(share[2]), ofInitial: Number(share[1]), squad: true, from: 'Core Passive', note: `${share[1]}% of initial ATK` });
+  if (share)
+    out.push({
+      stat: 'ATK',
+      value: Number(share[2]),
+      ofInitial: Number(share[1]),
+      squad: true,
+      from: 'Core Passive',
+      note: `${share[1]}% of initial ATK`,
+    });
   (kit.mindscapes ?? []).slice(0, mindscape).forEach((t, i) => out.push(...tag(parseBuffs([t]), `M${i + 1}`)));
   // Potential Vision: level I upgrades skills; the Awakened Potential unlocks
   // at its `from` level and grows each level after.

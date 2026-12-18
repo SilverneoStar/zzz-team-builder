@@ -9,6 +9,7 @@ import { teamChecks } from '../lib/checks.js';
 import { kitLinks, passiveStatus } from '../lib/analyze.js';
 import { SPECIALTIES, shortName } from '../data/game.js';
 
+// The team builder's notes on abilities, roles and shared traits.
 export default function Analysis({ analysis, bangboo, loadouts, members }) {
   const { agents, specialtyCounts, sharedAttributes, sharedFactions, notes } = analysis;
   const passives = passiveStatus(

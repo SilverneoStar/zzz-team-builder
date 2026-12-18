@@ -2,6 +2,7 @@
 // so every read and write is wrapped in try/catch and the app works without it.
 const KEY = 'zzz-team-builder:v1';
 
+// Read saved teams.
 export function loadState() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -14,6 +15,7 @@ export function loadState() {
   }
 }
 
+// Save teams.
 export function saveState(state) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));

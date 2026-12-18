@@ -20,6 +20,7 @@ import { hasPotential } from '../data/potentials.js';
 const PREFIX = 'zzz2';
 const SLOTS = [4, 5, 6];
 
+// A team as a share code.
 export function encodeTeam(team, loadoutOf) {
   const name = (team.name || 'Team')
     .replace(/\s+/g, '_')

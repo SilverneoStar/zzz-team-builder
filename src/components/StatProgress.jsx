@@ -49,7 +49,10 @@ export default function StatProgress({ agent, compact = false, loadout, core }) 
   const est = estimateStats(agent.id, lo, coreLv);
   const typedOnly = mine;
   // What the bars, tips and 2-piece pick use: typed first, then the build.
-  const eff = { ...Object.fromEntries(goals.filter((g) => est?.[g.stat] != null).map((g) => [g.stat, est[g.stat]])), ...typedOnly };
+  const eff = {
+    ...Object.fromEntries(goals.filter((g) => est?.[g.stat] != null).map((g) => [g.stat, est[g.stat]])),
+    ...typedOnly,
+  };
   const fromBuild = (stat) => !Number.isFinite(typedOnly[stat]) && est?.[stat] != null;
   const set = (stat, raw) => {
     const v = parseFloat(String(raw).replace(/[,%\s]/g, ''));
@@ -127,12 +130,22 @@ export default function StatProgress({ agent, compact = false, loadout, core }) 
       {(() => {
         // Worked out in combat from the build: W-Engine, kit and set buffs, for
         // goals without a hand-written in-combat note.
-        const ic = lo?.discs?.some((d) => d?.subs?.length) ? inCombatOf(agent.id, lo, coreLv, kit, lo.mindscape ?? 0, lo.potential ?? 0) : null;
-        const shown = goals.filter((g) => !g.combat && ic && Number.isFinite(ic[g.stat]) && Number.isFinite(est?.[g.stat]) && Math.abs(ic[g.stat] - est[g.stat]) >= (g.pct ? 0.5 : 5));
+        const ic = lo?.discs?.some((d) => d?.subs?.length)
+          ? inCombatOf(agent.id, lo, coreLv, kit, lo.mindscape ?? 0, lo.potential ?? 0)
+          : null;
+        const shown = goals.filter(
+          (g) =>
+            !g.combat &&
+            ic &&
+            Number.isFinite(ic[g.stat]) &&
+            Number.isFinite(est?.[g.stat]) &&
+            Math.abs(ic[g.stat] - est[g.stat]) >= (g.pct ? 0.5 : 5),
+        );
         if (!shown.length) return null;
         return (
           <p className="muted small statprog__hint">
-            In combat ≈ {shown.map((g) => `${g.stat} ${fmt(ic[g.stat], g.pct)}`).join(' · ')} (from the W-Engine, kit and set buffs; team buffs not included).
+            In combat ≈ {shown.map((g) => `${g.stat} ${fmt(ic[g.stat], g.pct)}`).join(' · ')} (from the W-Engine, kit
+            and set buffs; team buffs not included).
           </p>
         );
       })()}
@@ -140,7 +153,8 @@ export default function StatProgress({ agent, compact = false, loadout, core }) 
         .filter((g) => g.combat)
         .map((g) => (
           <p key={`c-${g.stat}`} className="muted small statprog__hint">
-            {g.stat} {fmt(g.value, g.pct)} on the Agent screen ≈ {fmt(g.combat.value, g.pct)} in combat ({g.combat.from}).
+            {g.stat} {fmt(g.value, g.pct)} on the Agent screen ≈ {fmt(g.combat.value, g.pct)} in combat ({g.combat.from}
+            ).
           </p>
         ))}
       {goals.some((g) => fromBuild(g.stat)) && (

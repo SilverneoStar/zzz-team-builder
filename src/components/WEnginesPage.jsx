@@ -230,6 +230,7 @@ function NameWithRank({ name, rank }) {
   );
 }
 
+// One W-Engine's details.
 function WEngineDetail({ w, onClose }) {
   const sig = w.signatureOf && AGENT_BY_ID[w.signatureOf];
   const fits = AGENTS.filter((a) => a.specialty === w.specialty && a.id !== w.signatureOf && !a.upcoming);

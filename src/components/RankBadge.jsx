@@ -10,6 +10,7 @@ const GRADIENTS = {
 // Darker shades of each rank's colours for the extruded edge.
 const DEPTH = { S: '#8a2a1c', A: '#4d1a7a', B: '#22306e' };
 
+// A rank letter badge (S, A, B).
 export default function RankBadge({ rank, size = 22 }) {
   const stops = GRADIENTS[rank] ?? ['#d7dbe4', '#a9b0bf', '#7d869a'];
   const depth = DEPTH[rank] ?? '#3a3f4a';

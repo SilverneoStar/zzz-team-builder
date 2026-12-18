@@ -14,6 +14,7 @@ const readAll = () => {
   }
 };
 
+// Blank endgame teams.
 export const emptyMine = (n) => ({
   kind: 'used',
   teams: Array.from({ length: n }, () => [null, null, null]),
@@ -38,6 +39,7 @@ export function loadMine(key, n) {
   };
 }
 
+// Save endgame teams.
 export function saveMine(key, mine) {
   try {
     const all = readAll();
@@ -49,5 +51,6 @@ export function saveMine(key, mine) {
   }
 }
 
+// True when any team is filled.
 export const hasMine = (mine) =>
   Boolean(mine && (mine.teams.some((t) => t.some(Boolean)) || mine.bonus?.some(Boolean)));

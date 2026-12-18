@@ -3,7 +3,18 @@ import { STAT_TARGETS } from '../data/statTargets.js';
 // Stat goals for the "Stat progress" bars on an Agent's Build tab, and the
 // player's own stats typed in next to them (kept in this browser only).
 
-const NAMES = ['HP', 'ATK', 'DEF', 'Impact', 'CRIT Rate', 'CRIT DMG', 'Anomaly Proficiency', 'Anomaly Mastery', 'Energy Regen', 'PEN Ratio'];
+const NAMES = [
+  'HP',
+  'ATK',
+  'DEF',
+  'Impact',
+  'CRIT Rate',
+  'CRIT DMG',
+  'Anomaly Proficiency',
+  'Anomaly Mastery',
+  'Energy Regen',
+  'PEN Ratio',
+];
 const RE = new RegExp(`^(${NAMES.join('|')}) ([\\d,.]+)(?:–([\\d,.]+))?(%)?`);
 const num = (s) => Number(s.replace(/,/g, ''));
 
@@ -30,6 +41,7 @@ export function goalsOf(agentId) {
 
 const KEY = 'zzz-team-builder:myStats';
 
+// Read the reader's stats for an Agent.
 export function loadMyStats(agentId) {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '{}')[agentId] ?? {};
@@ -38,6 +50,7 @@ export function loadMyStats(agentId) {
   }
 }
 
+// Save the reader's stats.
 export function saveMyStats(agentId, stats) {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -98,7 +111,11 @@ export function suggestions(goals, mine) {
     const roll = ROLL[r.stat];
     const extra = roll ? Math.floor(-r.gap / roll.size) : 0;
     if (extra >= 2 && short.length)
-      out.push({ stat: r.stat, kind: 'spare', text: `Past the goal by ${fmt(-r.gap, r.pct)}: when you re-roll or swap discs, new rolls do more on ${short[0].stat}.` });
+      out.push({
+        stat: r.stat,
+        kind: 'spare',
+        text: `Past the goal by ${fmt(-r.gap, r.pct)}: when you re-roll or swap discs, new rolls do more on ${short[0].stat}.`,
+      });
     else out.push({ stat: r.stat, kind: 'done', text: 'Goal reached.' });
   }
   return out;
@@ -106,24 +123,51 @@ export function suggestions(goals, mine) {
 
 // Energy Regen is a small number (2.6), so it keeps its decimals.
 export const fmt = (v, pct) =>
-  pct ? `${Math.round(v * 10) / 10}%` : Math.abs(v) < 10 ? String(Math.round(v * 100) / 100) : Math.round(v).toLocaleString('en-US');
+  pct
+    ? `${Math.round(v * 10) / 10}%`
+    : Math.abs(v) < 10
+      ? String(Math.round(v * 100) / 100)
+      : Math.round(v).toLocaleString('en-US');
 
 // Which 2-piece to pick with the stats you have now. Sets with the same bonus
 // are interchangeable, so a pick names every set (listed or not) giving it.
-const KEY_OF = { 'Sheer Force': 'hp', ATK: 'atk', HP: 'hp', DEF: 'def', 'CRIT Rate': 'critRate', 'CRIT DMG': 'critDmg', 'Anomaly Proficiency': 'ap', 'Anomaly Mastery': 'am', 'Energy Regen': 'er', 'PEN Ratio': 'pen', Impact: 'impact' };
+const KEY_OF = {
+  'Sheer Force': 'hp',
+  ATK: 'atk',
+  HP: 'hp',
+  DEF: 'def',
+  'CRIT Rate': 'critRate',
+  'CRIT DMG': 'critDmg',
+  'Anomaly Proficiency': 'ap',
+  'Anomaly Mastery': 'am',
+  'Energy Regen': 'er',
+  'PEN Ratio': 'pen',
+  Impact: 'impact',
+};
 // Roughly what each 2-piece adds, in the stat's own units (typical Lv.60 base).
 const TWO_SIZE = { atk: 160, hp: 760, def: 60, critRate: 8, critDmg: 16, ap: 30, am: 10, er: 0.24 };
 const DAMAGE = (k) => k === 'atk' || k === 'critDmg' || k === 'pen' || k === 'ap' || k.startsWith('el:');
 
+// Suggest a 2-piece set for the biggest stat gap.
 export function twoPieceTip(build, setFit, discById, allSets, goals, mine) {
   if (!build) return null;
   const rows = goals.filter((g) => Number.isFinite(mine[g.stat])).map((g) => ({ ...g, gap: g.value - mine[g.stat] }));
   if (!rows.length) return null;
   const skip = new Set(build.fourPiece);
   const keyOf = (id) => setFit[id]?.two;
-  const listedKeys = [...new Set(build.twoPiece.filter((id) => !skip.has(id)).map(keyOf).filter(Boolean))];
+  const listedKeys = [
+    ...new Set(
+      build.twoPiece
+        .filter((id) => !skip.has(id))
+        .map(keyOf)
+        .filter(Boolean),
+    ),
+  ];
   const setsFor = (k) => allSets.filter((d) => !skip.has(d.id) && keyOf(d.id) === k);
-  const names = (k) => setsFor(k).map((d) => d.name).join(' / ');
+  const names = (k) =>
+    setsFor(k)
+      .map((d) => d.name)
+      .join(' / ');
   const bonus = (k) => setsFor(k)[0]?.twoPiece;
   const first = keyOf(build.twoPiece.find((id) => !skip.has(id)));
   const met = (k) => rows.some((r) => KEY_OF[r.stat] === k && r.gap <= 0);
@@ -134,15 +178,21 @@ export function twoPieceTip(build, setFit, discById, allSets, goals, mine) {
     if (!listedKeys.includes(k) || !setsFor(k).length) continue;
     const covers = TWO_SIZE[k] && TWO_SIZE[k] >= r.gap ? 'that alone about closes it' : 'that covers part of it';
     let text = `${names(k)} (${bonus(k)}): your ${r.stat} is the furthest short, and ${covers}.`;
-    if (first && first !== k && met(first)) text += ` Your ${STAT_LABEL[first]} is already past its goal, so this beats ${names(first)}.`;
+    if (first && first !== k && met(first))
+      text += ` Your ${STAT_LABEL[first]} is already past its goal, so this beats ${names(first)}.`;
     return { pick: names(k), text };
   }
   if (!short.length) {
-    const picks = listedKeys.filter((k) => DAMAGE(k) && !(KEY_OF_REV[k] && rows.some((r) => KEY_OF[r.stat] === k && r.gap > 0)));
+    const picks = listedKeys.filter(
+      (k) => DAMAGE(k) && !(KEY_OF_REV[k] && rows.some((r) => KEY_OF[r.stat] === k && r.gap > 0)),
+    );
     if (picks.length)
       return {
         pick: `${names(picks[0])} for damage`,
-        text: `Goals met: pick a 2-piece for more damage, like ${picks.slice(0, 3).map((k) => `${names(k)} (${bonus(k)})`).join(', or ')}.`,
+        text: `Goals met: pick a 2-piece for more damage, like ${picks
+          .slice(0, 3)
+          .map((k) => `${names(k)} (${bonus(k)})`)
+          .join(', or ')}.`,
       };
   }
   return null;

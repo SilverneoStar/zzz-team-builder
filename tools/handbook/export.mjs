@@ -14,7 +14,11 @@ for (const a of AGENTS) {
   a.members?.forEach((m) => add(m.faction, m.name, `agents/${a.id}-${m.key}.webp`));
 }
 for (const b of BANGBOO) add(b.faction, `${b.name} (Bangboo)`, `bangboo/${b.id}.webp`);
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 console.log(
   JSON.stringify({
@@ -28,8 +32,16 @@ console.log(
       members: people[f],
     })),
     itemGroups: ITEM_GROUPS,
-    items: ITEMS.map((it) => ({ ...it, icon: (materialIcon(it.names?.[it.names.length - 1] ?? it.name, '') ?? '').replace(/^\//, '') })),
-    agents: AGENTS.filter((a) => !a.upcoming).map((a) => ({ id: a.id, name: a.name, attribute: a.attribute, specialty: a.specialty })),
+    items: ITEMS.map((it) => ({
+      ...it,
+      icon: (materialIcon(it.names?.[it.names.length - 1] ?? it.name, '') ?? '').replace(/^\//, ''),
+    })),
+    agents: AGENTS.filter((a) => !a.upcoming).map((a) => ({
+      id: a.id,
+      name: a.name,
+      attribute: a.attribute,
+      specialty: a.specialty,
+    })),
     attributes: ATTRIBUTES,
     specialties: SPECIALTIES,
   }),

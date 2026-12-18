@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { useShowBeta } from '../lib/betaInfo.js';
 import BetaHidden from './BetaHidden.jsx';
-import { AGENT_BY_ID, BANGBOO_BY_ID, DRIVE_DISC_BY_ID, DRIVE_DISC_SETS, SPECIALTY_BY_ID, W_ENGINE_BY_ID, shortName, signatureOf } from '../data/game.js';
+import {
+  AGENT_BY_ID,
+  BANGBOO_BY_ID,
+  DRIVE_DISC_BY_ID,
+  DRIVE_DISC_SETS,
+  SPECIALTY_BY_ID,
+  W_ENGINE_BY_ID,
+  shortName,
+  signatureOf,
+} from '../data/game.js';
 
 const SPECIALTY_NAME = new Proxy({}, { get: (_, k) => SPECIALTY_BY_ID[k]?.name ?? k });
 import { BUILDS } from '../data/builds.js';
@@ -109,6 +118,7 @@ export function AgentBuild({ agent: a, inActiveTeam, onApply }) {
 // Best teams show this many, the rest fold behind a button.
 const TEAMS_SHOWN = 3;
 
+// An Agent's Best teams tab.
 export function AgentTeams({ agent: a, onLoadTeam }) {
   const [allTeams, setAllTeams] = useState(false);
   const b = BUILDS[a.id];
@@ -247,10 +257,10 @@ function SubstatGuide({ agent }) {
           </li>
         ) : ['support', 'defense'].includes(agent.specialty) ? null : (
           <li>
-            <b>PEN Ratio</b> ignores a share of the enemy’s DEF and gets stronger the more you have: about 32% (slot 5
-            + Puffer Electro 2-piece) is standard, and past about 50% it beats ATK% or Attribute DMG on slot 5. It
-            shines on high-DEF bosses, but next to DEF Shred (like Nicole’s) each point is worth about a quarter less.
-            Flat <b>PEN</b> is taken off last, after both.
+            <b>PEN Ratio</b> ignores a share of the enemy’s DEF and gets stronger the more you have: about 32% (slot 5 +
+            Puffer Electro 2-piece) is standard, and past about 50% it beats ATK% or Attribute DMG on slot 5. It shines
+            on high-DEF bosses, but next to DEF Shred (like Nicole’s) each point is worth about a quarter less. Flat{' '}
+            <b>PEN</b> is taken off last, after both.
           </li>
         )}
         <li>Rate your own discs in My build: Cortado reviews the main stats and substats.</li>
@@ -265,7 +275,11 @@ function SetList({ ids, two = false, skip = [] }) {
   const bonus = (id) => DRIVE_DISC_BY_ID[id]?.twoPiece;
   const same = two ? ids.filter((id) => bonus(id) === bonus(ids[0])) : ids.slice(0, 1);
   // Sets the guides didn't list that give the same 2-piece as one they did.
-  const also = two ? DRIVE_DISC_SETS.filter((d) => !ids.includes(d.id) && !skip.includes(d.id) && ids.some((id) => bonus(id) === d.twoPiece)) : [];
+  const also = two
+    ? DRIVE_DISC_SETS.filter(
+        (d) => !ids.includes(d.id) && !skip.includes(d.id) && ids.some((id) => bonus(id) === d.twoPiece),
+      )
+    : [];
   return (
     <>
       <ul className="build__sets">
@@ -281,7 +295,9 @@ function SetList({ ids, two = false, skip = [] }) {
       </ul>
       {two && (same.length > 1 || also.length > 0) && (
         <p className="muted small build__same">
-          {also.length > 0 && <>Same 2-piece as one above: {also.map((d) => `${d.name} (${d.twoPiece})`).join(', ')}. </>}
+          {also.length > 0 && (
+            <>Same 2-piece as one above: {also.map((d) => `${d.name} (${d.twoPiece})`).join(', ')}. </>
+          )}
           Sets with the same 2-piece bonus are interchangeable: use whichever you have better discs in.
         </p>
       )}
@@ -289,6 +305,7 @@ function SetList({ ids, two = false, skip = [] }) {
   );
 }
 
+// Shown when an Agent has no build yet.
 function NoBuild({ agent }) {
   const showBeta = useShowBeta();
   if (UPCOMING[agent.id]?.beta && !showBeta)
@@ -350,7 +367,9 @@ function NoBuild({ agent }) {
                   <SetList ids={trial.fourPiece} />
                   {trial.newFourPiece && (
                     <p className="small new-set">
-                      {trial.newFourPieceArt && <img className="new-set__art" src={`${BASE}${trial.newFourPieceArt}`} alt="" loading="lazy" />}
+                      {trial.newFourPieceArt && (
+                        <img className="new-set__art" src={`${BASE}${trial.newFourPieceArt}`} alt="" loading="lazy" />
+                      )}
                       <span>{trial.newFourPiece}</span>
                     </p>
                   )}
@@ -390,7 +409,13 @@ function NoBuild({ agent }) {
           {trial.skills && (
             <>
               <h4 className="micro-title">
-                Skill priority{agent.upcoming && !UPCOMING[agent.id]?.confirmed && <> <span className="passive__est">Estimated</span></>}
+                Skill priority
+                {agent.upcoming && !UPCOMING[agent.id]?.confirmed && (
+                  <>
+                    {' '}
+                    <span className="passive__est">Estimated</span>
+                  </>
+                )}
               </h4>
               <ol className="small trial-notes">
                 {trial.skills.map((k) =>
@@ -408,7 +433,9 @@ function NoBuild({ agent }) {
           {trial.targets && (
             <details className="targets__more">
               <summary className="micro-title">Rough stat ranges · estimate</summary>
-              <p className="muted small">A loose guide, not a goal: a balanced build that fits your team beats chasing one number.</p>
+              <p className="muted small">
+                A loose guide, not a goal: a balanced build that fits your team beats chasing one number.
+              </p>
               <ul className="targets__list">
                 {trial.targets.map((x) => (
                   <li key={x}>{x}</li>
@@ -429,7 +456,13 @@ function NoBuild({ agent }) {
           {trial.guide && (
             <>
               <h4 className="micro-title">
-                How to play{agent.upcoming && !UPCOMING[agent.id]?.confirmed && <> <span className="passive__est">Estimated</span></>}
+                How to play
+                {agent.upcoming && !UPCOMING[agent.id]?.confirmed && (
+                  <>
+                    {' '}
+                    <span className="passive__est">Estimated</span>
+                  </>
+                )}
               </h4>
               <ol className="small trial-notes">
                 {trial.guide.map((n) => (
@@ -530,7 +563,9 @@ function UpcomingTeams({ agent: a, onLoadTeam }) {
               </span>
               {setup && (
                 <span className="best-team__setup">
-                  {setupArt && <img className="best-team__setup-art" src={`${BASE}${setupArt}`} alt="" loading="lazy" />}
+                  {setupArt && (
+                    <img className="best-team__setup-art" src={`${BASE}${setupArt}`} alt="" loading="lazy" />
+                  )}
                   {setup}
                 </span>
               )}

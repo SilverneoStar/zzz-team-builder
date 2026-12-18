@@ -39,6 +39,7 @@ const loadMode = () => {
 const fmtDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const range = (a, b) => `${fmtDate(a)} – ${fmtDate(b)}`;
 
+// A row of attribute icons with a label.
 function Attrs({ ids, label, empty = 'None' }) {
   return (
     <div className="eg-attrs">
@@ -82,6 +83,7 @@ function WaveEnemies({ list, note }) {
   );
 }
 
+// One Deadly Assault buff.
 function BuffCard({ buff, highlight }) {
   return (
     <div className={`eg-buff${highlight ? ' is-best' : ''}`}>
@@ -100,6 +102,7 @@ function BuffCard({ buff, highlight }) {
   );
 }
 
+// One suggested team with a Load button.
 function TeamRow({ team, onLoadTeam, label }) {
   if (!team) return <p className="muted small">No recommended team fits here yet.</p>;
   return (
@@ -167,6 +170,7 @@ function Gimmicks({ items }) {
   );
 }
 
+// Extra team options, folded.
 function MoreTeams({ teams, onLoadTeam, label = 'More teams' }) {
   if (!teams.length) return null;
   return (
@@ -183,6 +187,7 @@ function MoreTeams({ teams, onLoadTeam, label = 'More teams' }) {
   );
 }
 
+// The Adversity (bonus) boss.
 function BonusCard({ bonus, onLoadTeam }) {
   if (!bonus) return null;
   const known = bonus.weak.length > 0;
@@ -220,6 +225,7 @@ function BonusCard({ bonus, onLoadTeam }) {
   );
 }
 
+// The Deadly Assault section.
 function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
   const da = DEADLY_ASSAULT;
   const plan = useMemo(() => {
@@ -350,6 +356,7 @@ function RankGrid({ stage }) {
   );
 }
 
+// The Shiyu Defense section.
 function Shiyu({ onLoadTeam, mine, onMine, onExportMine }) {
   const sd = SHIYU_DEFENSE;
   const stages = useMemo(
@@ -451,6 +458,7 @@ function Shiyu({ onLoadTeam, mine, onMine, onExportMine }) {
   );
 }
 
+// The Endgame page.
 export default function EtherealsPage({ onLoadTeam }) {
   const [mode, setMode] = useState(loadMode);
   // null, 'rec' (recommended teams) or 'mine' (the reader's own teams)

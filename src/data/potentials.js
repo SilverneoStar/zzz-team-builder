@@ -26,6 +26,7 @@ export const POTENTIAL_PASSIVE = {
   'koleda-belobog': { specialties: ['armorer'] },
   'von-lycaon': { specialties: ['anomaly'] },
 };
+// True when the Agent has Potential.
 export const hasPotential = (id) => POTENTIAL_AGENTS.has(id);
 // Agents with an announced Potential that isn't out yet: it can be set in the
 // team builder only while beta info is shown. (Ju Fufu's and Vivian's release

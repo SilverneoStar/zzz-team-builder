@@ -108,6 +108,7 @@ export function usageInOtherTeams(teams, activeId) {
   return out;
 }
 
+// A specialty's name.
 export const specialtyName = (id) => SPECIALTY_BY_ID[id]?.name ?? id;
 
 // ---------- Additional Abilities ----------
@@ -128,7 +129,9 @@ export function passiveCondition(agentId) {
   const pot = POTENTIAL_PASSIVE[agentId];
   if (pot) {
     const names = orList(pot.specialties.map(SPEC_NAME));
-    parts.push(`with Potential I, ${/^[AEIOU]/.test(names) ? 'an' : 'a'} ${names} Agent${pot.expected ? ' (expected)' : ''}`);
+    parts.push(
+      `with Potential I, ${/^[AEIOU]/.test(names) ? 'an' : 'a'} ${names} Agent${pot.expected ? ' (expected)' : ''}`,
+    );
   }
   return parts.join(', or ');
 }
@@ -193,6 +196,7 @@ const fits = (payoff, provider) =>
 // Beta kit links count only while beta info is shown.
 const linksOf = (id) => (KIT_LINKS[id] ?? []).filter((l) => !l.beta || showBeta());
 
+// Kit links the squad shares.
 export function kitLinks(memberIds) {
   const squad = memberIds.map((id) => id && AGENT_BY_ID[id]).filter(Boolean);
   return Object.entries(MECHANICS)

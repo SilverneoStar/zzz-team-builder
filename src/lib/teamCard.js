@@ -40,6 +40,7 @@ export const DISPLAY = '"Big Shoulders Display", "Arial Narrow", sans-serif';
 export const MONO = '"IBM Plex Mono", ui-monospace, monospace';
 export const BADGE = '"Inter", "Arial Black", sans-serif';
 
+// Load an image (null on error).
 export function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -130,6 +131,7 @@ export async function loadAgentArt(agentOrId, base, { stack = [480, 600] } = {})
   return c;
 }
 
+// Cut text to fit (last resort).
 export function fit(ctx, text, maxWidth) {
   if (ctx.measureText(text).width <= maxWidth) return text;
   let t = text;
@@ -137,6 +139,7 @@ export function fit(ctx, text, maxWidth) {
   return `${t}…`;
 }
 
+// Draw a rounded rectangle path.
 export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -701,7 +704,18 @@ async function drawColumns(ctx, W, H, team, base) {
     ctx.fill();
 
     // Portrait, about 15% bigger than before.
-    slantedArt(ctx, { x: x + 20, y: top + 18, w: 86, h: 106, lean: 16, art: arts[i], agent: a, color, border: 5, metal: true });
+    slantedArt(ctx, {
+      x: x + 20,
+      y: top + 18,
+      w: 86,
+      h: 106,
+      lean: 16,
+      art: arts[i],
+      agent: a,
+      color,
+      border: 5,
+      metal: true,
+    });
 
     ctx.fillStyle = '#f2f2f2';
     fitText(ctx, a.name, x + 122, top + 62, colW - 140, 22, 15, 700);
@@ -771,7 +785,19 @@ async function drawSquad(ctx, W, H, team, base) {
       return;
     }
     const color = ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888';
-    slantedArt(ctx, { x, y: top, w: cardW, h: artH, lean, art: arts[i], agent: a, color, border: 7, radius: 14, metal: true });
+    slantedArt(ctx, {
+      x,
+      y: top,
+      w: cardW,
+      h: artH,
+      lean,
+      art: arts[i],
+      agent: a,
+      color,
+      border: 7,
+      radius: 14,
+      metal: true,
+    });
     rankBadge(ctx, a.rank, x + cardW - lean - 26, top + artH - 26, 15);
 
     // Footer: name and specialty, italic like the game.
@@ -899,7 +925,19 @@ async function drawSquare(ctx, W, H, team, base) {
     ctx.fillStyle = color;
     roundRect(ctx, 40, y, 6, rowH, 3);
     ctx.fill();
-    slantedArt(ctx, { x: 64, y: y + 18, w: 170, h: rowH - 36, lean: 30, art: arts[i], agent: a, color, radius: 10, border: 7, metal: true });
+    slantedArt(ctx, {
+      x: 64,
+      y: y + 18,
+      w: 170,
+      h: rowH - 36,
+      lean: 30,
+      art: arts[i],
+      agent: a,
+      color,
+      radius: 10,
+      border: 7,
+      metal: true,
+    });
     // In the open corner beside the frame's slanted bottom-right edge.
     rankBadge(ctx, a.rank, 64 + 170 - 30 + 22, y + rowH - 30, 14);
 
@@ -938,6 +976,7 @@ async function drawSquare(ctx, W, H, team, base) {
 
 const DRAW = { columns: drawColumns, squad: drawSquad, square: drawSquare };
 
+// Draw the team image.
 export async function renderTeamCard(team, { base = '/', layout = 'columns', scale = EXPORT_SCALE } = {}) {
   await document.fonts?.ready;
   const id = DRAW[layout] ? layout : 'columns';

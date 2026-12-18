@@ -8,6 +8,7 @@ const COLORS = {
   unknown: { lit: '#6d6d6d', deep: '#4a4a4a', glow: 'transparent' },
 };
 
+// An on/off switch icon for an ability.
 export default function PassiveFace({ state = 'off', size = 26, title }) {
   const c = COLORS[state];
   const on = state === 'on';

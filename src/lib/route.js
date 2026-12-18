@@ -17,6 +17,7 @@ export const VIEWS = [
   { id: 'glossary', label: 'Glossary' },
 ];
 
+// Turn the URL hash into a route.
 export function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   // The hidden Tea Room (not in the menu: Matcha leads there).
@@ -46,10 +47,12 @@ export function parseHash(hash) {
   return { view: 'builder' };
 }
 
+// Go to a route.
 export function navigate(target) {
   if (window.location.hash !== `#${target}`) window.location.hash = target;
 }
 
+// Hook: the current route.
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
   useEffect(() => {

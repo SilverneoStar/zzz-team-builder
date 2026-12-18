@@ -54,6 +54,7 @@ const loadJsQR = () =>
  * browser's own reader where there is one, else jsQR on a scaled-down frame.
  */
 let liveDetector;
+// Read a QR code from a video frame.
 export async function scanFrame(video) {
   if (!video.videoWidth) return null;
   if ('BarcodeDetector' in window) {
@@ -188,7 +189,9 @@ async function readSkillLevels(bitmap, onProgress) {
         d[i] = d[i + 1] = d[i + 2] = thresh ? (m > 150 ? 0 : 255) : 255 - m;
       }
       ctx.putImageData(img, 20, 20);
-      const t = (await readText(c, onProgress, { tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: psm })).trim();
+      const t = (
+        await readText(c, onProgress, { tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: psm })
+      ).trim();
       const n = /^\d{1,2}$/.test(t) ? Number(t) : NaN;
       if (n >= 1 && n <= 16) votes[n] = (votes[n] ?? 0) + 1;
     }
@@ -228,8 +231,12 @@ function readCore(bitmap) {
 
 /** The Active Modifier Count from the Base Stats tab (right of its label), or null. */
 async function readCount(bitmap, onProgress) {
-  const x0 = 0.745, y0 = 0.76, x1 = 0.81, y1 = 0.83;
-  const w = Math.round(bitmap.width * (x1 - x0)), h = Math.round(bitmap.height * (y1 - y0));
+  const x0 = 0.745,
+    y0 = 0.76,
+    x1 = 0.81,
+    y1 = 0.83;
+  const w = Math.round(bitmap.width * (x1 - x0)),
+    h = Math.round(bitmap.height * (y1 - y0));
   const c = document.createElement('canvas');
   c.width = w * 3;
   c.height = h * 3;
@@ -249,7 +256,7 @@ async function readCount(bitmap, onProgress) {
 async function codeStrip(bitmap, scale, threshold) {
   const top = Math.round(bitmap.height * 0.8);
   const h = bitmap.height - top;
-  const k = (Math.max(1, 2400 / bitmap.width) * scale);
+  const k = Math.max(1, 2400 / bitmap.width) * scale;
   const c = document.createElement('canvas');
   c.width = Math.round(bitmap.width * k);
   c.height = Math.round(h * k);
@@ -266,7 +273,13 @@ async function codeStrip(bitmap, scale, threshold) {
   return c;
 }
 
-const norm = (s) => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const norm = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // ---------- codes ----------
 
@@ -352,7 +365,10 @@ function flatOrPct(st, rank) {
 /** { slot, set, rank, level, main, subs, four } from a Drive Disc screen, or null. */
 export function parseDisc(text) {
   if (!/sub-?\s*stats/i.test(text) || !/main\s*stat/i.test(text)) return null;
-  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
   const mainAt = lines.findIndex((l) => /^main\s*stat/i.test(l));
   const subAt = lines.findIndex((l) => /^sub-?\s*stats/i.test(l));
   const endAt = lines.findIndex((l, i) => i > subAt && /^set\s*effect/i.test(l));
@@ -362,7 +378,10 @@ export function parseDisc(text) {
     .map((d) => ({ d, at: above.lastIndexOf(norm(d.name)) }))
     .filter((x) => x.at >= 0)
     .sort((x, y) => y.at - x.at || y.d.name.length - x.d.name.length)[0]?.d;
-  const slotHit = lines.slice(0, Math.max(1, mainAt)).join(' ').match(/[[(|]\s*([1-6])\s*[\])|]/);
+  const slotHit = lines
+    .slice(0, Math.max(1, mainAt))
+    .join(' ')
+    .match(/[[(|]\s*([1-6])\s*[\])|]/);
   const lv = text.match(/[LTlti]v\.?\s*(\d{1,2})\s*\/\s*(\d{1,2})/i);
   const rank = lv ? (RANK_BY_MAX[Number(lv[2])] ?? 'S') : 'S';
 
@@ -406,7 +425,19 @@ export function parseDisc(text) {
     if (!subs.some((x) => x.stat === stat)) subs.push({ stat, up: Math.min(5, st.up) });
   });
   const ups = subs.reduce((n, x) => n + x.up, 0);
-  return { kind: 'disc', slot, set: set?.id ?? null, setName: set?.name ?? null, rank, level: lv ? Number(lv[1]) : null, main, mainRaw, subs, four: ups > 4, guessed };
+  return {
+    kind: 'disc',
+    slot,
+    set: set?.id ?? null,
+    setName: set?.name ?? null,
+    rank,
+    level: lv ? Number(lv[1]) : null,
+    main,
+    mainRaw,
+    subs,
+    four: ups > 4,
+    guessed,
+  };
 }
 
 /** Two readings of the same disc screen combined: the fuller one wins each part. */
@@ -421,7 +452,10 @@ export function mergeDisc(a, b) {
     level: a.level ?? b.level,
     // More substats wins; on a tie, the reading that paired fewer values by guess.
     ...(() => {
-      const w = b.subs.length > a.subs.length || (b.subs.length === a.subs.length && (b.guessed ?? 0) < (a.guessed ?? 0)) ? b : a;
+      const w =
+        b.subs.length > a.subs.length || (b.subs.length === a.subs.length && (b.guessed ?? 0) < (a.guessed ?? 0))
+          ? b
+          : a;
       return { subs: w.subs, four: w.four, guessed: w.guessed };
     })(),
   };
@@ -472,9 +506,20 @@ export function parseBaseStats(text) {
     // The label is often misread; the count is the lone number on the line after Energy Regen.
     const lines = text.split('\n');
     const er = lines.findIndex((l) => /energy\s*regen/i.test(l));
-    am = er >= 0 ? (lines.slice(er + 1, er + 3).join(' ').match(/(?:^|\s)(\d{1,2})(?=\s|$)/) ?? null) : null;
+    am =
+      er >= 0
+        ? (lines
+            .slice(er + 1, er + 3)
+            .join(' ')
+            .match(/(?:^|\s)(\d{1,2})(?=\s|$)/) ?? null)
+        : null;
   }
-  return { kind: 'stats', agentId: agent?.id ?? null, level: lv ? Number(lv[1]) : null, active: am ? Number(am[1]) : null };
+  return {
+    kind: 'stats',
+    agentId: agent?.id ?? null,
+    level: lv ? Number(lv[1]) : null,
+    active: am ? Number(am[1]) : null,
+  };
 }
 
 /** The Skills tab: recognised so it isn't reported as unreadable (skill levels aren't used yet). */
@@ -486,7 +531,9 @@ export function parseSkills(text) {
   if (!(/base\s*stats/i.test(text) && (levels || tabs))) return null;
   // Levels read as "11 12" or "11/12", in the game's order (Basic, Dodge,
   // Assist, Special, Chain). Only used when all five are read.
-  const nums = [...text.matchAll(/\b(\d{1,2})\s*[/|]?\s*1[2-6]\b/g)].map((m) => Number(m[1])).filter((n) => n >= 1 && n <= 16);
+  const nums = [...text.matchAll(/\b(\d{1,2})\s*[/|]?\s*1[2-6]\b/g)]
+    .map((m) => Number(m[1]))
+    .filter((n) => n >= 1 && n <= 16);
   return { kind: 'skills', levels: nums.length === 5 ? nums : null };
 }
 
@@ -497,7 +544,13 @@ export function parseEquipment(text) {
   if (!w) return null;
   const agent = findAgent(text);
   const phase = text.match(/Phase\s*([1-5])/i) ?? text.match(/\bP([1-5])\b/);
-  return { kind: 'engine', wEngine: w.id, name: w.name, agentId: agent?.id ?? null, phase: phase ? Number(phase[1]) : null };
+  return {
+    kind: 'engine',
+    wEngine: w.id,
+    name: w.name,
+    agentId: agent?.id ?? null,
+    phase: phase ? Number(phase[1]) : null,
+  };
 }
 
 /**
@@ -542,9 +595,17 @@ export async function readScreenshot(file, onProgress) {
     // A team or build image from this site: read the code strip more carefully,
     // a few ways, and keep the first reading whose check digit matches.
     if (/(TEAM|BUILD)\s*C[O0]DE/i.test(text)) {
-      for (const [scale, threshold] of [[1.5, 150], [3, 150], [1.5, 110], [2, 0]]) {
+      for (const [scale, threshold] of [
+        [1.5, 150],
+        [3, 150],
+        [1.5, 110],
+        [2, 0],
+      ]) {
         const strip = await codeStrip(bitmap, scale, threshold);
-        const t = await readText(strip, onProgress, { tessedit_char_whitelist: CODE_CHARS, tessedit_pageseg_mode: '6' });
+        const t = await readText(strip, onProgress, {
+          tessedit_char_whitelist: CODE_CHARS,
+          tessedit_pageseg_mode: '6',
+        });
         const c = findCode(t);
         if (c) return { kind: 'code', ...c, exact: false };
       }

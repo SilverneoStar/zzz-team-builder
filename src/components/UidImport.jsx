@@ -17,7 +17,11 @@ export default function UidImport({ agent, onBuild }) {
   const load = async () => {
     const u = uid.trim();
     if (!validUid(u)) {
-      setState({ busy: false, error: 'A UID is 8 to 10 digits (Profile in the game, or the corner of any screen).', found: null });
+      setState({
+        busy: false,
+        error: 'A UID is 8 to 10 digits (Profile in the game, or the corner of any screen).',
+        found: null,
+      });
       return;
     }
     setState({ busy: true, error: '', found: null });
@@ -30,7 +34,9 @@ export default function UidImport({ agent, onBuild }) {
 
   const found = state.found;
   const me = found?.agents.find((x) => x.agentId === agent.id);
-  const others = found?.agents.filter((x) => x.agentId !== agent.id).map((x) => AGENT_BY_ID[x.agentId]?.name ?? 'an Agent the site doesn’t have yet');
+  const others = found?.agents
+    .filter((x) => x.agentId !== agent.id)
+    .map((x) => AGENT_BY_ID[x.agentId]?.name ?? 'an Agent the site doesn’t have yet');
 
   return (
     <div className="uidimport">
@@ -60,8 +66,8 @@ export default function UidImport({ agent, onBuild }) {
         </div>
       </label>
       <p className="muted micro">
-        Reads the Agents in your in-game showcase (Profile → Agent Showcase) through Enka.Network: gear, skill levels and
-        Core Skill. Changes in the game show up after a few minutes.
+        Reads the Agents in your in-game showcase (Profile → Agent Showcase) through Enka.Network: gear, skill levels
+        and Core Skill. Changes in the game show up after a few minutes.
       </p>
       {state.error && (
         <p className="mybuild__error" role="alert">
@@ -71,11 +77,17 @@ export default function UidImport({ agent, onBuild }) {
       {found && me && (
         <div className="uidimport__found">
           <p>
-            <b>{agent.name}</b> in {found.nickname ? `${found.nickname}’s` : 'your'} showcase: Lv. {me.level ?? '?'} · Mindscape{' '}
-            {me.loadout.mindscape}
+            <b>{agent.name}</b> in {found.nickname ? `${found.nickname}’s` : 'your'} showcase: Lv. {me.level ?? '?'} ·
+            Mindscape {me.loadout.mindscape}
             {me.core != null && ` · Core ${CORE[me.core]}`}
           </p>
-          <button className="btn btn--primary" type="button" onClick={() => onBuild(me.loadout, { skills: me.skills, core: me.core, uid: uid.trim(), name: found.nickname ?? '' })}>
+          <button
+            className="btn btn--primary"
+            type="button"
+            onClick={() =>
+              onBuild(me.loadout, { skills: me.skills, core: me.core, uid: uid.trim(), name: found.nickname ?? '' })
+            }
+          >
             Use this build
           </button>
         </div>

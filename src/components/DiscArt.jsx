@@ -37,8 +37,10 @@ export const DISCS_WITH_ART = new Set([
   'rank-stele',
 ]);
 const BASE = import.meta.env.BASE_URL;
+// Path to a Drive Disc set's art, or null.
 export const discArt = (id) => (id && DISCS_WITH_ART.has(id) ? `${BASE}discs/${id}.webp` : null);
 
+// A Drive Disc set's icon.
 export default function DiscArt({ id, size = 22 }) {
   const src = discArt(id);
   const [failedSrc, setFailedSrc] = useState(null);

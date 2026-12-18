@@ -9,7 +9,10 @@ import { normaliseDiscs } from '../lib/discs.js';
 
 const describe = (r) => {
   if (r.kind === 'code') {
-    const who = r.team.members.filter(Boolean).map((id) => AGENT_BY_ID[id]?.name).join(', ');
+    const who = r.team.members
+      .filter(Boolean)
+      .map((id) => AGENT_BY_ID[id]?.name)
+      .join(', ');
     return `${r.team.members.filter(Boolean).length > 1 ? 'Team' : 'Build'} code for ${who}${r.exact ? '' : ' (read from the picture)'}`;
   }
   if (r.kind === 'disc') {
@@ -17,13 +20,18 @@ const describe = (r) => {
     return `Slot ${r.slot}: ${r.setName ?? 'unknown set'} (${r.rank})${r.main ? ` · ${r.main}` : ''}${subs ? ` · ${subs}` : ''}`;
   }
   if (r.kind === 'skills')
-    return (r.core != null ? `Core Skill ${r.core ? 'ABCDEF'[r.core - 1] : 'none'} · ` : '') + (r.levels
-      ? `Skills: ${r.levels.map((n) => n ?? '?').join(' · ')} (Basic, Dodge, Assist, Special, Chain)${r.levels.includes(null) ? '. Set the ? ones under Skills' : ''}. The game’s digits are hard to read: check them.`
-      : 'Skills tab: the levels couldn’t be read. Set them under Skills.');
+    return (
+      (r.core != null ? `Core Skill ${r.core ? 'ABCDEF'[r.core - 1] : 'none'} · ` : '') +
+      (r.levels
+        ? `Skills: ${r.levels.map((n) => n ?? '?').join(' · ')} (Basic, Dodge, Assist, Special, Chain)${r.levels.includes(null) ? '. Set the ? ones under Skills' : ''}. The game’s digits are hard to read: check them.`
+        : 'Skills tab: the levels couldn’t be read. Set them under Skills.')
+    );
   if (r.kind === 'engine') return `W-Engine: ${r.name}${r.phase ? ` · Phase ${r.phase}` : ''}`;
   if (r.kind === 'stats')
     return `Base Stats${r.agentId ? ` for ${AGENT_BY_ID[r.agentId].name}` : ''}${r.active != null ? ` · Active Modifier Count ${r.active}` : ''}`;
-  return r.reason === 'code' ? 'Found a code but couldn’t read it clearly. Try the saved image, or paste the code.' : 'Nothing the site can use in this picture.';
+  return r.reason === 'code'
+    ? 'Found a code but couldn’t read it clearly. Try the saved image, or paste the code.'
+    : 'Nothing the site can use in this picture.';
 };
 
 /**
@@ -63,9 +71,15 @@ export default function ScreenshotReader({ agent, loadout, onBuild, onCode, code
 
   // What the screenshots add to this Agent's build.
   const usable = results.filter(
-    (r) => r.kind === 'disc' || r.kind === 'engine' || (r.kind === 'skills' && (r.levels || r.core != null)) || (r.kind === 'stats' && r.agentId === agent?.id),
+    (r) =>
+      r.kind === 'disc' ||
+      r.kind === 'engine' ||
+      (r.kind === 'skills' && (r.levels || r.core != null)) ||
+      (r.kind === 'stats' && r.agentId === agent?.id),
   );
-  const wrongAgent = results.find((r) => (r.kind === 'stats' || r.kind === 'engine') && r.agentId && agent && r.agentId !== agent.id);
+  const wrongAgent = results.find(
+    (r) => (r.kind === 'stats' || r.kind === 'engine') && r.agentId && agent && r.agentId !== agent.id,
+  );
 
   function apply() {
     let next = { ...loadout, discs: loadout.discs.map((d) => ({ ...d })) };
@@ -95,14 +109,18 @@ export default function ScreenshotReader({ agent, loadout, onBuild, onCode, code
         onChange={(e) => e.target.files?.length && read(e.target.files)}
       />
       <button type="button" className="btn" onClick={() => input.current?.click()} disabled={!!busy}>
-        {busy ? `Reading ${busy.n} of ${busy.of}… ${Math.round(busy.p * 100)}%` : codesOnly ? 'Read a code from an image' : 'Upload screenshots'}
+        {busy
+          ? `Reading ${busy.n} of ${busy.of}… ${Math.round(busy.p * 100)}%`
+          : codesOnly
+            ? 'Read a code from an image'
+            : 'Upload screenshots'}
       </button>
       <p className="muted small shots__hint">
         {codesOnly
           ? 'A team or build image from this site.'
           : 'A team or build image from this site, or in-game screenshots of this Agent: Base Stats, Equipment and each Drive Disc (tap a disc in the Equipment tab).'}{' '}
-        Pictures are read on your device and aren’t uploaded or saved. The first time, the text reader (a few MB)
-        is downloaded.
+        Pictures are read on your device and aren’t uploaded or saved. The first time, the text reader (a few MB) is
+        downloaded.
       </p>
       {error && (
         <p className="mybuild__error" role="alert">
@@ -125,8 +143,8 @@ export default function ScreenshotReader({ agent, loadout, onBuild, onCode, code
           )}
           {gameCount != null && (
             <p className="small muted">
-              The game’s Active Modifier Count is {gameCount}. Compare it with the count under Stats from discs once
-              all six discs are in.
+              The game’s Active Modifier Count is {gameCount}. Compare it with the count under Stats from discs once all
+              six discs are in.
             </p>
           )}
           {!codesOnly && usable.some((r) => r.kind !== 'stats') && !wrongAgent && (

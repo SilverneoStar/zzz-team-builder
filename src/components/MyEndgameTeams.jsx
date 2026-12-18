@@ -8,6 +8,7 @@ const OPTIONS = AGENTS.filter((a) => !a.upcoming)
   .slice()
   .sort((a, b) => a.name.localeCompare(b.name));
 
+// Pick three Agents for one boss.
 function TeamPick({ value, onChange, taken, label }) {
   return (
     <div className="eg-mine__slots" role="group" aria-label={label}>
@@ -31,6 +32,7 @@ function TeamPick({ value, onChange, taken, label }) {
   );
 }
 
+// A score input.
 function Score({ value, onChange, label }) {
   return (
     <label className="eg-mine__score">

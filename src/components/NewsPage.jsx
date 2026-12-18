@@ -26,6 +26,7 @@ function phases() {
   return [...by.entries()].map(([phase, list]) => ({ phase, list }));
 }
 
+// A news card: image, title and text.
 function Card({ image, title, kicker, text }) {
   return (
     <article className="news-card">
@@ -72,6 +73,7 @@ function ChannelAgent({ x }) {
   );
 }
 
+// The What's New page.
 export default function NewsPage() {
   return (
     <div className="page news">

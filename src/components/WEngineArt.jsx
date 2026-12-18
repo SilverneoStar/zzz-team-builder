@@ -126,6 +126,7 @@ export function wEngineArtStem(id) {
   if (W_ENGINES_WITH_ART.has(id)) return id;
   return W_ENGINE_BY_ID[id]?.upcoming ? 'placeholder' : null;
 }
+// Path to a W-Engine's art, or null.
 export const wEngineArt = (id) => (wEngineArtStem(id) ? `${BASE}w-engines/${wEngineArtStem(id)}.webp` : null);
 
 // The icon art, or the rank badge as a fallback when there's no art yet.

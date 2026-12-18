@@ -10,6 +10,7 @@ const fileFor = (id) => FILES[`../data/skills/${id}.json`];
 
 /** Starts loading an Agent's skill summaries early (AgentDetail calls this on open). */
 export const prefetchSkills = (id) => fileFor(id)?.().catch(() => {});
+// True when the Agent has skill data.
 export const hasSkills = (id) => Boolean(fileFor(id));
 
 const CATS = ['Basic Attack', 'Dodge', 'Assist', 'Special Attack', 'Chain Attack'];
@@ -77,7 +78,14 @@ const Parts = ({ parts }) => (
 
 // A recommended combo or rotation, step by step: who acts, which skill (with
 // its icon), the skill's name or Ultimate branch, and a short note.
-const SKILL_ICON = { basic: 'basic', dodge: 'dodge', assist: 'assist', special: 'special', chain: 'chain', ult: 'chain' };
+const SKILL_ICON = {
+  basic: 'basic',
+  dodge: 'dodge',
+  assist: 'assist',
+  special: 'special',
+  chain: 'chain',
+  ult: 'chain',
+};
 const nameOf = (id) => AGENTS.find((x) => x.id === id)?.name ?? id;
 const Rotation = ({ r, agentId }) => (
   <details className="skills__group rotation" open>
@@ -225,11 +233,7 @@ export default function SkillsTab({ agent: a, team }) {
         <Potential potential={kit.potential} current={inTeam ? (team.loadouts?.[a.id]?.potential ?? 0) : null} />
       )}
       {kit.potentialBeta &&
-        (showBeta ? (
-          <PotentialBeta p={kit.potentialBeta} />
-        ) : (
-          <BetaHidden what={`${a.name}’s upcoming Potential`} />
-        ))}
+        (showBeta ? <PotentialBeta p={kit.potentialBeta} /> : <BetaHidden what={`${a.name}’s upcoming Potential`} />)}
 
       {kit.source ? (
         <p className="muted small skills__src">
@@ -258,6 +262,7 @@ export default function SkillsTab({ agent: a, team }) {
   );
 }
 
+// Level buttons.
 function LevelPicker({ labels, value, onChange, name }) {
   return (
     <div className="skills__levels" role="radiogroup" aria-label={name}>
@@ -277,6 +282,7 @@ function LevelPicker({ labels, value, onChange, name }) {
   );
 }
 
+// The Core Passive, with a level picker.
 function Core({ core }) {
   const [lv, setLv] = useState(LEVELS.length - 1);
   const keys = Object.keys(core.values);
@@ -308,6 +314,7 @@ function Core({ core }) {
   );
 }
 
+// The Additional Ability and whether the team turns it on.
 function Ability({ agent: a, ability, team }) {
   const s = team ? passiveStatus(team.members, team.loadouts ?? {}).byId[a.id] : null;
   return (
@@ -331,6 +338,7 @@ function Ability({ agent: a, ability, team }) {
   );
 }
 
+// The Mindscapes list.
 function Mindscapes({ list, current }) {
   return (
     <details className="skills__group">
@@ -378,6 +386,7 @@ function PotentialBeta({ p }) {
   );
 }
 
+// Potential, with a level picker.
 function Potential({ potential: p, current }) {
   const [lv, setLv] = useState(current || 1);
   const aw = p.awakened;

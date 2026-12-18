@@ -103,9 +103,11 @@ const PREV = 'M18 6l-8.5 6L18 18zM6 6h2v12H6z';
 // Skip a whole album: double arrows.
 const PREV_ALBUM = 'M12 6l-8 6 8 6zM21 6l-8 6 8 6z';
 const NEXT_ALBUM = 'M12 6l8 6-8 6zM3 6l8 6-8 6z';
-const VOL_HIGH = 'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z';
+const VOL_HIGH =
+  'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z';
 const VOL_LOW = 'M4 9v6h4l5 4V5L8 9zM16.5 12a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z';
-const MUTED = 'M4 9v6h4l5 4V5L8 9zM16 9.4 17.4 8l2.1 2.1L21.6 8 23 9.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z';
+const MUTED =
+  'M4 9v6h4l5 4V5L8 9zM16 9.4 17.4 8l2.1 2.1L21.6 8 23 9.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z';
 // Expand / shrink the stage (wide view on big screens).
 const EXPAND = 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z';
 const SHRINK = 'M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z';
@@ -146,7 +148,24 @@ function useKeepAwake(on) {
   return supported;
 }
 
-const ROOM_DEFAULTS = { order: 'new', awake: false, hidden: [], showHidden: false, hide: [], wide: false, source: 'all', kind: 'all', moving: true, viz: 'bars', bars: 'classic', mine: [], tempo: {}, moods: {}, volume: 80, muted: false };
+const ROOM_DEFAULTS = {
+  order: 'new',
+  awake: false,
+  hidden: [],
+  showHidden: false,
+  hide: [],
+  wide: false,
+  source: 'all',
+  kind: 'all',
+  moving: true,
+  viz: 'bars',
+  bars: 'classic',
+  mine: [],
+  tempo: {},
+  moods: {},
+  volume: 80,
+  muted: false,
+};
 // Look-and-feel settings both Tea Rooms share. The two sites are on the same
 // GitHub Pages address, so they can read the same browser storage; songs,
 // hidden songs and tempos stay per site.
@@ -167,7 +186,9 @@ function useRoomSettings() {
       // Wings is hidden for now while it's being refined.
       if (v.viz === 'mirror' || v.viz === 'wings') v = { ...v, viz: 'bars' };
       // Old names, and the short-lived character colour row (c-…), map to today's styles.
-      const bars = String(v.bars ?? '').startsWith('c-') ? 'classic' : ({ pixel: 'digital', dots: 'y2k' }[v.bars] ?? v.bars);
+      const bars = String(v.bars ?? '').startsWith('c-')
+        ? 'classic'
+        : ({ pixel: 'digital', dots: 'y2k' }[v.bars] ?? v.bars);
       return {
         ...ROOM_DEFAULTS,
         ...v,
@@ -224,7 +245,10 @@ const newStarSize = (e) => {
   const k = (e.target.classList?.contains('music__fx') ? 2 : 0) + (e.pseudoElement === '::after' ? 1 : 0);
   const st = e.currentTarget.style;
   const loud = parseFloat(getComputedStyle(e.currentTarget).getPropertyValue('--star-glow')) || 0.75;
-  st.setProperty(`--sk-s${k}`, Math.min(1.15, Math.max(0.85, 0.85 + Math.random() * 0.22 + (loud - 0.5) * 0.16)).toFixed(2));
+  st.setProperty(
+    `--sk-s${k}`,
+    Math.min(1.15, Math.max(0.85, 0.85 + Math.random() * 0.22 + (loud - 0.5) * 0.16)).toFixed(2),
+  );
   st.setProperty(`--sk-x${k}`, `${(Math.random() * 85).toFixed(1)}%`);
   st.setProperty(`--sk-a${k}`, `${(18 + Math.random() * 22).toFixed(1)}deg`);
   st.setProperty(`--sk-d${k}`, String([1, 1.5, 2, 3, 4][Math.floor(Math.random() * 5)]));
@@ -265,7 +289,8 @@ const hiddenBy = (room) => HIDES.filter((h) => room.hide.includes(h.id));
 /** Hidden by the reader: one by one (the eye button), or by a ticked Hide rule. */
 const isHiddenSong = (room, x) => room.hidden.includes(x.id) || hiddenBy(room).some((h) => h.test.test(x.name));
 // The eye on each song: open while it plays as usual, crossed out while it's hidden.
-const EYE = 'M12 5C7 5 3 9.5 2 12c1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
+const EYE =
+  'M12 5C7 5 3 9.5 2 12c1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
 const EYE_OFF =
   'M3.3 2 2 3.3l3.1 3.1C3.6 7.7 2.5 9.9 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5.1-1.5l3.6 3.6 1.3-1.3zM12 16.5A4.5 4.5 0 0 1 7.6 11l1.6 1.6a2.8 2.8 0 0 0 2.2 2.2l1.6 1.6c-.3.1-.6.1-1 .1zM12 5c-1.2 0-2.3.2-3.3.6l2.1 2.1a4.5 4.5 0 0 1 5.5 5.5l3.4 3.4c1.2-1.2 2.1-2.6 2.3-3.6-1-2.5-5-7-10-7z';
 
@@ -287,7 +312,11 @@ function sortSongs(list, order, byAlbum) {
     const d = (a.date || '').localeCompare(b.date || '');
     return f || (order === 'new' ? -d : d) || byName(a.key, b.key);
   };
-  if (!byAlbum) return list.map((x) => ({ x, key: x.name || '', date: x.date, fan: x.fan })).sort(cmp).map((e) => e.x);
+  if (!byAlbum)
+    return list
+      .map((x) => ({ x, key: x.name || '', date: x.date, fan: x.fan }))
+      .sort(cmp)
+      .map((e) => e.x);
   const groups = [];
   list.forEach((x) => {
     const g = groups[groups.length - 1];
@@ -321,12 +350,30 @@ function albumsOf(songs) {
  * Albums in a swipeable carousel; the chosen album's songs below it, which can
  * be folded away. Follows the album that's playing until the reader picks one.
  */
-function Playlist({ songs, yt, room, setRoom, total, mineCount, hiddenCount, find, setFind, agent, setAgent, agentCounts, faction, setFaction, factionCounts, version, setVersion, versionCounts }) {
+function Playlist({
+  songs,
+  yt,
+  room,
+  setRoom,
+  total,
+  mineCount,
+  hiddenCount,
+  find,
+  setFind,
+  agent,
+  setAgent,
+  agentCounts,
+  faction,
+  setFaction,
+  factionCounts,
+  version,
+  setVersion,
+  versionCounts,
+}) {
   const mine = new Set(room.mine);
   const toggleHidden = (id) =>
     setRoom({ hidden: room.hidden.includes(id) ? room.hidden.filter((x) => x !== id) : [...room.hidden, id] });
-  const toggleMine = (id) =>
-    setRoom({ mine: mine.has(id) ? room.mine.filter((x) => x !== id) : [...room.mine, id] });
+  const toggleMine = (id) => setRoom({ mine: mine.has(id) ? room.mine.filter((x) => x !== id) : [...room.mine, id] });
   const albums = useMemo(() => albumsOf(songs), [songs]);
   const playingAlbum = albums.findIndex((a) => yt.index >= a.start && yt.index < a.start + a.songs.length);
   const [picked, setPicked] = useState(null);
@@ -538,13 +585,18 @@ function Playlist({ songs, yt, room, setRoom, total, mineCount, hiddenCount, fin
               {album.songs.map((x, j) => {
                 const i = album.start + j;
                 const blocked = yt.blocked.includes(x.id);
-                const label = x.name || (!x.list && i === yt.index && yt.title) || (x.list ? 'YouTube playlist' : `Song ${j + 1}`);
+                const label =
+                  x.name || (!x.list && i === yt.index && yt.title) || (x.list ? 'YouTube playlist' : `Song ${j + 1}`);
                 return (
                   <li key={`${x.id}-${i}`} className={`music__row${isHiddenSong(room, x) ? ' is-hidden' : ''}`}>
                     {blocked ? (
                       <a
                         className="music__track is-blocked"
-                        href={x.list ? `https://www.youtube.com/playlist?list=${x.list}` : `https://www.youtube.com/watch?v=${x.id}`}
+                        href={
+                          x.list
+                            ? `https://www.youtube.com/playlist?list=${x.list}`
+                            : `https://www.youtube.com/watch?v=${x.id}`
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -569,7 +621,9 @@ function Playlist({ songs, yt, room, setRoom, total, mineCount, hiddenCount, fin
                           {label}
                           {x.list && (
                             <span className="muted small">
-                              {i === yt.index && yt.title ? `Now: ${yt.title}` : 'YouTube playlist: plays all its songs'}
+                              {i === yt.index && yt.title
+                                ? `Now: ${yt.title}`
+                                : 'YouTube playlist: plays all its songs'}
                             </span>
                           )}
                         </span>
@@ -639,7 +693,13 @@ function Cortado({ chill }) {
             <path d="M33 30.2 H43.4 V34 Q43.4 37.4 39.6 37.4 H37 Q33 37.4 33 34 Z" fill="url(#cortado-shades)" />
             <path d="M31 31.2 Q32 30.4 33 31.2" fill="none" />
           </g>
-          <path d="M22 31.4 L24.6 31.4 M34.4 31.4 L37 31.4" stroke="#fff" strokeWidth="0.7" strokeLinecap="round" opacity="0.7" />
+          <path
+            d="M22 31.4 L24.6 31.4 M34.4 31.4 L37 31.4"
+            stroke="#fff"
+            strokeWidth="0.7"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
           {/* Notes drifting up */}
           <g className="music-cortado__notes" fill="#2B1D16">
             <g className="music-cortado__note">
@@ -657,6 +717,7 @@ function Cortado({ chill }) {
   );
 }
 
+// Matcha's Tea Room (#music).
 export default function MusicRoom() {
   const host = useRef(null);
   const [songs, setSongs] = useState(null);
@@ -722,7 +783,23 @@ export default function MusicRoom() {
     if (room.kind === 'vocal') list = list.filter((x) => !isInstrumental(x));
     if (room.kind === 'inst') list = list.filter(isInstrumental);
     return sortSongs(list, room.order, room.source !== 'mine');
-  }, [songs, room.source, room.kind, room.mine, room.order, room.hide, room.hidden, room.showHidden, find, agent, agentsBySong, faction, factionsBySong, version, versionsBySong]);
+  }, [
+    songs,
+    room.source,
+    room.kind,
+    room.mine,
+    room.order,
+    room.hide,
+    room.hidden,
+    room.showHidden,
+    find,
+    agent,
+    agentsBySong,
+    faction,
+    factionsBySong,
+    version,
+    versionsBySong,
+  ]);
   const yt = usePlaylistPlayer(host, playable);
   // While music plays and the reader asked for it, the screen stays on.
   const canKeepAwake = useKeepAwake(room.awake && yt.playing);
@@ -752,7 +829,12 @@ export default function MusicRoom() {
   const taps = useRef([]);
   // Where each album starts in the list, for skipping a whole album.
   const albumStarts = useMemo(
-    () => playable.reduce((out, x, i) => (i === 0 || x.list || playable[i - 1].list || playable[i - 1].album !== x.album ? [...out, i] : out), []),
+    () =>
+      playable.reduce(
+        (out, x, i) =>
+          i === 0 || x.list || playable[i - 1].list || playable[i - 1].album !== x.album ? [...out, i] : out,
+        [],
+      ),
     [playable],
   );
   // Back: the start of the album before this one; on: the next album's first song (both wrap round).
@@ -779,7 +861,16 @@ export default function MusicRoom() {
   // only asks when the listener switches it on.
   const [listen, setListen] = useState(false);
   const mic = useMicAnalyser(listen);
-  useBeatEngine({ barsRef, canvasRef: pulseRef, viz: room.viz, bpm, playing: yt.playing, mood, progress: yt.progress, live: mic.analyser });
+  useBeatEngine({
+    barsRef,
+    canvasRef: pulseRef,
+    viz: room.viz,
+    bpm,
+    playing: yt.playing,
+    mood,
+    progress: yt.progress,
+    live: mic.analyser,
+  });
   const tap = () => {
     if (!song) return;
     const now = performance.now();
@@ -822,9 +913,9 @@ export default function MusicRoom() {
         <img src={`${BASE}matcha/wink.webp`} alt="" width="56" height="56" />
         <p>
           <strong>A little note from Matcha:</strong> I’m happy you’re here! Music goes best alongside your day, not in
-          place of it. Your studies, work, prayers, rest and the people around you come first, so pause me whenever
-          they need you. And please keep it kind: headphones or a low volume around others, and never use the room to
-          annoy or disrespect anyone.
+          place of it. Your studies, work, prayers, rest and the people around you come first, so pause me whenever they
+          need you. And please keep it kind: headphones or a low volume around others, and never use the room to annoy
+          or disrespect anyone.
         </p>
       </aside>
 
@@ -854,7 +945,13 @@ export default function MusicRoom() {
           <i className="music__glow music__glow--l" aria-hidden="true" />
           <i className="music__glow music__glow--r" aria-hidden="true" />
         </span>
-        <div className="music__beat" data-bars={room.bars} data-viz={room.viz} onAnimationIteration={newStarSize} aria-hidden="true">
+        <div
+          className="music__beat"
+          data-bars={room.bars}
+          data-viz={room.viz}
+          onAnimationIteration={newStarSize}
+          aria-hidden="true"
+        >
           {room.viz !== 'bars' ? (
             <canvas className="music__pulse" ref={pulseRef} />
           ) : (
@@ -939,7 +1036,13 @@ export default function MusicRoom() {
           >
             <Icon d={PREV_ALBUM} />
           </button>
-          <button type="button" className="music__btn" onClick={yt.prev} aria-label="Previous track" disabled={!yt.ready}>
+          <button
+            type="button"
+            className="music__btn"
+            onClick={yt.prev}
+            aria-label="Previous track"
+            disabled={!yt.ready}
+          >
             <Icon d={PREV} />
           </button>
           <button
@@ -1072,7 +1175,8 @@ export default function MusicRoom() {
           <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
             Google Privacy Policy
           </a>
-          . This site sends nothing about what you play anywhere; your list and settings stay in this browser. Songs and covers belong to their owners.
+          . This site sends nothing about what you play anywhere; your list and settings stay in this browser. Songs and
+          covers belong to their owners.
         </p>
       </section>
 

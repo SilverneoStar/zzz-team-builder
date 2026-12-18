@@ -16,17 +16,63 @@ export const RANKS = ['S', 'A', 'B'];
 // 3 bottom-left, 4 bottom-right, 5 right, 6 top-right.
 export const SLOT_POSITION = { 1: 'tl', 2: 'l', 3: 'bl', 4: 'br', 5: 'r', 6: 'tr' };
 
+// A blank disc.
 export const emptyDisc = () => ({ set: null, rank: 'S', main: null, subs: [], four: false });
 
-export const SUB_STATS = ['HP', 'ATK', 'DEF', 'HP%', 'ATK%', 'DEF%', 'CRIT Rate', 'CRIT DMG', 'PEN', 'Anomaly Proficiency'];
+export const SUB_STATS = [
+  'HP',
+  'ATK',
+  'DEF',
+  'HP%',
+  'ATK%',
+  'DEF%',
+  'CRIT Rate',
+  'CRIT DMG',
+  'PEN',
+  'Anomaly Proficiency',
+];
 // Value of one roll, by rank. B-rank values aren't published.
 const SUB_ROLL = {
-  S: { HP: 112, ATK: 19, DEF: 15, 'HP%': 3, 'ATK%': 3, 'DEF%': 4.8, 'CRIT Rate': 2.4, 'CRIT DMG': 4.8, PEN: 9, 'Anomaly Proficiency': 9 },
-  A: { HP: 75, ATK: 13, DEF: 10, 'HP%': 2, 'ATK%': 2, 'DEF%': 3.2, 'CRIT Rate': 1.6, 'CRIT DMG': 3.2, PEN: 6, 'Anomaly Proficiency': 6 },
+  S: {
+    HP: 112,
+    ATK: 19,
+    DEF: 15,
+    'HP%': 3,
+    'ATK%': 3,
+    'DEF%': 4.8,
+    'CRIT Rate': 2.4,
+    'CRIT DMG': 4.8,
+    PEN: 9,
+    'Anomaly Proficiency': 9,
+  },
+  A: {
+    HP: 75,
+    ATK: 13,
+    DEF: 10,
+    'HP%': 2,
+    'ATK%': 2,
+    'DEF%': 3.2,
+    'CRIT Rate': 1.6,
+    'CRIT DMG': 3.2,
+    PEN: 6,
+    'Anomaly Proficiency': 6,
+  },
 };
-const PERCENT = new Set(['HP%', 'ATK%', 'DEF%', 'CRIT Rate', 'CRIT DMG', 'PEN Ratio', 'Attribute DMG', 'Anomaly Mastery', 'Impact', 'Energy Regen']);
+const PERCENT = new Set([
+  'HP%',
+  'ATK%',
+  'DEF%',
+  'CRIT Rate',
+  'CRIT DMG',
+  'PEN Ratio',
+  'Attribute DMG',
+  'Anomaly Mastery',
+  'Impact',
+  'Energy Regen',
+]);
 /** Most upgrades a disc's substats can share: 4, or 5 if it dropped with four substats. */
 export const maxUpgrades = (disc) => (disc?.four ? 5 : 4);
+// Upgrades used on a disc.
 export const upgradesUsed = (disc) => (disc?.subs ?? []).reduce((n, x) => n + (x.up ?? 0), 0);
 /**
  * Active modifiers, as the game counts them: each roll (a substat plus each
@@ -34,6 +80,7 @@ export const upgradesUsed = (disc) => (disc?.subs ?? []).reduce((n, x) => n + (x
  */
 export const activeRolls = (disc, fav) =>
   (disc?.subs ?? []).reduce((n, x) => n + (fav.has(x.stat) ? 1 + (x.up ?? 0) : 0), 0);
+// Total rolls on a disc.
 export const totalRolls = (disc) => (disc?.subs ?? []).reduce((n, x) => n + 1 + (x.up ?? 0), 0);
 /** Value of a substat with `up` extra upgrades on a disc of this rank, or null. */
 export const subValue = (rank, stat, up = 0) => {
@@ -43,6 +90,7 @@ export const subValue = (rank, stat, up = 0) => {
 /** Text like "12%" or "56" for a stat value. */
 export const formatStat = (stat, v) =>
   v == null ? '—' : PERCENT.has(stat) ? `${Math.round(v * 10) / 10}%` : `${Math.round(v).toLocaleString('en-US')}`;
+// Six blank discs.
 export const emptyDiscs = () => SLOTS.map(() => emptyDisc());
 
 // Highest main stat at level 15, by rank (B-rank maxima aren't published).
@@ -80,6 +128,7 @@ const MAIN_MAX = {
     'Energy Regen': '40%',
   },
 };
+// A slot's main stat and its max value.
 export const mainStatOf = (slot, disc) => (slot <= 3 ? DISC_FIXED[slot - 1].stat : (disc?.main ?? null));
 export const mainMax = (slot, disc) => {
   const stat = mainStatOf(slot, disc);
@@ -108,7 +157,15 @@ export function normaliseDiscs(discs, legacy = {}) {
         left -= x.up;
       });
       // attr / level come from a UID import (the disc checker reads them).
-      return { set, rank, main, subs, four, ...(d?.attr && { attr: d.attr }), ...(Number.isFinite(d?.level) && { level: d.level }) };
+      return {
+        set,
+        rank,
+        main,
+        subs,
+        four,
+        ...(d?.attr && { attr: d.attr }),
+        ...(Number.isFinite(d?.level) && { level: d.level }),
+      };
     });
   }
   // Older saves had a 4-piece set, a 2-piece set and main stats for 4–6.
@@ -143,7 +200,23 @@ export function discStatTotals(discs) {
     if (m) add(m, num(mainMax(slot, d)), 'main');
     (d.subs ?? []).forEach((x) => add(x.stat, subValue(d.rank, x.stat, x.up), 'sub'));
   });
-  const order = ['HP', 'HP%', 'ATK', 'ATK%', 'DEF', 'DEF%', 'CRIT Rate', 'CRIT DMG', 'PEN', 'PEN Ratio', 'Anomaly Proficiency', 'Anomaly Mastery', 'Attribute DMG', 'Impact', 'Energy Regen'];
+  const order = [
+    'HP',
+    'HP%',
+    'ATK',
+    'ATK%',
+    'DEF',
+    'DEF%',
+    'CRIT Rate',
+    'CRIT DMG',
+    'PEN',
+    'PEN Ratio',
+    'Anomaly Proficiency',
+    'Anomaly Mastery',
+    'Attribute DMG',
+    'Impact',
+    'Energy Regen',
+  ];
   return order.filter((k) => tally[k]).map((k) => tally[k]);
 }
 

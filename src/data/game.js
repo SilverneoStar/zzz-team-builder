@@ -29,6 +29,7 @@ export const ATTRIBUTES = [
   { id: 'lumiflux', name: 'Lumiflux', color: '#f0b0dc' },
 ];
 export const ATTRIBUTE_BY_ID = Object.fromEntries(ATTRIBUTES.map((a) => [a.id, a]));
+// An attribute's base attribute (Frost becomes Ice).
 export const baseAttribute = (id) => ATTRIBUTE_BY_ID[id]?.base ?? id;
 // Filter chips show base attributes only; variants are matched to their base.
 export const BASE_ATTRIBUTES = ATTRIBUTES.filter((a) => !a.base);
@@ -92,6 +93,7 @@ export const BANGBOO_BY_ID = Object.fromEntries(BANGBOO.map((b) => [b.id, b]));
 
 export const FACTIONS = [...new Set(AGENTS.map((a) => a.faction))].sort();
 
+// An Agent's signature W-Engine.
 export const signatureOf = (agentId) => W_ENGINES.find((w) => w.signatureOf === agentId) ?? null;
 
 /** W-Engines an Agent can make full use of: same specialty, best rank first. */
@@ -148,8 +150,10 @@ const SHORT_NAMES = {
   'soldier-11': 'Soldier 11',
   'starlight-billy-kid': 'Starlight Billy',
 };
+// An Agent's short name.
 export const shortName = (agent) => SHORT_NAMES[agent.id] ?? agent.name.split(' ')[0];
 
+// Initials from a name.
 export const initials = (name) =>
   name
     .replace(/[^A-Za-z0-9 ]/g, ' ')

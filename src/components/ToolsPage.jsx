@@ -29,7 +29,19 @@ export default function ToolsPage({ agentId, tool }) {
         <h2 className="page__title">Tools</h2>
         <p className="muted">Helpers for planning gear and pulls, kept here so Agent pages stay tidy.</p>
         <ToolSwitch
-          current={tool === 'collection' ? 'collection' : tool === 'discs' ? 'disc-checker' : tool === 'pulls' ? 'pull-calculator' : tool === 'sim' ? 'pull-simulator' : tool === 'worth' ? 'worth-pulling' : 'tools'}
+          current={
+            tool === 'collection'
+              ? 'collection'
+              : tool === 'discs'
+                ? 'disc-checker'
+                : tool === 'pulls'
+                  ? 'pull-calculator'
+                  : tool === 'sim'
+                    ? 'pull-simulator'
+                    : tool === 'worth'
+                      ? 'worth-pulling'
+                      : 'tools'
+          }
         />
       </header>
       {tool === 'pulls' ? (
@@ -43,33 +55,36 @@ export default function ToolsPage({ agentId, tool }) {
       ) : tool === 'collection' ? (
         <AgentCollection buildsVersion={allMyBuilds().length} />
       ) : (
-      <section className="tool">
-        <h3 className="mini-title">Compare gear</h3>
-        <p className="muted small">
-          Pick an Agent, then two W-Engine and Drive Disc combinations to see which suits them better: a fit score, in-combat stats and what each
-          piece turns on.
-        </p>
-        <label className="tool__agent">
-          {a ? <Portrait agent={a} size="sm" /> : <span className="tool__agent-empty" aria-hidden="true" />}
-          <span className="setcmp__field">
-            <span>Agent</span>
-            <select value={a?.id ?? ''} onChange={(e) => navigate(e.target.value ? `tools-${e.target.value}` : 'tools')}>
-              <option value="">Pick an Agent</option>
-              {agents.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
-          </span>
-          {a && (
-            <a className="muted small tool__link" href={`#agent-${a.id}~build`}>
-              {a.name}’s build →
-            </a>
-          )}
-        </label>
-        {a && <SetCompare key={a.id} agent={a} bare />}
-      </section>
+        <section className="tool">
+          <h3 className="mini-title">Compare gear</h3>
+          <p className="muted small">
+            Pick an Agent, then two W-Engine and Drive Disc combinations to see which suits them better: a fit score,
+            in-combat stats and what each piece turns on.
+          </p>
+          <label className="tool__agent">
+            {a ? <Portrait agent={a} size="sm" /> : <span className="tool__agent-empty" aria-hidden="true" />}
+            <span className="setcmp__field">
+              <span>Agent</span>
+              <select
+                value={a?.id ?? ''}
+                onChange={(e) => navigate(e.target.value ? `tools-${e.target.value}` : 'tools')}
+              >
+                <option value="">Pick an Agent</option>
+                {agents.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </span>
+            {a && (
+              <a className="muted small tool__link" href={`#agent-${a.id}~build`}>
+                {a.name}’s build →
+              </a>
+            )}
+          </label>
+          {a && <SetCompare key={a.id} agent={a} bare />}
+        </section>
       )}
     </div>
   );

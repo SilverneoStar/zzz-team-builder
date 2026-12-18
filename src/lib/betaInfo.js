@@ -14,8 +14,10 @@ let show = (() => {
   }
 })();
 
+// Whether beta info is shown.
 export const showBeta = () => show;
 
+// Show or hide beta info, and remember it.
 export function setShowBeta(v) {
   show = Boolean(v);
   try {
@@ -31,4 +33,5 @@ const subscribe = (fn) => {
   return () => listeners.delete(fn);
 };
 
+// Hook: re-renders when the beta choice changes.
 export const useShowBeta = () => useSyncExternalStore(subscribe, showBeta, showBeta);

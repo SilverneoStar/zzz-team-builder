@@ -64,6 +64,7 @@ Object.entries(BUILDS).forEach(([id, b]) => {
   b.fourPiece.forEach((s) => USED_BY[sp].add(s));
 });
 
+// The Drive Discs page: list, filters and details.
 export default function DriveDiscsPage({ discId }) {
   const [query, setQuery] = useState('');
   const [stat, setStat] = useState('all');
@@ -175,7 +176,12 @@ export default function DriveDiscsPage({ discId }) {
                 <Turntable id={d.id} theme={deck} />
                 <span className="vinyl__name">
                   {d.name}
-                  {d.beta && <> <span className="card__tag card__tag--warn">Beta</span></>}
+                  {d.beta && (
+                    <>
+                      {' '}
+                      <span className="card__tag card__tag--warn">Beta</span>
+                    </>
+                  )}
                 </span>
               </a>
             </li>
@@ -267,7 +273,13 @@ function Turntable({ id, playing = false, theme = 'classic' }) {
       {/* Sunchaser only: the three Sunbringers sitting in the corner. */}
       <span className="deck__chibis">
         {['dracaene', 'lindverne', 'eldreda'].map((n) => (
-          <img key={n} src={`${import.meta.env.BASE_URL}stickers/sunbringer-${n}.webp`} alt="" loading="lazy" decoding="async" />
+          <img
+            key={n}
+            src={`${import.meta.env.BASE_URL}stickers/sunbringer-${n}.webp`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
         ))}
       </span>
     </span>
@@ -279,7 +291,11 @@ const usersOf = (id, key) => [
   ...Object.keys(BUILDS).filter((a) => AGENT_BY_ID[a] && BUILDS[a][key].includes(id)),
   // Upcoming Agents' trial builds (beta sets only show with beta info on anyway).
   ...Object.keys(UPCOMING).filter(
-    (a) => AGENT_BY_ID[a] && !BUILDS[a] && (UPCOMING[a].trial?.[key] ?? []).includes(id) && (!UPCOMING[a].beta || showBeta()),
+    (a) =>
+      AGENT_BY_ID[a] &&
+      !BUILDS[a] &&
+      (UPCOMING[a].trial?.[key] ?? []).includes(id) &&
+      (!UPCOMING[a].beta || showBeta()),
   ),
 ];
 

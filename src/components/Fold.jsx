@@ -29,7 +29,9 @@ export default function Fold({ id, sticker, title, sub, count, children, default
       }}
     >
       <summary className="fold__head">
-        {sticker && <img className="fold__sticker" src={`${BASE}${sticker}`} alt="" width="48" height="48" decoding="async" />}
+        {sticker && (
+          <img className="fold__sticker" src={`${BASE}${sticker}`} alt="" width="48" height="48" decoding="async" />
+        )}
         <span className="fold__text">
           <span className="fold__title">{title}</span>
           {sub && <span className="fold__sub">{sub}</span>}

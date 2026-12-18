@@ -31,11 +31,19 @@ import Portrait from './Portrait.jsx';
 
 const LEVELS = [0, 3, 6, 9, 12, 15];
 const blankSub = () => ({ stat: '', up: 0 });
-const blank = () => ({ set: '', rank: 'S', main: '', attr: '', level: 15, subs: [blankSub(), blankSub(), blankSub(), blankSub()] });
+const blank = () => ({
+  set: '',
+  rank: 'S',
+  main: '',
+  attr: '',
+  level: 15,
+  subs: [blankSub(), blankSub(), blankSub(), blankSub()],
+});
 const mainName = (main, attr) => (main === 'Attribute DMG' && attr ? `${ATTRIBUTE_BY_ID[attr]?.name} DMG` : main);
 const pct = (v) => `${Math.round(v * 100)}%`;
 const FIT = { '4pc': '4-piece set', '2pc': '2-piece only', off: 'Off-set', none: '' };
 
+// A letter grade badge (S to D).
 function Grade({ g, title }) {
   return (
     <span className={`disc-grade disc-grade--${g}`} title={title}>
@@ -48,7 +56,13 @@ function Grade({ g, title }) {
 function DiscPick({ d, slot, onPick, active }) {
   if (!d?.set || !(d.subs ?? []).length) return null;
   return (
-    <button type="button" className="dcheck__pick" aria-pressed={active} onClick={onPick} title={DRIVE_DISC_BY_ID[d.set]?.name}>
+    <button
+      type="button"
+      className="dcheck__pick"
+      aria-pressed={active}
+      onClick={onPick}
+      title={DRIVE_DISC_BY_ID[d.set]?.name}
+    >
       <DiscArt id={d.set} size={28} />
       <span>
         <b>{slot}</b> {slot >= 4 ? mainName(d.main, d.attr) : ['HP', 'ATK', 'DEF'][slot - 1]}
@@ -57,6 +71,7 @@ function DiscPick({ d, slot, onPick, active }) {
   );
 }
 
+// Tools: the Disc checker.
 export default function DiscChecker() {
   const [source, setSource] = useState('enter');
   const [form, setForm] = useState(blank);
@@ -105,7 +120,8 @@ export default function DiscChecker() {
   );
   const usefulNow = results.filter((r) => clears(r.grade, th));
 
-  const setSub = (i, patch) => setForm((f) => ({ ...f, subs: f.subs.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
+  const setSub = (i, patch) =>
+    setForm((f) => ({ ...f, subs: f.subs.map((x, k) => (k === i ? { ...x, ...patch } : x)) }));
   const updatePresets = (list) => {
     setPresets(list);
     savePresets(list);
@@ -141,8 +157,8 @@ export default function DiscChecker() {
     <section className="tool dcheck" aria-label="Disc checker">
       <h3 className="mini-title">Disc checker</h3>
       <p className="muted small">
-        Check whether a Drive Disc is worth keeping, and for whom: every Agent’s build (or your own presets) scores it now
-        and once it’s levelled. Owned and Wanted come from the Agent collection.
+        Check whether a Drive Disc is worth keeping, and for whom: every Agent’s build (or your own presets) scores it
+        now and once it’s levelled. Owned and Wanted come from the Agent collection.
       </p>
 
       <div className="chips" role="tablist" aria-label="Disc from">
@@ -151,7 +167,15 @@ export default function DiscChecker() {
           ['builds', 'From my builds'],
           ['uid', 'From my UID'],
         ].map(([id, label]) => (
-          <button key={id} type="button" role="tab" className="chip" aria-selected={source === id} aria-pressed={source === id} onClick={() => setSource(id)}>
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className="chip"
+            aria-selected={source === id}
+            aria-pressed={source === id}
+            onClick={() => setSource(id)}
+          >
             {label}
           </button>
         ))}
@@ -237,7 +261,11 @@ export default function DiscChecker() {
           <div className="dcheck__subs">
             {form.subs.map((x, i) => (
               <div key={i} className="dcheck__sub">
-                <select aria-label={`Substat ${i + 1}`} value={x.stat} onChange={(e) => setSub(i, { stat: e.target.value })}>
+                <select
+                  aria-label={`Substat ${i + 1}`}
+                  value={x.stat}
+                  onChange={(e) => setSub(i, { stat: e.target.value })}
+                >
                   <option value="">{i === 3 ? 'Substat 4 (or none yet)' : `Substat ${i + 1}`}</option>
                   {SUB_STATS.filter((s) => s === x.stat || !usedStats.has(s)).map((s) => (
                     <option key={s} value={s}>
@@ -247,7 +275,13 @@ export default function DiscChecker() {
                 </select>
                 <div className="dcheck__seg dcheck__seg--ups" role="group" aria-label={`Upgrades on substat ${i + 1}`}>
                   {[0, 1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} type="button" aria-pressed={(x.up ?? 0) === n} disabled={!x.stat} onClick={() => setSub(i, { up: n })}>
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={(x.up ?? 0) === n}
+                      disabled={!x.stat}
+                      onClick={() => setSub(i, { up: n })}
+                    >
                       +{n}
                     </button>
                   ))}
@@ -309,7 +343,9 @@ export default function DiscChecker() {
               {show.busy ? 'Loading…' : 'Look up'}
             </button>
           </div>
-          <p className="muted micro">Reads the discs on the Agents in your in-game showcase, with their levels, through Enka.Network.</p>
+          <p className="muted micro">
+            Reads the discs on the Agents in your in-game showcase, with their levels, through Enka.Network.
+          </p>
           {show.error && (
             <p className="mybuild__error" role="alert">
               {show.error}
@@ -361,13 +397,21 @@ export default function DiscChecker() {
               {usefulNow.length ? (
                 <>
                   <b>Useful for {usefulNow.length}</b> build{usefulNow.length > 1 ? 's' : ''} at {th.useful} or better
-                  {usefulNow.filter((r) => r.owned).length > 0 && `, ${usefulNow.filter((r) => r.owned).length} of them your Agents`}.
-                  {' '}Best: {usefulNow.slice(0, 3).map((r) => shortName(r.agent)).join(', ')}.
+                  {usefulNow.filter((r) => r.owned).length > 0 &&
+                    `, ${usefulNow.filter((r) => r.owned).length} of them your Agents`}
+                  . Best:{' '}
+                  {usefulNow
+                    .slice(0, 3)
+                    .map((r) => shortName(r.agent))
+                    .join(', ')}
+                  .
                 </>
               ) : (
                 <>
                   <b>Not useful yet</b> for any build at {th.useful} or better
-                  {results.some((r) => clears(r.expGrade, th)) ? ', but it could be once levelled.' : '. Fine to use as upgrade material.'}
+                  {results.some((r) => clears(r.expGrade, th))
+                    ? ', but it could be once levelled.'
+                    : '. Fine to use as upgrade material.'}
                 </>
               )}
             </p>
@@ -379,16 +423,28 @@ export default function DiscChecker() {
                   ['owned', `Owned (${owned.size})`],
                   ['wanted', `Wanted (${wanted.size})`],
                 ].map(([id, label]) => (
-                  <button key={id} type="button" className="chip" aria-pressed={group === id} onClick={() => setGroup(id)}>
+                  <button
+                    key={id}
+                    type="button"
+                    className="chip"
+                    aria-pressed={group === id}
+                    onClick={() => setGroup(id)}
+                  >
                     {label}
                   </button>
                 ))}
               </div>
               <label className="dcheck__check small">
-                <input type="checkbox" checked={onlyUseful} onChange={(e) => setOnlyUseful(e.target.checked)} /> {th.useful} or better (now or
-                levelled)
+                <input type="checkbox" checked={onlyUseful} onChange={(e) => setOnlyUseful(e.target.checked)} />{' '}
+                {th.useful} or better (now or levelled)
               </label>
-              <input className="dcheck__search" type="search" placeholder="Search Agents" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input
+                className="dcheck__search"
+                type="search"
+                placeholder="Search Agents"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
               <label className="setcmp__field dcheck__sort">
                 <span>Sort</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -405,13 +461,19 @@ export default function DiscChecker() {
                   const isOpen = open === key;
                   return (
                     <li key={key} className={`dcheck__item${isOpen ? ' is-open' : ''}`}>
-                      <button type="button" className="dcheck__head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
+                      <button
+                        type="button"
+                        className="dcheck__head"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpen(isOpen ? null : key)}
+                      >
                         <Portrait agent={r.agent} size="sm" />
                         <span className="dcheck__who">
                           <b>{r.agent.name}</b>
                           <span className="muted micro">
                             {r.preset.guide ? 'Guide build' : r.preset.name}
-                            {r.preset.team?.length > 0 && ` · with ${r.preset.team.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}`}
+                            {r.preset.team?.length > 0 &&
+                              ` · with ${r.preset.team.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}`}
                             {r.owned ? ' · owned' : r.wanted ? ' · wanted' : ''}
                           </span>
                         </span>
@@ -441,7 +503,11 @@ export default function DiscChecker() {
                                 <span>{x.stat}</span>
                                 <span className="micro">{x.up ? `+${x.up}` : ''}</span>
                                 <span className={`dcheck__tier is-${(x.tier ?? 'none').split('·')[0]}`}>
-                                  {x.tier ? (x.tier.includes('flat') ? `${x.tier.split('·')[0]} (flat)` : x.tier) : 'unused'}
+                                  {x.tier
+                                    ? x.tier.includes('flat')
+                                      ? `${x.tier.split('·')[0]} (flat)`
+                                      : x.tier
+                                    : 'unused'}
                                 </span>
                               </li>
                             ))}
@@ -451,16 +517,20 @@ export default function DiscChecker() {
                             {r.upsLeft > 0 && (
                               <>
                                 {' '}
-                                · {r.upsLeft} roll{r.upsLeft > 1 ? 's' : ''} to come: expected <b>{pct(r.expPct)}</b>, best case{' '}
-                                <b>{pct(r.bestPct)}</b>
+                                · {r.upsLeft} roll{r.upsLeft > 1 ? 's' : ''} to come: expected <b>{pct(r.expPct)}</b>,
+                                best case <b>{pct(r.bestPct)}</b>
                               </>
                             )}
                             .
                           </p>
-                          {r.notes.length > 0 && <p className="muted small">{r.notes.map((n) => n[0].toUpperCase() + n.slice(1)).join(' · ')}.</p>}
+                          {r.notes.length > 0 && (
+                            <p className="muted small">
+                              {r.notes.map((n) => n[0].toUpperCase() + n.slice(1)).join(' · ')}.
+                            </p>
+                          )}
                           <p className="muted micro">
-                            Substats: T1 {r.preset.tiers.T1.join(', ') || '—'} · T2 {r.preset.tiers.T2.join(', ') || '—'} · T3{' '}
-                            {r.preset.tiers.T3.join(', ') || '—'}
+                            Substats: T1 {r.preset.tiers.T1.join(', ') || '—'} · T2{' '}
+                            {r.preset.tiers.T2.join(', ') || '—'} · T3 {r.preset.tiers.T3.join(', ') || '—'}
                             {dslot >= 4 && ` · Slot ${dslot}: ${(r.preset.mains[dslot] ?? []).join(' / ') || 'any'}`}
                           </p>
                         </div>
@@ -484,7 +554,10 @@ function Settings({ th, updateTh, presets, updatePresets }) {
   const [agentId, setAgentId] = useState('');
   const [editing, setEditing] = useState(null);
   const agents = useMemo(
-    () => allPresets([]).map((p) => AGENT_BY_ID[p.agentId]).sort((a, b) => a.name.localeCompare(b.name)),
+    () =>
+      allPresets([])
+        .map((p) => AGENT_BY_ID[p.agentId])
+        .sort((a, b) => a.name.localeCompare(b.name)),
     [],
   );
   const mine = presets.filter((p) => p.agentId === agentId);
@@ -550,17 +623,26 @@ function Settings({ th, updateTh, presets, updatePresets }) {
         {a && (
           <div className="dcheck__plist">
             <p className="micro muted">
-              Guide build: T1 {guidePreset(a.id)?.tiers.T1.join(', ') || '—'} · T2 {guidePreset(a.id)?.tiers.T2.join(', ') || '—'} · T3{' '}
-              {guidePreset(a.id)?.tiers.T3.join(', ') || '—'}
+              Guide build: T1 {guidePreset(a.id)?.tiers.T1.join(', ') || '—'} · T2{' '}
+              {guidePreset(a.id)?.tiers.T2.join(', ') || '—'} · T3 {guidePreset(a.id)?.tiers.T3.join(', ') || '—'}
             </p>
             {mine.map((p) => (
               <div key={p.id} className="dcheck__prow">
-                <button type="button" className="chip" aria-pressed={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={editing === p.id}
+                  onClick={() => setEditing(editing === p.id ? null : p.id)}
+                >
                   {p.name}
                   {p.team?.length ? ` · with ${p.team.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}` : ''}
                   {p.replaces ? ' · replaces guide' : ''}
                 </button>
-                <button type="button" className="btn btn--quiet btn--small" onClick={() => updatePresets(presets.filter((x) => x.id !== p.id))}>
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--small"
+                  onClick={() => updatePresets(presets.filter((x) => x.id !== p.id))}
+                >
                   Delete
                 </button>
               </div>
@@ -589,9 +671,16 @@ function Settings({ th, updateTh, presets, updatePresets }) {
                 <span>For a team with (optional)</span>
                 <select
                   value=""
-                  onChange={(e) => e.target.value && put({ ...edit, team: [...new Set([...(edit.team ?? []), e.target.value])].slice(0, 2) })}
+                  onChange={(e) =>
+                    e.target.value &&
+                    put({ ...edit, team: [...new Set([...(edit.team ?? []), e.target.value])].slice(0, 2) })
+                  }
                 >
-                  <option value="">{edit.team?.length ? `With ${edit.team.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}` : 'Any team'}</option>
+                  <option value="">
+                    {edit.team?.length
+                      ? `With ${edit.team.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}`
+                      : 'Any team'}
+                  </option>
                   {agents
                     .filter((x) => x.id !== edit.agentId)
                     .map((x) => (
@@ -607,8 +696,12 @@ function Settings({ th, updateTh, presets, updatePresets }) {
                 </button>
               )}
               <label className="dcheck__check small">
-                <input type="checkbox" checked={!!edit.replaces} onChange={(e) => put({ ...edit, replaces: e.target.checked })} /> Use instead of the guide
-                build
+                <input
+                  type="checkbox"
+                  checked={!!edit.replaces}
+                  onChange={(e) => put({ ...edit, replaces: e.target.checked })}
+                />{' '}
+                Use instead of the guide build
               </label>
             </div>
             <p className="micro muted">Substat tiers: T1 counts most, T2 about half as much, T3 a little.</p>
@@ -633,8 +726,16 @@ function Settings({ th, updateTh, presets, updatePresets }) {
               <div key={n} className="dcheck__mains">
                 <span className="micro muted">Slot {n}</span>
                 {SLOT_MAINS[n].map((m) => (
-                  <button key={m} type="button" className="chip chip--small" aria-pressed={(edit.mains[n] ?? []).includes(m)} onClick={() => put({ ...edit, mains: { ...edit.mains, [n]: toggle(edit.mains[n] ?? [], m) } })}>
-                    {m === 'Attribute DMG' ? `${ATTRIBUTE_BY_ID[baseAttr(AGENT_BY_ID[edit.agentId])]?.name ?? 'Attribute'} DMG` : m}
+                  <button
+                    key={m}
+                    type="button"
+                    className="chip chip--small"
+                    aria-pressed={(edit.mains[n] ?? []).includes(m)}
+                    onClick={() => put({ ...edit, mains: { ...edit.mains, [n]: toggle(edit.mains[n] ?? [], m) } })}
+                  >
+                    {m === 'Attribute DMG'
+                      ? `${ATTRIBUTE_BY_ID[baseAttr(AGENT_BY_ID[edit.agentId])]?.name ?? 'Attribute'} DMG`
+                      : m}
                   </button>
                 ))}
               </div>
@@ -645,14 +746,24 @@ function Settings({ th, updateTh, presets, updatePresets }) {
             ].map(([k, label]) => (
               <details key={k} className="dcheck__sets">
                 <summary className="small">
-                  {label}: {edit[k].map((id) => DRIVE_DISC_BY_ID[id]?.name).filter(Boolean).join(', ') || 'none'}
+                  {label}:{' '}
+                  {edit[k]
+                    .map((id) => DRIVE_DISC_BY_ID[id]?.name)
+                    .filter(Boolean)
+                    .join(', ') || 'none'}
                 </summary>
                 <div className="chips">
                   {discSets()
                     .slice()
                     .sort((x, y) => x.name.localeCompare(y.name))
                     .map((s) => (
-                      <button key={s.id} type="button" className="chip chip--small" aria-pressed={edit[k].includes(s.id)} onClick={() => put({ ...edit, [k]: toggle(edit[k], s.id) })}>
+                      <button
+                        key={s.id}
+                        type="button"
+                        className="chip chip--small"
+                        aria-pressed={edit[k].includes(s.id)}
+                        onClick={() => put({ ...edit, [k]: toggle(edit[k], s.id) })}
+                      >
                         {s.name}
                       </button>
                     ))}

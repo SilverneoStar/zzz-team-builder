@@ -6,6 +6,7 @@ import { decodeCardCode, encodeCardCode } from '../lib/cardCode.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
 import ScreenshotReader from './ScreenshotReader.jsx';
 
+// Team code, link and image export.
 export default function SharePanel({ team, dispatch }) {
   const code = encodeTeam(team, loadoutOf);
   const cardCode = encodeCardCode(team, loadoutOf);

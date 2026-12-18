@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 let apiPromise;
+// Load YouTube's player API once.
 export function loadYouTubeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   apiPromise ??= new Promise((resolve, reject) => {
@@ -49,6 +50,7 @@ export function playlistId(link) {
 // row can show a cover next time (the page can't look inside a playlist itself).
 const COVERS_KEY = 'tea-room:playlistCovers';
 let covers = null;
+// A playlist's cover image.
 export function playlistCover(list) {
   if (!covers) {
     try {
@@ -243,7 +245,15 @@ export function usePlaylistPlayer(hostRef, songs) {
       stillFor = still ? stillFor + 1 : 0;
       lastT = t;
       setSt((s) => {
-        const n = { ...s, index, videoId: data.video_id || '', title: data.title || '', author: data.author || '', waiting: stillFor >= 2, ...patch };
+        const n = {
+          ...s,
+          index,
+          videoId: data.video_id || '',
+          title: data.title || '',
+          author: data.author || '',
+          waiting: stillFor >= 2,
+          ...patch,
+        };
         return Object.keys(n).every((k) => n[k] === s[k]) ? s : n;
       });
     };
@@ -286,7 +296,11 @@ export function usePlaylistPlayer(hostRef, songs) {
               const id = player.current?.getVideoData?.()?.video_id || ref.current.ids[stRef.current.index];
               setSt((s) => ({ ...s, blocked: s.blocked.includes(id) ? s.blocked : [...s.blocked, id] }));
               if (++skips < Math.min(10, ref.current.ids.length)) step(1);
-              else sync({ playing: false, error: 'These songs can’t be played here right now. They can still be played on YouTube.' });
+              else
+                sync({
+                  playing: false,
+                  error: 'These songs can’t be played here right now. They can still be played on YouTube.',
+                });
             },
           },
         });

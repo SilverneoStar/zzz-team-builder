@@ -84,25 +84,25 @@ export default function SocialLinks({ children }) {
         <h2 id="social-title" className="social__title">
           Follow Cortado
         </h2>
-      <ul className="social__list">
-        {LINKS.map((l) => (
-          <li key={l.id}>
-            <a
-              className={`social__link social__link--${l.id}`}
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${l.label}: ${l.handle} (opens in a new tab)`}
-            >
-              <span className="social__icon">{l.icon}</span>
-              <span className="social__text">
-                <span className="social__name">{l.label}</span>
-                <span className="social__handle">{l.handle}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+        <ul className="social__list">
+          {LINKS.map((l) => (
+            <li key={l.id}>
+              <a
+                className={`social__link social__link--${l.id}`}
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${l.label}: ${l.handle} (opens in a new tab)`}
+              >
+                <span className="social__icon">{l.icon}</span>
+                <span className="social__text">
+                  <span className="social__name">{l.label}</span>
+                  <span className="social__handle">{l.handle}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
         <p className="foot__ask">
           <b>Got a suggestion or request?</b> Check the pinned posts on our socials and leave it there.
         </p>
@@ -111,31 +111,31 @@ export default function SocialLinks({ children }) {
         <h2 id="sister-title" className="social__title">
           Also by Cortado
         </h2>
-      <a
-        className="sister"
-        href="https://silverneostar.github.io/nte-team-builder/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <img className="sister__icon" src={`${import.meta.env.BASE_URL}mascot.svg`} alt="" width="36" height="36" />
-        <span className="sister__text">
-          <span className="sister__name">NTE Team Builder</span>
-          <span className="sister__game">Teams, builds and farming for Neverness to Everness</span>
-        </span>
-        <span className="sister__arrow" aria-hidden="true">
-          →
-        </span>
-      </a>
+        <a
+          className="sister"
+          href="https://silverneostar.github.io/nte-team-builder/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img className="sister__icon" src={`${import.meta.env.BASE_URL}mascot.svg`} alt="" width="36" height="36" />
+          <span className="sister__text">
+            <span className="sister__name">NTE Team Builder</span>
+            <span className="sister__game">Teams, builds and farming for Neverness to Everness</span>
+          </span>
+          <span className="sister__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
       </section>
       <section className="foot__col" aria-labelledby="about-title">
         <h2 id="about-title" className="social__title">
           About this site
         </h2>
         {children}
-      <p className="social__note">
-        These are the fan-run accounts and community server of this site, not official Zenless Zone Zero channels. For
-        official news, follow the game&apos;s own accounts.
-      </p>
+        <p className="social__note">
+          These are the fan-run accounts and community server of this site, not official Zenless Zone Zero channels. For
+          official news, follow the game&apos;s own accounts.
+        </p>
       </section>
     </div>
   );

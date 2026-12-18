@@ -137,7 +137,10 @@ export default function ExportDialog({
     let cancelled = false;
     let objectUrl;
     setUrl(null);
-    (render ? render({ base: BASE, kind, scale, shape: cardShape }) : renderTeamCard(team, { base: BASE, layout, scale }))
+    (render
+      ? render({ base: BASE, kind, scale, shape: cardShape })
+      : renderTeamCard(team, { base: BASE, layout, scale })
+    )
       .then((canvas) => {
         if (!cancelled) setDims([canvas.width, canvas.height]);
         return canvasToBlob(canvas);

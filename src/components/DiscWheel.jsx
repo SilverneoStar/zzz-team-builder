@@ -78,7 +78,10 @@ export default function DiscWheel({ agent, wEngine, phase, discs, selected, onSe
             </span>
             <span className="wheel__num">{slot}</span>
             {grades[slot - 1] && (
-              <span className={`wheel__grade disc-grade--${grades[slot - 1].grade}`} aria-label={`Grade ${grades[slot - 1].grade}`}>
+              <span
+                className={`wheel__grade disc-grade--${grades[slot - 1].grade}`}
+                aria-label={`Grade ${grades[slot - 1].grade}`}
+              >
                 {grades[slot - 1].grade}
               </span>
             )}

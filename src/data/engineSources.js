@@ -19,4 +19,5 @@ export const PASS_ENGINES = new Set([
   'boisterous-echoes', // 3.0
   'bloodmarrow-coffer', // 3.2
 ]);
+// True when a W-Engine can come from the W-Engine Channel.
 export const inSignalSearch = (id) => !EVENT_ENGINES.has(id) && !PASS_ENGINES.has(id);

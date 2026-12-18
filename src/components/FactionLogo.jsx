@@ -28,14 +28,17 @@ const WITH_LOGO = new Set([
   'ridu-times',
 ]);
 const BASE = import.meta.env.BASE_URL;
+// A faction name as a file-safe slug.
 export const factionSlug = (name) =>
   (name ?? '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+// Path to a faction's logo, or null.
 export const factionLogo = (name, base = BASE) =>
   WITH_LOGO.has(factionSlug(name)) ? `${base}factions/${factionSlug(name)}.webp` : null;
 
+// A faction's logo.
 export default function FactionLogo({ faction, size = 20 }) {
   const src = factionLogo(faction);
   if (!src) return null;

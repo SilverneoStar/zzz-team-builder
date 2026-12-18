@@ -206,7 +206,12 @@ export function AgentGuide({ guide, onChange, copies = true }) {
   const e = guide.entry;
   const a = e.agent;
   const have = guide.mine;
-  const done = e.teams.slice(0, 3).map((t) => t.members.filter((m) => m !== a.id).map((m) => shortName(AGENT_BY_ID[m])).join(' + '));
+  const done = e.teams.slice(0, 3).map((t) =>
+    t.members
+      .filter((m) => m !== a.id)
+      .map((m) => shortName(AGENT_BY_ID[m]))
+      .join(' + '),
+  );
   return (
     <div className="agentguide">
       <p className="wanted__h">At M0</p>
@@ -251,9 +256,7 @@ export function AgentGuide({ guide, onChange, copies = true }) {
       <PhaseRow engines={guide.engines} />
       {guide.worth && (
         <p className="small wanted__worth">
-          <b>W-Engine worth:</b>{' '}
-          <WorthTag verdict={guide.worth.verdict} />{' '}
-          {guide.worth.text}
+          <b>W-Engine worth:</b> <WorthTag verdict={guide.worth.verdict} /> {guide.worth.text}
         </p>
       )}
       <p className="wanted__h">Copies</p>
@@ -288,8 +291,7 @@ function WantedCard({ guide, onChange }) {
       <div className="wanted__head">
         <Portrait agent={a} size="sm" />
         <div>
-          <b>{a.name}</b>{' '}
-          {pull && <PullTag pull={pull} />}
+          <b>{a.name}</b> {pull && <PullTag pull={pull} />}
           <p className="small muted">
             {availabilityLine(e.avail) ?? ''}
             {e.offers?.length ? ` · ${e.offers[0].text}` : ''}

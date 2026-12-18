@@ -23,7 +23,9 @@ export function discPlan(agentId, lo) {
       if (!g) return null;
       const own = mainStatOf(slot, d);
       // What to hope for: the build's top substats this disc can roll.
-      const aim = [...new Set(fav.map((st) => (st === own && FLAT[st] ? FLAT[st] : st)))].filter((st) => st !== own).slice(0, 3);
+      const aim = [...new Set(fav.map((st) => (st === own && FLAT[st] ? FLAT[st] : st)))]
+        .filter((st) => st !== own)
+        .slice(0, 3);
       const left = maxUpgrades(d) - upgradesUsed(d);
       const { wrongMain, offSet } = g;
       const unused = (d.subs ?? []).filter((x) => g.off.includes(x.stat)).reduce((n, x) => n + 1 + (x.up ?? 0), 0);
@@ -37,7 +39,9 @@ export function discPlan(agentId, lo) {
         why = 'weak substats on a set the build doesn’t use';
       } else if (g.grade === 'C' || g.grade === 'D') {
         action = 'reroll';
-        why = unused ? `${unused} of ${totalRolls(d)} rolls on stats this build doesn’t use` : 'few rolls on the stats that matter most';
+        why = unused
+          ? `${unused} of ${totalRolls(d)} rolls on stats this build doesn’t use`
+          : 'few rolls on the stats that matter most';
       } else if (g.grade === 'B') {
         action = 'fine';
         why = 'keep it until a better one drops';
@@ -70,7 +74,10 @@ export function planLine(plan) {
   const keep = [...slots('keep'), ...slots('fine')].sort((x, y) => x - y);
   if (keep.length) parts.push(`Keep ${keep.length > 1 ? 'slots' : 'slot'} ${list(keep)}`);
   const rr = plan.filter((p) => p.action === 'reroll');
-  if (rr.length) parts.push(`Re-roll ${rr.length > 1 ? 'slots' : 'slot'} ${list(rr.map((p) => p.slot))} for ${rr[0].aim.join(', ')}`);
+  if (rr.length)
+    parts.push(
+      `Re-roll ${rr.length > 1 ? 'slots' : 'slot'} ${list(rr.map((p) => p.slot))} for ${rr[0].aim.join(', ')}`,
+    );
   const rp = slots('replace');
   if (rp.length) parts.push(`Replace ${rp.length > 1 ? 'slots' : 'slot'} ${list(rp)}`);
   return parts.join(' · ');

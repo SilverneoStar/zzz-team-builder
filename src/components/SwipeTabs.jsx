@@ -11,7 +11,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
  */
 export default function SwipeTabs({ slides, label, initial }) {
   const uid = useId();
-  const [active, setActive] = useState(() => Math.max(0, slides.findIndex((s) => s.id === initial)));
+  const [active, setActive] = useState(() =>
+    Math.max(
+      0,
+      slides.findIndex((s) => s.id === initial),
+    ),
+  );
   const [height, setHeight] = useState(null);
   const rootRef = useRef(null);
   const trackRef = useRef(null);

@@ -1,3 +1,4 @@
+// Tools: Agent collection and Worth pulling. Tick owned Agents, see which missing ones would add the most.
 import PullTag, { TagStyleSwitch } from './PullTag.jsx';
 import { useTagStyle } from '../lib/tagStyle.js';
 import { useMemo, useState } from 'react';
@@ -42,11 +43,13 @@ const day = (d) => {
 };
 function howLabel(p) {
   const id = p.agent.id;
-  if (p.how === 'free' && FREE_FOR_NOW[id]) return `Free until ${day(FREE_FOR_NOW[id].until)} (${FREE_FOR_NOW[id].how}), then limited`;
+  if (p.how === 'free' && FREE_FOR_NOW[id])
+    return `Free until ${day(FREE_FOR_NOW[id].until)} (${FREE_FOR_NOW[id].how}), then limited`;
   if (p.how === 'free' && FREE_FROM[id]) return `Free: from ${FREE_FROM[id]}`;
   return HOW[p.how];
 }
 
+// The total pull value, as a tier tag or a plain number.
 function TotalNote({ value }) {
   const style = useTagStyle();
   return style === 'classic' ? (
@@ -62,6 +65,7 @@ function TotalNote({ value }) {
   );
 }
 
+// A banner's pull value tag.
 function PullBadge({ pull }) {
   return <PullTag pull={pull} title="Pull value: how well this banner suits your account, out of 100%" />;
 }
@@ -131,7 +135,9 @@ function PullDetails({ pull, wait, agentId, onChange, guide }) {
         </section>
       </div>
       <div className="pullwhy__more">
-        {pull.copy && agentId && <CopiesEditor agentId={agentId} options={engineChoices(agentId)} onChange={onChange} />}
+        {pull.copy && agentId && (
+          <CopiesEditor agentId={agentId} options={engineChoices(agentId)} onChange={onChange} />
+        )}
         {/* The same details as Agents you want: they're part of what the value weighs. */}
         {guide && <AgentGuide guide={guide} onChange={onChange} copies={false} />}
       </div>
@@ -218,7 +224,12 @@ export default function AgentCollection({ buildsVersion = 0, mode = 'collection'
   const banners = useMemo(() => bannerVerdicts(owned, { paid, style }), [owned, paid, style, accVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   // The Agents-you-want details for each banner, shown under its Why.
   const bannerGuides = useMemo(
-    () => Object.fromEntries(banners.map((b) => [b.entry.agent.id, wantedGuide(b.entry.agent.id, owned, { paid, style })]).filter(([, g]) => g)),
+    () =>
+      Object.fromEntries(
+        banners
+          .map((b) => [b.entry.agent.id, wantedGuide(b.entry.agent.id, owned, { paid, style })])
+          .filter(([, g]) => g),
+      ),
     [banners], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const guides = useMemo(
@@ -245,26 +256,26 @@ export default function AgentCollection({ buildsVersion = 0, mode = 'collection'
       </div>
       {pullsOnly ? (
         <p className="muted small">
-          Which banners suit your account, how far to take the Agents you want, and the missing Agents that fit best.
-          It reads the Agents you’ve marked in the <a href="#collection">Agent collection</a>.
+          Which banners suit your account, how far to take the Agents you want, and the missing Agents that fit best. It
+          reads the Agents you’ve marked in the <a href="#collection">Agent collection</a>.
         </p>
       ) : (
-      <p className="muted small">
-        Tap the Agents you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the disc
-        checker uses both). Kept in this browser only.
-        {unsynced.length > 0 && (
-          <>
-            {' '}
-            <button
-              type="button"
-              className="btn btn--quiet btn--small"
-              onClick={() => update(new Set([...owned, ...fromBuilds]))}
-            >
-              Add {unsynced.length} from my builds
-            </button>
-          </>
-        )}
-      </p>
+        <p className="muted small">
+          Tap the Agents you’ve recruited, or switch to Wanted and tap the ones you’d like to pull or build later (the
+          disc checker uses both). Kept in this browser only.
+          {unsynced.length > 0 && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="btn btn--quiet btn--small"
+                onClick={() => update(new Set([...owned, ...fromBuilds]))}
+              >
+                Add {unsynced.length} from my builds
+              </button>
+            </>
+          )}
+        </p>
       )}
       {note && (
         <p className="small" role="status">
@@ -274,30 +285,30 @@ export default function AgentCollection({ buildsVersion = 0, mode = 'collection'
 
       {!pullsOnly && (
         <>
-      <div className="chips collection__mark" role="group" aria-label="A tap marks">
-        <span className="muted small">Tap marks</span>
-        <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
-          ✓ Recruited
-        </button>
-        <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
-          ♥ Wanted
-        </button>
-      </div>
-      <div className="chips" role="group" aria-label="Show">
-        {[
-          ['all', 'All'],
-          ['got', 'Recruited'],
-          ['missing', 'Missing'],
-          ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
-        ].map(([id, label]) => (
-          <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="small">
-        Which to pull next? See <a href="#worth-pulling">Worth pulling</a>.
-      </p>
+          <div className="chips collection__mark" role="group" aria-label="A tap marks">
+            <span className="muted small">Tap marks</span>
+            <button type="button" className="chip" aria-pressed={mark === 'owned'} onClick={() => setMark('owned')}>
+              ✓ Recruited
+            </button>
+            <button type="button" className="chip" aria-pressed={mark === 'wanted'} onClick={() => setMark('wanted')}>
+              ♥ Wanted
+            </button>
+          </div>
+          <div className="chips" role="group" aria-label="Show">
+            {[
+              ['all', 'All'],
+              ['got', 'Recruited'],
+              ['missing', 'Missing'],
+              ['wanted', `Wanted${wanted.size ? ` (${wanted.size})` : ''}`],
+            ].map(([id, label]) => (
+              <button key={id} type="button" className="chip" aria-pressed={view === id} onClick={() => setView(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <p className="small">
+            Which to pull next? See <a href="#worth-pulling">Worth pulling</a>.
+          </p>
         </>
       )}
 
@@ -315,52 +326,58 @@ export default function AgentCollection({ buildsVersion = 0, mode = 'collection'
           count={banners.length}
         >
           <div className="pullpanel">
-          <div className="pullpanel__opts">
-            <div className="chips" role="radiogroup" aria-label="How you like to pull">
-              {[
-                ['wide', 'Wide: more Agents'],
-                ['deep', 'Deep: more copies'],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="radio"
-                  className="chip chip--small"
-                  aria-checked={style === id}
-                  aria-pressed={style === id}
-                  onClick={() => setStyle(id)}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="pullpanel__opts">
+              <div className="chips" role="radiogroup" aria-label="How you like to pull">
+                {[
+                  ['wide', 'Wide: more Agents'],
+                  ['deep', 'Deep: more copies'],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    className="chip chip--small"
+                    aria-checked={style === id}
+                    aria-pressed={style === id}
+                    onClick={() => setStyle(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <TagStyleSwitch />
+              <label className="pullpanel__paid small">
+                <input type="checkbox" checked={paid} onChange={(ev) => togglePaid(ev.target.checked)} /> Count paid
+                events (top-ups)
+              </label>
             </div>
-          <TagStyleSwitch />
-          <label className="pullpanel__paid small">
-            <input type="checkbox" checked={paid} onChange={(ev) => togglePaid(ev.target.checked)} /> Count paid events
-            (top-ups)
-          </label>
-          </div>
-          <ul>
-            {banners.map(({ entry: e, pull, wait }) => (
-              <li key={e.agent.id}>
-                <Portrait agent={e.agent} size="sm" />
-                <div>
-                  <b>{e.agent.name}</b> <PullBadge pull={pull} />
-                  <p className="small muted pullpanel__when">{availabilityLine(e.avail)}</p>
-                  {(pull?.summary || pull?.why?.length > 0) && (
-                    <p className="small pullpanel__sum">{pull?.summary ?? pull.why[0]}</p>
-                  )}
-                  <PullDetails pull={pull} wait={wait} agentId={e.agent.id} onChange={bump} guide={bannerGuides[e.agent.id]} />
-                </div>
-              </li>
-            ))}
-          </ul>
-          {got < 8 && <p className="small muted">Mark more of your Agents for a better read.</p>}
-          <p className="small pullpanel__note">
-            These verdicts are only a guide: everyone’s roster, budget and goals differ, and you don’t need to spend
-            to enjoy the game. If you like an Agent, pull for them anyway: their teammates can come later, and many
-            teams work with standard, free or A-Rank Agents, or ones still to come, not only reruns.
-          </p>
+            <ul>
+              {banners.map(({ entry: e, pull, wait }) => (
+                <li key={e.agent.id}>
+                  <Portrait agent={e.agent} size="sm" />
+                  <div>
+                    <b>{e.agent.name}</b> <PullBadge pull={pull} />
+                    <p className="small muted pullpanel__when">{availabilityLine(e.avail)}</p>
+                    {(pull?.summary || pull?.why?.length > 0) && (
+                      <p className="small pullpanel__sum">{pull?.summary ?? pull.why[0]}</p>
+                    )}
+                    <PullDetails
+                      pull={pull}
+                      wait={wait}
+                      agentId={e.agent.id}
+                      onChange={bump}
+                      guide={bannerGuides[e.agent.id]}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {got < 8 && <p className="small muted">Mark more of your Agents for a better read.</p>}
+            <p className="small pullpanel__note">
+              These verdicts are only a guide: everyone’s roster, budget and goals differ, and you don’t need to spend
+              to enjoy the game. If you like an Agent, pull for them anyway: their teammates can come later, and many
+              teams work with standard, free or A-Rank Agents, or ones still to come, not only reruns.
+            </p>
           </div>
         </Fold>
       )}
@@ -383,47 +400,54 @@ export default function AgentCollection({ buildsVersion = 0, mode = 'collection'
           sub="the ones that fit your account best"
           count={picks.length || null}
         >
-        {picks.length ? (
-          <Carousel label="Missing Agents" perView={1} perViewWide={2}>
-            {picks.map((p) => (
-              <div key={p.agent.id} className="collection__pick">
-                <button type="button" className="collection__tile is-missing" onClick={() => toggleOwned(p.agent.id)} title="Tap once recruited">
-                  <Portrait agent={p.agent} size="md" />
-                </button>
-                <div>
-                  <b>{p.agent.name}</b>
-                  <span className={`collection__how is-${p.how}`}>{howLabel(p)}</span>
-                  <PullBadge pull={p.pull} />
-                  <p className="small">
-                    {p.teams.length > 0
-                      ? `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Agents${
-                          p.partners.length ? `, most with ${p.partners.slice(0, 3).map(shortName).join(', ')}` : ''
-                        }.`
-                      : ''}
-                    {p.listedBy.length === 1 && ` On ${shortName(p.listedBy[0])}’s best-team list.`}
-                    {p.listedBy.length > 1 &&
-                      ` On the best-team lists of ${p.listedBy.slice(0, 3).map(shortName).join(', ')}${
-                        p.listedBy.length > 3 ? ` and ${p.listedBy.length - 3} more` : ''
-                      } of yours.`}
-                  </p>
-                  {p.offers.map((o) => (
-                    <p key={o.text} className={`small collection__when is-${o.state === 'now' ? 'offer' : o.state}`}>
-                      {o.text}
+          {picks.length ? (
+            <Carousel label="Missing Agents" perView={1} perViewWide={2}>
+              {picks.map((p) => (
+                <div key={p.agent.id} className="collection__pick">
+                  <button
+                    type="button"
+                    className="collection__tile is-missing"
+                    onClick={() => toggleOwned(p.agent.id)}
+                    title="Tap once recruited"
+                  >
+                    <Portrait agent={p.agent} size="md" />
+                  </button>
+                  <div>
+                    <b>{p.agent.name}</b>
+                    <span className={`collection__how is-${p.how}`}>{howLabel(p)}</span>
+                    <PullBadge pull={p.pull} />
+                    <p className="small">
+                      {p.teams.length > 0
+                        ? `Completes ${p.teams.length} recommended team${p.teams.length > 1 ? 's' : ''} with your Agents${
+                            p.partners.length ? `, most with ${p.partners.slice(0, 3).map(shortName).join(', ')}` : ''
+                          }.`
+                        : ''}
+                      {p.listedBy.length === 1 && ` On ${shortName(p.listedBy[0])}’s best-team list.`}
+                      {p.listedBy.length > 1 &&
+                        ` On the best-team lists of ${p.listedBy.slice(0, 3).map(shortName).join(', ')}${
+                          p.listedBy.length > 3 ? ` and ${p.listedBy.length - 3} more` : ''
+                        } of yours.`}
                     </p>
-                  ))}
-                  {availabilityLine(p.avail) ? (
-                    <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
-                  ) : (
-                    p.agent.available && <p className="muted small">{p.agent.available}</p>
-                  )}
-                  <PullDetails pull={p.pull} />
+                    {p.offers.map((o) => (
+                      <p key={o.text} className={`small collection__when is-${o.state === 'now' ? 'offer' : o.state}`}>
+                        {o.text}
+                      </p>
+                    ))}
+                    {availabilityLine(p.avail) ? (
+                      <p className={`small collection__when is-${p.avail.state}`}>{availabilityLine(p.avail)}</p>
+                    ) : (
+                      p.agent.available && <p className="muted small">{p.agent.available}</p>
+                    )}
+                    <PullDetails pull={p.pull} />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </Carousel>
-        ) : (
-          <p className="muted small">Tap the Agents you have first, and this lists the missing ones that fit your account best.</p>
-        )}
+              ))}
+            </Carousel>
+          ) : (
+            <p className="muted small">
+              Tap the Agents you have first, and this lists the missing ones that fit your account best.
+            </p>
+          )}
           <p className="muted small">
             Ranked by how many recommended teams they’d complete with Agents you have, and how many of your Agents list
             them as a best teammate, weighed by banner, meta and the rest (see a banner’s Why). Tap a portrait once

@@ -30,6 +30,7 @@ import { UPCOMING } from '../data/upcoming.js';
 
 const KEY = 'zzz-team-builder:owned';
 
+// Read owned Agents.
 export function loadOwned() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -39,6 +40,7 @@ export function loadOwned() {
   }
 }
 
+// Save owned Agents.
 export function saveOwned(set) {
   try {
     localStorage.setItem(KEY, JSON.stringify([...set]));
@@ -50,6 +52,7 @@ export function saveOwned(set) {
 
 // Agents the player wants (to pull or to build later), upcoming ones included.
 const WANT_KEY = 'zzz-team-builder:wanted';
+// Read wanted Agents.
 export function loadWanted() {
   try {
     const v = JSON.parse(localStorage.getItem(WANT_KEY) ?? '[]');
@@ -58,6 +61,7 @@ export function loadWanted() {
     return new Set();
   }
 }
+// Save wanted Agents.
 export function saveWanted(set) {
   try {
     localStorage.setItem(WANT_KEY, JSON.stringify([...set]));
@@ -102,10 +106,13 @@ const TEAMS = (() => {
 /** One Agent's entry for Worth pulling (see worthPulling), or null if they're upcoming with nothing known. */
 export function scoreAgent(a, owned, { paid = false } = {}) {
   // Free Agents (Pyrois, or Robin while she's free to claim) count as ones you can have.
-  const have = (m) => owned.has(m) || (AGENT_BY_ID[m] && !AGENT_BY_ID[m].upcoming && acquisition(AGENT_BY_ID[m]) === 'free');
+  const have = (m) =>
+    owned.has(m) || (AGENT_BY_ID[m] && !AGENT_BY_ID[m].upcoming && acquisition(AGENT_BY_ID[m]) === 'free');
   const done = TEAMS.filter((t) => t.members.includes(a.id) && t.members.every((m) => m === a.id || have(m)));
   // Teams that would still be one Agent short.
-  const near = TEAMS.filter((t) => t.members.includes(a.id) && t.members.filter((m) => m !== a.id && !have(m)).length === 1);
+  const near = TEAMS.filter(
+    (t) => t.members.includes(a.id) && t.members.filter((m) => m !== a.id && !have(m)).length === 1,
+  );
   // Your Agents whose best teams include them (new Agents' teams are in UPCOMING until their builds are in).
   const bestOf = (id) => BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
   const listedBy = [...owned].filter((id) => id !== a.id && bestOf(id).some((t) => t.includes(a.id)));
@@ -128,7 +135,9 @@ export function scoreAgent(a, owned, { paid = false } = {}) {
   const score =
     fit *
     power *
-    (inReach ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail)) : availabilityWeight(avail));
+    (inReach
+      ? Math.max(offers.some((o) => o.state === 'now') ? 1.15 : 1, availabilityWeight(avail))
+      : availabilityWeight(avail));
   return {
     agent: a,
     teams: done,
@@ -161,6 +170,7 @@ export function scoreAgent(a, owned, { paid = false } = {}) {
   };
 }
 
+// Missing Agents, ranked by how much they'd add.
 export function worthPulling(owned, opts = {}) {
   const out = [];
   for (const a of AGENTS) {
@@ -200,22 +210,22 @@ export function partnerNeeds(id, owned) {
   const specs = p && !p.beta ? (p.specialties ?? []) : [];
   const teams = BUILDS[id]?.teams ?? UPCOMING[id]?.teams?.map((t) => t.members) ?? [];
   const attr = baseAttribute(a.attribute);
-  const shared = teams.filter((t) => t.some((m) => m !== id && baseAttribute(AGENT_BY_ID[m]?.attribute) === attr)).length;
+  const shared = teams.filter((t) =>
+    t.some((m) => m !== id && baseAttribute(AGENT_BY_ID[m]?.attribute) === attr),
+  ).length;
   const wantAttr = p?.attribute || (teams.length && shared / teams.length >= 0.4);
   if (!specs.length && !wantAttr) return null;
   const attrName = ATTRIBUTE_BY_ID[attr]?.name ?? attr;
   const bits = [];
   if (specs.length) bits.push(`${orList(specs.map(SPEC))} teammates (they switch on their Additional Ability)`);
   if (wantAttr) bits.push(`${attrName} teammates`);
-  const fits = (m) =>
-    (specs.includes(m.specialty) ? 1 : 0) + (wantAttr && baseAttribute(m.attribute) === attr ? 1 : 0);
+  const fits = (m) => (specs.includes(m.specialty) ? 1 : 0) + (wantAttr && baseAttribute(m.attribute) === attr ? 1 : 0);
   const yours = [...(owned ?? [])]
     .map((x) => AGENT_BY_ID[x])
     .filter((m) => m && m.id !== id && fits(m))
     .sort((x, y) => fits(y) - fits(x));
   return { text: bits.join(', and '), yours };
 }
-
 
 // ---- Weapons: does the Agent need their signature W-Engine? ----
 const ENGINE_BY_ID = Object.fromEntries(W_ENGINES.map((w) => [w.id, w]));
@@ -356,21 +366,28 @@ const PARTNERS = {
   'remielle-dan': {
     cap: 54,
     check: (o) => {
-      const anomaly = [...o].map((x) => AGENT_BY_ID[x]).filter((m) => m && m.specialty === 'anomaly' && m.id !== 'remielle-dan');
+      const anomaly = [...o]
+        .map((x) => AGENT_BY_ID[x])
+        .filter((m) => m && m.specialty === 'anomaly' && m.id !== 'remielle-dan');
       const miss = [];
       if (!o.has('velina-airgid')) miss.push('Velina');
       if (anomaly.length < 2) miss.push(`${2 - anomaly.length} more Anomaly Agent${anomaly.length ? '' : 's'}`);
-      return miss.length ? `Her bonus needs an all-Anomaly squad, and her teams lean on Velina: you’re missing ${miss.join(' and ')}.` : null;
+      return miss.length
+        ? `Her bonus needs an all-Anomaly squad, and her teams lean on Velina: you’re missing ${miss.join(' and ')}.`
+        : null;
     },
   },
   'phoenix-reffaella': {
     cap: 69,
     check: (o) =>
-      o.has('velina-airgid') || o.has('remielle-dan') ? null : 'At her best next to Velina or Remielle, and you have neither.',
+      o.has('velina-airgid') || o.has('remielle-dan')
+        ? null
+        : 'At her best next to Velina or Remielle, and you have neither.',
   },
   'ye-shunguang': {
     cap: 69,
-    check: (o) => (o.has('sunna') || o.has('zhao') ? null : 'Her best teams are built round Sunna or Zhao, and you have neither.'),
+    check: (o) =>
+      o.has('sunna') || o.has('zhao') ? null : 'Her best teams are built round Sunna or Zhao, and you have neither.',
   },
   'soldier-0-anby': {
     cap: 64,
@@ -389,6 +406,7 @@ export const TIERS = [
   { id: 'optional', min: 45, label: 'Optional' },
   { id: 'save', min: -Infinity, label: 'Save for another' },
 ];
+// The tier for a value.
 export const tierOf = (value) => TIERS.find((t) => value >= t.min);
 
 /**
@@ -446,14 +464,17 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   const why = [];
   const highlights = [];
   if (!e.teams.length && !e.listedBy.length) why.push('Doesn’t complete a team with your Agents yet.');
-  else if (e.teams.length) why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
+  else if (e.teams.length)
+    why.push(`Completes ${e.teams.length} recommended team${e.teams.length > 1 ? 's' : ''} with your Agents.`);
   else why.push('On your Agents’ best-team lists, but completes no team yet.');
   if (e.near.length) {
     // Who those teams still need, and how they're had: not only reruns.
     const missing = [
       ...new Set(
         e.near.flatMap((t) =>
-          t.members.filter((m) => m !== e.agent.id && !owned?.has(m) && !(AGENT_BY_ID[m] && acquisition(AGENT_BY_ID[m]) === 'free')),
+          t.members.filter(
+            (m) => m !== e.agent.id && !owned?.has(m) && !(AGENT_BY_ID[m] && acquisition(AGENT_BY_ID[m]) === 'free'),
+          ),
         ),
       ),
     ];
@@ -481,7 +502,8 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   if (syn?.ids.length) {
     const pair = syn.ids.map((x) => shortName(AGENT_BY_ID[x])).join(' and ');
     if (!syn.known) why.push(`Best Synergy ${syn.score}, with ${pair} (their Additional Ability isn’t known yet).`);
-    else if (syn.on) why.push(`Your Agents switch on their Additional Ability (best with ${pair}, Synergy ${syn.score}).`);
+    else if (syn.on)
+      why.push(`Your Agents switch on their Additional Ability (best with ${pair}, Synergy ${syn.score}).`);
     else
       why.push(`None of your Agents switch on their Additional Ability yet (best Synergy ${syn.score}, with ${pair}).`);
   }
@@ -513,7 +535,9 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
       const b = Math.min(12, g.squads * 6);
       value += b;
       parts.push({ label: `${g.squads} more endgame squad${g.squads > 1 ? 's' : ''}`, bonus: b });
-      why.push(`Lets you field ${g.squads} more squad${g.squads > 1 ? 's' : ''} in Deadly Assault and Shiyu without repeating Agents.`);
+      why.push(
+        `Lets you field ${g.squads} more squad${g.squads > 1 ? 's' : ''} in Deadly Assault and Shiyu without repeating Agents.`,
+      );
     } else if (g && g.gain >= 0.03) {
       const b = Math.min(10, Math.round(g.gain * 60));
       value += b;
@@ -549,7 +573,9 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
         `Overlaps with your team: ${roleName} is covered by ${strongSame.slice(0, 2).map(shortName).join(' and ')}, and ${sameAttr
           .slice(0, 2)
           .map(shortName)
-          .join(' and ')} cover${sameAttr.length > 1 ? '' : 's'} ${attrName} ${roleName}${sameAttr.every((m) => m.rank === 'A') ? ' at a pinch' : ''}.`,
+          .join(
+            ' and ',
+          )} cover${sameAttr.length > 1 ? '' : 's'} ${attrName} ${roleName}${sameAttr.every((m) => m.rank === 'A') ? ' at a pinch' : ''}.`,
       );
       highlights.push(`overlaps with ${strongSame.slice(0, 2).map(shortName).join(' and ')}`);
     }
@@ -567,7 +593,11 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     if (!strong.length) {
       // Content of that attribute (weakness bosses, Shiyu sides) is hard without one.
       value += 10;
-      parts.push({ label: `Strong ${attrName} damage dealer you lack`, bonus: 10, gap: `a strong ${attrName} damage dealer you lack` });
+      parts.push({
+        label: `Strong ${attrName} damage dealer you lack`,
+        bonus: 10,
+        gap: `a strong ${attrName} damage dealer you lack`,
+      });
       highlights.push(`a strong ${attrName} damage dealer you lack`);
       why.push(
         same.length
@@ -593,13 +623,17 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     } else {
       value -= 6;
       parts.push({ label: 'Not in your damage dealers’ teams', bonus: -6 });
-      why.push(`Not in a recommended team with any of your S-Rank damage dealers (${cov.carries.slice(0, 3).map(shortName).join(', ')}).`);
+      why.push(
+        `Not in a recommended team with any of your S-Rank damage dealers (${cov.carries.slice(0, 3).map(shortName).join(', ')}).`,
+      );
       highlights.push('doesn’t back up your damage dealers');
     }
     if (!roleGap && cov.same.length && !cov.strongSame.length && cov.joins.length) {
       value += 6;
       parts.push({ label: `Strong ${cov.name} you lack`, bonus: 6, gap: `a strong ${cov.name} Agent you lack` });
-      why.push(`Your ${cov.name} Agents (${cov.same.slice(0, 3).map(shortName).join(', ')}) rate lower in the current endgame and team lists.`);
+      why.push(
+        `Your ${cov.name} Agents (${cov.same.slice(0, 3).map(shortName).join(', ')}) rate lower in the current endgame and team lists.`,
+      );
       highlights.push(`a strong ${cov.name} Agent you lack`);
     }
   }
@@ -720,7 +754,9 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
     target = 'M2';
     step = (style === 'deep' ? (longTerm ? 1 : 0.55) : longTerm ? 0.85 : 0.2) * (m === 1 ? 1 : 0.9);
     note =
-      (m === 0 ? 'M2 is the usual next goal, two copies away. M1 alone is a smaller step. ' : 'One more copy reaches M2, the usual stopping point. ') +
+      (m === 0
+        ? 'M2 is the usual next goal, two copies away. M1 alone is a smaller step. '
+        : 'One more copy reaches M2, the usual stopping point. ') +
       (longTerm
         ? `Worth it if you’ll use them a long time, and they look set to stay useful (${longWhy}).`
         : style === 'deep'
@@ -741,7 +777,12 @@ export function copyValue(e, owned, { style = 'wide' } = {}) {
     factor(longTerm ? 'Likely to stay useful' : 'May not stay at the top', 15, longTerm ? 1 : 0.25),
     factor('Banner rarity', 10, scarcity),
   ];
-  const value = Math.round(Math.min(100, parts.reduce((n, x) => n + x.points, 0)));
+  const value = Math.round(
+    Math.min(
+      100,
+      parts.reduce((n, x) => n + x.points, 0),
+    ),
+  );
   const verdict = value >= 70 ? 'pull' : value >= 45 ? 'maybe' : 'skip';
   const label = free
     ? 'Claim it free'
@@ -820,7 +861,8 @@ function relabel(pull) {
     verdict,
     tier,
     label: tier.id === 'save' ? 'Save for another' : `${tier.label} for ${target}`,
-    classicLabel: verdict === 'pull' ? `Pull for ${target}` : verdict === 'maybe' ? `${target}: your call` : 'Save for another',
+    classicLabel:
+      verdict === 'pull' ? `Pull for ${target}` : verdict === 'maybe' ? `${target}: your call` : 'Save for another',
     summary: have
       ? verdict === 'skip'
         ? `You have ${have}: better to save for another Agent.`

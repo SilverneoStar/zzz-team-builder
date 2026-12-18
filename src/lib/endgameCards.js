@@ -222,7 +222,8 @@ async function teamPortraits(ctx, ids, base, x, y, size, gap = 8, names = true) 
       ctx.textAlign = 'center';
       // Small portraits: a slightly smaller name before cutting it short.
       const nm = shortName(a);
-      for (let fs = 13; fs > 11 && ctx.measureText(nm).width > size + gap; fs -= 0.5) ctx.font = `600 ${fs - 0.5}px ${FONT}`;
+      for (let fs = 13; fs > 11 && ctx.measureText(nm).width > size + gap; fs -= 0.5)
+        ctx.font = `600 ${fs - 0.5}px ${FONT}`;
       ctx.fillText(fit(ctx, nm, size + gap), cx + size / 2, y + size + 17);
       ctx.textAlign = 'left';
     }

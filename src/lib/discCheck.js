@@ -39,6 +39,7 @@ export const SLOT_MAINS = {
 };
 // Attributes a slot-5 disc can carry (variants use their base: Frost → Ice).
 export const DISC_ATTRS = ['physical', 'fire', 'ice', 'electric', 'ether', 'wind'];
+// An Agent's base attribute.
 export const baseAttr = (agent) => ATTRIBUTE_BY_ID[agent?.attribute]?.base ?? agent?.attribute ?? null;
 
 // ---- presets ----
@@ -64,6 +65,7 @@ const write = (k, v) => {
 
 /** Players' own presets: [{ id, agentId, name, team: [ids], replaces, tiers, mains, four, two }]. */
 export const loadPresets = () => (Array.isArray(read(KEY, [])) ? read(KEY, []) : []);
+// Saved presets and grade thresholds.
 export const savePresets = (list) => write(KEY, list);
 export const loadThresholds = () => ({ ...DEFAULT_THRESHOLDS, ...read(TH_KEY, {}) });
 export const saveThresholds = (t) => write(TH_KEY, t);
@@ -148,6 +150,7 @@ export function upgradesLeft(disc) {
   return { ups: Math.max(0, max - used), newSub: Math.max(0, 4 - (disc.subs ?? []).length) };
 }
 
+// A percentage as a letter grade.
 export const gradeOf = (pct, th = DEFAULT_THRESHOLDS) =>
   pct * 100 >= th.S ? 'S' : pct * 100 >= th.A ? 'A' : pct * 100 >= th.B ? 'B' : pct * 100 >= th.C ? 'C' : 'D';
 
@@ -187,7 +190,8 @@ export function scoreDisc(disc, slot, p, th = DEFAULT_THRESHOLDS) {
   let mainOk = true;
   if (slot >= 4) {
     const takes = p.mains?.[slot] ?? [];
-    mainOk = !takes.length || (takes.includes(main) && (main !== 'Attribute DMG' || !disc.attr || disc.attr === baseAttr(a)));
+    mainOk =
+      !takes.length || (takes.includes(main) && (main !== 'Attribute DMG' || !disc.attr || disc.attr === baseAttr(a)));
     if (!mainOk)
       notes.push(
         main === 'Attribute DMG' && takes.includes('Attribute DMG')
@@ -201,7 +205,8 @@ export function scoreDisc(disc, slot, p, th = DEFAULT_THRESHOLDS) {
   const setFit = !disc.set ? 'none' : p.four.includes(disc.set) ? '4pc' : p.two.includes(disc.set) ? '2pc' : 'off';
   const setMul = setFit === '4pc' || setFit === 'none' ? 1 : setFit === '2pc' ? 0.95 : 0.85;
   if (setFit === '2pc') notes.push('fits as a 2-piece');
-  if (setFit === 'off') notes.push(`${DRIVE_DISC_BY_ID[disc.set]?.name ?? 'This set'} isn’t in the build (an off-set piece)`);
+  if (setFit === 'off')
+    notes.push(`${DRIVE_DISC_BY_ID[disc.set]?.name ?? 'This set'} isn’t in the build (an off-set piece)`);
 
   const off = rolls.filter((r) => !r.w).map((r) => r.stat);
   if (off.length) notes.push(`${off.join(', ')} unused`);
@@ -230,7 +235,11 @@ export function scoreDisc(disc, slot, p, th = DEFAULT_THRESHOLDS) {
  * Checks a disc against every preset: [{ preset, agent, owned, wanted, ...scoreDisc }],
  * best first (by `sort`: 'score' | 'potential' | 'name').
  */
-export function checkDisc(disc, slot, { presets = allPresets(), owned = new Set(), wanted = new Set(), th = DEFAULT_THRESHOLDS, sort = 'score' } = {}) {
+export function checkDisc(
+  disc,
+  slot,
+  { presets = allPresets(), owned = new Set(), wanted = new Set(), th = DEFAULT_THRESHOLDS, sort = 'score' } = {},
+) {
   if (!disc || !(disc.subs ?? []).length) return [];
   const out = presets.map((p) => ({
     preset: p,
@@ -248,4 +257,5 @@ export function checkDisc(disc, slot, { presets = allPresets(), owned = new Set(
 }
 
 /** Whether a grade clears the "useful" bar. */
-export const clears = (grade, th = DEFAULT_THRESHOLDS) => GRADE_LETTERS.indexOf(grade) <= GRADE_LETTERS.indexOf(th.useful);
+export const clears = (grade, th = DEFAULT_THRESHOLDS) =>
+  GRADE_LETTERS.indexOf(grade) <= GRADE_LETTERS.indexOf(th.useful);

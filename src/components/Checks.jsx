@@ -5,6 +5,7 @@ import { MASCOT_HATS } from './Mascot.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 
+// A list of Cortado's checks (ok, tip, warn).
 export default function Checks({ title, checks, note }) {
   if (!checks?.length) return null;
   const fine = checks.every((x) => x.tone === 'ok' || x.tone === 'tip');
@@ -17,12 +18,12 @@ export default function Checks({ title, checks, note }) {
           {checks.map((x, i) => (
             <Fragment key={x.text}>
               {x.kit && !checks[i - 1]?.kit && <li className="checks__sub">What the kits need</li>}
-            <li className={`checks__item checks__item--${x.tone}`}>
-              <span className="checks__icon" aria-hidden="true">
-                {x.tone === 'ok' ? '✓' : x.tone === 'tip' ? '+' : '!'}
-              </span>
-              {x.text}
-            </li>
+              <li className={`checks__item checks__item--${x.tone}`}>
+                <span className="checks__icon" aria-hidden="true">
+                  {x.tone === 'ok' ? '✓' : x.tone === 'tip' ? '+' : '!'}
+                </span>
+                {x.text}
+              </li>
             </Fragment>
           ))}
         </ul>

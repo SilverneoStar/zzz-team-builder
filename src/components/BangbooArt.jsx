@@ -76,9 +76,11 @@ export const BANGBOO_SCALE = {
 
 const BASE = import.meta.env.BASE_URL;
 export const PLACEHOLDER_ART = `${BASE}bangboo/placeholder.webp`;
+// Path to a Bangboo's art, or a placeholder.
 export const bangbooArt = (id) =>
   !id ? null : BANGBOO_WITH_ART.has(id) ? `${BASE}bangboo/${id}.webp` : PLACEHOLDER_ART;
 
+// A Bangboo's picture, with a fallback mark.
 export default function BangbooArt({ id, size = 30 }) {
   const src = id ? bangbooArt(id) : null;
   const [failedSrc, setFailedSrc] = useState(null);

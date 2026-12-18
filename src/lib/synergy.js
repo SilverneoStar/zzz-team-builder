@@ -150,12 +150,18 @@ const BETA_WEIGHT = 0.7;
 // recommended teams still work, just less well (e.g. Seed is best with Cissia,
 // good with Soldier 0 – Anby), so they score a point less.
 const TOP_TEAMS = new Set(
-  [...Object.values(BUILDS).map((b) => b.teams[0]).filter(Boolean), ...PRESETS.map((p) => p.members)]
+  [
+    ...Object.values(BUILDS)
+      .map((b) => b.teams[0])
+      .filter(Boolean),
+    ...PRESETS.map((p) => p.members),
+  ]
     .filter((t) => t.filter(Boolean).length === 3)
     .map((t) => [...t].sort().join('|')),
 );
 
-const dealsAftershock = (a) => (KIT_LINKS[a.id] ?? []).some((l) => l.mechanic === 'aftershock' && l.side === 'provider');
+const dealsAftershock = (a) =>
+  (KIT_LINKS[a.id] ?? []).some((l) => l.mechanic === 'aftershock' && l.side === 'provider');
 
 const round = (n) => Math.round(n * 10) / 10;
 
@@ -168,13 +174,17 @@ const round = (n) => Math.round(n * 10) / 10;
 const MINDSCAPE_PTS = [0, 1.2, 2, 2.5, 2.9, 3.2, 3.5];
 const POTENTIAL_PTS = [0, 0.6, 1.4, 1.6, 1.8, 2, 2.2];
 const MINDSCAPE_WEIGHT = { limited: 1, standard: 0.8, 'a-rank': 0.5, free: 0.5 };
-const ACQUISITION_NAME = { limited: 'limited S-Rank', standard: 'standard S-Rank', 'a-rank': 'A-Rank', free: 'free copies' };
+const ACQUISITION_NAME = {
+  limited: 'limited S-Rank',
+  standard: 'standard S-Rank',
+  'a-rank': 'A-Rank',
+  free: 'free copies',
+};
 // Awakened Potentials that buff the whole squad (from Potential II).
 const AWAKENED_SQUAD_BUFFS = {
   'alexandrina-sebastiane': 'Perfect Service gives the squad ATK and DEF',
   'koleda-belobog': 'Demolition Ops gives Armorer Agents Laceration DMG and the rest CRIT DMG',
 };
-
 
 // Remielle's Lumiflux adds the Anomaly of the Agent in the slot to her right
 // (wrapping round to the first slot), so for Disorder she counts as that
@@ -213,6 +223,7 @@ export const MAIN_PATTERNS = {
  * build lists one (community damage maths, November 2026).
  */
 const SLOT5_CLOSE = ['Attribute DMG', 'PEN Ratio', 'ATK%'];
+// True when a slot 5 stat is close enough.
 export function slot5Close(agent, main, rec) {
   return (
     agent?.specialty === 'attack' &&
@@ -264,7 +275,8 @@ function suits(stat, a, profile) {
   return profile.has(stat);
 }
 
-const statText = (stat) => (stat.startsWith('el:') ? `${ATTRIBUTE_BY_ID[stat.slice(3)]?.name ?? stat.slice(3)} DMG` : (STAT_NAME[stat] ?? stat));
+const statText = (stat) =>
+  stat.startsWith('el:') ? `${ATTRIBUTE_BY_ID[stat.slice(3)]?.name ?? stat.slice(3)} DMG` : (STAT_NAME[stat] ?? stat);
 
 /**
  * How well each member's equipped discs suit them, by what the sets and main
@@ -292,10 +304,14 @@ function buildFit(squad, loadouts) {
         const useful = f.four.filter((st) => suits(st, a, profile));
         if (!needOk) {
           penalty += 3;
-          bits.push(`${shortName(a)}: ${name}’s 4-piece only works on a ${f.needs === 'ether' ? 'Ether' : SPECIALTY_BY_ID[f.needs]?.name ?? f.needs} Agent`);
+          bits.push(
+            `${shortName(a)}: ${name}’s 4-piece only works on a ${f.needs === 'ether' ? 'Ether' : (SPECIALTY_BY_ID[f.needs]?.name ?? f.needs)} Agent`,
+          );
         } else if (!useful.length) {
           penalty += 3;
-          bits.push(`${shortName(a)}: ${name}’s 4-piece boosts ${f.four.map(statText).join(' and ')}, which they don’t use`);
+          bits.push(
+            `${shortName(a)}: ${name}’s 4-piece boosts ${f.four.map(statText).join(' and ')}, which they don’t use`,
+          );
         }
       }
       if (!suits(f.two, a, profile)) {
@@ -310,7 +326,11 @@ function buildFit(squad, loadouts) {
       const rec = b?.main[slot];
       if (!m || !rec || !MAIN_PATTERNS[m]) return;
       checked += 1;
-      if (!MAIN_PATTERNS[m].test(rec) && !(slot === 5 && slot5Close(a, m, rec)) && !mainSwapOk(a.id, slot, m, (have ??= statLookup(a.id, loadouts[a.id])))) {
+      if (
+        !MAIN_PATTERNS[m].test(rec) &&
+        !(slot === 5 && slot5Close(a, m, rec)) &&
+        !mainSwapOk(a.id, slot, m, (have ??= statLookup(a.id, loadouts[a.id])))
+      ) {
         penalty += 2;
         bits.push(`${shortName(a)}: ${m} on slot ${slot} doesn’t suit them (recommended: ${rec})`);
       }
@@ -336,7 +356,9 @@ function buildFit(squad, loadouts) {
       const cost = Math.min(3, Math.floor(wasted / 5));
       if (cost) {
         penalty += cost;
-        bits.push(`${shortName(a)}: ${wasted} of ${rolls} substat rolls on ${[...wastedStats].join(', ')}, which their build doesn’t favour`);
+        bits.push(
+          `${shortName(a)}: ${wasted} of ${rolls} substat rolls on ${[...wastedStats].join(', ')}, which their build doesn’t favour`,
+        );
       }
     }
   });
@@ -405,9 +427,7 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
   }
   // Two Supports (Zhao counts) can stack enough buffs to skip a Stun Agent,
   // as in Ye Shunguang's teams with Zhao and Sunna.
-  else if (
-    squad.filter((a) => a.specialty === 'support' || ['zhao'].includes(a.id)).length >= 2
-  ) {
+  else if (squad.filter((a) => a.specialty === 'support' || ['zhao'].includes(a.id)).length >= 2) {
     rolePts += 6;
     roleBits.push('two Supports in place of a Stun Agent');
   }
@@ -420,7 +440,10 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
     dealers.length >= 2 &&
     (dealers.some(offField) ||
       TEAM_BUFFS.some(
-        (b) => b.kind === 'duo' && dealers.some((d) => d.id === b.agent) && dealers.some((d) => d.id !== b.agent && b.to.specialties.includes(d.specialty)),
+        (b) =>
+          b.kind === 'duo' &&
+          dealers.some((d) => d.id === b.agent) &&
+          dealers.some((d) => d.id !== b.agent && b.to.specialties.includes(d.specialty)),
       ));
   // Combat runs on dodging and parrying, so Defense Agents add little next to
   // a Support's buffs. Zhao is the exception: she plays as a support (squad
@@ -536,7 +559,9 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
     if (!id || !MIRRORS_RIGHT.includes(id) || squad.length < 2) return;
     const attr = anomalyAttribute(memberIds, i);
     if (anomalyCount >= 2) kitPts += 7.5;
-    kitBits.push(`${shortName(AGENT_BY_ID[id])} adds ${ATTRIBUTE_BY_ID[attr]?.name ?? attr} Anomaly (from the slot to her right)`);
+    kitBits.push(
+      `${shortName(AGENT_BY_ID[id])} adds ${ATTRIBUTE_BY_ID[attr]?.name ?? attr} Anomaly (from the slot to her right)`,
+    );
   });
   parts.push({
     id: 'kit',
@@ -561,11 +586,15 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
     // (expected widenings only while beta info is shown).
     const potEntry = POTENTIAL_PASSIVE[giver.id];
     const potSpecs =
-      potEntry && (loadouts[giver.id]?.potential ?? 0) >= 1 && (!potEntry.expected || showBeta()) ? potEntry.specialties : [];
+      potEntry && (loadouts[giver.id]?.potential ?? 0) >= 1 && (!potEntry.expected || showBeta())
+        ? potEntry.specialties
+        : [];
     const helped = squad.filter(
       (a) =>
         (!b.to.others || a.id !== giver.id) &&
-        (!b.to.specialties || b.to.specialties.includes(a.specialty) || (b.potential && potSpecs.includes(a.specialty))) &&
+        (!b.to.specialties ||
+          b.to.specialties.includes(a.specialty) ||
+          (b.potential && potSpecs.includes(a.specialty))) &&
         (!b.to.attributes || b.to.attributes.includes(baseAttribute(a.attribute))) &&
         (!b.to.notRupture || a.specialty !== 'rupture') &&
         (!b.to.aftershock || dealsAftershock(a)),
@@ -669,7 +698,9 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
         const g = GEAR_BUFFS.discs[set];
         if (n < 4 || !g || seen.has(set)) return;
         if (!g.when(a, baseAttribute)) {
-          gearBits.push(`${DRIVE_DISC_BY_ID[set]?.name} on ${shortName(a)} needs a different specialty to buff the squad`);
+          gearBits.push(
+            `${DRIVE_DISC_BY_ID[set]?.name} on ${shortName(a)} needs a different specialty to buff the squad`,
+          );
           return;
         }
         seen.add(set);
@@ -766,7 +797,7 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
   if (upMatch.beta && showBeta() && upMatch.place >= 0 && max) {
     const raw = Math.min(100, (total / max) * 100);
     const target = BETA_TARGETS[Math.min(upMatch.place, BETA_TARGETS.length - 1)];
-    const adj = Math.round(((target - raw) * BETA_WEIGHT * max) / 100 * 10) / 10;
+    const adj = Math.round((((target - raw) * BETA_WEIGHT * max) / 100) * 10) / 10;
     if (adj) {
       parts.push({
         id: 'beta-rank',

@@ -68,12 +68,23 @@ export function offersFor(id, now = Date.now()) {
     const how = o.kind === 'paid' ? 'earned through top-ups' : 'free';
     const names = o.agents.map((x) => (AGENT_BY_ID[x] ? shortName(AGENT_BY_ID[x]) : x));
     const one = o.choose === 1 ? ` Only one can be chosen: ${names.slice(0, -1).join(', ')} or ${names.at(-1)}.` : '';
-    if (now > endOf(o.end)) out.push({ state: 'gone', paid: o.kind === 'paid', text: `Was a choice in the ${o.name} (${how}, v${o.v}).` });
+    if (now > endOf(o.end))
+      out.push({ state: 'gone', paid: o.kind === 'paid', text: `Was a choice in the ${o.name} (${how}, v${o.v}).` });
     else if (now < startOf(o.start))
-      out.push({ state: 'soon', paid: o.kind === 'paid', text: `Will be a choice in the ${o.name} (${how}) from ${fmtDay(o.start)}.${one}` });
-    else out.push({ state: 'now', paid: o.kind === 'paid', text: `A choice in the ${o.name} (${how}) until ${fmtDay(o.end)}.${one}` });
+      out.push({
+        state: 'soon',
+        paid: o.kind === 'paid',
+        text: `Will be a choice in the ${o.name} (${how}) from ${fmtDay(o.start)}.${one}`,
+      });
+    else
+      out.push({
+        state: 'now',
+        paid: o.kind === 'paid',
+        text: `A choice in the ${o.name} (${how}) until ${fmtDay(o.end)}.${one}`,
+      });
   }
-  if (INVITATION_EXCHANGE.has(id)) out.push({ state: 'any', text: 'Can also be traded for with Special Invitation Letters (Collectible Exchange).' });
+  if (INVITATION_EXCHANGE.has(id))
+    out.push({ state: 'any', text: 'Can also be traded for with Special Invitation Letters (Collectible Exchange).' });
   const order = { now: 0, soon: 1, any: 2, gone: 3 };
   return out.sort((a, b) => order[a.state] - order[b.state]);
 }

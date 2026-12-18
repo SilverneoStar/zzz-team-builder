@@ -9,8 +9,15 @@ const parts = (ms) => {
 };
 const pad = (n) => String(n).padStart(2, '0');
 const local = (iso) =>
-  new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  new Date(iso).toLocaleString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 
+// Live countdown to the next milestone.
 export default function Countdown({ milestones }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

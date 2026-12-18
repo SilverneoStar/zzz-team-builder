@@ -72,8 +72,18 @@ export function copiesDist(ch, copies, pity = 0, guaranteed = false) {
  * 1), from the given pity on each channel. { cdf, chance(n), at(q), mean, worst }:
  * cdf[n] is the chance to have it within n searches.
  */
-export function plan({ agents = 0, engines = 0, agentPity = 0, agentGuaranteed = false, enginePity = 0, engineGuaranteed = false }) {
-  const d = convolve(copiesDist('agent', agents, agentPity, agentGuaranteed), copiesDist('engine', engines, enginePity, engineGuaranteed));
+export function plan({
+  agents = 0,
+  engines = 0,
+  agentPity = 0,
+  agentGuaranteed = false,
+  enginePity = 0,
+  engineGuaranteed = false,
+}) {
+  const d = convolve(
+    copiesDist('agent', agents, agentPity, agentGuaranteed),
+    copiesDist('engine', engines, enginePity, engineGuaranteed),
+  );
   const cdf = new Float64Array(d.length);
   let run = 0;
   let mean = 0;
@@ -96,7 +106,8 @@ export function plan({ agents = 0, engines = 0, agentPity = 0, agentGuaranteed =
 }
 
 /** Searches you can make: Encrypted Master Tapes plus Polychromes (160 each). */
-export const pullsFrom = (poly, tapes) => Math.max(0, Math.floor((Number(poly) || 0) / POLY_PER_PULL) + (Number(tapes) || 0));
+export const pullsFrom = (poly, tapes) =>
+  Math.max(0, Math.floor((Number(poly) || 0) / POLY_PER_PULL) + (Number(tapes) || 0));
 
 /**
  * One search on a channel. state { pity, guaranteed } → { rank: 'S' | 'A' | 'B',
@@ -120,7 +131,10 @@ export function pullOnce(ch, state, rng = Math.random) {
  * Plays a whole plan once: Agent copies first, then W-Engine copies, until the
  * goal is met or the searches run out. { used, agents, engines, log: [{ ch, at, featured }] }.
  */
-export function simulatePlan({ pulls, agents = 0, engines = 0, agentPity = 0, agentGuaranteed = false, enginePity = 0, engineGuaranteed = false }, rng = Math.random) {
+export function simulatePlan(
+  { pulls, agents = 0, engines = 0, agentPity = 0, agentGuaranteed = false, enginePity = 0, engineGuaranteed = false },
+  rng = Math.random,
+) {
   const out = { used: 0, agents: 0, engines: 0, log: [] };
   const run = (ch, want, start) => {
     let st = { ...start };

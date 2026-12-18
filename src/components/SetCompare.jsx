@@ -17,7 +17,8 @@ const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default
 
 const fmtStat = (k, v) => {
   if (v == null) return '—';
-  if (k === 'ATK' || k === 'Sheer Force' || k === 'Impact' || k === 'Anomaly Proficiency') return Math.round(v).toLocaleString('en');
+  if (k === 'ATK' || k === 'Sheer Force' || k === 'Impact' || k === 'Anomaly Proficiency')
+    return Math.round(v).toLocaleString('en');
   return `${Math.round(v * 10) / 10}%`;
 };
 
@@ -37,10 +38,15 @@ function defaults(agentId, mine) {
   const ph = mine?.refinement ?? 1;
   A = { w: w0, phase: ph, ...A };
   const altFour = four.find((id) => id !== A.four);
-  const B = { w: w0, phase: ph, ...(altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) }) };
+  const B = {
+    w: w0,
+    phase: ph,
+    ...(altFour ? { four: altFour, two: pickTwo(altFour) } : { four: A.four, two: pickTwo(A.four, A.two) }),
+  };
   return { A, B };
 }
 
+// Pick a W-Engine and disc sets to compare.
 function SetPicker({ label, value, onChange, agent }) {
   const agentId = agent.id;
   const b = gearBuildOf(agentId);
@@ -55,11 +61,13 @@ function SetPicker({ label, value, onChange, agent }) {
     <>
       {rec.length > 0 && (
         <optgroup label="In the recommended build">
-          {rec.filter((id) => id !== skip).map((id) => (
-            <option key={id} value={id}>
-              {DRIVE_DISC_BY_ID[id].name}
-            </option>
-          ))}
+          {rec
+            .filter((id) => id !== skip)
+            .map((id) => (
+              <option key={id} value={id}>
+                {DRIVE_DISC_BY_ID[id].name}
+              </option>
+            ))}
         </optgroup>
       )}
       <optgroup label="Other sets">
@@ -82,49 +90,54 @@ function SetPicker({ label, value, onChange, agent }) {
         <DiscArt id={value.two} size={26} />
       </div>
       <div className="setcmp__wrow">
-      <label className="setcmp__field">
-        <span>W-Engine</span>
-        <select value={value.w ?? ''} onChange={(e) => onChange({ ...value, w: e.target.value })}>
-          {recW.length > 0 && (
-            <optgroup label="In the recommended build">
-              {recW.map((id) => (
-                <option key={id} value={id}>
-                  {W_ENGINE_BY_ID[id].name}
-                  {W_ENGINE_BY_ID[id].signatureOf === agentId ? ' (signature)' : ''}
+        <label className="setcmp__field">
+          <span>W-Engine</span>
+          <select value={value.w ?? ''} onChange={(e) => onChange({ ...value, w: e.target.value })}>
+            {recW.length > 0 && (
+              <optgroup label="In the recommended build">
+                {recW.map((id) => (
+                  <option key={id} value={id}>
+                    {W_ENGINE_BY_ID[id].name}
+                    {W_ENGINE_BY_ID[id].signatureOf === agentId ? ' (signature)' : ''}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Same type">
+              {sameType.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name} ({w.rank})
                 </option>
               ))}
             </optgroup>
-          )}
-          <optgroup label="Same type">
-            {sameType.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name} ({w.rank})
+            <optgroup label="Other types">
+              {otherW.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name} ({w.rank})
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        <label className="setcmp__field setcmp__phase">
+          <span>Phase</span>
+          <select value={value.phase ?? 1} onChange={(e) => onChange({ ...value, phase: Number(e.target.value) })}>
+            {[1, 2, 3, 4, 5].map((p) => (
+              <option key={p} value={p}>
+                P{p}
               </option>
             ))}
-          </optgroup>
-          <optgroup label="Other types">
-            {otherW.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name} ({w.rank})
-              </option>
-            ))}
-          </optgroup>
-        </select>
-      </label>
-      <label className="setcmp__field setcmp__phase">
-        <span>Phase</span>
-        <select value={value.phase ?? 1} onChange={(e) => onChange({ ...value, phase: Number(e.target.value) })}>
-          {[1, 2, 3, 4, 5].map((p) => (
-            <option key={p} value={p}>
-              P{p}
-            </option>
-          ))}
-        </select>
-      </label>
+          </select>
+        </label>
       </div>
       <label className="setcmp__field">
         <span>4-piece</span>
-        <select value={value.four} onChange={(e) => onChange({ ...value, four: e.target.value, two: value.two === e.target.value ? '' : value.two })}>
+        <select
+          value={value.four}
+          onChange={(e) =>
+            onChange({ ...value, four: e.target.value, two: value.two === e.target.value ? '' : value.two })
+          }
+        >
           {options(rec4)}
         </select>
       </label>
@@ -145,6 +158,7 @@ function rankText(r, kind) {
   return `Not in the build`;
 }
 
+// Compare two gear setups side by side.
 export default function SetCompare({ agent: a, bare = false }) {
   const mine = useMemo(() => myBuildOf(a.id), [a.id]);
   const [{ A, B }, setPair] = useState(() => defaults(a.id, mine));
@@ -164,7 +178,10 @@ export default function SetCompare({ agent: a, bare = false }) {
     };
   }, [a.id]);
   const res = useMemo(
-    () => (A.two && B.two && base.loadout ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape, canPotential ? potential : 0) : null),
+    () =>
+      A.two && B.two && base.loadout
+        ? compareSets(a.id, base.loadout, A, B, core, kit, mindscape, canPotential ? potential : 0)
+        : null,
     [a.id, A, B, base, core, kit, mindscape, potential, canPotential],
   );
   const name = shortName(a);
@@ -173,8 +190,14 @@ export default function SetCompare({ agent: a, bare = false }) {
   if (res) {
     const d = res.B.fit - res.A.fit;
     const g = res.gain;
-    const out = res.outputName && g != null ? `${res.outputName} in combat: B is ${Math.abs(g) < 0.05 ? 'level with' : `${Math.abs(g).toFixed(1)}% ${g > 0 ? 'higher than' : 'lower than'}`} A.` : 'From the recommended build, stat goals and squad buffs.';
-    verdict = Math.abs(d) <= 2 ? { text: `About even for ${name}`, sub: `${out} Pick whichever you have better discs in.` } : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${name} better`, sub: out };
+    const out =
+      res.outputName && g != null
+        ? `${res.outputName} in combat: B is ${Math.abs(g) < 0.05 ? 'level with' : `${Math.abs(g).toFixed(1)}% ${g > 0 ? 'higher than' : 'lower than'}`} A.`
+        : 'From the recommended build, stat goals and squad buffs.';
+    verdict =
+      Math.abs(d) <= 2
+        ? { text: `About even for ${name}`, sub: `${out} Pick whichever you have better discs in.` }
+        : { win: d > 0 ? 'B' : 'A', text: `${d > 0 ? 'B' : 'A'} fits ${name} better`, sub: out };
   }
 
   const rows = res
@@ -193,7 +216,11 @@ export default function SetCompare({ agent: a, bare = false }) {
         return keys.map((k) => {
           const va = res.A.inCombat[k] ?? 0;
           const vb = res.B.inCombat[k] ?? 0;
-          const max = Math.max(va, vb, k === 'CRIT Rate' ? 100 : k === 'PEN Ratio' || k === 'DMG%' || k === 'Daze%' ? 30 : 1);
+          const max = Math.max(
+            va,
+            vb,
+            k === 'CRIT Rate' ? 100 : k === 'PEN Ratio' || k === 'DMG%' || k === 'Daze%' ? 30 : 1,
+          );
           return { k, va, vb, max };
         });
       })()
@@ -203,8 +230,12 @@ export default function SetCompare({ agent: a, bare = false }) {
     <section className={`setcmp${bare ? ' setcmp--bare' : ''}`}>
       {!bare && <h4 className="micro-title">Compare gear</h4>}
       <p className="muted small">
-        Both sides use {base.own ? 'the discs in your saved build' : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}, with only the
-        W-Engine and sets swapped. Their Core Passive, Additional Ability, Mindscapes and Potential count on both sides.
+        Both sides use{' '}
+        {base.own
+          ? 'the discs in your saved build'
+          : 'the recommended main stats with typical substats (save a build on My build to use your own discs)'}
+        , with only the W-Engine and sets swapped. Their Core Passive, Additional Ability, Mindscapes and Potential
+        count on both sides.
       </p>
       <div className="setcmp__agentrow">
         <label className="setcmp__field">
@@ -292,7 +323,13 @@ export default function SetCompare({ agent: a, bare = false }) {
                     <div>
                       <dt>Squad buff</dt>
                       <dd>
-                        {[s.squad.ATK && `ATK +${s.squad.ATK}`, s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`, s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`].filter(Boolean).join(', ')}
+                        {[
+                          s.squad.ATK && `ATK +${s.squad.ATK}`,
+                          s.squad['DMG%'] && `DMG +${s.squad['DMG%']}%`,
+                          s.squad['CRIT DMG'] && `CRIT DMG +${s.squad['CRIT DMG']}%`,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
                       </dd>
                     </div>
                   )}
@@ -305,7 +342,9 @@ export default function SetCompare({ agent: a, bare = false }) {
           <div className="setcmp__chart">
             {rows.map((r) => (
               <div key={r.k} className="setcmp__row">
-                <span className="setcmp__label">{r.k === 'DMG%' ? 'DMG bonus' : r.k === 'Daze%' ? 'Daze bonus' : r.k === 'PEN Ratio' ? 'PEN%' : r.k}</span>
+                <span className="setcmp__label">
+                  {r.k === 'DMG%' ? 'DMG bonus' : r.k === 'Daze%' ? 'Daze bonus' : r.k === 'PEN Ratio' ? 'PEN%' : r.k}
+                </span>
                 <div className="setcmp__bars">
                   {[
                     ['A', r.va],
@@ -336,7 +375,9 @@ export default function SetCompare({ agent: a, bare = false }) {
                 <li className="setcmp__effects-head">
                   {k.length === 1 ? <span className="setcmp__badge">{k}</span> : <b>{k}</b>}
                 </li>
-                {k.length > 1 && !list.length && <li className="is-off">Nothing in their kit this comparison counts.</li>}
+                {k.length > 1 && !list.length && (
+                  <li className="is-off">Nothing in their kit this comparison counts.</li>
+                )}
                 {list.map((e, i) => (
                   <li key={i} className={e.on ? 'is-on' : 'is-off'}>
                     <span aria-hidden="true">{e.on ? '✓' : '✕'}</span> {e.text}
@@ -348,8 +389,15 @@ export default function SetCompare({ agent: a, bare = false }) {
             ))}
           </details>
           <p className="muted small">
-            Fit: 40 from where the W-Engine and sets sit in the recommended build, 30 from stat goals on the Agent screen, 30 from{' '}
-            {res.outputName === 'Daze' ? 'Daze (18) and squad buffs (12)' : res.outputName ? `${res.outputName} in combat` : 'squad buffs'}. Buffs are at full stacks, with W-Engine passives grown 15% per Phase, so real fights land a bit lower for both.
+            Fit: 40 from where the W-Engine and sets sit in the recommended build, 30 from stat goals on the Agent
+            screen, 30 from{' '}
+            {res.outputName === 'Daze'
+              ? 'Daze (18) and squad buffs (12)'
+              : res.outputName
+                ? `${res.outputName} in combat`
+                : 'squad buffs'}
+            . Buffs are at full stacks, with W-Engine passives grown 15% per Phase, so real fights land a bit lower for
+            both.
           </p>
         </>
       )}

@@ -39,7 +39,10 @@ export function goalPenalties(agentId, loadout) {
   const goals = goalsOf(agentId);
   if (!goals.length) return [];
   const discs = loadout.discs ?? [];
-  const complete = discs.length >= 6 && discs.slice(0, 6).every((d) => d?.set && (d.subs ?? []).length) && [4, 5, 6].every((n) => discs[n - 1]?.main);
+  const complete =
+    discs.length >= 6 &&
+    discs.slice(0, 6).every((d) => d?.set && (d.subs ?? []).length) &&
+    [4, 5, 6].every((n) => discs[n - 1]?.main);
   const typed = loadMyStats(agentId);
   let est = null;
   try {
@@ -60,21 +63,39 @@ export function goalPenalties(agentId, loadout) {
     const short = (g.value - h) / g.value;
     const over = (h - g.value) / g.value;
     if (short > SLACK)
-      out.push({ stat: g.stat, have: h, value: g.value, pct: g.pct, kind: 'short', points: Math.max(1, Math.min(GOAL_CAP, Math.round(short * PER_GOAL))), tip: tips[g.stat] });
+      out.push({
+        stat: g.stat,
+        have: h,
+        value: g.value,
+        pct: g.pct,
+        kind: 'short',
+        points: Math.max(1, Math.min(GOAL_CAP, Math.round(short * PER_GOAL))),
+        tip: tips[g.stat],
+      });
     else if (CAPPED.has(g.stat) && over > OVER_OK)
       out.push({
-        stat: g.stat, have: h, value: g.value, pct: g.pct, kind: 'over',
+        stat: g.stat,
+        have: h,
+        value: g.value,
+        pct: g.pct,
+        kind: 'over',
         points: Math.max(1, Math.min(OVER_CAP, Math.round((over - OVER_OK) * 10))),
         tip: `${fmt(h - g.value, g.pct)} past the goal: those rolls do more on other stats.`,
       });
   }
-  return out
-    .sort((x, y) => y.points - x.points);
+  return out.sort((x, y) => y.points - x.points);
 }
 
-
 // Goal stats as the substat that raises them (ATK goal → ATK% rolls first).
-const GOAL_SUB = { ATK: ['ATK%', 'ATK'], HP: ['HP%', 'HP'], DEF: ['DEF%', 'DEF'], 'Sheer Force': ['HP%', 'ATK%'], 'PEN Ratio': ['PEN'], 'Energy Regen': [], Impact: [] };
+const GOAL_SUB = {
+  ATK: ['ATK%', 'ATK'],
+  HP: ['HP%', 'HP'],
+  DEF: ['DEF%', 'DEF'],
+  'Sheer Force': ['HP%', 'ATK%'],
+  'PEN Ratio': ['PEN'],
+  'Energy Regen': [],
+  Impact: [],
+};
 
 /**
  * The one disc most worth re-rolling for substats: the most rolls on stats the Agent
@@ -87,7 +108,8 @@ export function bestReroll(agentId, loadout, penalties = goalPenalties(agentId, 
   const b = gearBuildOf(agentId);
   const discs = loadout?.discs ?? [];
   const fav = activeStats(agentId);
-  const okMain = (d, slot) => slot <= 3 || !d.main || !b?.main?.[slot] || (MAIN_PATTERNS[d.main]?.test(b.main[slot]) ?? false);
+  const okMain = (d, slot) =>
+    slot <= 3 || !d.main || !b?.main?.[slot] || (MAIN_PATTERNS[d.main]?.test(b.main[slot]) ?? false);
   const ranked = discs
     .map((d, i) => ({ d, slot: i + 1, total: totalRolls(d), wasted: totalRolls(d) - activeRolls(d, fav) }))
     .filter((x) => (x.d.subs ?? []).length && okMain(x.d, x.slot) && x.wasted >= 2)
@@ -97,12 +119,19 @@ export function bestReroll(agentId, loadout, penalties = goalPenalties(agentId, 
   const aim = [];
   for (const p of penalties.filter((p) => p.kind === 'short'))
     for (const st of GOAL_SUB[p.stat] ?? [p.stat]) if (fav.has(st) && !aim.includes(st)) aim.push(st);
-  for (const t of [0, 1, 2]) for (const [st, tier] of subPriority(agentId)) if (tier === t && !aim.includes(st)) aim.push(st);
+  for (const t of [0, 1, 2])
+    for (const [st, tier] of subPriority(agentId)) if (tier === t && !aim.includes(st)) aim.push(st);
   // A disc can't roll its own main stat as a substat.
   // A % stat can't roll as a substat on a disc with that main stat: hope for its
   // flat version instead (ATK on an ATK % disc) when the goal wants it.
   const FLAT = { 'ATK%': 'ATK', 'HP%': 'HP', 'DEF%': 'DEF' };
-  const swapped = aim.map((st) => (st === pick.d.main && FLAT[st] && penalties.some((p) => p.kind === 'short' && (GOAL_SUB[p.stat] ?? []).includes(FLAT[st])) ? FLAT[st] : st));
+  const swapped = aim.map((st) =>
+    st === pick.d.main &&
+    FLAT[st] &&
+    penalties.some((p) => p.kind === 'short' && (GOAL_SUB[p.stat] ?? []).includes(FLAT[st]))
+      ? FLAT[st]
+      : st,
+  );
   const can = [...new Set(swapped)].filter((st) => st !== pick.d.main).slice(0, 3);
   return {
     slot: pick.slot,
@@ -145,7 +174,10 @@ export function reviewBuild(agentId, loadout) {
       // reaches without it: a main stat they also use is the better pick here.
       mainOk += 1;
       const list = swap.map((g) => `${g.stat} ${fmt(g.value, g.pct)}`).join(' and ');
-      notes.push({ tone: 'good', text: `Slot ${slot}: ${m} works, since ${list} ${swap.length > 1 ? 'are' : 'is'} already reached without it.` });
+      notes.push({
+        tone: 'good',
+        text: `Slot ${slot}: ${m} works, since ${list} ${swap.length > 1 ? 'are' : 'is'} already reached without it.`,
+      });
     } else if (slot === 5 && slot5Close(a, m, rec)) {
       // Close enough: counts as right, with a word on when it's better or worse.
       mainOk += 1;
@@ -158,12 +190,18 @@ export function reviewBuild(agentId, loadout) {
       });
     } else notes.push({ tone: 'bad', text: `Slot ${slot}: ${m} doesn’t suit them. Go for ${rec}.` });
   });
-  if (mainSet && mainOk === mainSet) notes.unshift({ tone: 'good', text: `Main stats on slots 4–6 all match the recommended build.` });
-  if (mainSet < 3) notes.push({ tone: 'warn', text: `Set the main stat on ${3 - mainSet === 1 ? 'one more slot' : `${3 - mainSet} more slots`} (4–6) for a full review.` });
+  if (mainSet && mainOk === mainSet)
+    notes.unshift({ tone: 'good', text: `Main stats on slots 4–6 all match the recommended build.` });
+  if (mainSet < 3)
+    notes.push({
+      tone: 'warn',
+      text: `Set the main stat on ${3 - mainSet === 1 ? 'one more slot' : `${3 - mainSet} more slots`} (4–6) for a full review.`,
+    });
 
   // Set bonuses: a 4-piece set at all.
   const { four } = discBonuses(discs);
-  if (!four && discs.some((d) => d.set)) notes.push({ tone: 'warn', text: 'No 4-piece set yet: most builds want one.' });
+  if (!four && discs.some((d) => d.set))
+    notes.push({ tone: 'warn', text: 'No 4-piece set yet: most builds want one.' });
   else if (four && !b.fourPiece.includes(four))
     notes.push({ tone: 'warn', text: `${DRIVE_DISC_BY_ID[four]?.name} isn’t one of their recommended 4-piece sets.` });
 
@@ -192,7 +230,10 @@ export function reviewBuild(agentId, loadout) {
       });
     } else {
       subScore = rolls ? active / rolls : 0;
-      notes.push({ tone: 'warn', text: `Active modifiers: ${active} of ${rolls}. For Supports this says less: buffs and Energy Regen matter more.` });
+      notes.push({
+        tone: 'warn',
+        text: `Active modifiers: ${active} of ${rolls}. For Supports this says less: buffs and Energy Regen matter more.`,
+      });
     }
     // The best disc to re-roll, then any other with a wrong main stat and wasted rolls (a new disc).
     const rr = bestReroll(agentId, loadout);
@@ -217,14 +258,22 @@ export function reviewBuild(agentId, loadout) {
 
   // Stat goals: points off for each one missed, biggest gap first, with what to do about it.
   const penalties = goalPenalties(agentId, loadout);
-  const penalty = Math.min(TOTAL_CAP, penalties.reduce((n, p) => n + p.points, 0));
+  const penalty = Math.min(
+    TOTAL_CAP,
+    penalties.reduce((n, p) => n + p.points, 0),
+  );
   const goalNotes = penalties.map((p) => ({
     tone: p.kind === 'short' && p.points >= 5 ? 'bad' : 'warn',
     points: p.points,
     text: `−${p.points} · ${p.stat} ${fmt(p.have, p.pct)} (goal ${fmt(p.value, p.pct)}) · ${p.tip ?? 'below the goal.'}`,
   }));
-  const goalsKnown = goalsOf(agentId).length && (penalties.length || Object.keys(loadMyStats(agentId)).length || (loadout.discs ?? []).filter((d) => (d.subs ?? []).length).length >= 6);
-  if (goalsKnown && !penalties.length) notes.unshift({ tone: 'good', text: 'Every stat goal reached (or within 5%): no points off.' });
+  const goalsKnown =
+    goalsOf(agentId).length &&
+    (penalties.length ||
+      Object.keys(loadMyStats(agentId)).length ||
+      (loadout.discs ?? []).filter((d) => (d.subs ?? []).length).length >= 6);
+  if (goalsKnown && !penalties.length)
+    notes.unshift({ tone: 'good', text: 'Every stat goal reached (or within 5%): no points off.' });
   // Missed goals go first after the main stats: they're what to fix next.
   const firstSub = notes.findIndex((n) => /^Active modifiers/.test(n.text));
   notes.splice(firstSub < 0 ? notes.length : firstSub, 0, ...goalNotes);

@@ -19,6 +19,7 @@ const STAT = [
   [/^anomaly proficiency$/i, 'Anomaly Proficiency'],
 ];
 
+// Read a main stat out of a build's text.
 export function mainStatFrom(text, slot) {
   const options = (text ?? '').split(/\s*(?:\/|>+|=|,)\s*/).map((s) => s.replace(/\(.*?\)/g, '').trim());
   for (const opt of options) {
@@ -115,6 +116,7 @@ const SUB_TOKENS = [
   [/^(anomaly proficiency|ap)$/i, 'Anomaly Proficiency'],
 ];
 const subCache = new Map();
+// An Agent's substat priority.
 export function subPriority(agentId) {
   if (subCache.has(agentId)) return subCache.get(agentId);
   // Upcoming Agents' builds come from upcoming.js, so read either.
@@ -127,14 +129,12 @@ export function subPriority(agentId) {
 export function subPriorityOf(line) {
   const text = (line ?? '').replace(/\([^)]*\)/g, '');
   const out = new Map();
-  text
-    .split(/\s*(?:>+|>=|≥)\s*/)
-    .forEach((tier, i) =>
-      tier.split(/\s*[=/]\s*/).forEach((tok) => {
-        const hit = SUB_TOKENS.find(([re]) => re.test(tok.trim()));
-        if (hit && !out.has(hit[1])) out.set(hit[1], i);
-      }),
-    );
+  text.split(/\s*(?:>+|>=|≥)\s*/).forEach((tier, i) =>
+    tier.split(/\s*[=/]\s*/).forEach((tok) => {
+      const hit = SUB_TOKENS.find(([re]) => re.test(tok.trim()));
+      if (hit && !out.has(hit[1])) out.set(hit[1], i);
+    }),
+  );
   return out;
 }
 
@@ -164,9 +164,12 @@ export function gearBuildOf(agentId) {
 // as her Base Stats screen shows.
 const NOT_ACTIVE = new Set(['HP', 'ATK', 'DEF', 'PEN']);
 const activeCache = new Map();
+// Stats the Agent actually uses.
 export function activeStats(agentId) {
   if (activeCache.has(agentId)) return activeCache.get(agentId);
-  const out = new Set([...subPriority(agentId)].filter(([st, tier]) => tier === 0 || !NOT_ACTIVE.has(st)).map(([st]) => st));
+  const out = new Set(
+    [...subPriority(agentId)].filter(([st, tier]) => tier === 0 || !NOT_ACTIVE.has(st)).map(([st]) => st),
+  );
   activeCache.set(agentId, out);
   return out;
 }
