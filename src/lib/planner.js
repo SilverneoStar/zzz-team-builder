@@ -380,8 +380,9 @@ export function planTeam(target, buffs, team, kits = {}) {
     x.max = SHARE[x.id];
   });
   const total = Math.round(parts.reduce((t, x) => t + x.points, 0));
-  // Tanky targets need more to reach the same stars.
-  const need = target.tanky ? 5 : 0;
+  // Tanky targets need more to reach the same stars. Set from real runs: a
+  // team rated 76 got full stars on the main bosses but one star on Adversity.
+  const need = target.tanky ? 15 : 0;
   const outlook =
     total >= 75 + need
       ? { stars: 3, label: 'Likely full stars' }
