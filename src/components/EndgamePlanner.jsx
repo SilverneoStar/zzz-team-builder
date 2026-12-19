@@ -9,6 +9,7 @@ import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { bestBuff, suggestTeams } from '../lib/endgame.js';
 import { defaultLoadout, planTeam } from '../lib/planner.js';
+import { BETA_POTENTIAL, MAX_POTENTIAL, ROMAN, hasPotential } from '../data/potentials.js';
 import { loadState } from '../lib/storage.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
 import { recommendedTeam } from '../lib/builds.js';
@@ -105,8 +106,10 @@ function PartCard({ part }) {
 const SOURCE = { yours: 'Your build', recommended: 'Recommended', team: 'Your team' };
 
 // One member: the Agent, then their Mindscape, W-Engine and Phase.
-function Member({ id, lo, agents, onAgent, onGear }) {
+function Member({ id, lo, agents, onAgent, onGear, showBeta }) {
   const a = AGENT_BY_ID[id];
+  // Potential: only for Agents who have it (beta ones while beta info is shown).
+  const pot = a && hasPotential(a.id) && (!BETA_POTENTIAL.has(a.id) || showBeta);
   // The Drive Disc sets on this loadout: its 4-piece and the other 2-piece.
   const sets = useMemo(() => {
     const { four, twos } = discBonuses(normaliseDiscs(lo?.discs ?? []));
@@ -171,6 +174,19 @@ function Member({ id, lo, agents, onAgent, onGear }) {
               </option>
             ))}
           </select>
+          {pot && (
+            <select
+              aria-label="Potential"
+              value={lo.potential ?? 0}
+              onChange={(e) => onGear({ potential: Number(e.target.value) })}
+            >
+              {Array.from({ length: MAX_POTENTIAL + 1 }, (_, n) => (
+                <option key={n} value={n}>
+                  {n ? `Pot. ${ROMAN[n]}` : 'No Pot.'}
+                </option>
+              ))}
+            </select>
+          )}
           <span className="plan__source">{SOURCE[lo.source] ?? 'Edited'}</span>
         </div>
       )}
@@ -412,6 +428,7 @@ export default function EndgamePlanner({ onLoadTeam }) {
               agents={agents}
               onAgent={(id) => setMember(i, id)}
               onGear={(patch) => setGear(team.members[i], patch)}
+              showBeta={showBeta}
             />
           ))}
           <label className="setcmp__field plan__bangboo">

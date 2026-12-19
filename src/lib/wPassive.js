@@ -53,6 +53,8 @@ export function parseBuffs(effects) {
       let k = multi ? stacksOf(s) : 1;
       // "Each X stack gives …" with the cap in the next sentence.
       if (k === 1 && /each [\w\s]*stack/i.test(s)) k = stacksOf(block);
+      // "Each X stack gives +N%. At 10 stacks …": the cap given as "at N stacks".
+      if (k === 1 && /each [\w\s]*stack/i.test(s)) k = Math.min(15, n(block.match(/at (\d+) stacks/i)?.[1] ?? 1));
       const push = (stat, value, extra = {}) =>
         out.push({
           stat,
@@ -71,7 +73,7 @@ export function parseBuffs(effects) {
         });
       };
       // Ignored RES / DEF.
-      take(new RegExp(`ignores? ([\\d.]+)% of (?:the target's |the enemy's |enemy )?(${ATTRS}) RES`, 'gi'), (m) =>
+      take(new RegExp(`ignores? ([\\d.]+)% (?:of )?(?:the target's |the enemy's |enemy )?(${ATTRS}) RES`, 'gi'), (m) =>
         push('DMG%', n(m[1]) / k, { attr: m[2].toLowerCase(), res: true }),
       );
       take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?(?:\w+ )?(?:RES)/gi, (m) =>

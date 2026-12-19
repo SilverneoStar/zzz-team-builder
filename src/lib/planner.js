@@ -366,8 +366,8 @@ export function planTeam(target, buffs, team, kits = {}) {
     lines.push({ ok: null, text: `Gear: ${gear.join(' · ')}.` });
     // The Mindscapes and own buffs that turn on, so it's clear what the build adds.
     (own?.effects ?? [])
-      .filter((e) => e.on && !e.other && e.set === 'kit' && /’s M\d:/.test(e.text))
-      .slice(0, 4)
+      .filter((e) => e.on && !e.other && e.set === 'kit' && /’s (M\d|(?:Awakened )?Potential[^:]*):/.test(e.text))
+      .slice(0, 5)
       .forEach((e) => lines.push({ ok: true, text: e.text.replace(/^.*’s /, '') }));
     parts.push({ id: 'build', label: `${shortName(main)}’s build`, points: clamp(pts, 0, 15), max: 15, lines });
   }

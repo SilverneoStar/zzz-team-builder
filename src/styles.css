@@ -19878,7 +19878,7 @@ details.disc-guide + details.disc-guide {
 }
 .plan__gear {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 60px auto;
+  grid-template-columns: 64px minmax(0, 1fr) 60px auto auto;
   gap: 6px;
   align-items: center;
 }
