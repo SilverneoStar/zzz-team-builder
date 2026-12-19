@@ -2,11 +2,11 @@
 // buff and a team, and see how well the team should do, with what helps and
 // what holds it back. The scoring is in lib/planner.js.
 import { useEffect, useMemo, useState } from 'react';
-import { AGENTS, AGENT_BY_ID, BANGBOO, shortName } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, BANGBOO, W_ENGINES, shortName } from '../data/game.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { bestBuff, suggestTeams } from '../lib/endgame.js';
-import { planTeam } from '../lib/planner.js';
+import { defaultLoadout, planTeam } from '../lib/planner.js';
 import { loadState } from '../lib/storage.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
 import { recommendedTeam } from '../lib/builds.js';
@@ -82,7 +82,7 @@ function PartCard({ part }) {
       <div className="plan__card-head">
         <b>{part.label}</b>
         <span>
-          {part.points} / {part.max}
+          {Math.round(part.points)} / {part.max}
         </span>
       </div>
       <span className="plan__meter" aria-hidden="true">
@@ -96,6 +96,76 @@ function PartCard({ part }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+const SOURCE = { yours: 'Your build', recommended: 'Recommended', team: 'Your team' };
+
+// One member: the Agent, then their Mindscape, W-Engine and Phase.
+function Member({ id, lo, agents, onAgent, onGear }) {
+  const a = AGENT_BY_ID[id];
+  const engines = useMemo(
+    () =>
+      a
+        ? W_ENGINES.filter((w) => w.specialty === a.specialty || w.id === lo?.wEngine).sort((x, y) =>
+            x.rank === y.rank ? x.name.localeCompare(y.name) : x.rank === 'S' ? -1 : 1,
+          )
+        : [],
+    [a, lo?.wEngine],
+  );
+  return (
+    <div className="plan__member">
+      <div className="plan__member-top">
+        {a ? <Portrait agent={a} size="sm" /> : <span className="plan__member-empty" aria-hidden="true" />}
+        <select aria-label="Agent" value={id ?? ''} onChange={(e) => onAgent(e.target.value || null)}>
+          <option value="">Pick an Agent</option>
+          {agents.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {a && lo && (
+        <div className="plan__gear">
+          <select
+            aria-label="Mindscape"
+            value={lo.mindscape ?? 0}
+            onChange={(e) => onGear({ mindscape: Number(e.target.value) })}
+          >
+            {[0, 1, 2, 3, 4, 5, 6].map((m) => (
+              <option key={m} value={m}>
+                M{m}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="W-Engine"
+            value={lo.wEngine ?? ''}
+            onChange={(e) => onGear({ wEngine: e.target.value || null })}
+          >
+            <option value="">No W-Engine</option>
+            {engines.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Phase"
+            value={lo.refinement ?? 1}
+            onChange={(e) => onGear({ refinement: Number(e.target.value) })}
+          >
+            {[1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={n}>
+                P{n}
+              </option>
+            ))}
+          </select>
+          <span className="plan__source">{SOURCE[lo.source] ?? 'Edited'}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -150,7 +220,7 @@ export default function EndgamePlanner({ onLoadTeam }) {
           label: x.name,
           members: x.members,
           bangboo: x.bangboo,
-          loadouts: Object.fromEntries(x.members.map((id) => [id, loadoutOf(x, id)])),
+          loadouts: Object.fromEntries(x.members.map((id) => [id, { ...loadoutOf(x, id), source: 'team', core: 6 }])),
         })),
     [],
   );
@@ -176,7 +246,17 @@ export default function EndgamePlanner({ onLoadTeam }) {
   }, [targetId, team]);
 
   const setMember = (i, id) =>
-    setTeam((x) => ({ ...x, from: null, loadouts: null, members: x.members.map((m, j) => (j === i ? id : m)) }));
+    setTeam((x) => ({ ...x, from: null, members: x.members.map((m, j) => (j === i ? id : m)) }));
+  // Each member's gear: a change made here, else their saved or recommended build.
+  const loOf = (id) => team.loadouts?.[id] ?? defaultLoadout(id);
+  const setGear = (id, patch) =>
+    setTeam((x) => ({
+      ...x,
+      loadouts: {
+        ...(x.loadouts ?? {}),
+        [id]: { ...(x.loadouts?.[id] ?? defaultLoadout(id)), ...patch, source: 'edited' },
+      },
+    }));
   const bestOther = others[0]?.p.total ?? null;
   const thresholds = t.stars
     ? t.stars.map((v, i) => `${'★'.repeat(i + 1)} ${v.toLocaleString('en')}`).join(' · ')
@@ -282,22 +362,17 @@ export default function EndgamePlanner({ onLoadTeam }) {
         </label>
         <div className="plan__members">
           {[0, 1, 2].map((i) => (
-            <label key={i} className="setcmp__field plan__member">
-              <span className="plan__member-art">
-                {team.members[i] && <Portrait agent={AGENT_BY_ID[team.members[i]]} size="sm" />}
-              </span>
-              <select value={team.members[i] ?? ''} onChange={(e) => setMember(i, e.target.value || null)}>
-                <option value="">Pick an Agent</option>
-                {agents.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Member
+              key={i}
+              id={team.members[i]}
+              lo={team.members[i] ? loOf(team.members[i]) : null}
+              agents={agents}
+              onAgent={(id) => setMember(i, id)}
+              onGear={(patch) => setGear(team.members[i], patch)}
+            />
           ))}
-          <label className="setcmp__field plan__member">
-            <span className="plan__member-art plan__member-art--label">Bangboo</span>
+          <label className="setcmp__field plan__bangboo">
+            <span>Bangboo</span>
             <select
               value={team.bangboo ?? ''}
               onChange={(e) => setTeam((x) => ({ ...x, bangboo: e.target.value || null }))}
@@ -384,8 +459,9 @@ export default function EndgamePlanner({ onLoadTeam }) {
             </>
           )}
           <p className="muted small">
-            Out of 100: weakness and resistance 30, what the boss does 20, the buff 15, synergy 25, team buffs and
-            debuffs 10. Teams without saved gear use each Agent’s recommended build.
+            Out of 100: weakness and resistance 26, what the boss does 17, boss type and buff 13, synergy 21, team buffs
+            and debuffs 8, and the main damage dealer’s build 15 (9 is the recommended build). Gear and Mindscapes come
+            from your saved builds when you have them; change them above to try others.
           </p>
         </>
       )}

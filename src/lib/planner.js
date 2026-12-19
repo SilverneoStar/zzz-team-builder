@@ -1,25 +1,33 @@
 // The Endgame Planner (#endgame-planner): how well a team should do against
 // one endgame target (a Deadly Assault boss, the Adversity boss or a Shiyu
 // Defense room). It weighs the game facts in data/endgame.js against the team:
-//   - Matchup (30): the main damage dealer hitting a weakness, members it resists;
-//   - Boss mechanics (20): what the boss does (`planner` in the data) that the
+//   - Matchup (26): the main damage dealer hitting a weakness, members it resists;
+//   - Boss mechanics (17): what the boss does (`planner` in the data) that the
 //     team can use (more CRIT DMG taken while Stunned needs a Stunner) or that
 //     works against it (higher Anomaly Buildup RES slows Anomaly teams);
-//   - Boss type and buff (15): whether the team has the specialty the boss
+//   - Boss type and buff (13): whether the team has the specialty the boss
 //     suits (`suits`), and what the picked buff rewards (its `favors`);
-//   - Synergy (25): the team's synergy score (lib/synergy.js);
-//   - Team buffs and debuffs (10): squad buffs, DEF and RES shred from the
-//     members' kits and W-Engines that reach the main damage dealer.
+//   - Synergy (21): the team's synergy score (lib/synergy.js);
+//   - Team buffs and debuffs (8): squad buffs, DEF and RES shred from the
+//     members' kits, Mindscapes and W-Engines that reach the main damage dealer;
+//   - Main damage dealer's build (15): their damage in combat (discs, W-Engine,
+//     Mindscapes, own buffs; lib/setCompare.js) against the same Agent on the
+//     recommended build. 9 points = the recommended build.
+// Each member's gear and Mindscape come from the team's loadouts: the reader's
+// saved build when there is one (defaultLoadout), else the recommended build.
 // The total gives a likely star range. Boss HP isn't public, so this rates
 // fit, not damage: tanky bosses (`tanky`) just need a higher total.
-import { AGENT_BY_ID, baseAttribute, shortName } from '../data/game.js';
+import { AGENT_BY_ID, W_ENGINE_BY_ID, baseAttribute, shortName } from '../data/game.js';
 import { kitBuffs, wPassiveBuffs } from './wPassive.js';
-import { helps } from './setCompare.js';
+import { compareBase, helps, sideOfLoadout } from './setCompare.js';
+import { myBuildOf, myExtrasOf } from './myBuilds.js';
 import { synergyScore } from './synergy.js';
 import { passiveStatus } from './analyze.js';
 import { recommendedLoadout } from './builds.js';
 import { TEAM_BUFFS } from '../data/teamBuffs.js';
 import { showBeta } from './betaInfo.js';
+
+const W_NAME = (id) => W_ENGINE_BY_ID[id]?.name ?? id;
 
 // Armorers (Claret, Sunbringer) carry teams too, so they count as damage dealers.
 const DAMAGE = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
@@ -52,6 +60,19 @@ export function buffLabel(e) {
   return `${name} +${Number(e.value).toLocaleString('en')}${unit}`;
 }
 
+/**
+ * An Agent's gear and Mindscape for planning: their active saved build when
+ * there is one (source 'yours', with their Core Skill level), else the
+ * recommended build with typical substats (source 'recommended').
+ */
+export function defaultLoadout(id) {
+  const mine = myBuildOf(id);
+  if (mine?.wEngine || mine?.discs?.some((d) => d?.main))
+    return { ...mine, source: 'yours', core: myExtrasOf(id).core ?? 6 };
+  const lo = compareBase(id, null).loadout ?? recommendedLoadout(id);
+  return lo ? { mindscape: 0, refinement: 1, ...lo, source: 'recommended', core: 6 } : null;
+}
+
 /** What a buff rewards in one Agent, from its `favors`. */
 function favorScore(a, favors = {}) {
   let s = favors.specialty?.[a.specialty] ?? 0;
@@ -76,7 +97,7 @@ export function planTeam(target, buffs, team, kits = {}) {
   const main = dealers.find((a) => target.weak.includes(attr(a))) ?? dealers[0];
   const has = (sp) => agents.some((a) => a.specialty === sp);
   const anomalies = agents.filter((a) => a.specialty === 'anomaly').length;
-  const loadouts = team.loadouts ?? Object.fromEntries(ids.map((id) => [id, recommendedLoadout(id)]));
+  const loadouts = Object.fromEntries(ids.map((id) => [id, team.loadouts?.[id] ?? defaultLoadout(id)]));
   const parts = [];
 
   // 1. Matchup: weaknesses and resistances.
@@ -273,6 +294,49 @@ export function planTeam(target, buffs, team, kits = {}) {
     });
   }
 
+  // 6. The main damage dealer's build against their recommended build.
+  {
+    const lo = loadouts[main.id];
+    const kit = kits[main.id] ?? null;
+    const own = lo ? sideOfLoadout(main.id, lo, lo.core ?? 6, kit, lo.mindscape ?? 0, lo.potential ?? 0) : null;
+    const base = compareBase(main.id, null).loadout;
+    const ref = base ? sideOfLoadout(main.id, base, 6, kit, 0, 0) : null;
+    const lines = [];
+    let pts = 9;
+    if (own?.output && ref?.output) {
+      const r = own.output / ref.output;
+      pts = 9 + (r - 1) * 25;
+      const pct = Math.round(r * 100);
+      lines.push({
+        ok: r >= 0.98,
+        text: `${shortName(main)}’s ${own.outputName === 'Damage' || !own.outputName ? 'damage' : own.outputName} in combat: ${pct}% of the recommended build${lo.source === 'yours' ? ' (your saved build)' : ''}.`,
+      });
+    } else
+      lines.push({
+        ok: null,
+        text: `${shortName(main)}’s build couldn’t be worked out, so it counts as the recommended one.`,
+      });
+    const gear = [
+      lo?.wEngine && `${W_NAME(lo.wEngine)} P${lo.refinement ?? 1}`,
+      `M${lo?.mindscape ?? 0}`,
+      lo?.potential ? `Potential ${lo.potential}` : null,
+    ].filter(Boolean);
+    lines.push({ ok: null, text: `Gear: ${gear.join(' · ')}.` });
+    // The Mindscapes and own buffs that turn on, so it's clear what the build adds.
+    (own?.effects ?? [])
+      .filter((e) => e.on && !e.other && e.set === 'kit' && /’s M\d:/.test(e.text))
+      .slice(0, 4)
+      .forEach((e) => lines.push({ ok: true, text: e.text.replace(/^.*’s /, '') }));
+    parts.push({ id: 'build', label: `${shortName(main)}’s build`, points: clamp(pts, 0, 15), max: 15, lines });
+  }
+
+  // Scale the older parts to their share of 100 now that the build counts too.
+  const SHARE = { matchup: 26, boss: 17, buff: 13, synergy: 21, buffs: 8 };
+  parts.forEach((x) => {
+    if (!SHARE[x.id]) return;
+    x.points = (x.points / x.max) * SHARE[x.id];
+    x.max = SHARE[x.id];
+  });
   const total = Math.round(parts.reduce((t, x) => t + x.points, 0));
   // Tanky targets need more to reach the same stars.
   const need = target.tanky ? 5 : 0;

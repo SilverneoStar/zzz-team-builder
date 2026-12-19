@@ -19849,30 +19849,50 @@ details.disc-guide + details.disc-guide {
 }
 .plan__members {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .plan__member {
   display: grid;
-  gap: 4px;
-  justify-items: start;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
-.plan__member select {
+.plan__member-top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.plan__member-empty {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+}
+.plan__member select,
+.plan__bangboo select {
   width: 100%;
+  min-width: 0;
   font-size: 13px;
 }
-.plan__member-art {
-  height: 40px;
-  display: flex;
-  align-items: end;
+.plan__gear {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 60px auto;
+  gap: 6px;
+  align-items: center;
 }
-.plan__member-art--label {
+.plan__source {
   font-size: 11px;
   color: var(--muted);
+  white-space: nowrap;
 }
 @media (max-width: 560px) {
-  .plan__members {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .plan__gear {
+    grid-template-columns: 60px minmax(0, 1fr) 56px;
+  }
+  .plan__source {
+    grid-column: 1 / -1;
   }
 }
 .plan__verdict {
