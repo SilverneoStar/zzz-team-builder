@@ -9,6 +9,17 @@
 //   specialty / attribute / attackType: { id: weight }
 //   anomalyPair: true when 2+ Anomaly Agents in the squad unlock the buff
 //   anyAttribute: true when the buff boosts Attribute Anomaly DMG of any element
+//
+// `planner` lists what a boss does that helps or hurts a team, for the Endgame
+// Planner (lib/planner.js). Each entry:
+//   kind: 'taken' (the boss takes more DMG of a kind), 'def' (its DEF drops),
+//         'buildupRes' (Anomaly builds up slower), 'teamBuff' (the squad gains a
+//         stat), 'adds' (extra enemies), 'barrier' (a shield or barrier to break),
+//         'noDaze' (can't be Dazed for a while)
+//   value: the size, in %; dmg: what kind of DMG ('crit', 'anomaly', 'sharp', 'vortex', 'any')
+//   needs: what the team needs to use it ('stun', 'anomaly', 'armorer', 'crit', 'aoe')
+//   text: one plain line for the page
+// `suits`: the specialties a boss is suited to, from its description.
 
 export const DEADLY_ASSAULT = {
   id: '3.4.2',
@@ -27,6 +38,16 @@ export const DEADLY_ASSAULT = {
     art: 'enemies/da-3-4-2-adversity.webp',
     weak: ['fire', 'electric'],
     resist: [],
+    // Level 70 and tankier than the three bosses: its stars need 10,000 / 20,000 / 30,000.
+    tanky: true,
+    suits: ['armorer', 'anomaly'],
+    planner: [
+      { kind: 'taken', dmg: 'anomaly', value: 30, needs: 'anomaly', text: 'Blight Marks: up to 30% more Attribute Anomaly DMG taken.' },
+      { kind: 'teamBuff', dmg: 'sharp', value: 80, needs: 'armorer', text: 'Maim removing Gash: squad Sharp DMG +40% per stack (up to 2).' },
+      { kind: 'teamBuff', dmg: 'anomaly', value: 15, needs: 'anomaly', text: 'Impaired or Shutdown: squad Anomaly Proficiency +40, Laceration DMG +15%.' },
+      { kind: 'noDaze', needs: 'stun', text: 'Can’t be Dazed during its first Corruptive Barrier.' },
+      { kind: 'barrier', text: 'Raises its Corruptive Barrier again and again, stronger each time.' },
+    ],
     mechanics: [
       'Suited to Armorer and Anomaly Agents. It raises its Corruptive Barrier again and again and switches between many weapons. It can’t be Dazed during the first barrier, so break through and Stun it as soon as you can. Later barriers keep charging and grow stronger, and heavy damage holds the charge back.',
       'Each Attribute Anomaly gives it 1 Blight Mark of that attribute for 10s (up to 3, and the same attribute resets the timer). Each Blight Mark makes it take 10% more Attribute Anomaly DMG, and its Corruptive Barrier take 25% more DMG.',
@@ -90,6 +111,12 @@ export const DEADLY_ASSAULT = {
       art: 'enemies/da-3-4-2-1.webp',
       weak: ['fire'],
       resist: ['ice'],
+      // What the boss suits (from its description), for the Endgame Planner.
+      suits: ['armorer'],
+      planner: [
+        { kind: 'adds', needs: 'aoe', text: 'Fights with split clones: hits that reach several enemies clear them faster.' },
+        { kind: 'barrier', text: 'Creator Ritual Swords must be destroyed (with Defensive Assists) to stop its big attack.' },
+      ],
       ranked: true,
       buff: 'da-1',
       picks: [
@@ -113,6 +140,13 @@ export const DEADLY_ASSAULT = {
       art: 'enemies/da-3-4-2-2.webp',
       weak: ['physical', 'ice', 'wind'],
       resist: ['electric'],
+      suits: ['stun'],
+      planner: [
+        { kind: 'taken', dmg: 'crit', value: 50, needs: 'stun', text: 'Takes 50% more CRIT DMG while Stunned.' },
+        { kind: 'def', value: 24, text: 'Self-Sacrifice lowers its DEF by up to 24% (3 stacks).' },
+        { kind: 'buildupRes', value: 45, text: 'Contract raises its Anomaly Buildup RES by up to 45%.' },
+        { kind: 'adds', needs: 'aoe', text: 'Sobek fights alongside it and can’t be Stunned.' },
+      ],
       ranked: true,
       buff: 'da-2',
       // Physical (Ye Shunguang), Ice (Hugo) or Wind (Severian), each with a Stunner.
@@ -139,6 +173,12 @@ export const DEADLY_ASSAULT = {
       art: 'enemies/da-3-4-2-3.webp',
       weak: ['wind'],
       resist: [],
+      suits: ['anomaly'],
+      planner: [
+        { kind: 'taken', dmg: 'anomaly', value: 22.5, needs: 'anomaly', text: 'Shadow: up to 22.5% more Anomaly DMG taken (3 stacks).' },
+        { kind: 'taken', dmg: 'vortex', value: 15, needs: 'anomaly', text: 'Shadow: up to 15% more Vortex DMG taken.' },
+        { kind: 'barrier', needs: 'anomaly', text: 'Corruptive Barrier: each Anomaly cuts it by 20% and builds Daze.' },
+      ],
       ranked: true,
       buff: 'da-3',
       // Velina's Wind Anomaly teams: with Remielle (who needs Velina), or Promeia and Yuzuha.

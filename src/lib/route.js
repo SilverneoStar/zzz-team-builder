@@ -35,6 +35,8 @@ export function parseHash(hash) {
   // #worth-pulling: Tools' Worth pulling (banner and Agent advice).
   if (h === 'worth-pulling') return { view: 'tools', tool: 'worth' };
   if (h === 'endgame') return { view: 'ethereals' };
+  // #endgame-planner: the Endgame Planner mode of the Endgame tab.
+  if (h === 'endgame-planner') return { view: 'ethereals', mode: 'planner' };
   // #agent-<id>~mine opens straight on a tab (My build).
   if (h.startsWith('agent-')) {
     const [agentId, tab] = h.slice(6).split('~');

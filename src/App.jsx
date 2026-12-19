@@ -237,6 +237,7 @@ export default function App() {
           )}
           {route.view === 'ethereals' && (
             <EtherealsPage
+              mode={route.mode}
               onLoadTeam={(team) => {
                 dispatch({ type: 'import', ...team });
                 navigate('builder');

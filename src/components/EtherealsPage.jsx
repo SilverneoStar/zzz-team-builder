@@ -1,7 +1,7 @@
 // The Endgame tab: the current Deadly Assault and Shiyu Defense rotations,
 // with weaknesses, buffs, gimmicks and recommended teams (picked by
 // lib/endgame.js), the reader's own teams, and export cards for both modes.
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { AGENT_BY_ID, ATTRIBUTE_BY_ID, shortName } from '../data/game.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { bestBuff, disjointTeams, suggestTeams } from '../lib/endgame.js';
@@ -14,6 +14,10 @@ import ExportIcon from './ExportIcon.jsx';
 // The endgame card drawing code loads only when a card is exported.
 const renderEndgameCard = (mode, opts) => import('../lib/endgameCards.js').then((m) => m.renderEndgameCard(mode, opts));
 import MyEndgameTeams from './MyEndgameTeams.jsx';
+import Carousel from './Carousel.jsx';
+import { lazyPage } from '../lib/lazyPage.js';
+// The planner loads only when its mode is opened.
+const EndgamePlanner = lazyPage(() => import('./EndgamePlanner.jsx'));
 import { hasMine, loadMine, saveMine } from '../lib/myEndgame.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -22,11 +26,20 @@ const MODE_KEY = 'zzz-team-builder:endgameMode';
 const MODES = [
   { id: 'deadly-assault', label: 'Deadly Assault', logo: 'modes/deadly-assault.webp' },
   { id: 'shiyu', label: 'Shiyu Defense', logo: 'modes/shiyu-defense.webp' },
+  { id: 'planner', label: 'Endgame Planner' },
 ];
 const ModeLogo = ({ id, className }) => {
   const m = MODES.find((x) => x.id === id);
+  if (!m.logo) return <PlannerIcon className={`eg-logo ${className ?? ''}`} />;
   return <img className={`eg-logo ${className ?? ''}`} src={`${BASE}${m.logo}`} alt="" />;
 };
+// The planner's chip icon: a small chart with a target.
+const PlannerIcon = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M4 20V10M10 20V4M16 20v-7" strokeLinecap="round" />
+    <circle cx="19" cy="6" r="3" />
+  </svg>
+);
 const loadMode = () => {
   try {
     const v = localStorage.getItem(MODE_KEY);
@@ -188,7 +201,7 @@ function MoreTeams({ teams, onLoadTeam, label = 'More teams' }) {
 }
 
 // The Adversity (bonus) boss.
-function BonusCard({ bonus, onLoadTeam }) {
+function BonusCard({ bonus, onLoadTeam, onPlan }) {
   if (!bonus) return null;
   const known = bonus.weak.length > 0;
   const teams = known ? suggestTeams(bonus, [], 3) : [];
@@ -215,6 +228,11 @@ function BonusCard({ bonus, onLoadTeam }) {
                 ))}
               </div>
               <MoreTeams teams={teams.slice(1)} onLoadTeam={onLoadTeam} />
+              {onPlan && (
+                <button type="button" className="btn btn--small eg-plan" onClick={() => onPlan('da-bonus')}>
+                  Plan a team for this boss
+                </button>
+              )}
             </>
           ) : (
             <p className="muted small">Weaknesses and suggested teams will be added once they’re confirmed.</p>
@@ -226,7 +244,25 @@ function BonusCard({ bonus, onLoadTeam }) {
 }
 
 // The Deadly Assault section.
-function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
+// Links to each part of a long mode section.
+function JumpBar({ items }) {
+  return (
+    <nav className="eg-jump" aria-label="On this page">
+      {items.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className="chip"
+          onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function DeadlyAssault({ onLoadTeam, onPlan, mine, onMine, onExportMine }) {
   const da = DEADLY_ASSAULT;
   const plan = useMemo(() => {
     const bosses = da.bosses.map((b) => {
@@ -246,6 +282,15 @@ function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
         </h3>
         <span className="eg-dates">{range(da.start, da.end)}</span>
       </header>
+      <JumpBar
+        items={[
+          ['eg-da-buffs', 'Buffs'],
+          ['eg-da-bosses', 'Bosses'],
+          ...(da.bonus?.name ? [['eg-da-bonus', 'Adversity']] : []),
+          ['eg-da-run', 'Full run'],
+          ['eg-da-mine', 'My teams'],
+        ]}
+      />
       <p className="muted small">{da.note}</p>
       {da.stars && (
         <p className="muted small">
@@ -253,7 +298,9 @@ function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
         </p>
       )}
 
-      <h4 className="mini-title">Buffs</h4>
+      <h4 className="mini-title" id="eg-da-buffs">
+        Buffs
+      </h4>
       <p className="eg-buff-legend">
         <span>
           Highlighted:{' '}
@@ -264,13 +311,16 @@ function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
           <b className="kw kw--num">numbers</b>, so you can build your own team for each buff.
         </span>
       </p>
-      <div className="eg-buffs">
+      <Carousel label="Buffs" perView={1} perViewWide={3}>
         {da.buffs.map((b) => (
           <BuffCard key={b.id} buff={b} />
         ))}
-      </div>
+      </Carousel>
 
-      <div className="eg-bosses">
+      <h4 className="mini-title" id="eg-da-bosses">
+        Bosses
+      </h4>
+      <Carousel label="Bosses" perView={1} perViewWide={1}>
         {plan.bosses.map(({ boss, buff, teams }, i) => (
           <article key={boss.id} className="eg-boss">
             <div className="eg-boss__art">
@@ -298,14 +348,21 @@ function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
                 {teams.length ? <TeamRow team={teams[0]} onLoadTeam={onLoadTeam} /> : <TeamRow team={null} />}
               </div>
               <MoreTeams teams={teams.slice(1)} onLoadTeam={onLoadTeam} />
+              <button type="button" className="btn btn--small eg-plan" onClick={() => onPlan(boss.id)}>
+                Plan a team for this boss
+              </button>
             </div>
           </article>
         ))}
+      </Carousel>
+
+      <div id="eg-da-bonus">
+        <BonusCard bonus={da.bonus} onLoadTeam={onLoadTeam} onPlan={onPlan} />
       </div>
 
-      <BonusCard bonus={da.bonus} onLoadTeam={onLoadTeam} />
-
-      <h4 className="mini-title">Full run, no Agent used twice</h4>
+      <h4 className="mini-title" id="eg-da-run">
+        Full run, no Agent used twice
+      </h4>
       <div className="eg-run">
         {plan.run.map((t, i) => (
           <TeamRow
@@ -317,6 +374,7 @@ function DeadlyAssault({ onLoadTeam, mine, onMine, onExportMine }) {
         ))}
       </div>
 
+      <div id="eg-da-mine" />
       <MyEndgameTeams
         targets={da.bosses.map((b, i) => ({ label: `Boss ${i + 1}`, name: b.name }))}
         buffs={da.buffs}
@@ -357,7 +415,7 @@ function RankGrid({ stage }) {
 }
 
 // The Shiyu Defense section.
-function Shiyu({ onLoadTeam, mine, onMine, onExportMine }) {
+function Shiyu({ onLoadTeam, onPlan, mine, onMine, onExportMine }) {
   const sd = SHIYU_DEFENSE;
   const stages = useMemo(
     () =>
@@ -441,6 +499,11 @@ function Shiyu({ onLoadTeam, mine, onMine, onExportMine }) {
                     );
                     return <MoreTeams teams={others} onLoadTeam={onLoadTeam} label="Other options" />;
                   })()}
+                  {st === sd.stages.at(-1) && (
+                    <button type="button" className="btn btn--small eg-plan" onClick={() => onPlan(`sd-${i}`)}>
+                      Plan a team for this room
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -459,12 +522,26 @@ function Shiyu({ onLoadTeam, mine, onMine, onExportMine }) {
 }
 
 // The Endgame page.
-export default function EtherealsPage({ onLoadTeam }) {
-  const [mode, setMode] = useState(loadMode);
+export default function EtherealsPage({ onLoadTeam, mode: routeMode }) {
+  const [mode, setMode] = useState(() => routeMode ?? loadMode());
+  useEffect(() => {
+    if (routeMode) setMode(routeMode);
+  }, [routeMode]);
+  // Opening the planner from a boss card picks that boss.
+  const plan = (targetId) => {
+    try {
+      const old = JSON.parse(localStorage.getItem('zzz-team-builder:planner') ?? '{}');
+      localStorage.setItem('zzz-team-builder:planner', JSON.stringify({ ...old, target: targetId, members: null }));
+    } catch {
+      /* not remembered */
+    }
+    setMode('planner');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   // null, 'rec' (recommended teams) or 'mine' (the reader's own teams)
   const [exporting, setExporting] = useState(null);
-  const mineKey = mode === 'deadly-assault' ? `deadly-assault:${DEADLY_ASSAULT.id}` : `shiyu:${SHIYU_DEFENSE.id}`;
-  const targets = mode === 'deadly-assault' ? DEADLY_ASSAULT.bosses.length : SHIYU_DEFENSE.stages.at(-1).sides.length;
+  const mineKey = mode === 'shiyu' ? `shiyu:${SHIYU_DEFENSE.id}` : `deadly-assault:${DEADLY_ASSAULT.id}`;
+  const targets = mode === 'shiyu' ? SHIYU_DEFENSE.stages.at(-1).sides.length : DEADLY_ASSAULT.bosses.length;
   const [mineAll, setMineAll] = useState({});
   const mine = mineAll[mineKey] ?? loadMine(mineKey, targets);
   const setMine = (m) => {
@@ -494,20 +571,26 @@ export default function EtherealsPage({ onLoadTeam }) {
         <div className="chips" role="group" aria-label="Endgame mode">
           {MODES.map((m) => (
             <button key={m.id} className="chip eg-mode-chip" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
-              <img className="eg-logo eg-logo--chip" src={`${BASE}${m.logo}`} alt="" />
+              <ModeLogo id={m.id} className="eg-logo--chip" />
               {m.label}
             </button>
           ))}
         </div>
-        <button className="btn eg-export" onClick={() => setExporting('rec')}>
-          <ExportIcon />
-          Export card
-        </button>
+        {mode !== 'planner' && (
+          <button className="btn eg-export" onClick={() => setExporting('rec')}>
+            <ExportIcon />
+            Export card
+          </button>
+        )}
       </div>
       {mode === 'deadly-assault' ? (
-        <DeadlyAssault onLoadTeam={onLoadTeam} {...mineProps} />
+        <DeadlyAssault onLoadTeam={onLoadTeam} onPlan={plan} {...mineProps} />
+      ) : mode === 'shiyu' ? (
+        <Shiyu onLoadTeam={onLoadTeam} onPlan={plan} {...mineProps} />
       ) : (
-        <Shiyu onLoadTeam={onLoadTeam} {...mineProps} />
+        <Suspense fallback={<p className="muted small">Loading the planner…</p>}>
+          <EndgamePlanner onLoadTeam={onLoadTeam} />
+        </Suspense>
       )}
       {exporting && (
         <ExportDialog
