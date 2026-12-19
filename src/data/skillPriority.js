@@ -46,6 +46,8 @@ export const SKILL_PRIORITY = {
   'hugo-vlad': ['special', 'chain', 'basic', 'assist', 'dodge'],
   'vivian-banshee': ['basic', 'chain', 'special', 'assist', 'dodge'],
   'trigger': ['basic', 'special', 'chain', 'assist', 'dodge'],
+  'sunbringer': ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
+  'robin-hsr': ['core', 'special', 'assist', 'chain', 'basic', 'dodge'],
   'pulchra-fellini': ['special', 'chain', 'assist', 'basic', 'dodge'],
   'soldier-0-anby': ['special', 'chain', 'basic', 'dodge', 'assist'],
   'evelyn-chevalier': ['chain', 'basic', 'special', 'assist', 'dodge'],

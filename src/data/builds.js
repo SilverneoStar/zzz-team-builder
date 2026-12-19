@@ -93,6 +93,12 @@ const RAW = {
   'zhao': {"w":["half-sugar-bunny","original-transmorpher","spring-embrace","bunny-band"],"d4":["astral-voice","bunny-in-wonderland","swing-jazz"],"d2":["yunkui-tales","swing-jazz","moonlight-lullaby"],"main":["HP %","HP %","HP %","HP % > HP > CRIT DMG > CRIT Rate"],"teams":[["ye-shunguang","dialyn"],["ye-shunguang","sunna"],["aria","ukinami-yuzuha"],["lucia-elowen","yidhari-murphy"],["lucia-elowen","yixuan"]],"bangboo":["birkblick","sprout"]},
   // Since Pyrois (3.0) Zhu Yuan builds like him: his Sol Exuvia (CRIT Rate +20%)
   // and The Sky Ablaze with Branch & Blade Song (player feedback, November 2026).
+  // Sunbringer and Robin (3.4): build guides from December 2026 (the in-game
+  // suggestion and several guides agree): Dragonfire Mirage, 4-piece Monument of
+  // the Star with Woodpecker Electro or Inferno Metal; Robin on HP with Bunny in
+  // Wonderland and Yunkui Tales. Teams from the current Deadly Assault picks.
+  'sunbringer': {"w":["sunbringer-signature","crimson-thirst","bloodmarrow-coffer"],"d4":["rank-stele"],"d2":["woodpecker-electro","inferno-metal","thorned-rose","soul-rock"],"main":["CRIT Rate / CRIT DMG","Fire DMG / DEF %","DEF %","CRIT Rate > DEF % > CRIT DMG > PEN > DEF"],"teams":[["roxy-ifrita-pryce","robin-hsr"],["trigger","robin-hsr"],["koleda-belobog","alexandrina-sebastiane"],["norma-hollowell","robin-hsr"],["claret-flint","robin-hsr"]],"bangboo":[]},
+  'robin-hsr': {"w":["robin-hsr-signature","half-sugar-bunny","tusks-of-fury","original-transmorpher"],"d4":["bunny-in-wonderland"],"d2":["yunkui-tales","swing-jazz"],"main":["HP %","HP %","HP % / Energy Regen","HP % > HP > Energy Regen"],"teams":[["sunbringer","trigger"],["sunbringer","roxy-ifrita-pryce"],["sunbringer","claret-flint"],["cissia","roxy-ifrita-pryce"],["soldier-0-anby","trigger"],["qingyi","asaba-harumasa"]],"bangboo":[]},
   'zhu-yuan': {"w":["cordis-germina","sol-exuvia","the-brimstone","riot-suppressor-mark-vi","starlight-engine","marcato-desire"],"d4":["the-sky-ablaze","puffer-electro","chaotic-metal"],"d2":["branch-and-blade-song","woodpecker-electro","puffer-electro","chaotic-metal","astral-voice","hormone-punk"],"main":["CRIT Rate / CRIT DMG > ATK %","Ether DMG / PEN Ratio / ATK %","ATK %","CRIT Rate = CRIT DMG > ATK % > PEN > ATK"],"teams":[["dialyn","nicole-demara"],["qingyi","nicole-demara"],["astra-yao","nicole-demara"],["dialyn","sunna"],["dialyn","astra-yao"]],"bangboo":["resonaboo"]},
 };
 
