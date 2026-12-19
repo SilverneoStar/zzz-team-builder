@@ -331,9 +331,19 @@ export function bestSynergyWith(id, owned) {
 }
 
 // ---- Coverage: Attack, Stun and Support, and the partners some Agents can't do without ----
-const isStrongAgent = (m) => {
+// A strong Agent of yours: picked in this rotation's endgame teams, on plenty of
+// team lists, or recent (within about a year of versions). Potential isn't
+// counted: it costs extra to unlock, so an older Agent with it still needs
+// investment (Grace, for one). Meta alone only sees one Deadly Assault and Shiyu rotation,
+// so it missed Agents like Ye Shunguang or Aria in weeks they aren't picked.
+const vnum = (v) =>
+  String(v ?? '0')
+    .split('.')
+    .reduce((n, x, i) => n + Number(x) / 100 ** i, 0);
+const NEWEST = Math.max(...AGENTS.filter((a) => !a.upcoming && a.version).map((a) => vnum(a.version)));
+export const isStrongAgent = (m) => {
   const st = strengthOf(m);
-  return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
+  return (st.meta ?? 0) >= 0.25 || st.versatility >= 0.35 || vnum(m.version) >= NEWEST - 1;
 };
 // Stun, and Support with Defense (both back a damage dealer up).
 const BACKUP_GROUP = { stun: ['stun'], support: ['support', 'defense'], defense: ['support', 'defense'] };
@@ -445,7 +455,9 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     factor('Synergy with your Agents', 12, synN),
     factor(
       e.strength.meta == null
-        ? 'Current endgame (not out yet)'
+        ? e.agent.upcoming
+          ? 'Current endgame (not out yet)'
+          : 'Current endgame (not in this rotation)'
         : e.strength.estimated
           ? 'Current endgame (estimated)'
           : 'Current endgame (meta)',
@@ -485,7 +497,12 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
       }.`,
     );
   }
-  if (e.strength.meta == null) why.push('Not out yet, so no endgame results to go on.');
+  if (e.strength.meta == null)
+    why.push(
+      e.agent.upcoming
+        ? 'Not out yet, so no endgame results to go on.'
+        : 'Not in this rotation’s suggested endgame teams, so no endgame results to go on.',
+    );
   else if (e.strength.estimated)
     why.push(
       meta >= 0.7
@@ -555,16 +572,9 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
   // Aria and Phoenix, with Piper on Physical Anomaly at a pinch).
   if (lead && owned) {
     const mine = [...owned].map((x) => AGENT_BY_ID[x]).filter((m) => m && m.specialty === e.agent.specialty);
-    const strongSame = mine.filter((m) => {
-      const st = strengthOf(m);
-      return m.rank === 'S' && ((st.meta ?? 0) >= 0.5 || st.versatility >= 0.6);
-    });
-    const isStrong = (m) => {
-      const st = strengthOf(m);
-      return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
-    };
+    const strongSame = mine.filter((m) => m.rank === 'S' && isStrongAgent(m));
     // Cover in their attribute: a strong S-Rank, or an A-Rank (cheap to build up, fine at a pinch).
-    const sameAttr = mine.filter((m) => baseAttribute(m.attribute) === attr && (m.rank === 'A' || isStrong(m)));
+    const sameAttr = mine.filter((m) => baseAttribute(m.attribute) === attr && (m.rank === 'A' || isStrongAgent(m)));
     if (strongSame.length >= 2 && sameAttr.length) {
       overlapped = true;
       value -= 10;
@@ -586,10 +596,7 @@ export function pullValue(e, owned = null, { style = 'wide' } = {}) {
     const same = [...owned]
       .map((x) => AGENT_BY_ID[x])
       .filter((m) => m && m.rank === 'S' && LEAD_SPECIALTIES.has(m.specialty) && baseAttribute(m.attribute) === attr);
-    const strong = same.filter((m) => {
-      const st = strengthOf(m);
-      return (st.meta ?? 0) >= 0.5 || st.versatility >= 0.6;
-    });
+    const strong = same.filter(isStrongAgent);
     if (!strong.length) {
       // Content of that attribute (weakness bosses, Shiyu sides) is hard without one.
       value += 10;
