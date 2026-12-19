@@ -19996,3 +19996,45 @@ details.disc-guide + details.disc-guide {
     display: none;
   }
 }
+/* Endgame Planner: the reader's logged results and the points they suggest. */
+.plan__runs {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.plan__runs-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+}
+.plan__runs-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.plan__runs p {
+  margin: 0;
+}
+.plan__runs-log {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+}
+.plan__runs-log .setcmp__field {
+  flex: 1;
+}
+.plan__runs-log input {
+  width: 100%;
+  min-width: 0;
+  font: 500 14px var(--font-body);
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 8px;
+}

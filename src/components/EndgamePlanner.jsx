@@ -8,7 +8,7 @@ import { withSets } from '../lib/setCompare.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { bestBuff, suggestTeams } from '../lib/endgame.js';
-import { defaultLoadout, planTeam } from '../lib/planner.js';
+import { defaultLoadout, estimateFromRuns, planTeam } from '../lib/planner.js';
 import { BETA_POTENTIAL, MAX_POTENTIAL, ROMAN, hasPotential } from '../data/potentials.js';
 import { loadState } from '../lib/storage.js';
 import { loadoutOf } from '../lib/teamsReducer.js';
@@ -19,6 +19,15 @@ import Portrait from './Portrait.jsx';
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
 const KEY = 'zzz-team-builder:planner';
 const BASE = import.meta.env.BASE_URL;
+// The reader's own results, per target: { [targetId]: [{ ids, bangboo, buff, score, at }] }.
+const RUNS_KEY = 'zzz-team-builder:runs';
+const loadRuns = () => {
+  try {
+    return JSON.parse(localStorage.getItem(RUNS_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+};
 
 // Every target the planner covers: the Deadly Assault bosses, the Adversity boss and the Shiyu rooms.
 function targets() {
@@ -278,7 +287,10 @@ export default function EndgamePlanner({ onLoadTeam }) {
         })),
     [],
   );
-  const kits = useKits([...team.members, ...suggested.flatMap((s) => s.ids)]);
+  const [runs, setRuns] = useState(loadRuns);
+  const myRuns = useMemo(() => runs[targetId] ?? [], [runs, targetId]);
+  const [scoreInput, setScoreInput] = useState('');
+  const kits = useKits([...team.members, ...suggested.flatMap((s) => s.ids), ...myRuns.flatMap((r) => r.ids)]);
   const plan = useMemo(
     () => (team.members.every(Boolean) ? planTeam(t.target, buffs, team, kits) : null),
     [t, buffs, team, kits],
@@ -291,6 +303,34 @@ export default function EndgamePlanner({ onLoadTeam }) {
         .sort((a, b) => b.p.total - a.p.total),
     [suggested, t, buffs, kits],
   );
+  const estimate = useMemo(
+    () =>
+      t.stars
+        ? estimateFromRuns(
+            plan,
+            myRuns,
+            (r) => planTeam(t.target, buffs, { members: r.ids, bangboo: r.bangboo ?? null }, kits),
+            t.stars,
+          )
+        : null,
+    [plan, myRuns, t, buffs, kits],
+  );
+  const saveRuns = (next) => {
+    setRuns(next);
+    try {
+      localStorage.setItem(RUNS_KEY, JSON.stringify(next));
+    } catch {
+      /* not remembered */
+    }
+  };
+  const logRun = () => {
+    const score = Math.round(Number(String(scoreInput).replace(/[^\d.]/g, '')));
+    if (!score || !team.members.every(Boolean)) return;
+    const run = { ids: team.members, bangboo: team.bangboo, buff: buff?.id ?? null, score, at: Date.now() };
+    saveRuns({ ...runs, [targetId]: [...myRuns, run] });
+    setScoreInput('');
+  };
+  const dropRun = (at) => saveRuns({ ...runs, [targetId]: myRuns.filter((r) => r.at !== at) });
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify({ target: targetId, members: team.members, bangboo: team.bangboo }));
@@ -483,6 +523,76 @@ export default function EndgamePlanner({ onLoadTeam }) {
               </button>
             )}
           </div>
+          {t.stars && (
+            <div className="plan__runs">
+              <div className="plan__runs-head">
+                <b>Your results</b>
+                {estimate ? (
+                  <span>
+                    {estimate.same ? 'Your best with this team: ' : 'Likely with this team: '}
+                    <b>
+                      {estimate.same
+                        ? estimate.from.score.toLocaleString('en')
+                        : `${estimate.low.toLocaleString('en')} to ${estimate.high.toLocaleString('en')}`}
+                    </b>{' '}
+                    <Stars n={estimate.stars} />
+                  </span>
+                ) : (
+                  <span className="muted small">Log a score to turn the rating into points.</span>
+                )}
+              </div>
+              {estimate && !estimate.same && (
+                <p className="muted small">
+                  Based on your {estimate.from.score.toLocaleString('en')} with{' '}
+                  {estimate.from.ids.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}. Your play can move it either
+                  way.
+                </p>
+              )}
+              <div className="plan__runs-log">
+                <label className="setcmp__field">
+                  <span>Score with this team</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="e.g. 25,518"
+                    value={scoreInput}
+                    onChange={(e) => setScoreInput(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && logRun()}
+                  />
+                </label>
+                <button type="button" className="btn" onClick={logRun} disabled={!scoreInput.trim()}>
+                  Log result
+                </button>
+              </div>
+              {myRuns.length > 0 && (
+                <ul className="plan__others plan__runs-list">
+                  {[...myRuns]
+                    .sort((a, b) => b.score - a.score)
+                    .map((r) => (
+                      <li key={r.at}>
+                        <span className="plan__others-art">
+                          {r.ids.map((id) => (
+                            <Portrait key={id} agent={AGENT_BY_ID[id]} size="sm" />
+                          ))}
+                        </span>
+                        <span className="plan__others-name">
+                          {r.ids.map((id) => shortName(AGENT_BY_ID[id])).join(', ')}
+                        </span>
+                        <b>{r.score.toLocaleString('en')}</b>
+                        <button
+                          type="button"
+                          className="chip"
+                          aria-label="Remove this result"
+                          onClick={() => dropRun(r.at)}
+                        >
+                          ✕
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+          )}
           <Carousel label="What decides it" perView={1} perViewWide={2}>
             {plan.parts.map((p) => (
               <PartCard key={p.id} part={p} />

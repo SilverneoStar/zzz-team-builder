@@ -399,3 +399,30 @@ export function planTeam(target, buffs, team, kits = {}) {
     synergy: syn.score,
   };
 }
+
+// Points from the reader's own logged runs. The same team gives its best
+// score back. Another team scales the closest run by how the two plans
+// compare (squared, since better fit compounds over a fight). Shown as a
+// range because the reader's play moves it either way.
+export function estimateFromRuns(plan, runs, planOf, stars) {
+  if (!plan || !runs?.length) return null;
+  const key = [...plan.ids].sort().join();
+  const same = runs.filter((r) => [...r.ids].sort().join() === key);
+  let mid, from;
+  if (same.length) {
+    from = same.reduce((a, b) => (b.score > a.score ? b : a));
+    mid = from.score;
+  } else {
+    const rated = runs.map((r) => ({ r, p: planOf(r) })).filter((x) => x.p);
+    if (!rated.length) return null;
+    const near = rated.reduce((a, b) => (Math.abs(b.p.total - plan.total) < Math.abs(a.p.total - plan.total) ? b : a));
+    const ratio = Math.min(1.5, Math.max(0.5, plan.total / near.p.total));
+    from = near.r;
+    mid = near.r.score * ratio ** 2;
+  }
+  const round = (v) => Math.round(v / 500) * 500;
+  const low = round(mid * 0.9);
+  const high = round(mid * 1.1);
+  const starsAt = (v) => (stars ? stars.filter((s) => v >= s).length : null);
+  return { same: same.length > 0, from, low, high, mid: Math.round(mid), stars: starsAt(mid) };
+}
