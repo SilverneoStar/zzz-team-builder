@@ -52,7 +52,8 @@ export function estimateStats(agentId, loadout, core, extra = null) {
   }
   let wBase = { ATK: 0, DEF: 0 };
   const w = W_ENGINE_BY_ID[loadout.wEngine];
-  if (w) {
+  // A W-Engine without stats yet (newly added) adds nothing rather than breaking the estimate.
+  if (w?.base && w.advanced) {
     wBase[ALIAS[w.base.stat] ?? w.base.stat] = num(w.base.max);
     const st = ALIAS[w.advanced.stat] ?? w.advanced.stat;
     const pct = String(w.advanced.max).includes('%');

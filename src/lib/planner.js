@@ -184,16 +184,28 @@ export function planTeam(target, buffs, team, kits = {}) {
     const lines = [];
     let pts = 0;
     const suits = target.suits ?? [];
+    // Agent types the boss resists: the main damage dealer being one hurts most.
+    for (const t of target.tough ?? []) {
+      const who = agents.filter((a) => a.specialty === t.specialty);
+      const name = `${t.specialty[0].toUpperCase()}${t.specialty.slice(1)}`;
+      if (who.includes(main)) pts -= 4;
+      else if (who.length) pts -= 1.5;
+      lines.push({
+        ok: !who.length,
+        text: `Tough on ${name} Agents: ${t.text}.`,
+        why: who.length ? `${who.map((a) => shortName(a)).join(', ')} ${who.length > 1 ? 'are' : 'is'} one` : null,
+      });
+    }
     if (suits.length) {
       const names = suits.map((x) => `${x[0].toUpperCase()}${x.slice(1)}`).join(' or ');
       const fans = agents.filter((a) => suits.includes(a.specialty));
       if (suits.includes(main.specialty)) {
         pts += 7;
-        lines.push({ ok: true, text: `Suited to ${names} Agents, and ${shortName(main)} is one.` });
+        lines.push({ ok: true, text: `Weak to ${names} Agents, and ${shortName(main)} is one.` });
       } else if (fans.length) {
         pts += 3;
-        lines.push({ ok: true, text: `Suited to ${names} Agents: ${fans.map((a) => shortName(a)).join(', ')} fits.` });
-      } else lines.push({ ok: false, text: `Suited to ${names} Agents, and this team has none.` });
+        lines.push({ ok: true, text: `Weak to ${names} Agents: ${fans.map((a) => shortName(a)).join(', ')} fits.` });
+      } else lines.push({ ok: false, text: `Weak to ${names} Agents, and this team has none.` });
     }
     let bp = 0;
     for (const b of buffs) {
@@ -214,7 +226,14 @@ export function planTeam(target, buffs, team, kits = {}) {
     pts += buffs.length ? clamp(2 + bp, 0, buffMax) : buffMax / 2;
     parts.push({
       id: 'buff',
-      label: suits.length ? 'Boss type and buff' : buffs.length > 1 ? 'Room buffs' : 'Buff',
+      label:
+        target.suits || target.tough
+          ? 'Agent types and buff'
+          : buffs.some((b) => /^Room/.test(b.name))
+            ? 'Room buff'
+            : buffs.length > 1
+              ? 'Buffs'
+              : 'Buff',
       points: clamp(pts, 0, 15),
       max: 15,
       lines: lines.length ? lines : [{ ok: null, text: 'No buff to pick here.' }],
@@ -276,6 +295,29 @@ export function planTeam(target, buffs, team, kits = {}) {
       teamBuffs.push({ ...e, by: a.id, debuff });
     });
   });
+  // Squad buffs from the other members' Drive Disc 4-pieces (King of the
+  // Summit, Moonlight Lullaby…), when the wearer turns them on.
+  agents.forEach((a) => {
+    if (a === main) return;
+    const lo = loadouts[a.id];
+    if (!lo) return;
+    const side = sideOfLoadout(a.id, lo, lo.core ?? 6, kits[a.id] ?? null, lo.mindscape ?? 0, lo.potential ?? 0);
+    (side?.squadList ?? [])
+      .filter((e) => e.disc && (e.for ? e.for === main.specialty : helps(e, main)))
+      .forEach((e) => teamBuffs.push({ ...e, by: a.id, from: `${e.from} 4-pc`, debuff: false }));
+  });
+  // The same buff in steps (King of the Summit's 15% + 15%) shows as one line.
+  for (let i = teamBuffs.length - 1; i > 0; i--) {
+    const e = teamBuffs[i];
+    const same = teamBuffs.findIndex(
+      (x, j) =>
+        j < i && x.by === e.by && x.from === e.from && x.stat === e.stat && x.attr === e.attr && !!x.res === !!e.res,
+    );
+    if (same >= 0) {
+      teamBuffs[same] = { ...teamBuffs[same], value: r1(teamBuffs[same].value + e.value) };
+      teamBuffs.splice(i, 1);
+    }
+  }
   {
     const pts = known.length * 3 + teamBuffs.reduce((t, e) => t + buffWeight(e), 0);
     const lines = [

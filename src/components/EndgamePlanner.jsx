@@ -2,7 +2,9 @@
 // buff and a team, and see how well the team should do, with what helps and
 // what holds it back. The scoring is in lib/planner.js.
 import { useEffect, useMemo, useState } from 'react';
-import { AGENTS, AGENT_BY_ID, BANGBOO, W_ENGINES, shortName } from '../data/game.js';
+import { AGENTS, AGENT_BY_ID, BANGBOO, W_ENGINES, discSets, shortName } from '../data/game.js';
+import { discBonuses, normaliseDiscs } from '../lib/discs.js';
+import { withSets } from '../lib/setCompare.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { useShowBeta } from '../lib/betaInfo.js';
 import { bestBuff, suggestTeams } from '../lib/endgame.js';
@@ -105,6 +107,12 @@ const SOURCE = { yours: 'Your build', recommended: 'Recommended', team: 'Your te
 // One member: the Agent, then their Mindscape, W-Engine and Phase.
 function Member({ id, lo, agents, onAgent, onGear }) {
   const a = AGENT_BY_ID[id];
+  // The Drive Disc sets on this loadout: its 4-piece and the other 2-piece.
+  const sets = useMemo(() => {
+    const { four, twos } = discBonuses(normaliseDiscs(lo?.discs ?? []));
+    return { four, two: twos.find((t) => t !== four) ?? null };
+  }, [lo?.discs]);
+  const onSets = (four, two) => four && two && onGear({ discs: withSets(lo, four, two).discs });
   const engines = useMemo(
     () =>
       a
@@ -164,6 +172,36 @@ function Member({ id, lo, agents, onAgent, onGear }) {
             ))}
           </select>
           <span className="plan__source">{SOURCE[lo.source] ?? 'Edited'}</span>
+        </div>
+      )}
+      {a && lo && (
+        <div className="plan__discs">
+          <select
+            aria-label="4-piece Drive Disc set"
+            value={sets.four ?? ''}
+            onChange={(e) => onSets(e.target.value, sets.two)}
+          >
+            {!sets.four && <option value="">No 4-piece</option>}
+            {discSets().map((d) => (
+              <option key={d.id} value={d.id}>
+                4 · {d.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="2-piece Drive Disc set"
+            value={sets.two ?? ''}
+            onChange={(e) => onSets(sets.four, e.target.value)}
+          >
+            {!sets.two && <option value="">No 2-piece</option>}
+            {discSets()
+              .filter((d) => d.id !== sets.four)
+              .map((d) => (
+                <option key={d.id} value={d.id}>
+                  2 · {d.name}
+                </option>
+              ))}
+          </select>
         </div>
       )}
     </div>
@@ -322,8 +360,13 @@ export default function EndgamePlanner({ onLoadTeam }) {
           <b>{t.target.name}</b>
           <span className="muted small">
             Weak: {t.target.weak.join(', ') || 'none'} · Resists: {t.target.resist.join(', ') || 'none'}
+            {t.target.suits?.length ? ` · Good types: ${t.target.suits.join(', ')}` : ''}
+            {t.target.tough?.length ? ` · Tough on: ${t.target.tough.map((x) => x.specialty).join(', ')}` : ''}
             {t.target.tanky ? ' · Tankier than the main bosses' : ''}
           </span>
+          {!t.pick && t.buffs.length > 0 && (
+            <span className="muted small">Room buff: {t.buffs.map((b) => b.text.join(' ')).join(' ')}</span>
+          )}
           <span className="muted small">{thresholds}</span>
         </div>
       </div>

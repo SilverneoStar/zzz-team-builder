@@ -7,6 +7,7 @@ import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { bestBuff, disjointTeams, suggestTeams } from '../lib/endgame.js';
 import { recommendedTeam } from '../lib/builds.js';
 import AttributeGlyph from './AttributeGlyph.jsx';
+import { SpecialtyTag } from './SpecialtyIcon.jsx';
 import Portrait from './Portrait.jsx';
 import Keywords from './Keywords.jsx';
 import ExportDialog from './ExportDialog.jsx';
@@ -51,6 +52,33 @@ const loadMode = () => {
 
 const fmtDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const range = (a, b) => `${fmtDate(a)} – ${fmtDate(b)}`;
+
+// The Agent types (specialties) a boss is weak to and tough on.
+function Types({ target }) {
+  if (!target.suits?.length && !target.tough?.length) return null;
+  return (
+    <>
+      {target.suits?.length > 0 && (
+        <div className="eg-attrs">
+          <span className="eg-attrs__label">Good types</span>
+          {target.suits.map((sp) => (
+            <SpecialtyTag key={sp} specialty={sp} />
+          ))}
+        </div>
+      )}
+      {target.tough?.length > 0 && (
+        <div className="eg-attrs">
+          <span className="eg-attrs__label">Tough on</span>
+          {target.tough.map((t) => (
+            <span key={t.specialty} title={t.text}>
+              <SpecialtyTag specialty={t.specialty} />
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 // A row of attribute icons with a label.
 function Attrs({ ids, label, empty = 'None' }) {
@@ -221,6 +249,7 @@ function BonusCard({ bonus, onLoadTeam, onPlan }) {
             <>
               <Attrs ids={bonus.weak} label="Weak to" />
               <Attrs ids={bonus.resist} label="Resists" />
+              <Types target={bonus} />
               <Gimmicks items={bonus.mechanics} />
               <div className="eg-boss__teams">
                 {teams.slice(0, 1).map((t) => (
@@ -335,6 +364,7 @@ function DeadlyAssault({ onLoadTeam, onPlan, mine, onMine, onExportMine }) {
               )}
               <Attrs ids={boss.weak} label="Weak to" />
               <Attrs ids={boss.resist} label="Resists" />
+              <Types target={boss} />
               {buff && (
                 <p className="eg-boss__buff">
                   Best buff here:{' '}

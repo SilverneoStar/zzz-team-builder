@@ -269,7 +269,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
     const v = e.part ? e.value / 2 : e.value;
     if (ok) {
       if (e.squad && !e.for && (e.stat === 'DMG%' || e.stat === 'CRIT DMG')) squad[e.stat] += e.value;
-      if (e.squad) squadList.push({ ...e, from: fourName });
+      if (e.squad) squadList.push({ ...e, from: fourName, disc: true });
       // A buff for another Agent type (e.g. Sharp DMG for Armorers) isn't the equipper's own.
       if (!e.for || e.for === a.specialty) combat[e.stat] += v;
     }

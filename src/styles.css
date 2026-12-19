@@ -19882,6 +19882,11 @@ details.disc-guide + details.disc-guide {
   gap: 6px;
   align-items: center;
 }
+.plan__discs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
 .plan__source {
   font-size: 11px;
   color: var(--muted);

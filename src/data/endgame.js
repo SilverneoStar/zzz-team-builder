@@ -19,7 +19,9 @@
 //   value: the size, in %; dmg: what kind of DMG ('crit', 'anomaly', 'sharp', 'vortex', 'any')
 //   needs: what the team needs to use it ('stun', 'anomaly', 'armorer', 'crit', 'aoe')
 //   text: one plain line for the page
-// `suits`: the specialties a boss is suited to, from its description.
+// `suits`: the Agent types (specialties) a boss is weak to, from its description.
+// `tough`: Agent types it resists, each with the reason, e.g.
+//   { specialty: 'anomaly', text: 'Contract raises its Anomaly Buildup RES' }.
 
 export const DEADLY_ASSAULT = {
   id: '3.4.2',
@@ -41,6 +43,7 @@ export const DEADLY_ASSAULT = {
     // Level 70 and tankier than the three bosses: its stars need 10,000 / 20,000 / 30,000.
     tanky: true,
     suits: ['armorer', 'anomaly'],
+    tough: [{ specialty: 'stun', text: 'It can’t be Dazed during its first Corruptive Barrier' }],
     planner: [
       { kind: 'taken', dmg: 'anomaly', value: 30, needs: 'anomaly', text: 'Blight Marks: up to 30% more Attribute Anomaly DMG taken.' },
       { kind: 'teamBuff', dmg: 'sharp', value: 80, needs: 'armorer', text: 'Maim removing Gash: squad Sharp DMG +40% per stack (up to 2).' },
@@ -141,6 +144,7 @@ export const DEADLY_ASSAULT = {
       weak: ['physical', 'ice', 'wind'],
       resist: ['electric'],
       suits: ['stun'],
+      tough: [{ specialty: 'anomaly', text: 'Contract raises its Anomaly Buildup RES by up to 45%' }],
       planner: [
         { kind: 'taken', dmg: 'crit', value: 50, needs: 'stun', text: 'Takes 50% more CRIT DMG while Stunned.' },
         { kind: 'def', value: 24, text: 'Self-Sacrifice lowers its DEF by up to 24% (3 stacks).' },
