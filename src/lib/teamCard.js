@@ -1177,17 +1177,6 @@ function hexHsl(hex) {
 }
 
 /**
- * A retro sleeve palette from one attribute colour: five stripe colours that
- * sweep the hue away from it (Ice runs teal through blue to violet, Fire red through orange to gold),
- * and a deep shade to fill below them.
- */
-function sleevePalette(color) {
-  const [h] = hexHsl(color || '#888888');
-  const bands = [0, 1, 2, 3, 4].map((k) => `hsl(${h + k * 22}, 80%, ${62 - k * 4}%)`);
-  return { bands, deep: `hsl(${h + 110}, 50%, 16%)` };
-}
-
-/**
  * One VHS case standing on the shelf, face out: a black clamshell with a
  * hinge, the printed sleeve behind a clear plastic window (art, VHS logo,
  * title block) and a rank sticker. `who` is { name, sub, rank, color,
@@ -1236,7 +1225,6 @@ function vhsCase(ctx, x, y, who) {
   ctx.closePath();
   ctx.fill();
   // Spine printed on the right side, skewed to follow the depth, in shade.
-  const pal = who ? sleevePalette(who.color) : null;
   ctx.save();
   ctx.transform(1, DY / DX, 0, 1, W0, 0);
   ctx.beginPath();
@@ -1244,36 +1232,48 @@ function vhsCase(ctx, x, y, who) {
   ctx.clip();
   ctx.fillStyle = '#1c1c1c';
   ctx.fillRect(0, 0, DX, H0);
-  if (pal) {
-    // Name at the top, the stripe block in the middle with SilverStarneo printed down it, deep shade below.
-    const s0 = H0 * 0.4;
-    const bandH = 19;
-    pal.bands.forEach((c, k) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(0, s0 + k * bandH, DX, bandH + 0.5);
-    });
-    ctx.fillStyle = pal.deep;
-    ctx.fillRect(0, s0 + 5 * bandH, DX, H0);
+  if (who) {
+    // Printed in the Agent's attribute colour, with the name at the top and SilverStarneo in the middle.
+    const col = who.color || '#888888';
+    const sg = ctx.createLinearGradient(0, 0, 0, H0);
+    sg.addColorStop(0, col);
+    sg.addColorStop(1, `hsl(${hexHsl(col)[0]}, 45%, 24%)`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, 0, DX, H0);
+    const ink = hexHsl(col)[2] > 55 ? '#111' : '#f7f7f7';
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(0, H0 * 0.42, DX, 1);
+    ctx.fillRect(0, H0 * 0.82, DX, 1);
     ctx.save();
-    ctx.translate(DX / 2 + 4, R + 8);
+    // Rotated a quarter turn, letters rise towards +x, so the baseline sits left of centre.
+    ctx.translate(DX / 2 - 4, R + 8);
     ctx.rotate(Math.PI / 2);
-    ctx.fillStyle = '#f2f2f2';
-    ctx.font = `400 10.5px ${VHS}`;
-    ctx.fillText(fit(ctx, who.name.toUpperCase(), s0 - R - 14), 0, 0);
+    ctx.fillStyle = ink;
+    ctx.font = `400 11px ${VHS}`;
+    ctx.fillText(fit(ctx, who.name.toUpperCase(), H0 * 0.42 - R - 14), 0, 0);
     ctx.restore();
     ctx.save();
-    ctx.translate(DX / 2 + 3, s0 + (5 * bandH) / 2);
+    ctx.translate(DX / 2 - 3, H0 * 0.62);
     ctx.rotate(Math.PI / 2);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#111';
+    ctx.fillStyle = hexHsl(col)[2] > 55 ? '#111' : '#f2f2f2';
     ctx.font = `700 8px ${MONO}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
     ctx.fillText('SilverStarneo', 0, 0);
     ctx.restore();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(2.5, H0 - R - 16, DX - 5, 11);
+    ctx.fillStyle = ink;
+    ctx.font = `400 6.5px ${VHS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('VHS', DX / 2, H0 - R - 8);
+    ctx.textAlign = 'left';
   }
+  // A light shade only, so the print stays readable while the side still turns from the light.
   const shade = ctx.createLinearGradient(0, 0, DX, 0);
-  shade.addColorStop(0, 'rgba(0,0,0,0.3)');
-  shade.addColorStop(1, 'rgba(0,0,0,0.6)');
+  shade.addColorStop(0, 'rgba(0,0,0,0.08)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.28)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, DX, H0);
   ctx.restore();
