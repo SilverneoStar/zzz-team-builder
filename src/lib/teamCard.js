@@ -1085,7 +1085,7 @@ function tapeArt(ctx, { x, y, w, h, color, art, logo, bangboo }) {
 /** One VHS tape on the shelf. `who` is { name, sub, rank, color, icons: [img], art, logo, bangboo, onField, tag }. */
 function tape(ctx, x, y, deg, who) {
   const W0 = 268;
-  const H0 = 244;
+  const H0 = 222;
   ctx.save();
   ctx.translate(x + W0 / 2, y + H0 / 2);
   ctx.rotate((deg * Math.PI) / 180);
@@ -1177,8 +1177,31 @@ function tape(ctx, x, y, deg, who) {
   ctx.restore();
 }
 
-/** A rental slip: paper with a notched top edge, a title and label/value rows. */
-function slip(ctx, x, y, w, h, title, no, rows, bgColor) {
+/** Wraps text into at most `lines` lines of `w`, the last one cut with "…" if needed. */
+function wrapLines(ctx, text, w, lines) {
+  const out = [];
+  let cur = '';
+  for (const word of text.split(' ')) {
+    const t = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(t).width <= w || !cur) cur = t;
+    else {
+      out.push(cur);
+      cur = word;
+    }
+  }
+  if (cur) out.push(cur);
+  if (out.length > lines) out.splice(lines - 1, out.length, out.slice(lines - 1).join(' '));
+  return out.map((l) => fit(ctx, l, w));
+}
+
+// Rank colours for gear tiles (W-Engines and discs).
+const RANK_EDGE = { S: '#f2a93b', A: '#b56cff', B: '#3fa7ff' };
+
+/**
+ * A rental slip: paper with a notched top edge and the title, then
+ * `body(x, y, w)` draws the contents below the dashed line.
+ */
+function slip(ctx, x, y, w, h, title, no, body, bgColor) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.5)';
   ctx.shadowBlur = 16;
@@ -1207,25 +1230,83 @@ function slip(ctx, x, y, w, h, title, no, rows, bgColor) {
   ctx.lineTo(x + w - 14, y + 40);
   ctx.stroke();
   ctx.setLineDash([]);
-  rows.forEach((r, i) => {
-    const ry = y + 64 + i * 26;
+  body?.(x + 14, y + 48, w - 28);
+}
+
+/** The W-Engine as a framed tile with a rank edge, a SIG ribbon, and its name beside it. */
+function engineBlock(ctx, x, y, w, { img, name, rank, sig, sub }) {
+  const S = 58;
+  ctx.fillStyle = '#e2ddd2';
+  roundRect(ctx, x, y, S, S, 6);
+  ctx.fill();
+  ctx.strokeStyle = RANK_EDGE[rank] ?? '#aaa';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  if (img) engineIcon(ctx, img, x + 4, y + 4, S - 8);
+  if (sig) {
+    ctx.fillStyle = '#1f8a4c';
+    roundRect(ctx, x + S / 2 - 15, y + S - 8, 30, 13, 3);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = `700 8.5px ${MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('SIG', x + S / 2, y + S + 1.5);
+    ctx.textAlign = 'left';
+  }
+  const tx = x + S + 12;
+  const tw = w - S - 12;
+  ctx.fillStyle = '#7a6a2a';
+  ctx.font = `700 9.5px ${MONO}`;
+  spaced(ctx, 'W-ENGINE', tx, y + 11, 0.8);
+  ctx.fillStyle = '#1b1b1b';
+  ctx.font = `700 13px ${FONT}`;
+  wrapLines(ctx, name, tw, 2).forEach((l, i) => ctx.fillText(l, tx, y + 29 + i * 15));
+  if (sub) {
+    ctx.fillStyle = '#6b6b6b';
+    ctx.font = `500 10px ${MONO}`;
+    ctx.fillText(fit(ctx, sub, tw), tx, y + 58);
+  }
+}
+
+/** Disc sets as record icons with a 4 or 2 count badge, each with its name. */
+function discBlock(ctx, x, y, w, sets, discs) {
+  const D = 28;
+  if (!sets.length) {
     ctx.fillStyle = '#7a6a2a';
     ctx.font = `700 9.5px ${MONO}`;
-    spaced(ctx, r.label, x + 14, ry, 0.8);
-    let tx = x + 82;
-    (r.icons ?? []).filter(Boolean).forEach((img) => {
-      engineIcon(ctx, img, tx, ry - 16, 22);
-      tx += 25;
-    });
-    if (r.icons?.some(Boolean)) tx += 3;
+    spaced(ctx, 'DISCS', x, y + 18, 0.8);
     ctx.fillStyle = '#1b1b1b';
-    fitText(ctx, r.value, tx, ry, x + w - 14 - tx - (r.sig ? 14 : 0), 11.5, 9, 500, MONO);
-    if (r.sig) {
-      const vw = ctx.measureText(fit(ctx, r.value, x + w - 28 - tx)).width;
-      ctx.fillStyle = '#1f8a4c';
-      ctx.font = `700 12px ${MONO}`;
-      ctx.fillText('✓', tx + vw + 5, ry);
+    ctx.font = `500 11.5px ${MONO}`;
+    ctx.fillText('No set bonuses', x + 70, y + 18);
+    return;
+  }
+  sets.slice(0, 2).forEach((st, i) => {
+    const cy = y + i * (D + 4);
+    const img = discs[st.id];
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x + D / 2, cy + D / 2, D / 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#1b1b1b';
+    ctx.fill();
+    if (img) {
+      ctx.clip();
+      ctx.drawImage(img, x, cy, D, D);
     }
+    ctx.restore();
+    ctx.fillStyle = st.n === 4 ? YELLOW : '#d9d4c7';
+    ctx.beginPath();
+    ctx.arc(x + D - 1, cy + D - 4, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1b1b1b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#111';
+    ctx.font = `700 9px ${MONO}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(String(st.n), x + D - 1, cy + D - 0.8);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#1b1b1b';
+    fitText(ctx, st.name, x + D + 10, cy + D / 2 + 4, w - D - 10, 12, 9.5, st.n === 4 ? 700 : 500, FONT);
   });
 }
 
@@ -1326,14 +1407,14 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 10;
-  const sg = ctx.createLinearGradient(0, 388, 0, 404);
+  const sg = ctx.createLinearGradient(0, 366, 0, 382);
   sg.addColorStop(0, '#3a3a3a');
   sg.addColorStop(1, '#1e1e1e');
   ctx.fillStyle = sg;
-  ctx.fillRect(30, 388, W - 60, 16);
+  ctx.fillRect(30, 366, W - 60, 16);
   ctx.restore();
   ctx.fillStyle = YELLOW;
-  ctx.fillRect(30, 388, W - 60, 3);
+  ctx.fillRect(30, 366, W - 60, 3);
   const icon = (a) => [roles.attr[attrIconId(a.attribute)], roles.spec[a.specialty]];
   const gap = (W - 116 - 4 * 268) / 3;
   const tilt = [-2, 1.4, -1, 2];
@@ -1377,68 +1458,96 @@ async function drawSimple(ctx, W, H, team, base) {
     },
   );
 
-  // Rental slips: each Agent's gear, then the Bangboo.
+  // Rental slips: the W-Engine as a framed tile, disc sets as records, then the main stats.
   const sw = (W - 96 - 3 * 22) / 4;
   agents.forEach((a, i) => {
     const x = 48 + i * (sw + 22);
     if (!a) {
-      slip(ctx, x, 436, sw, 168, 'Empty slot', `RENTAL 0${i + 1}`, [], '#141414');
+      slip(ctx, x, 410, sw, 198, 'Empty slot', `RENTAL 0${i + 1}`, null, '#141414');
       return;
     }
     const g = gearOf(team, a);
     const lo = loadouts[a.id];
     const w = lo.wEngine && W_ENGINE_BY_ID[lo.wEngine];
+    const sets = [
+      ...(g.fourId ? [{ id: g.fourId, n: 4, name: g.four }] : []),
+      ...g.twoIds.map((d) => ({ id: d, n: 2, name: DRIVE_DISC_BY_ID[d]?.name ?? d })),
+    ];
+    const mains = lo.discs.slice(3, 6).some((d) => d.main)
+      ? [4, 5, 6]
+          .map((sl) => {
+            const m = lo.discs[sl - 1].main;
+            return m === 'Attribute DMG' ? g.main(sl) : (SHORT_STAT[m] ?? g.main(sl));
+          })
+          .join(' · ')
+      : 'Not set';
     slip(
       ctx,
       x,
-      436,
+      410,
       sw,
-      168,
+      198,
       shortName(a),
       `RENTAL 0${i + 1}`,
-      [
-        {
-          label: 'W-ENGINE',
-          icons: [g.wEngineId && engines[g.wEngineId]],
-          value: w ? w.name : 'None',
+      (bx, by, bw) => {
+        engineBlock(ctx, bx, by, bw, {
+          img: g.wEngineId && engines[g.wEngineId],
+          name: w ? w.name : 'No W-Engine',
+          rank: w?.rank,
           sig: w?.signatureOf === a.id,
-        },
-        { label: '4-PIECE', icons: [g.fourId && discs[g.fourId]], value: g.four === '—' ? 'None' : g.four },
-        { label: '2-PIECE', icons: g.twoIds.map((d) => discs[d]), value: g.two === '—' ? 'None' : g.two },
-        {
-          label: 'MAIN',
-          value: lo.discs.slice(3, 6).some((d) => d.main)
-            ? [4, 5, 6].map((s) => SHORT_STAT[lo.discs[s - 1].main] ?? g.main(s)).join(' · ')
-            : 'Not set',
-        },
-      ],
+          sub: w ? `${w.rank}-Rank · P${lo.refinement}` : null,
+        });
+        discBlock(ctx, bx, by + 70, bw, sets, discs);
+        ctx.fillStyle = '#7a6a2a';
+        ctx.font = `700 9.5px ${MONO}`;
+        spaced(ctx, 'MAIN', bx, by + 142, 0.8);
+        ctx.fillStyle = '#1b1b1b';
+        fitText(ctx, mains, bx + 44, by + 142, bw - 44, 11, 9, 500, MONO);
+      },
       '#141414',
     );
   });
   const bx = 48 + 3 * (sw + 22);
-  if (bangboo) {
-    const attrName = ATTRIBUTE_BY_ID[bangboo.attribute]?.name;
-    slip(
-      ctx,
-      bx,
-      436,
-      sw,
-      168,
-      bangboo.name,
-      'RENTAL 04',
-      [
-        { label: 'RANK', value: `${bangboo.rank ?? '?'}-Rank Bangboo` },
-        { label: 'ATTRIBUTE', icons: [bIcon], value: attrName ?? 'None' },
-        { label: 'BEST WITH', value: attrName ? `${attrName} squads` : 'Any squad' },
-        ...(bangboo.faction ? [{ label: 'FACTION', value: bangboo.faction }] : []),
-      ],
-      '#141414',
-    );
-  } else slip(ctx, bx, 436, sw, 168, 'No Bangboo', 'RENTAL 04', [], '#141414');
+  const bRows = bangboo
+    ? [
+        ['RANK', `${bangboo.rank ?? '?'}-Rank Bangboo`],
+        ['ATTRIBUTE', ATTRIBUTE_BY_ID[bangboo.attribute]?.name ?? 'None'],
+        [
+          'BEST WITH',
+          ATTRIBUTE_BY_ID[bangboo.attribute] ? `${ATTRIBUTE_BY_ID[bangboo.attribute].name} squads` : 'Any squad',
+        ],
+        ...(bangboo.faction ? [['FACTION', bangboo.faction]] : []),
+      ]
+    : [];
+  slip(
+    ctx,
+    bx,
+    410,
+    sw,
+    198,
+    bangboo ? bangboo.name : 'No Bangboo',
+    'RENTAL 04',
+    (x0, y0, w0) => {
+      bRows.forEach(([k, v], i) => {
+        const ry = y0 + 16 + i * 26;
+        ctx.fillStyle = '#7a6a2a';
+        ctx.font = `700 9.5px ${MONO}`;
+        spaced(ctx, k, x0, ry, 0.8);
+        let tx = x0 + 70;
+        if (k === 'ATTRIBUTE' && bIcon) {
+          ctx.drawImage(bIcon, tx, ry - 15, 20, 20);
+          tx += 26;
+        }
+        ctx.fillStyle = '#1b1b1b';
+        fitText(ctx, v, tx, ry, x0 + w0 - tx, 11.5, 9, 500, MONO);
+      });
+    },
+    '#141414',
+  );
 
   // Bottom panels: synergy, attributes, specialties.
   const unit = (W - 96 - 40) / 3.6;
-  shelfPanel(ctx, 48, 606, unit * 1.6, 54, 'SYNERGY', (x, y) => {
+  shelfPanel(ctx, 48, 614, unit * 1.6, 52, 'SYNERGY', (x, y) => {
     let cx = x;
     if (syn) cx = chip(ctx, `${syn.score} / 100`, cx, y);
     if (passives.total) cx = chip(ctx, `Additional Abilities ${passives.active} / ${passives.total}`, cx, y);
@@ -1446,7 +1555,7 @@ async function drawSimple(ctx, W, H, team, base) {
     ctx.font = `500 12.5px ${MONO}`;
     if (lead) ctx.fillText(fit(ctx, `${shortName(lead)} on field`, 48 + unit * 1.6 - cx - 14), cx, y);
   });
-  shelfPanel(ctx, 48 + unit * 1.6 + 20, 606, unit, 54, 'ATTRIBUTES', (x, y) => {
+  shelfPanel(ctx, 48 + unit * 1.6 + 20, 614, unit, 52, 'ATTRIBUTES', (x, y) => {
     const counts = new Map();
     squad.forEach((a) => {
       const k = baseAttribute(a.attribute);
@@ -1466,7 +1575,7 @@ async function drawSimple(ctx, W, H, team, base) {
       cx += ctx.measureText(t).width + 16;
     });
   });
-  shelfPanel(ctx, 48 + unit * 2.6 + 40, 606, unit, 54, 'SPECIALTIES', (x, y) => {
+  shelfPanel(ctx, 48 + unit * 2.6 + 40, 614, unit, 52, 'SPECIALTIES', (x, y) => {
     ctx.fillStyle = '#e6e6e6';
     ctx.font = `500 12.5px ${MONO}`;
     ctx.fillText(fit(ctx, squad.map((a) => SPECIALTY_BY_ID[a.specialty]?.name).join(' · '), unit - 34), x, y);
