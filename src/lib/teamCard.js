@@ -1015,18 +1015,17 @@ function sprockets(ctx, x, y, w, h, vertical) {
 
 /**
  * The "NOW SHOWING" cinema ticket centred on (cx, cy): an asphalt-dark ticket with
- * serrated ends, a film-frame camera mark, the synergy and squad lines, and
- * a safety-yellow stub with a barcode made from the team code.
+ * serrated ends, a film-frame camera mark, the synergy score and rank, a
+ * details line, and NOW SHOWING up a safety-yellow stub.
  */
-function ticket(ctx, cx, cy, deg, { syn, admit, code }) {
+function ticket(ctx, cx, cy, deg, { syn, admit }) {
   const w = 268;
   const h = 86;
   const stub = 62;
-  // Urban colours: asphalt body, safety-yellow stub, street-sign white, a neon pink line.
+  // Urban colours: asphalt body, safety-yellow stub and score, street-sign white.
   const BODY = '#1f1f22';
   const CREAM = '#f1efe9';
   const STUB = YELLOW;
-  const NEON = '#ff4fa3';
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((deg * Math.PI) / 180);
@@ -1118,37 +1117,45 @@ function ticket(ctx, cx, cy, deg, { syn, admit, code }) {
   ctx.lineTo(fx + 16.5, fy + 27);
   ctx.closePath();
   ctx.fill();
-  // Title in two lines, then the details.
-  const tx = fx + fs + 12;
-  ctx.fillStyle = YELLOW;
-  ctx.font = `400 21px ${VHS}`;
-  ctx.fillText('NOW', tx, y + 33);
-  ctx.fillText('SHOWING', tx, y + 55);
-  ctx.font = `700 9px ${MONO}`;
-  ctx.fillStyle = NEON;
-  spaced(ctx, syn ? `SYNERGY ${syn.rank}  /  SCORE ${syn.score}` : 'STAFF PICK', x + 16, y + 67, 0.6);
-  ctx.fillStyle = CREAM;
-  spaced(ctx, `ADMIT ${admit || 1}  /  RANDOM PLAY`, x + 16, y + 77, 0.6);
-  // Stub: a barcode from the team code, and its number up the side.
-  const digits = String([...(code || 'ZZZ')].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 1e11, 7)).padStart(
-    11,
-    '3',
-  );
-  const bx = x + w - stub + 9;
-  let by = y + 8;
-  ctx.fillStyle = '#111';
-  for (let i = 0; by < y + h - 8; i += 1) {
-    const d = Number(digits[i % digits.length]);
-    const bh = 1 + (d % 3);
-    if (i % 2 === 0) ctx.fillRect(bx, by, 32, bh);
-    by += bh + (d % 2) + 1;
+  // Main part: the synergy score, big, with its rank; one line of details under it.
+  const tx = fx + fs + 14;
+  if (syn) {
+    ctx.fillStyle = '#bdbdbd';
+    ctx.font = `700 8.5px ${MONO}`;
+    spaced(ctx, 'SYNERGY', tx, y + 22, 2);
+    ctx.fillStyle = YELLOW;
+    ctx.font = `400 36px ${VHS}`;
+    const score = String(syn.score);
+    ctx.fillText(score, tx, y + 58);
+    const sw0 = ctx.measureText(score).width;
+    ctx.fillStyle = CREAM;
+    ctx.font = `600 12px ${MONO}`;
+    ctx.fillText('/100', tx + sw0 + 4, y + 58);
+    // Rank in the site's rank colours, beside the score.
+    const rk = syn.rank.replace('+', '');
+    if (['S', 'A', 'B'].includes(rk)) rankBadge(ctx, rk, tx + sw0 + 56, y + 45, 12);
+    else {
+      ctx.fillStyle = CREAM;
+      ctx.font = `400 20px ${VHS}`;
+      ctx.fillText(syn.rank, tx + sw0 + 48, y + 52);
+    }
+  } else {
+    ctx.fillStyle = YELLOW;
+    ctx.font = `400 26px ${VHS}`;
+    ctx.fillText('STAFF PICK', tx, y + 52);
   }
+  ctx.fillStyle = CREAM;
+  ctx.font = `700 8.5px ${MONO}`;
+  spaced(ctx, `ADMIT ${admit || 1}  ·  RANDOM PLAY`, x + 16, y + 72, 1);
+  // Stub: NOW SHOWING up the side, in black on safety yellow.
   ctx.save();
-  ctx.translate(x + w - 12, 0);
-  ctx.rotate(Math.PI / 2);
-  ctx.font = `500 8px ${MONO}`;
+  ctx.translate(x + w - stub / 2, 0);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#111';
   ctx.textAlign = 'center';
-  ctx.fillText(digits, 0, 3);
+  ctx.font = `400 19px ${VHS}`;
+  ctx.fillText('NOW', 0, -4);
+  ctx.fillText('SHOWING', 0, 15);
   ctx.restore();
   ctx.restore();
 }
@@ -1680,7 +1687,7 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
   fitText(ctx, (team.name || 'Team').toUpperCase(), 46, 106, Math.max(260, W - 410 - lw - 60), 60, 34, 400, VHS);
-  ticket(ctx, W - 262, 72, -4, { syn, admit: squad.length, code: encodeCardCode(team, loadoutOf) });
+  ticket(ctx, W - 262, 72, -4, { syn, admit: squad.length });
   const mascot = await loadImage(`${base}mascot.svg`);
   if (mascot) {
     ctx.drawImage(mascot, W - 120, 34, 78, 78);
