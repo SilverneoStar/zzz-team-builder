@@ -1371,24 +1371,15 @@ function vhsCase(ctx, x, y, who) {
     ctx.textAlign = 'center';
     ctx.fillText('VHS', sx + 24, sy + 19);
     ctx.textAlign = 'left';
-    // The Agent on field is the lead: LEAD in a glossy gold face beside the VHS mark.
+    // The Agent on field is the lead: LEAD in gold beside the VHS mark.
     if (who.onField) {
       ctx.save();
       ctx.font = `400 15px ${VHS}`;
       const gl = ctx.createLinearGradient(0, sy + 6, 0, sy + 21);
-      gl.addColorStop(0, '#fff8d6');
-      gl.addColorStop(0.45, '#ffd84d');
-      gl.addColorStop(0.55, '#e0a81c');
-      gl.addColorStop(1, '#ffe27a');
-      ctx.shadowColor = 'rgba(255,216,77,0.55)';
-      ctx.shadowBlur = 6;
+      gl.addColorStop(0, '#ffe680');
+      gl.addColorStop(1, '#f2b72a');
       ctx.fillStyle = gl;
       spaced(ctx, 'LEAD', sx + 48, sy + 20, 1.2);
-      ctx.shadowColor = 'transparent';
-      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-      ctx.lineWidth = 0.6;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '1.2px';
-      ctx.strokeText('LEAD', sx + 48, sy + 20);
       ctx.restore();
     }
     (who.icons ?? [])
