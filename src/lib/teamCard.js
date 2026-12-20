@@ -9,6 +9,7 @@ import {
   DRIVE_DISC_BY_ID,
   SPECIALTY_BY_ID,
   W_ENGINE_BY_ID,
+  baseAttribute,
   initials,
   shortName,
 } from '../data/game.js';
@@ -22,6 +23,7 @@ import { wEngineArtStem } from '../components/WEngineArt.jsx';
 import { ROMAN, hasPotential } from '../data/potentials.js';
 import { BANGBOO_FOCUS, DEFAULT_FOCUS } from '../data/bangbooFocus.js';
 import { memberIndex, shownFaction } from './memberArt.js';
+import { passiveStatus } from './analyze.js';
 import { EXPORT_SCALE } from './exportSettings.js';
 import QRCode, { QRErrorCorrectLevel } from './vendor/qrcode.js';
 import { SYNERGY_MOODS, SYNERGY_RANK_STOPS, synergyScore } from './synergy.js';
@@ -33,7 +35,8 @@ export { EXPORT_SCALE, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from './export
 //   columns  1200×675  three gear columns (the original card)
 //   squad    1200×675  big slanted Agent cards like the in-game squad screen
 //   square   1080×1080 one row per Agent, for square posts
-const SIZES = { columns: [1200, 675], squad: [1200, 675], square: [1080, 1080] };
+//   simple   1288×725  the simplified card: a Random Play video shelf with rental slips
+const SIZES = { columns: [1200, 675], squad: [1200, 675], square: [1080, 1080], simple: [1288, 725] };
 
 export const FONT = '"IBM Plex Sans", system-ui, sans-serif';
 export const DISPLAY = '"Big Shoulders Display", "Arial Narrow", sans-serif';
@@ -974,7 +977,519 @@ async function drawSquare(ctx, W, H, team, base) {
   await footer(ctx, W, H, team, base);
 }
 
-const DRAW = { columns: drawColumns, squad: drawSquad, square: drawSquare };
+// ---------- simplified: the Random Play shelf ----------
+
+const YELLOW = '#ffd84d';
+// Anton, the tall poster face of video covers (loaded with the site's fonts).
+const VHS = 'Anton, "Arial Narrow", sans-serif';
+
+/** Text with letter spacing where the browser supports it. */
+function spaced(ctx, text, x, y, px) {
+  const had = 'letterSpacing' in ctx;
+  if (had) ctx.letterSpacing = `${px}px`;
+  ctx.fillText(text, x, y);
+  const w = ctx.measureText(text).width;
+  if (had) ctx.letterSpacing = '0px';
+  return w;
+}
+
+/** A row of sprocket holes across (horizontal) or down (vertical) a strip. */
+function sprockets(ctx, x, y, w, h, vertical) {
+  ctx.fillStyle = vertical ? '#0a0a0a' : '#050505';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = vertical ? '#3a3a3a' : '#2a2a2a';
+  if (vertical) {
+    const n = 9;
+    const step = h / n;
+    for (let i = 0; i < n; i += 1) {
+      roundRect(ctx, x + (w - 6) / 2, y + i * step + (step - 8) / 2, 6, 8, 1.5);
+      ctx.fill();
+    }
+  } else {
+    for (let cx = x + 10; cx < x + w; cx += 30) {
+      roundRect(ctx, cx, y + 5, 16, 10, 2);
+      ctx.fill();
+    }
+  }
+}
+
+/** A sticker: a rotated filled box with text, centred on (cx, cy). */
+function sticker(ctx, text, cx, cy, deg, { bg, fg, font, padX = 12, h = 24, small, smallFont } = {}) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((deg * Math.PI) / 180);
+  ctx.font = font;
+  const tw = ctx.measureText(text).width;
+  ctx.font = smallFont ?? font;
+  const sw = small ? ctx.measureText(small).width + small.length * 2 : 0;
+  const w = Math.max(tw, sw) + padX * 2;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 5;
+  ctx.fillStyle = bg;
+  roundRect(ctx, -w / 2, -h / 2, w, h, 5);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.font = font;
+  ctx.fillText(text, 0, small ? 3 : h * 0.3);
+  if (small) {
+    ctx.font = smallFont;
+    ctx.textAlign = 'left';
+    spaced(ctx, small, -sw / 2, h / 2 - 7, 2);
+  }
+  ctx.restore();
+}
+
+/** The art window of a tape: the site's Agent card layers (dots, attribute glow, faction logo), then the art. */
+function tapeArt(ctx, { x, y, w, h, color, art, logo, bangboo }) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#2a3442');
+  g.addColorStop(1, `color-mix(in srgb, ${color} 22%, #1d232c)`);
+  ctx.fillStyle = '#232b36';
+  ctx.fillRect(x, y, w, h);
+  try {
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+  } catch {
+    /* older canvases skip color-mix */
+  }
+  const glow = ctx.createRadialGradient(x + w / 2, y + h, 0, x + w / 2, y + h, h * 0.9);
+  glow.addColorStop(0, `${color}73`);
+  glow.addColorStop(1, `${color}00`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let dy = y + 2; dy < y + h; dy += 5) for (let dx = x + 2; dx < x + w; dx += 5) ctx.fillRect(dx, dy, 1, 1);
+  if (logo) {
+    ctx.globalAlpha = 0.34;
+    const s = Math.min((w * 1.1) / logo.width, (h * 1.04) / logo.height);
+    ctx.drawImage(logo, x + (w - logo.width * s) / 2, y - h * 0.04, logo.width * s, logo.height * s);
+    ctx.globalAlpha = 1;
+  }
+  if (art) {
+    const ah = h * (bangboo ? 0.9 : 0.96);
+    const aw = (art.width / art.height) * ah;
+    ctx.drawImage(art, x + (w - aw) / 2, y + h - ah, aw, ah);
+  }
+  ctx.restore();
+  sprockets(ctx, x, y, 13, h, true);
+  sprockets(ctx, x + w - 13, y, 13, h, true);
+}
+
+/** One VHS tape on the shelf. `who` is { name, sub, rank, color, icons: [img], art, logo, bangboo, onField, tag }. */
+function tape(ctx, x, y, deg, who) {
+  const W0 = 268;
+  const H0 = 244;
+  ctx.save();
+  ctx.translate(x + W0 / 2, y + H0 / 2);
+  ctx.rotate((deg * Math.PI) / 180);
+  ctx.translate(-W0 / 2, -H0 / 2);
+  // Case and spine.
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#1c1c1c';
+  roundRect(ctx, 0, 0, W0, H0, 6);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#2e2e2e';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#2a2a2a';
+  for (let sy = 10; sy < H0 - 12; sy += 9) ctx.fillRect(6, sy, 8, 6);
+  const cx = 20;
+  const cy = 7;
+  const cw = W0 - 27;
+  const ch = H0 - 14;
+  ctx.save();
+  roundRect(ctx, cx, cy, cw, ch, 3);
+  ctx.clip();
+  ctx.fillStyle = '#222';
+  ctx.fillRect(cx, cy, cw, ch);
+  if (who) {
+    tapeArt(ctx, {
+      x: cx,
+      y: cy + 26,
+      w: cw,
+      h: ch - 26 - 52,
+      color: who.color,
+      art: who.art,
+      logo: who.logo,
+      bangboo: who.bangboo,
+    });
+  } else {
+    ctx.fillStyle = '#555';
+    ctx.font = `400 24px ${VHS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('NO TAPE', cx + cw / 2, cy + ch / 2);
+    ctx.textAlign = 'left';
+  }
+  // Top band: VHS and the type icons.
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(cx, cy, cw, 26);
+  ctx.fillStyle = '#111';
+  ctx.font = `400 18px ${VHS}`;
+  ctx.fillText('VHS', cx + 8, cy + 19);
+  (who?.icons ?? [])
+    .filter(Boolean)
+    .reverse()
+    .forEach((img, i) => {
+      const ix = cx + cw - 8 - 18 - i * 22;
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(ix + 9, cy + 13, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(img, ix + 1, cy + 5, 16, 16);
+    });
+  // Name band.
+  if (who) {
+    ctx.fillStyle = '#111';
+    ctx.fillRect(cx, cy + ch - 52, cw, 52);
+    ctx.fillStyle = YELLOW;
+    ctx.fillRect(cx, cy + ch - 52, cw, 3);
+    ctx.fillStyle = '#fff';
+    fitText(ctx, who.name.toUpperCase(), cx + 10, cy + ch - 24, cw - 20, 24, 15, 400, VHS);
+    ctx.fillStyle = '#bbb';
+    ctx.font = `600 10px ${MONO}`;
+    spaced(ctx, who.sub.toUpperCase(), cx + 10, cy + ch - 9, 1.4);
+  }
+  ctx.restore();
+  if (who?.rank) rankBadge(ctx, who.rank, W0 - 25, 49, 16);
+  if (who?.onField)
+    sticker(ctx, 'ON FIELD', 48, H0 - 76, -8, { bg: '#e23a3a', fg: '#fff', font: `400 16px ${VHS}`, h: 26 });
+  if (who?.tag) {
+    ctx.font = `700 10px ${MONO}`;
+    const tw = ctx.measureText(who.tag).width + 22;
+    ctx.fillStyle = YELLOW;
+    roundRect(ctx, (W0 - tw) / 2, H0 + 13, tw, 18, 3);
+    ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.textAlign = 'center';
+    ctx.fillText(who.tag, W0 / 2, H0 + 26);
+    ctx.textAlign = 'left';
+  }
+  ctx.restore();
+}
+
+/** A rental slip: paper with a notched top edge, a title and label/value rows. */
+function slip(ctx, x, y, w, h, title, no, rows, bgColor) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = '#f0eee8';
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  ctx.fillStyle = bgColor;
+  for (let nx = x + 6; nx < x + w; nx += 12) {
+    ctx.beginPath();
+    ctx.arc(nx, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#1b1b1b';
+  fitText(ctx, title.toUpperCase(), x + 14, y + 30, w - 110, 20, 14, 400, VHS);
+  ctx.fillStyle = '#666';
+  ctx.font = `600 10px ${MONO}`;
+  ctx.textAlign = 'right';
+  ctx.fillText(no, x + w - 14, y + 29);
+  ctx.textAlign = 'left';
+  ctx.strokeStyle = '#999';
+  ctx.setLineDash([4, 3]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x + 14, y + 40);
+  ctx.lineTo(x + w - 14, y + 40);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  rows.forEach((r, i) => {
+    const ry = y + 64 + i * 26;
+    ctx.fillStyle = '#7a6a2a';
+    ctx.font = `700 9.5px ${MONO}`;
+    spaced(ctx, r.label, x + 14, ry, 0.8);
+    let tx = x + 82;
+    (r.icons ?? []).filter(Boolean).forEach((img) => {
+      engineIcon(ctx, img, tx, ry - 16, 22);
+      tx += 25;
+    });
+    if (r.icons?.some(Boolean)) tx += 3;
+    ctx.fillStyle = '#1b1b1b';
+    fitText(ctx, r.value, tx, ry, x + w - 14 - tx - (r.sig ? 14 : 0), 11.5, 9, 500, MONO);
+    if (r.sig) {
+      const vw = ctx.measureText(fit(ctx, r.value, x + w - 28 - tx)).width;
+      ctx.fillStyle = '#1f8a4c';
+      ctx.font = `700 12px ${MONO}`;
+      ctx.fillText('✓', tx + vw + 5, ry);
+    }
+  });
+}
+
+/** A dark tag panel with a yellow edge, a spaced heading and a content callback. */
+function shelfPanel(ctx, x, y, w, h, title, draw) {
+  ctx.fillStyle = '#1d1d1d';
+  roundRect(ctx, x, y, w, h, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = YELLOW;
+  ctx.fillRect(x, y, 5, h);
+  ctx.font = `700 10px ${FONT}`;
+  spaced(ctx, title, x + 19, y + 20, 2.8);
+  draw(x + 19, y + 42);
+}
+
+/** An outlined chip; returns the x after it. */
+function chip(ctx, text, x, y) {
+  ctx.font = `500 12.5px ${MONO}`;
+  const w = ctx.measureText(text).width + 16;
+  ctx.strokeStyle = YELLOW;
+  ctx.lineWidth = 1;
+  roundRect(ctx, x, y - 14, w, 20, 3);
+  ctx.stroke();
+  ctx.fillStyle = '#ffe58a';
+  ctx.fillText(text, x + 8, y);
+  return x + w + 8;
+}
+
+async function drawSimple(ctx, W, H, team, base) {
+  // The condensed display face and the mono face are only fetched once used; load them before drawing.
+  await Promise.all(
+    [`400 24px ${VHS}`, `500 12px ${MONO}`, `700 12px ${MONO}`].map((f) => document.fonts?.load(f).catch(() => null)),
+  );
+  // Backdrop: shelving slats with a warm glow over the shelf, film edges top and bottom.
+  ctx.fillStyle = '#141414';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#131313';
+  for (let x = 46; x < W; x += 48) ctx.fillRect(x, 0, 2, H);
+  const glow = ctx.createRadialGradient(W / 2, H * 0.34, 0, W / 2, H * 0.34, 640);
+  glow.addColorStop(0, 'rgba(255,216,77,0.10)');
+  glow.addColorStop(1, 'rgba(255,216,77,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  sprockets(ctx, 0, 0, W, 20, false);
+  sprockets(ctx, 0, H - 20, W, 20, false);
+
+  const { arts, bangboo, bArt, engines, discs, roles, factions } = await loadArt(team, base);
+  const agents = team.members.map((id) => id && AGENT_BY_ID[id]);
+  const squad = agents.filter(Boolean);
+  const ids = team.members.filter(Boolean);
+  const loadouts = Object.fromEntries(ids.map((id) => [id, loadoutOf(team, id)]));
+  const syn = ids.length === 3 ? synergyScore(team.members, team.bangboo, loadouts) : null;
+  const passives = passiveStatus(team.members, loadouts);
+
+  // Header: kicker, title, a line about the squad, the stamp and Cortado.
+  ctx.font = `600 11px ${FONT}`;
+  ctx.fillStyle = '#a9a9a9';
+  const kw = spaced(ctx, 'ZENLESS ZONE ZERO · RANDOM PLAY · ', 48, 51, 3.5);
+  ctx.fillStyle = YELLOW;
+  ctx.font = `700 11px ${FONT}`;
+  spaced(ctx, 'STAFF PICK', 48 + kw, 51, 3.5);
+  const [lead, ...rest] = squad;
+  const line = lead
+    ? rest.length
+      ? `${shortName(lead)} on field, backed by ${rest.map((a) => shortName(a)).join(' and ')}.`
+      : `${shortName(lead)} on field.`
+    : '';
+  ctx.font = `italic 400 17px ${FONT}`;
+  const lw = ctx.measureText(line).width;
+  ctx.fillStyle = '#c9c9c9';
+  ctx.textAlign = 'right';
+  ctx.fillText(line, W - 372, 101);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#fff';
+  fitText(ctx, (team.name || 'Team').toUpperCase(), 46, 106, Math.max(260, W - 372 - lw - 80), 60, 34, 400, VHS);
+  sticker(ctx, 'NOW SHOWING', W - 232, 72, -6, {
+    bg: YELLOW,
+    fg: '#111',
+    font: `400 27px ${VHS}`,
+    h: 54,
+    padX: 18,
+    small: syn ? `SYNERGY ${syn.rank} · ${syn.score}` : 'STAFF PICK',
+    smallFont: `700 9px ${MONO}`,
+  });
+  const mascot = await loadImage(`${base}mascot.svg`);
+  if (mascot) {
+    ctx.drawImage(mascot, W - 120, 34, 78, 78);
+    if (syn) rankFace(ctx, syn.rank, W - 120, 34, 78);
+  }
+  ctx.fillStyle = '#333';
+  ctx.fillRect(48, 126, W - 96, 1);
+
+  // Shelf with the four tapes standing on it.
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 10;
+  const sg = ctx.createLinearGradient(0, 388, 0, 404);
+  sg.addColorStop(0, '#3a3a3a');
+  sg.addColorStop(1, '#1e1e1e');
+  ctx.fillStyle = sg;
+  ctx.fillRect(30, 388, W - 60, 16);
+  ctx.restore();
+  ctx.fillStyle = YELLOW;
+  ctx.fillRect(30, 388, W - 60, 3);
+  const icon = (a) => [roles.attr[attrIconId(a.attribute)], roles.spec[a.specialty]];
+  const gap = (W - 116 - 4 * 268) / 3;
+  const tilt = [-2, 1.4, -1, 2];
+  agents.forEach((a, i) => {
+    const lo = a && loadouts[a.id];
+    const w = lo?.wEngine && W_ENGINE_BY_ID[lo.wEngine];
+    tape(
+      ctx,
+      58 + i * (268 + gap),
+      142,
+      tilt[i],
+      a && {
+        name: shortName(a),
+        sub: `${SPECIALTY_BY_ID[a.specialty]?.name ?? ''} · ${ATTRIBUTE_BY_ID[a.attribute]?.name ?? ''}`,
+        rank: a.rank,
+        color: ATTRIBUTE_BY_ID[a.attribute]?.color ?? '#888',
+        icons: icon(a),
+        art: arts[i],
+        logo: factions[shownFaction(a).logo],
+        onField: i === 0,
+        tag: `M${lo.mindscape}${w ? ` · P${lo.refinement}` : ''}`,
+      },
+    );
+  });
+  const bAttr = bangboo?.attribute && attrIconId(bangboo.attribute);
+  const bIcon = bAttr ? (roles.attr[bAttr] ?? (await loadImage(`${base}attributes/${bAttr}.png`))) : null;
+  tape(
+    ctx,
+    58 + 3 * (268 + gap),
+    142,
+    tilt[3],
+    bangboo && {
+      name: bangboo.name,
+      sub: `Bangboo${bangboo.attribute ? ` · ${ATTRIBUTE_BY_ID[bangboo.attribute]?.name ?? ''}` : ''}`,
+      rank: bangboo.rank,
+      color: ATTRIBUTE_BY_ID[bangboo.attribute]?.color ?? '#7f8a96',
+      icons: [bIcon],
+      art: bArt,
+      bangboo: true,
+      tag: 'BANGBOO',
+    },
+  );
+
+  // Rental slips: each Agent's gear, then the Bangboo.
+  const sw = (W - 96 - 3 * 22) / 4;
+  agents.forEach((a, i) => {
+    const x = 48 + i * (sw + 22);
+    if (!a) {
+      slip(ctx, x, 436, sw, 168, 'Empty slot', `RENTAL 0${i + 1}`, [], '#141414');
+      return;
+    }
+    const g = gearOf(team, a);
+    const lo = loadouts[a.id];
+    const w = lo.wEngine && W_ENGINE_BY_ID[lo.wEngine];
+    slip(
+      ctx,
+      x,
+      436,
+      sw,
+      168,
+      shortName(a),
+      `RENTAL 0${i + 1}`,
+      [
+        {
+          label: 'W-ENGINE',
+          icons: [g.wEngineId && engines[g.wEngineId]],
+          value: w ? w.name : 'None',
+          sig: w?.signatureOf === a.id,
+        },
+        { label: '4-PIECE', icons: [g.fourId && discs[g.fourId]], value: g.four === '—' ? 'None' : g.four },
+        { label: '2-PIECE', icons: g.twoIds.map((d) => discs[d]), value: g.two === '—' ? 'None' : g.two },
+        {
+          label: 'MAIN',
+          value: lo.discs.slice(3, 6).some((d) => d.main)
+            ? [4, 5, 6].map((s) => SHORT_STAT[lo.discs[s - 1].main] ?? g.main(s)).join(' · ')
+            : 'Not set',
+        },
+      ],
+      '#141414',
+    );
+  });
+  const bx = 48 + 3 * (sw + 22);
+  if (bangboo) {
+    const attrName = ATTRIBUTE_BY_ID[bangboo.attribute]?.name;
+    slip(
+      ctx,
+      bx,
+      436,
+      sw,
+      168,
+      bangboo.name,
+      'RENTAL 04',
+      [
+        { label: 'RANK', value: `${bangboo.rank ?? '?'}-Rank Bangboo` },
+        { label: 'ATTRIBUTE', icons: [bIcon], value: attrName ?? 'None' },
+        { label: 'BEST WITH', value: attrName ? `${attrName} squads` : 'Any squad' },
+        ...(bangboo.faction ? [{ label: 'FACTION', value: bangboo.faction }] : []),
+      ],
+      '#141414',
+    );
+  } else slip(ctx, bx, 436, sw, 168, 'No Bangboo', 'RENTAL 04', [], '#141414');
+
+  // Bottom panels: synergy, attributes, specialties.
+  const unit = (W - 96 - 40) / 3.6;
+  shelfPanel(ctx, 48, 606, unit * 1.6, 54, 'SYNERGY', (x, y) => {
+    let cx = x;
+    if (syn) cx = chip(ctx, `${syn.score} / 100`, cx, y);
+    if (passives.total) cx = chip(ctx, `Additional Abilities ${passives.active} / ${passives.total}`, cx, y);
+    ctx.fillStyle = '#e6e6e6';
+    ctx.font = `500 12.5px ${MONO}`;
+    if (lead) ctx.fillText(fit(ctx, `${shortName(lead)} on field`, 48 + unit * 1.6 - cx - 14), cx, y);
+  });
+  shelfPanel(ctx, 48 + unit * 1.6 + 20, 606, unit, 54, 'ATTRIBUTES', (x, y) => {
+    const counts = new Map();
+    squad.forEach((a) => {
+      const k = baseAttribute(a.attribute);
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    });
+    let cx = x;
+    ctx.font = `500 12.5px ${MONO}`;
+    [...counts].forEach(([k, n]) => {
+      const img = roles.attr[attrIconId(k)];
+      if (img) {
+        ctx.drawImage(img, cx, y - 14, 18, 18);
+        cx += 24;
+      }
+      ctx.fillStyle = '#e6e6e6';
+      const t = `${ATTRIBUTE_BY_ID[k]?.name ?? k} ×${n}`;
+      ctx.fillText(t, cx, y);
+      cx += ctx.measureText(t).width + 16;
+    });
+  });
+  shelfPanel(ctx, 48 + unit * 2.6 + 40, 606, unit, 54, 'SPECIALTIES', (x, y) => {
+    ctx.fillStyle = '#e6e6e6';
+    ctx.font = `500 12.5px ${MONO}`;
+    ctx.fillText(fit(ctx, squad.map((a) => SPECIALTY_BY_ID[a.specialty]?.name).join(' · '), unit - 34), x, y);
+  });
+
+  // Footer: Matcha, credits and the link. The PNG keeps the team code for "upload this image".
+  const code = encodeCardCode(team, loadoutOf);
+  if (ctx.canvas.dataset) ctx.canvas.dataset.code = code;
+  await matchaHeart(ctx, base, 82, H - 21, 34);
+  ctx.font = `400 10.5px ${FONT}`;
+  ctx.fillStyle = '#8d8d8d';
+  ctx.fillText(
+    'Made with the ZZZ Team Builder · fan-made, unofficial · character art © HoYoverse · SilverStarneo',
+    88,
+    H - 28,
+  );
+  ctx.fillStyle = '#f2a93b';
+  ctx.textAlign = 'right';
+  ctx.fillText('silverneostar.github.io/zzz-team-builder', W - 48, H - 28);
+  ctx.textAlign = 'left';
+}
+
+const DRAW = { columns: drawColumns, squad: drawSquad, square: drawSquare, simple: drawSimple };
 
 // Draw the team image.
 export async function renderTeamCard(team, { base = '/', layout = 'columns', scale = EXPORT_SCALE } = {}) {

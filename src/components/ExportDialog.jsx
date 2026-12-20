@@ -64,6 +64,16 @@ const LAYOUT_ICONS = {
       <rect x="15" y="1" width="18" height="25" rx="2" />
     </svg>
   ),
+  simple: (
+    <svg viewBox="0 0 48 27" aria-hidden="true">
+      <rect x="3" y="3" width="9" height="12" rx="1" />
+      <rect x="14" y="3" width="9" height="12" rx="1" />
+      <rect x="25" y="3" width="9" height="12" rx="1" />
+      <rect x="36" y="3" width="9" height="12" rx="1" />
+      <rect x="2" y="16" width="44" height="2" />
+      <rect x="3" y="20" width="42" height="5" rx="1" />
+    </svg>
+  ),
   square: (
     <svg viewBox="0 0 48 27" aria-hidden="true">
       <rect x="13" y="2" width="22" height="6.5" rx="1.5" />

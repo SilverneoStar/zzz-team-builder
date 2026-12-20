@@ -10,6 +10,7 @@ export const TEAM_LAYOUTS = [
   { id: 'columns', label: 'Columns', hint: '16:9' },
   { id: 'squad', label: 'Squad', hint: '16:9 · big art' },
   { id: 'square', label: 'Square', hint: '1:1' },
+  { id: 'simple', label: 'Simplified', hint: '16:9 · video shelf' },
 ];
 
 /** Agent card types on an Agent's page. */
