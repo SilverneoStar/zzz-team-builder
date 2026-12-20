@@ -1245,18 +1245,30 @@ function vhsCase(ctx, x, y, who) {
   ctx.fillStyle = '#1c1c1c';
   ctx.fillRect(0, 0, DX, H0);
   if (pal) {
+    // Name at the top, the stripe block in the middle with SilverStarneo printed down it, deep shade below.
+    const s0 = H0 * 0.4;
+    const bandH = 19;
     pal.bands.forEach((c, k) => {
       ctx.fillStyle = c;
-      ctx.fillRect(0, H0 * 0.58 + k * 7, DX, 7.5);
+      ctx.fillRect(0, s0 + k * bandH, DX, bandH + 0.5);
     });
     ctx.fillStyle = pal.deep;
-    ctx.fillRect(0, H0 * 0.58 + 35, DX, H0);
+    ctx.fillRect(0, s0 + 5 * bandH, DX, H0);
     ctx.save();
     ctx.translate(DX / 2 + 4, R + 8);
     ctx.rotate(Math.PI / 2);
     ctx.fillStyle = '#f2f2f2';
     ctx.font = `400 10.5px ${VHS}`;
-    ctx.fillText(fit(ctx, who.name.toUpperCase(), H0 * 0.5), 0, 0);
+    ctx.fillText(fit(ctx, who.name.toUpperCase(), s0 - R - 14), 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(DX / 2 + 3, s0 + (5 * bandH) / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#111';
+    ctx.font = `700 8px ${MONO}`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+    ctx.fillText('SilverStarneo', 0, 0);
     ctx.restore();
   }
   const shade = ctx.createLinearGradient(0, 0, DX, 0);
@@ -1359,18 +1371,25 @@ function vhsCase(ctx, x, y, who) {
     ctx.textAlign = 'center';
     ctx.fillText('VHS', sx + 24, sy + 19);
     ctx.textAlign = 'left';
-    // The Agent on field gets a VCR-style record light beside the VHS mark.
+    // The Agent on field is the lead: LEAD in a glossy gold face beside the VHS mark.
     if (who.onField) {
-      ctx.fillStyle = '#ff3b3b';
-      ctx.shadowColor = 'rgba(255,59,59,0.8)';
-      ctx.shadowBlur = 5;
-      ctx.beginPath();
-      ctx.arc(sx + 50, sy + 14.5, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.font = `400 15px ${VHS}`;
+      const gl = ctx.createLinearGradient(0, sy + 6, 0, sy + 21);
+      gl.addColorStop(0, '#fff8d6');
+      gl.addColorStop(0.45, '#ffd84d');
+      gl.addColorStop(0.55, '#e0a81c');
+      gl.addColorStop(1, '#ffe27a');
+      ctx.shadowColor = 'rgba(255,216,77,0.55)';
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = gl;
+      spaced(ctx, 'LEAD', sx + 48, sy + 20, 1.2);
       ctx.shadowColor = 'transparent';
-      ctx.fillStyle = '#f2f2f2';
-      ctx.font = `700 8px ${MONO}`;
-      spaced(ctx, 'ON FIELD', sx + 57, sy + 17.5, 0.8);
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 0.6;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '1.2px';
+      ctx.strokeText('LEAD', sx + 48, sy + 20);
+      ctx.restore();
     }
     (who.icons ?? [])
       .filter(Boolean)
