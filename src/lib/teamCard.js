@@ -1042,6 +1042,77 @@ function sticker(ctx, text, cx, cy, deg, { bg, fg, font, padX = 12, h = 24, smal
   ctx.restore();
 }
 
+/**
+ * The "NOW SHOWING" movie ticket centred on (cx, cy): a yellow ticket with
+ * notches at the tear line, a stub that admits the squad, and a serial line.
+ */
+function ticket(ctx, cx, cy, deg, small, admit) {
+  const w = 252;
+  const h = 64;
+  const stub = 52;
+  const r = 7;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((deg * Math.PI) / 180);
+  const x = -w / 2;
+  const y = -h / 2;
+  const px = x + stub;
+  const path = new Path2D();
+  path.moveTo(x + 6, y);
+  path.lineTo(px - r, y);
+  path.arc(px, y, r, Math.PI, 0, true);
+  path.lineTo(x + w - 6, y);
+  path.quadraticCurveTo(x + w, y, x + w, y + 6);
+  path.lineTo(x + w, y + h - 6);
+  path.quadraticCurveTo(x + w, y + h, x + w - 6, y + h);
+  path.lineTo(px + r, y + h);
+  path.arc(px, y + h, r, 0, Math.PI, true);
+  path.lineTo(x + 6, y + h);
+  path.quadraticCurveTo(x, y + h, x, y + h - 6);
+  path.lineTo(x, y + 6);
+  path.quadraticCurveTo(x, y, x + 6, y);
+  path.closePath();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = YELLOW;
+  ctx.fill(path);
+  ctx.shadowColor = 'transparent';
+  // Inner border and the tear line.
+  ctx.strokeStyle = 'rgba(17,17,17,0.55)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, px + 6, y + 5, w - stub - 11, h - 10, 3);
+  ctx.stroke();
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(px, y + r + 2);
+  ctx.lineTo(px, y + h - r - 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Stub: ADMIT n, written up the side.
+  ctx.save();
+  ctx.translate(x + stub / 2, 0);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#111';
+  ctx.textAlign = 'center';
+  ctx.font = `700 8.5px ${MONO}`;
+  ctx.fillText('ADMIT', 0, -6);
+  ctx.font = `400 20px ${VHS}`;
+  ctx.fillText(String(admit || 1), 0, 14);
+  ctx.restore();
+  // Main part.
+  const mx = px + (w - stub) / 2;
+  ctx.fillStyle = '#111';
+  ctx.textAlign = 'center';
+  ctx.font = `400 26px ${VHS}`;
+  ctx.fillText('NOW SHOWING', mx, y + 33);
+  ctx.font = `700 9px ${MONO}`;
+  const sw = ctx.measureText(small).width;
+  ctx.textAlign = 'left';
+  spaced(ctx, small, mx - (sw + small.length * 2) / 2, y + 50, 2);
+  ctx.restore();
+}
+
 /** The art window of a tape: the site's Agent card layers (dots, attribute glow, faction logo), then the art. */
 function tapeArt(ctx, { x, y, w, h, color, art, logo, bangboo }) {
   ctx.save();
@@ -1233,8 +1304,31 @@ function slip(ctx, x, y, w, h, title, no, body, bgColor) {
   body?.(x + 14, y + 48, w - 28);
 }
 
-/** The W-Engine as a framed tile with a rank edge, a SIG ribbon, and its name beside it. */
-function engineBlock(ctx, x, y, w, { img, name, rank, sig, sub }) {
+/** Small tag pills in a row from (x, baseline y); `tags` are { text, color, filled }. */
+function tagPills(ctx, tags, x, y, maxW) {
+  ctx.font = `700 9.5px ${MONO}`;
+  let cx = x;
+  tags.forEach((t) => {
+    const w = ctx.measureText(t.text).width + 12;
+    if (cx + w > x + maxW) return;
+    roundRect(ctx, cx, y - 10, w, 15, 4);
+    if (t.filled) {
+      ctx.fillStyle = t.color;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+    } else {
+      ctx.strokeStyle = t.color;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = t.color;
+    }
+    ctx.fillText(t.text, cx + 6, y + 1);
+    cx += w + 5;
+  });
+}
+
+/** The W-Engine as a framed tile with a rank edge, its name beside it, then tags (rank, refinement, SIG). */
+function engineBlock(ctx, x, y, w, { img, name, rank, sig, refinement }) {
   const S = 58;
   ctx.fillStyle = '#e2ddd2';
   roundRect(ctx, x, y, S, S, 6);
@@ -1243,16 +1337,6 @@ function engineBlock(ctx, x, y, w, { img, name, rank, sig, sub }) {
   ctx.lineWidth = 2.5;
   ctx.stroke();
   if (img) engineIcon(ctx, img, x + 4, y + 4, S - 8);
-  if (sig) {
-    ctx.fillStyle = '#1f8a4c';
-    roundRect(ctx, x + S / 2 - 15, y + S - 8, 30, 13, 3);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = `700 8.5px ${MONO}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('SIG', x + S / 2, y + S + 1.5);
-    ctx.textAlign = 'left';
-  }
   const tx = x + S + 12;
   const tw = w - S - 12;
   ctx.fillStyle = '#7a6a2a';
@@ -1261,11 +1345,18 @@ function engineBlock(ctx, x, y, w, { img, name, rank, sig, sub }) {
   ctx.fillStyle = '#1b1b1b';
   ctx.font = `700 13px ${FONT}`;
   wrapLines(ctx, name, tw, 2).forEach((l, i) => ctx.fillText(l, tx, y + 29 + i * 15));
-  if (sub) {
-    ctx.fillStyle = '#6b6b6b';
-    ctx.font = `500 10px ${MONO}`;
-    ctx.fillText(fit(ctx, sub, tw), tx, y + 58);
-  }
+  if (rank)
+    tagPills(
+      ctx,
+      [
+        { text: `${rank}-RANK`, color: { S: '#b9771a', A: '#8a3fd1', B: '#1f78c8' }[rank] ?? '#666' },
+        { text: `P${refinement}`, color: '#555' },
+        ...(sig ? [{ text: 'SIG', color: '#1f8a4c', filled: true }] : []),
+      ],
+      tx,
+      y + 56,
+      tw,
+    );
 }
 
 /** Disc sets as record icons with a 4 or 2 count badge, each with its name. */
@@ -1385,15 +1476,7 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
   fitText(ctx, (team.name || 'Team').toUpperCase(), 46, 106, Math.max(260, W - 372 - lw - 80), 60, 34, 400, VHS);
-  sticker(ctx, 'NOW SHOWING', W - 232, 72, -6, {
-    bg: YELLOW,
-    fg: '#111',
-    font: `400 27px ${VHS}`,
-    h: 54,
-    padX: 18,
-    small: syn ? `SYNERGY ${syn.rank} · ${syn.score}` : 'STAFF PICK',
-    smallFont: `700 9px ${MONO}`,
-  });
+  ticket(ctx, W - 236, 72, -5, syn ? `SYNERGY ${syn.rank} · ${syn.score}` : 'STAFF PICK', squad.length);
   const mascot = await loadImage(`${base}mascot.svg`);
   if (mascot) {
     ctx.drawImage(mascot, W - 120, 34, 78, 78);
@@ -1495,7 +1578,7 @@ async function drawSimple(ctx, W, H, team, base) {
           name: w ? w.name : 'No W-Engine',
           rank: w?.rank,
           sig: w?.signatureOf === a.id,
-          sub: w ? `${w.rank}-Rank · P${lo.refinement}` : null,
+          refinement: lo.refinement,
         });
         discBlock(ctx, bx, by + 70, bw, sets, discs);
         ctx.fillStyle = '#7a6a2a';
