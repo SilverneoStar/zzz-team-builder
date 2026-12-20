@@ -26,8 +26,10 @@
 //                             recommended teams 6. A bonus, so a team the
 //                             guides don't list isn't marked down.
 //   Bangboo                8  its Additional Ability is on, or it's recommended
-//   Gear (bonus part)     12  squad-wide 4-piece sets and W-Engine passives, and
-//                             W-Engines whose passive works for their wearer.
+//   Gear (bonus part)     12  squad-wide 4-piece sets and W-Engine passives (4),
+//                             and how well each W-Engine suits its wearer (8):
+//                             signature 1, listed 0.85/0.75, other 0.6, ×0.55
+//                             when its passive is for another attribute.
 //                             Only counted once some gear is equipped; the
 //                             score is then out of 136 and scaled back to 100.
 //   Build fit (penalty)   −10  what the equipped discs give, not their names:
@@ -36,7 +38,8 @@
 //                             2-piece stat they don't use, −2 for a slot 4–6
 //                             main stat their build doesn't list (data/discFit.js).
 //   Mindscapes & Potential  up to 8 bonus points on top (not added to the
-//                             total to aim for), with the score capped at 100.
+//                             total to aim for). Bonuses close at most half the
+//                             gap the base parts leave, and the score caps at 100.
 import {
   AGENT_BY_ID,
   ATTRIBUTE_BY_ID,
@@ -684,7 +687,20 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
       if (!lo) return;
       const w = lo.wEngine && W_ENGINE_BY_ID[lo.wEngine];
       if (w && w.specialty === a.specialty) {
-        fits += 1;
+        // How well the W-Engine suits its wearer: their signature counts in
+        // full, one their build lists a little less, and a passive written for
+        // another attribute (an Ether buff on a Fire Agent) only partly helps.
+        const listed = BUILDS[a.id]?.w ?? [];
+        const at = listed.indexOf(w.id);
+        let f = w.signatureOf === a.id || at === 0 ? 1 : at === 1 ? 0.85 : at > 1 ? 0.75 : 0.6;
+        const attrs = (w.attributes ?? []).map((x) => baseAttribute(x));
+        if (attrs.length && !attrs.includes(baseAttribute(a.attribute))) {
+          f *= 0.55;
+          gearBits.push(
+            `${w.name} on ${shortName(a)}: its ${attrs.map((x) => ATTRIBUTE_BY_ID[x]?.name ?? x).join('/')} buff doesn’t help ${ATTRIBUTE_BY_ID[baseAttribute(a.attribute)]?.name ?? ''} damage`,
+          );
+        } else if (f < 1) gearBits.push(`${w.name} on ${shortName(a)}: works, not their best fit`);
+        fits += f;
         const g = GEAR_BUFFS.wEngines[w.id];
         if (g && !seen.has(w.id) && (!g.beta || showBeta()) && g.when(a, baseAttribute)) {
           seen.add(w.id);
@@ -713,7 +729,8 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
       return w && w.specialty !== a.specialty;
     }).length;
     if (offSpec > 0) gearBits.push(`${offSpec} W-Engine${offSpec > 1 ? 's' : ''} from another specialty (passive off)`);
-    const gearPts = Math.min(8, squadBuffs * 4) + 4 * (fits / Math.max(1, squad.length));
+    // Squad-wide buffs (up to 4) and how well each W-Engine suits its wearer (up to 8).
+    const gearPts = Math.min(4, squadBuffs * 2) + 8 * (fits / Math.max(1, squad.length));
     parts.push({
       id: 'gear',
       label: 'Gear',
@@ -811,7 +828,12 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
       total += adj;
     }
   }
-  const score = Math.min(100, Math.round((total / max) * 100));
+  // Bonuses lift the score by at most half of what the base parts left
+  // open, so 100 takes a squad with nothing left to gain, not one whose
+  // bonuses cover a gap (a known team with a W-Engine that doesn't suit).
+  const lift = parts.filter((p) => p.bonus && p.points > 0).reduce((n, p) => n + p.points, 0);
+  const basePct = ((total - lift) / max) * 100;
+  const score = Math.min(100, Math.round(basePct + Math.min((lift / max) * 100, Math.max(0, 100 - basePct) / 2)));
   const rank = SYNERGY_RANKS.find((r) => score >= r.min).rank;
   return { score, rank, parts, filled: squad.length };
 }

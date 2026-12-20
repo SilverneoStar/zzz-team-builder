@@ -1934,7 +1934,7 @@ async function drawSimple(ctx, W, H, team, base) {
         cx += 24;
       }
       ctx.fillStyle = '#e6e6e6';
-      const t = `${ATTRIBUTE_BY_ID[k]?.name ?? k} ×${n}`;
+      const t = `${ATTRIBUTE_BY_ID[k]?.name ?? k}${n > 1 ? ` ×${n}` : ''}`;
       ctx.fillText(t, cx, y);
       cx += ctx.measureText(t).width + 16;
     });
@@ -1942,7 +1942,11 @@ async function drawSimple(ctx, W, H, team, base) {
   shelfPanel(ctx, 48 + unit * 2.6 + 40, 616, unit, 52, 'SPECIALTIES', (x, y) => {
     ctx.fillStyle = '#e6e6e6';
     ctx.font = `500 12.5px ${MONO}`;
-    ctx.fillText(fit(ctx, squad.map((a) => SPECIALTY_BY_ID[a.specialty]?.name).join(' · '), unit - 34), x, y);
+    // Grouped, so three Anomaly Agents read "Anomaly ×3".
+    const specs = new Map();
+    squad.forEach((a) => specs.set(a.specialty, (specs.get(a.specialty) ?? 0) + 1));
+    const t = [...specs].map(([k, n]) => `${SPECIALTY_BY_ID[k]?.name ?? k}${n > 1 ? ` ×${n}` : ''}`).join(' · ');
+    ctx.fillText(fit(ctx, t, unit - 34), x, y);
   });
 
   // Footer: Matcha, credits and the link. The PNG keeps the team code for "upload this image".
