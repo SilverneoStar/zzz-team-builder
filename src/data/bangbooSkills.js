@@ -8,7 +8,7 @@ import { inFaction } from './factions.js';
 //   { attr, n }        n Agents of an attribute
 //   { faction, n }     n Agents from a faction (string or list of names)
 //   { specialty, n }   n Agents of any listed specialty
-//   { agent }          a specific Agent in the squad
+//   { agent }          a specific Agent in the squad (or a list: any one of them)
 //   { attackType }     an Agent with that attack type
 // ability.text uses {0}, {1}… for the values at the chosen level.
 
@@ -213,6 +213,15 @@ export const BANGBOO_SKILLS = {
       { 'Hearts DMG (%)': ['45', '56', '67', '78', '90'], 'Spades Daze (%)': ['27', '34', '40', '47', '54'], 'Crowns buildup (%)': ['90', '112.5', '135', '157.5', '180'] }],
     chain: ['Show Time!', 'Magic grenade for Ether DMG and Ether Anomaly Buildup.'],
   },
+  // Pom-Pom (id kept as pam). Names and numbers from Icy Veins' Pom-Pom page (December 2026);
+  // only Ability levels 1 and 5 are published, the rest show as "?".
+  pam: {
+    active: ['Spotless Sweep', 'Charges a target and bursts on contact for area Physical DMG and Physical Anomaly Buildup.', null],
+    ability: ['Chief Analyst', { agent: ['kafka', 'robin-hsr'] },
+      'Gives Kafka and Robin Boo-sted Power: +{0}% DMG (its own multiplier). Its Active Skill builds {1}% more Anomaly.',
+      { 'DMG (%)': ['1', null, null, null, '2'], 'Anomaly Buildup (%)': ['40', null, null, null, '80'] }],
+    chain: ['Dust-Off Combo', 'Swats enemies again and again with a broom for Physical DMG and Physical Anomaly Buildup.'],
+  },
   rocketboo: {
     active: ['Boom!', 'Rides a rocket into the target; it explodes for Fire DMG and Fire Anomaly Buildup.', 18],
     ability: ['Refueling', { attr: 'fire', n: 2 }, 'Chain Attack builds {0}% more Anomaly.', { 'Anomaly Buildup (%)': ['100', '125', '150', '175', '200'] }],
@@ -240,6 +249,15 @@ export const BANGBOO_SKILLS = {
     ability: ['Heartbound Bond', { agent: 'ye-shunguang' }, 'Sprout deals +{0}% DMG, and using its Active Skill inside Ether Veil: Verdict leaves a Sword on the field.', { 'DMG (%)': ['30', '37.5', '45', '52.5', '60'] }],
     chain: ['Sword of Unification', 'A huge sword stab for massive Physical DMG and buildup.'],
   },
+  // Names and numbers from Icy Veins' Sleepwalkerboo page (December 2026);
+  // only Ability levels 1 and 5 are published, the rest show as "?".
+  sleepwalkerboo: {
+    active: ['Battlefront Vanguard', 'Commands its Airspace Patrol trio of Bangboo soldiers to strike enemies for Physical DMG.', null],
+    ability: ['Eternal Banner', { agent: 'sunbringer' },
+      'Gives Sunbringer Boo-sted Power: +{0}% DMG (its own multiplier). Its Active Skill deals +{1}% DMG.',
+      { 'Sunbringer DMG (%)': ['2.5', null, null, null, '5'], 'Active Skill DMG (%)': ['30', null, null, null, '60'] }],
+    chain: ['Absolute Dominance', 'Directs the three soldiers with its scepter in a joint attack for massive Physical DMG.'],
+  },
   sumoboo: {
     active: ['Finishing Move - Rock Crusher', 'Leaping downward strike for area Physical DMG; good at interrupting.', 14],
     ability: ['Overpower All Odds', { specialty: ['stun'], n: 1 }, 'Active Skill deals {0}% more Daze to enemies above 50% Daze.', { 'Daze (%)': ['18', '22.5', '27', '31.5', '36'] }],
@@ -262,7 +280,7 @@ export function needText(need, agentName = (id) => id) {
   if (need.attr) return `${many(need.n, ATTR[need.attr])} in the squad`;
   if (need.faction) return `${many(need.n, [need.faction].flat()[0])} in the squad`;
   if (need.specialty) return `${many(need.n, need.specialty.map((s) => SPECIALTY[s]).join(' or '))} in the squad`;
-  if (need.agent) return `${agentName(need.agent)} in the squad`;
+  if (need.agent) return `${[need.agent].flat().map(agentName).join(' or ')} in the squad`;
   if (need.attackType) return 'a Pierce-type Agent in the squad';
   return '';
 }
@@ -279,7 +297,7 @@ export function needMet(need, squad, base = (a) => a) {
     return count((a) => inFaction(a.faction, names)) >= need.n;
   }
   if (need.specialty) return count((a) => need.specialty.includes(a.specialty)) >= need.n;
-  if (need.agent) return squad.some((a) => a.id === need.agent);
+  if (need.agent) return squad.some((a) => [need.agent].flat().includes(a.id));
   if (need.attackType) return squad.some((a) => a.attackType?.includes(need.attackType));
   return null;
 }

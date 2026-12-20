@@ -105,7 +105,11 @@ export default function BangbooDetail({ bangboo: b, activeTeam, onPick, onClose 
     <section className="skills">
       <h3 className="mini-title">Skills</h3>
       <p className="muted small">Short summaries in plain words, with the game’s numbers. Tap a section to open it.</p>
-      <Skill title="Active Skill" name={kit.active[0]} extra={`${kit.active[2]}s cooldown`}>
+      <Skill
+        title="Active Skill"
+        name={kit.active[0]}
+        extra={kit.active[2] != null ? `${kit.active[2]}s cooldown` : null}
+      >
         <p>{kit.active[1]}</p>
       </Skill>
       <Ability ability={kit.ability} squad={squad} />

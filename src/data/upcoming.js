@@ -80,7 +80,7 @@ export const UPCOMING = {
 
   kafka: {
     // Default Bangboo for her teams until a better fit is known.
-    bangboo: ['booressure', 'snap'],
+    bangboo: ['booressure', 'snap', 'pam'],
     // Kit shown in the 3.4 Special Program (Hunter's Overture, Lightning Surge,
     // Disorder); build from beta information shared by fan sites.
     style:
