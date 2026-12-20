@@ -1114,7 +1114,7 @@ function ticket(ctx, cx, cy, deg, small, admit) {
 }
 
 /** The art window of a tape: the site's Agent card layers (dots, attribute glow, faction logo), then the art. */
-function tapeArt(ctx, { x, y, w, h, color, art, logo, bangboo }) {
+function tapeArt(ctx, { x, y, w, h, color, art, logo, bangboo, reels = true }) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
@@ -1149,91 +1149,125 @@ function tapeArt(ctx, { x, y, w, h, color, art, logo, bangboo }) {
     ctx.drawImage(art, x + (w - aw) / 2, y + h - ah, aw, ah);
   }
   ctx.restore();
+  if (!reels) return;
   sprockets(ctx, x, y, 13, h, true);
   sprockets(ctx, x + w - 13, y, 13, h, true);
 }
 
-/** One VHS tape on the shelf. `who` is { name, sub, rank, color, icons: [img], art, logo, bangboo, onField, tag }. */
-function tape(ctx, x, y, deg, who) {
-  const W0 = 268;
-  const H0 = 222;
+/**
+ * One VHS case standing on the shelf, face out: a black clamshell with a
+ * hinge, the printed sleeve behind a clear plastic window (art, VHS logo,
+ * title block) and a rank sticker. `who` is { name, sub, rank, color,
+ * icons: [img], art, logo, bangboo, onField, tag }, or null for an empty slot.
+ */
+const CASE_W = 188;
+const CASE_H = 252;
+function vhsCase(ctx, x, y, deg, who) {
+  const W0 = CASE_W;
+  const H0 = CASE_H;
   ctx.save();
   ctx.translate(x + W0 / 2, y + H0 / 2);
   ctx.rotate((deg * Math.PI) / 180);
   ctx.translate(-W0 / 2, -H0 / 2);
-  // Case and spine.
-  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  // Shell.
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
   ctx.shadowBlur = 22;
   ctx.shadowOffsetY = 14;
-  ctx.fillStyle = '#1c1c1c';
-  roundRect(ctx, 0, 0, W0, H0, 6);
+  const shell = ctx.createLinearGradient(0, 0, W0, 0);
+  shell.addColorStop(0, '#0d0d0d');
+  shell.addColorStop(0.08, '#262626');
+  shell.addColorStop(1, '#161616');
+  ctx.fillStyle = shell;
+  roundRect(ctx, 0, 0, W0, H0, 9);
   ctx.fill();
   ctx.shadowColor = 'transparent';
-  ctx.strokeStyle = '#2e2e2e';
+  ctx.strokeStyle = '#3a3a3a';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.fillStyle = '#2a2a2a';
-  for (let sy = 10; sy < H0 - 12; sy += 9) ctx.fillRect(6, sy, 8, 6);
-  const cx = 20;
-  const cy = 7;
-  const cw = W0 - 27;
-  const ch = H0 - 14;
+  // Hinge on the left: raised ridges.
+  for (let hy = 16; hy < H0 - 16; hy += 6) {
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(3, hy, 7, 3);
+    ctx.fillStyle = '#2c2c2c';
+    ctx.fillRect(3, hy + 3, 7, 1);
+  }
+  // The sleeve under the clear window.
+  const sx = 14;
+  const sy = 7;
+  const sw = W0 - sx - 7;
+  const sh = H0 - 14;
   ctx.save();
-  roundRect(ctx, cx, cy, cw, ch, 3);
+  roundRect(ctx, sx, sy, sw, sh, 4);
   ctx.clip();
-  ctx.fillStyle = '#222';
-  ctx.fillRect(cx, cy, cw, ch);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fillRect(sx, sy, sw, sh);
   if (who) {
     tapeArt(ctx, {
-      x: cx,
-      y: cy + 26,
-      w: cw,
-      h: ch - 26 - 52,
+      x: sx,
+      y: sy + 24,
+      w: sw,
+      h: sh - 24 - 50,
       color: who.color,
       art: who.art,
       logo: who.logo,
       bangboo: who.bangboo,
+      reels: false,
     });
+    // Top band: the VHS logo and the type icons.
+    ctx.fillStyle = '#f2f2f2';
+    ctx.fillRect(sx, sy, sw, 24);
+    ctx.fillStyle = '#111';
+    roundRect(ctx, sx + 6, sy + 4, 38, 16, 2);
+    ctx.fill();
+    ctx.fillStyle = '#f2f2f2';
+    ctx.font = `400 14px ${VHS}`;
+    ctx.fillText('VHS', sx + 12, sy + 17.5);
+    (who.icons ?? [])
+      .filter(Boolean)
+      .reverse()
+      .forEach((img, i) => {
+        const ix = sx + sw - 6 - 18 - i * 21;
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(ix + 9, sy + 12, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(img, ix + 1.5, sy + 4.5, 15, 15);
+      });
+    // Title block.
+    const ty = sy + sh - 50;
+    ctx.fillStyle = '#111';
+    ctx.fillRect(sx, ty, sw, 50);
+    ctx.fillStyle = YELLOW;
+    ctx.fillRect(sx, ty, sw, 3);
+    ctx.fillStyle = '#fff';
+    fitText(ctx, who.name.toUpperCase(), sx + 9, ty + 27, sw - 18, 22, 14, 400, VHS);
+    ctx.fillStyle = '#bbb';
+    ctx.font = `600 9.5px ${MONO}`;
+    spaced(ctx, fit(ctx, who.sub.toUpperCase(), sw - 30), sx + 9, ty + 42, 1.2);
   } else {
     ctx.fillStyle = '#555';
-    ctx.font = `400 24px ${VHS}`;
+    ctx.font = `400 20px ${VHS}`;
     ctx.textAlign = 'center';
-    ctx.fillText('NO TAPE', cx + cw / 2, cy + ch / 2);
+    ctx.fillText('NO TAPE', sx + sw / 2, sy + sh / 2);
     ctx.textAlign = 'left';
   }
-  // Top band: VHS and the type icons.
-  ctx.fillStyle = '#f2f2f2';
-  ctx.fillRect(cx, cy, cw, 26);
-  ctx.fillStyle = '#111';
-  ctx.font = `400 18px ${VHS}`;
-  ctx.fillText('VHS', cx + 8, cy + 19);
-  (who?.icons ?? [])
-    .filter(Boolean)
-    .reverse()
-    .forEach((img, i) => {
-      const ix = cx + cw - 8 - 18 - i * 22;
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(ix + 9, cy + 13, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.drawImage(img, ix + 1, cy + 5, 16, 16);
-    });
-  // Name band.
-  if (who) {
-    ctx.fillStyle = '#111';
-    ctx.fillRect(cx, cy + ch - 52, cw, 52);
-    ctx.fillStyle = YELLOW;
-    ctx.fillRect(cx, cy + ch - 52, cw, 3);
-    ctx.fillStyle = '#fff';
-    fitText(ctx, who.name.toUpperCase(), cx + 10, cy + ch - 24, cw - 20, 24, 15, 400, VHS);
-    ctx.fillStyle = '#bbb';
-    ctx.font = `600 10px ${MONO}`;
-    spaced(ctx, who.sub.toUpperCase(), cx + 10, cy + ch - 9, 1.4);
-  }
+  // Clear plastic: a soft diagonal glare and a bright top edge.
+  const glare = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+  glare.addColorStop(0, 'rgba(255,255,255,0.14)');
+  glare.addColorStop(0.28, 'rgba(255,255,255,0.03)');
+  glare.addColorStop(0.5, 'rgba(255,255,255,0)');
+  glare.addColorStop(0.72, 'rgba(255,255,255,0.06)');
+  glare.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glare;
+  ctx.fillRect(sx, sy, sw, sh);
   ctx.restore();
-  if (who?.rank) rankBadge(ctx, who.rank, W0 - 25, 49, 16);
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, sx + 0.5, sy + 0.5, sw - 1, sh - 1, 4);
+  ctx.stroke();
+  if (who?.rank) rankBadge(ctx, who.rank, W0 - 26, 48, 15);
   if (who?.onField)
-    sticker(ctx, 'ON FIELD', 48, H0 - 76, -8, { bg: '#e23a3a', fg: '#fff', font: `400 16px ${VHS}`, h: 26 });
+    sticker(ctx, 'ON FIELD', 52, H0 - 70, -8, { bg: '#e23a3a', fg: '#fff', font: `400 15px ${VHS}`, h: 24 });
   if (who?.tag) {
     ctx.font = `700 10px ${MONO}`;
     const tw = ctx.measureText(who.tag).width + 22;
@@ -1329,7 +1363,7 @@ function tagPills(ctx, tags, x, y, maxW) {
 
 /** The W-Engine as a framed tile with a rank edge, its name beside it, then tags (rank, refinement, SIG). */
 function engineBlock(ctx, x, y, w, { img, name, rank, sig, refinement }) {
-  const S = 58;
+  const S = 52;
   ctx.fillStyle = '#e2ddd2';
   roundRect(ctx, x, y, S, S, 6);
   ctx.fill();
@@ -1341,10 +1375,10 @@ function engineBlock(ctx, x, y, w, { img, name, rank, sig, refinement }) {
   const tw = w - S - 12;
   ctx.fillStyle = '#7a6a2a';
   ctx.font = `700 9.5px ${MONO}`;
-  spaced(ctx, 'W-ENGINE', tx, y + 11, 0.8);
+  spaced(ctx, 'W-ENGINE', tx, y + 9, 0.8);
   ctx.fillStyle = '#1b1b1b';
   ctx.font = `700 13px ${FONT}`;
-  wrapLines(ctx, name, tw, 2).forEach((l, i) => ctx.fillText(l, tx, y + 29 + i * 15));
+  wrapLines(ctx, name, tw, 2).forEach((l, i) => ctx.fillText(l, tx, y + 24 + i * 14));
   if (rank)
     tagPills(
       ctx,
@@ -1354,14 +1388,14 @@ function engineBlock(ctx, x, y, w, { img, name, rank, sig, refinement }) {
         ...(sig ? [{ text: 'SIG', color: '#1f8a4c', filled: true }] : []),
       ],
       tx,
-      y + 56,
+      y + 52,
       tw,
     );
 }
 
 /** Disc sets as record icons with a 4 or 2 count badge, each with its name. */
 function discBlock(ctx, x, y, w, sets, discs) {
-  const D = 28;
+  const D = 26;
   if (!sets.length) {
     ctx.fillStyle = '#7a6a2a';
     ctx.font = `700 9.5px ${MONO}`;
@@ -1372,7 +1406,7 @@ function discBlock(ctx, x, y, w, sets, discs) {
     return;
   }
   sets.slice(0, 2).forEach((st, i) => {
-    const cy = y + i * (D + 4);
+    const cy = y + i * (D + 3);
     const img = discs[st.id];
     ctx.save();
     ctx.beginPath();
@@ -1490,24 +1524,26 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 10;
-  const sg = ctx.createLinearGradient(0, 366, 0, 382);
+  const sg = ctx.createLinearGradient(0, 388, 0, 404);
   sg.addColorStop(0, '#3a3a3a');
   sg.addColorStop(1, '#1e1e1e');
   ctx.fillStyle = sg;
-  ctx.fillRect(30, 366, W - 60, 16);
+  ctx.fillRect(30, 388, W - 60, 16);
   ctx.restore();
   ctx.fillStyle = YELLOW;
-  ctx.fillRect(30, 366, W - 60, 3);
+  ctx.fillRect(30, 388, W - 60, 3);
   const icon = (a) => [roles.attr[attrIconId(a.attribute)], roles.spec[a.specialty]];
-  const gap = (W - 116 - 4 * 268) / 3;
+  // Each case stands over its rental slip.
+  const slipW = (W - 96 - 3 * 22) / 4;
+  const caseX = (i) => 48 + i * (slipW + 22) + (slipW - CASE_W) / 2;
   const tilt = [-2, 1.4, -1, 2];
   agents.forEach((a, i) => {
     const lo = a && loadouts[a.id];
     const w = lo?.wEngine && W_ENGINE_BY_ID[lo.wEngine];
-    tape(
+    vhsCase(
       ctx,
-      58 + i * (268 + gap),
-      142,
+      caseX(i),
+      136,
       tilt[i],
       a && {
         name: shortName(a),
@@ -1524,10 +1560,10 @@ async function drawSimple(ctx, W, H, team, base) {
   });
   const bAttr = bangboo?.attribute && attrIconId(bangboo.attribute);
   const bIcon = bAttr ? (roles.attr[bAttr] ?? (await loadImage(`${base}attributes/${bAttr}.png`))) : null;
-  tape(
+  vhsCase(
     ctx,
-    58 + 3 * (268 + gap),
-    142,
+    caseX(3),
+    136,
     tilt[3],
     bangboo && {
       name: bangboo.name,
@@ -1546,7 +1582,7 @@ async function drawSimple(ctx, W, H, team, base) {
   agents.forEach((a, i) => {
     const x = 48 + i * (sw + 22);
     if (!a) {
-      slip(ctx, x, 410, sw, 198, 'Empty slot', `RENTAL 0${i + 1}`, null, '#141414');
+      slip(ctx, x, 424, sw, 186, 'Empty slot', `RENTAL 0${i + 1}`, null, '#141414');
       return;
     }
     const g = gearOf(team, a);
@@ -1567,9 +1603,9 @@ async function drawSimple(ctx, W, H, team, base) {
     slip(
       ctx,
       x,
-      410,
+      424,
       sw,
-      198,
+      186,
       shortName(a),
       `RENTAL 0${i + 1}`,
       (bx, by, bw) => {
@@ -1580,12 +1616,12 @@ async function drawSimple(ctx, W, H, team, base) {
           sig: w?.signatureOf === a.id,
           refinement: lo.refinement,
         });
-        discBlock(ctx, bx, by + 70, bw, sets, discs);
+        discBlock(ctx, bx, by + 60, bw, sets, discs);
         ctx.fillStyle = '#7a6a2a';
         ctx.font = `700 9.5px ${MONO}`;
-        spaced(ctx, 'MAIN', bx, by + 142, 0.8);
+        spaced(ctx, 'MAIN', bx, by + 128, 0.8);
         ctx.fillStyle = '#1b1b1b';
-        fitText(ctx, mains, bx + 44, by + 142, bw - 44, 11, 9, 500, MONO);
+        fitText(ctx, mains, bx + 44, by + 128, bw - 44, 11, 9, 500, MONO);
       },
       '#141414',
     );
@@ -1605,9 +1641,9 @@ async function drawSimple(ctx, W, H, team, base) {
   slip(
     ctx,
     bx,
-    410,
+    424,
     sw,
-    198,
+    186,
     bangboo ? bangboo.name : 'No Bangboo',
     'RENTAL 04',
     (x0, y0, w0) => {
@@ -1630,7 +1666,7 @@ async function drawSimple(ctx, W, H, team, base) {
 
   // Bottom panels: synergy, attributes, specialties.
   const unit = (W - 96 - 40) / 3.6;
-  shelfPanel(ctx, 48, 614, unit * 1.6, 52, 'SYNERGY', (x, y) => {
+  shelfPanel(ctx, 48, 616, unit * 1.6, 52, 'SYNERGY', (x, y) => {
     let cx = x;
     if (syn) cx = chip(ctx, `${syn.score} / 100`, cx, y);
     if (passives.total) cx = chip(ctx, `Additional Abilities ${passives.active} / ${passives.total}`, cx, y);
@@ -1638,7 +1674,7 @@ async function drawSimple(ctx, W, H, team, base) {
     ctx.font = `500 12.5px ${MONO}`;
     if (lead) ctx.fillText(fit(ctx, `${shortName(lead)} on field`, 48 + unit * 1.6 - cx - 14), cx, y);
   });
-  shelfPanel(ctx, 48 + unit * 1.6 + 20, 614, unit, 52, 'ATTRIBUTES', (x, y) => {
+  shelfPanel(ctx, 48 + unit * 1.6 + 20, 616, unit, 52, 'ATTRIBUTES', (x, y) => {
     const counts = new Map();
     squad.forEach((a) => {
       const k = baseAttribute(a.attribute);
@@ -1658,7 +1694,7 @@ async function drawSimple(ctx, W, H, team, base) {
       cx += ctx.measureText(t).width + 16;
     });
   });
-  shelfPanel(ctx, 48 + unit * 2.6 + 40, 614, unit, 52, 'SPECIALTIES', (x, y) => {
+  shelfPanel(ctx, 48 + unit * 2.6 + 40, 616, unit, 52, 'SPECIALTIES', (x, y) => {
     ctx.fillStyle = '#e6e6e6';
     ctx.font = `500 12.5px ${MONO}`;
     ctx.fillText(fit(ctx, squad.map((a) => SPECIALTY_BY_ID[a.specialty]?.name).join(' · '), unit - 34), x, y);
