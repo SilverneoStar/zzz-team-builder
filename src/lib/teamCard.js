@@ -474,6 +474,65 @@ export function rankBadge(ctx, rank, cx, cy, r) {
   ctx.restore();
 }
 
+/**
+ * The rank badge on the simplified card's cases: the site's rank colours in a
+ * dark disc with a brushed silver rim, the letter centred on its own ink
+ * (italic letters lean, so the box is measured rather than the advance).
+ */
+function caseRank(ctx, rank, cx, cy, r) {
+  const stops = {
+    S: ['#ffe866', '#ff9d3a', '#ff3d8f'],
+    A: ['#ff7ad9', '#e04cff', '#9c46ff'],
+    B: ['#c35bff', '#7f7dff', '#47d9ff'],
+  }[rank];
+  if (!stops) return;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#16181d';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  // Silver rim: a light-to-dark metal sweep, with a thin bright inner line.
+  const rim = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  [
+    [0, '#f4f6f9'],
+    [0.3, '#9aa0aa'],
+    [0.5, '#e6e9ee'],
+    [0.75, '#6d727b'],
+    [1, '#c9cdd4'],
+  ].forEach(([o, c]) => rim.addColorStop(o, c));
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 1.3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r - 3, 0, Math.PI * 2);
+  ctx.stroke();
+  // Letter, centred on its drawn shape.
+  ctx.font = `italic 900 ${Math.round(r * 1.25)}px ${BADGE}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const m = ctx.measureText(rank);
+  const w = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
+  const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const tx = cx - w / 2 + m.actualBoundingBoxLeft;
+  const ty = cy + h / 2 - m.actualBoundingBoxDescent;
+  const g = ctx.createLinearGradient(cx, cy - h / 2, cx, cy + h / 2);
+  stops.forEach((c, i) => g.addColorStop(i / 2, c));
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#e6e8ec';
+  ctx.fillStyle = g;
+  ctx.strokeText(rank, tx, ty);
+  ctx.fillText(rank, tx, ty);
+  ctx.restore();
+}
+
 /** Everything the layouts print about one Agent's gear. */
 function gearOf(team, a) {
   const lo = loadoutOf(team, a.id);
@@ -1438,7 +1497,7 @@ function vhsCase(ctx, x, y, who) {
   ctx.lineWidth = 1;
   roundRect(ctx, sx + 0.5, sy + 0.5, sw - 1, sh - 1, 4);
   ctx.stroke();
-  if (who?.rank) rankBadge(ctx, who.rank, W0 - 26, 50, 14);
+  if (who?.rank) caseRank(ctx, who.rank, W0 - 26, 50, 14);
   if (who?.tag) {
     ctx.font = `700 10px ${MONO}`;
     const tw = ctx.measureText(who.tag).width + 22;
@@ -1739,7 +1798,7 @@ async function drawSimple(ctx, W, H, team, base) {
         art: arts[i],
         logo: factions[shownFaction(a).logo],
         onField: i === 0,
-        foot: `${SPECIALTY_BY_ID[a.specialty]?.name ?? ''} · ${ATTRIBUTE_BY_ID[a.attribute]?.name ?? ''} · ${a.rank}-Rank`.toUpperCase(),
+        foot: `${SPECIALTY_BY_ID[a.specialty]?.name ?? ''} · ${ATTRIBUTE_BY_ID[a.attribute]?.name ?? ''}`.toUpperCase(),
         tag: `M${lo.mindscape}${w ? ` · P${lo.refinement}` : ''}`,
       },
     );
@@ -1758,7 +1817,7 @@ async function drawSimple(ctx, W, H, team, base) {
       icons: [bIcon],
       art: bArt,
       bangboo: true,
-      foot: `BANGBOO${bangboo.attribute ? ` · ${ATTRIBUTE_BY_ID[bangboo.attribute]?.name ?? ''}` : ''} · ${bangboo.rank}-RANK`.toUpperCase(),
+      foot: `BANGBOO${bangboo.attribute ? ` · ${ATTRIBUTE_BY_ID[bangboo.attribute]?.name ?? ''}` : ''}`.toUpperCase(),
       tag: 'BANGBOO',
     },
   );
