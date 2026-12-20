@@ -41,8 +41,8 @@ export const BANGBOO = [
   {"id": "snap", "name": "Snap", "rank": "S", "version": "1.5", "attribute": "ether", "faction": "Stars of Lyra"},
   {"id": "sprout", "name": "Sprout", "rank": "S", "version": "2.5", "attribute": "physical", "faction": "Yunkui Summit"},
   {"id": "sumoboo", "name": "Sumoboo", "rank": "A", "version": "1.0", "attribute": "physical"},
-  // 3.4 (December 2026): Pom-Pom, the Honkai: Star Rail crossover Bangboo (id kept as pam so saved teams still load).
-  {"id": "pam", "name": "Pom-Pom", "rank": "A", "version": "3.4", "attribute": "physical", "about": "Pom-Pom from Honkai: Star Rail. Free from the 3.4 crossover event Lost in a Theatrical Dream (Inter-Knot Level 20 and Chapter 1 Intermission needed), until 12 January 2027."},
+  // 3.4 (December 2026): Pam, the Bangboo version of Pom-Pom from Honkai: Star Rail.
+  {"id": "pam", "name": "Pam", "rank": "A", "version": "3.4", "attribute": "physical", "about": "Pom-Pom from Honkai: Star Rail, named Pam as a Bangboo. Free from the 3.4 crossover event Lost in a Theatrical Dream (Inter-Knot Level 20 and Chapter 1 Intermission needed), until 12 January 2027."},
   {"id": "sleepwalkerboo", "name": "Sleepwalkerboo", "rank": "S", "version": "3.4", "attribute": "physical", "about": "From the Bangboo Channel in 3.4. Leads a trio of Airspace Patrol Bangboo soldiers and raises Sunbringer's DMG when she's in the squad."},
   {"id": "ultra-jake", "name": "Ultra Jake", "rank": "S", "version": "3.0", "attribute": "fire", "faction": "Roscaelifer"},
 ];

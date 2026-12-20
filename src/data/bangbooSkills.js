@@ -213,7 +213,7 @@ export const BANGBOO_SKILLS = {
       { 'Hearts DMG (%)': ['45', '56', '67', '78', '90'], 'Spades Daze (%)': ['27', '34', '40', '47', '54'], 'Crowns buildup (%)': ['90', '112.5', '135', '157.5', '180'] }],
     chain: ['Show Time!', 'Magic grenade for Ether DMG and Ether Anomaly Buildup.'],
   },
-  // Pom-Pom (id kept as pam). Names and numbers from Icy Veins' Pom-Pom page (December 2026);
+  // Pam (Pom-Pom from Honkai: Star Rail). Names and numbers from Icy Veins (December 2026);
   // only Ability levels 1 and 5 are published, the rest show as "?".
   pam: {
     active: ['Spotless Sweep', 'Charges a target and bursts on contact for area Physical DMG and Physical Anomaly Buildup.', null],
