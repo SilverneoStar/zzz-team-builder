@@ -1013,103 +1013,143 @@ function sprockets(ctx, x, y, w, h, vertical) {
   }
 }
 
-/** A sticker: a rotated filled box with text, centred on (cx, cy). */
-function sticker(ctx, text, cx, cy, deg, { bg, fg, font, padX = 12, h = 24, small, smallFont } = {}) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate((deg * Math.PI) / 180);
-  ctx.font = font;
-  const tw = ctx.measureText(text).width;
-  ctx.font = smallFont ?? font;
-  const sw = small ? ctx.measureText(small).width + small.length * 2 : 0;
-  const w = Math.max(tw, sw) + padX * 2;
-  ctx.shadowColor = 'rgba(0,0,0,0.5)';
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 5;
-  ctx.fillStyle = bg;
-  roundRect(ctx, -w / 2, -h / 2, w, h, 5);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.fillStyle = fg;
-  ctx.textAlign = 'center';
-  ctx.font = font;
-  ctx.fillText(text, 0, small ? 3 : h * 0.3);
-  if (small) {
-    ctx.font = smallFont;
-    ctx.textAlign = 'left';
-    spaced(ctx, small, -sw / 2, h / 2 - 7, 2);
-  }
-  ctx.restore();
-}
-
 /**
- * The "NOW SHOWING" movie ticket centred on (cx, cy): a yellow ticket with
- * notches at the tear line, a stub that admits the squad, and a serial line.
+ * The "NOW SHOWING" cinema ticket centred on (cx, cy): an asphalt-dark ticket with
+ * serrated ends, a film-frame camera mark, the synergy and squad lines, and
+ * a safety-yellow stub with a barcode made from the team code.
  */
-function ticket(ctx, cx, cy, deg, small, admit) {
-  const w = 252;
-  const h = 64;
-  const stub = 52;
-  const r = 7;
+function ticket(ctx, cx, cy, deg, { syn, admit, code }) {
+  const w = 268;
+  const h = 86;
+  const stub = 62;
+  // Urban colours: asphalt body, safety-yellow stub, street-sign white, a neon pink line.
+  const BODY = '#1f1f22';
+  const CREAM = '#f1efe9';
+  const STUB = YELLOW;
+  const NEON = '#ff4fa3';
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate((deg * Math.PI) / 180);
   const x = -w / 2;
   const y = -h / 2;
-  const px = x + stub;
+  // Outline with little bites down both ends, like a torn roll ticket.
   const path = new Path2D();
-  path.moveTo(x + 6, y);
-  path.lineTo(px - r, y);
-  path.arc(px, y, r, Math.PI, 0, true);
-  path.lineTo(x + w - 6, y);
-  path.quadraticCurveTo(x + w, y, x + w, y + 6);
-  path.lineTo(x + w, y + h - 6);
-  path.quadraticCurveTo(x + w, y + h, x + w - 6, y + h);
-  path.lineTo(px + r, y + h);
-  path.arc(px, y + h, r, 0, Math.PI, true);
-  path.lineTo(x + 6, y + h);
-  path.quadraticCurveTo(x, y + h, x, y + h - 6);
-  path.lineTo(x, y + 6);
-  path.quadraticCurveTo(x, y, x + 6, y);
+  const bite = 3.2;
+  const step = (h - 8) / 9;
+  path.moveTo(x, y);
+  path.lineTo(x + w, y);
+  for (let i = 0; i < 9; i += 1) path.arc(x + w, y + 4 + step * (i + 0.5), bite, -Math.PI / 2, Math.PI / 2, true);
+  path.lineTo(x + w, y + h);
+  path.lineTo(x, y + h);
+  for (let i = 8; i >= 0; i -= 1) path.arc(x, y + 4 + step * (i + 0.5), bite, Math.PI / 2, -Math.PI / 2, true);
   path.closePath();
-  ctx.shadowColor = 'rgba(0,0,0,0.5)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 6;
-  ctx.fillStyle = YELLOW;
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = BODY;
   ctx.fill(path);
   ctx.shadowColor = 'transparent';
-  // Inner border and the tear line.
-  ctx.strokeStyle = 'rgba(17,17,17,0.55)';
-  ctx.lineWidth = 1;
-  roundRect(ctx, px + 6, y + 5, w - stub - 11, h - 10, 3);
-  ctx.stroke();
-  ctx.setLineDash([3, 3]);
-  ctx.beginPath();
-  ctx.moveTo(px, y + r + 2);
-  ctx.lineTo(px, y + h - r - 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  // Stub: ADMIT n, written up the side.
   ctx.save();
-  ctx.translate(x + stub / 2, 0);
-  ctx.rotate(-Math.PI / 2);
+  ctx.clip(path);
+  // Grain on the asphalt, a hazard stripe along the foot, then the stub.
+  ctx.fillStyle = 'rgba(255,255,255,0.035)';
+  for (let gy = y + 2; gy < y + h; gy += 3)
+    for (let gx = x + ((gy * 7) % 5); gx < x + w - stub; gx += 6) ctx.fillRect(gx, gy, 1, 1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y + h - 6, w - stub, 6);
+  ctx.clip();
+  ctx.fillStyle = STUB;
+  ctx.fillRect(x, y + h - 6, w - stub, 6);
   ctx.fillStyle = '#111';
-  ctx.textAlign = 'center';
-  ctx.font = `700 8.5px ${MONO}`;
-  ctx.fillText('ADMIT', 0, -6);
-  ctx.font = `400 20px ${VHS}`;
-  ctx.fillText(String(admit || 1), 0, 14);
+  for (let hx = x - 10; hx < x + w; hx += 12) {
+    ctx.beginPath();
+    ctx.moveTo(hx, y + h);
+    ctx.lineTo(hx + 6, y + h - 6);
+    ctx.lineTo(hx + 12, y + h - 6);
+    ctx.lineTo(hx + 6, y + h);
+    ctx.closePath();
+    ctx.fill();
+  }
   ctx.restore();
-  // Main part.
-  const mx = px + (w - stub) / 2;
-  ctx.fillStyle = '#111';
-  ctx.textAlign = 'center';
-  ctx.font = `400 26px ${VHS}`;
-  ctx.fillText('NOW SHOWING', mx, y + 33);
+  ctx.fillStyle = STUB;
+  ctx.fillRect(x + w - stub, y, stub, h);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke(path);
+  // Film-frame camera mark.
+  const fx = x + 16;
+  const fy = y + 14;
+  const fs = 40;
+  ctx.fillStyle = CREAM;
+  ctx.fillRect(fx, fy, fs, fs);
+  ctx.fillStyle = BODY;
+  for (let i = 0; i < 5; i += 1) {
+    ctx.fillRect(fx + 2, fy + 3 + i * 7.6, 3, 4);
+    ctx.fillRect(fx + fs - 5, fy + 3 + i * 7.6, 3, 4);
+  }
+  ctx.fillRect(fx + 8, fy + 3, fs - 16, fs - 6);
+  ctx.fillStyle = CREAM;
+  [fx + 15, fx + 25].forEach((rx) => {
+    ctx.beginPath();
+    ctx.arc(rx, fy + 11, 4.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = BODY;
+  [fx + 15, fx + 25].forEach((rx) => {
+    ctx.beginPath();
+    ctx.arc(rx, fy + 11, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = CREAM;
+  roundRect(ctx, fx + 11, fy + 18, 15, 12, 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(fx + 26, fy + 24);
+  ctx.lineTo(fx + 31, fy + 19);
+  ctx.lineTo(fx + 31, fy + 29);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = BODY;
+  ctx.beginPath();
+  ctx.moveTo(fx + 16.5, fy + 21);
+  ctx.lineTo(fx + 21.5, fy + 24);
+  ctx.lineTo(fx + 16.5, fy + 27);
+  ctx.closePath();
+  ctx.fill();
+  // Title in two lines, then the details.
+  const tx = fx + fs + 12;
+  ctx.fillStyle = YELLOW;
+  ctx.font = `400 21px ${VHS}`;
+  ctx.fillText('NOW', tx, y + 33);
+  ctx.fillText('SHOWING', tx, y + 55);
   ctx.font = `700 9px ${MONO}`;
-  const sw = ctx.measureText(small).width;
-  ctx.textAlign = 'left';
-  spaced(ctx, small, mx - (sw + small.length * 2) / 2, y + 50, 2);
+  ctx.fillStyle = NEON;
+  spaced(ctx, syn ? `SYNERGY ${syn.rank}  /  SCORE ${syn.score}` : 'STAFF PICK', x + 16, y + 67, 0.6);
+  ctx.fillStyle = CREAM;
+  spaced(ctx, `ADMIT ${admit || 1}  /  RANDOM PLAY`, x + 16, y + 77, 0.6);
+  // Stub: a barcode from the team code, and its number up the side.
+  const digits = String([...(code || 'ZZZ')].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 1e11, 7)).padStart(
+    11,
+    '3',
+  );
+  const bx = x + w - stub + 9;
+  let by = y + 8;
+  ctx.fillStyle = '#111';
+  for (let i = 0; by < y + h - 8; i += 1) {
+    const d = Number(digits[i % digits.length]);
+    const bh = 1 + (d % 3);
+    if (i % 2 === 0) ctx.fillRect(bx, by, 32, bh);
+    by += bh + (d % 2) + 1;
+  }
+  ctx.save();
+  ctx.translate(x + w - 12, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.font = `500 8px ${MONO}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(digits, 0, 3);
+  ctx.restore();
   ctx.restore();
 }
 
@@ -1312,6 +1352,19 @@ function vhsCase(ctx, x, y, who) {
     ctx.textAlign = 'center';
     ctx.fillText('VHS', sx + 24, sy + 19);
     ctx.textAlign = 'left';
+    // The Agent on field gets a VCR-style record light beside the VHS mark.
+    if (who.onField) {
+      ctx.fillStyle = '#ff3b3b';
+      ctx.shadowColor = 'rgba(255,59,59,0.8)';
+      ctx.shadowBlur = 5;
+      ctx.beginPath();
+      ctx.arc(sx + 50, sy + 14.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#f2f2f2';
+      ctx.font = `700 8px ${MONO}`;
+      spaced(ctx, 'ON FIELD', sx + 57, sy + 17.5, 0.8);
+    }
     (who.icons ?? [])
       .filter(Boolean)
       .reverse()
@@ -1369,8 +1422,6 @@ function vhsCase(ctx, x, y, who) {
   roundRect(ctx, sx + 0.5, sy + 0.5, sw - 1, sh - 1, 4);
   ctx.stroke();
   if (who?.rank) rankBadge(ctx, who.rank, W0 - 26, 50, 14);
-  if (who?.onField)
-    sticker(ctx, 'ON FIELD', 52, H0 - 70, -8, { bg: '#e23a3a', fg: '#fff', font: `400 15px ${VHS}`, h: 24 });
   if (who?.tag) {
     ctx.font = `700 10px ${MONO}`;
     const tw = ctx.measureText(who.tag).width + 22;
@@ -1625,11 +1676,11 @@ async function drawSimple(ctx, W, H, team, base) {
   const lw = ctx.measureText(line).width;
   ctx.fillStyle = '#c9c9c9';
   ctx.textAlign = 'right';
-  ctx.fillText(line, W - 372, 101);
+  ctx.fillText(line, W - 410, 101);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
-  fitText(ctx, (team.name || 'Team').toUpperCase(), 46, 106, Math.max(260, W - 372 - lw - 80), 60, 34, 400, VHS);
-  ticket(ctx, W - 236, 72, -5, syn ? `SYNERGY ${syn.rank} · ${syn.score}` : 'STAFF PICK', squad.length);
+  fitText(ctx, (team.name || 'Team').toUpperCase(), 46, 106, Math.max(260, W - 410 - lw - 60), 60, 34, 400, VHS);
+  ticket(ctx, W - 262, 72, -4, { syn, admit: squad.length, code: encodeCardCode(team, loadoutOf) });
   const mascot = await loadImage(`${base}mascot.svg`);
   if (mascot) {
     ctx.drawImage(mascot, W - 120, 34, 78, 78);
