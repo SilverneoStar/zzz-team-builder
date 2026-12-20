@@ -1169,10 +1169,52 @@ function vhsCase(ctx, x, y, deg, who) {
   ctx.translate(x + W0 / 2, y + H0 / 2);
   ctx.rotate((deg * Math.PI) / 180);
   ctx.translate(-W0 / 2, -H0 / 2);
+  // Contact shadow on the shelf.
+  const cs = ctx.createRadialGradient(W0 / 2 + 6, H0 + 2, 0, W0 / 2 + 6, H0 + 2, W0 * 0.62);
+  cs.addColorStop(0, 'rgba(0,0,0,0.75)');
+  cs.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cs;
+  ctx.save();
+  ctx.scale(1, 0.16);
+  ctx.fillRect(-20, (H0 - 40) / 0.16, W0 + 50, 80 / 0.16);
+  ctx.restore();
+  // Depth: the case's right side and top, seen a little from the right and above.
+  const D3 = 11;
+  const side = ctx.createLinearGradient(W0, 0, W0 + D3, 0);
+  side.addColorStop(0, '#0b0b0b');
+  side.addColorStop(1, '#1f1f1f');
+  ctx.fillStyle = side;
+  ctx.beginPath();
+  ctx.moveTo(W0 - 6, 2);
+  ctx.lineTo(W0 + D3 - 3, -6);
+  ctx.quadraticCurveTo(W0 + D3, -6, W0 + D3, -2);
+  ctx.lineTo(W0 + D3, H0 - 12);
+  ctx.lineTo(W0 - 4, H0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 0.8;
+  for (let ry = 10; ry < H0 - 18; ry += 7) {
+    ctx.beginPath();
+    ctx.moveTo(W0 + 1, ry);
+    ctx.lineTo(W0 + D3 - 1, ry - 6);
+    ctx.stroke();
+  }
+  const top = ctx.createLinearGradient(0, -6, 0, 2);
+  top.addColorStop(0, '#3a3a3a');
+  top.addColorStop(1, '#1a1a1a');
+  ctx.fillStyle = top;
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.lineTo(18, -6);
+  ctx.lineTo(W0 + D3 - 3, -6);
+  ctx.lineTo(W0 - 6, 2);
+  ctx.closePath();
+  ctx.fill();
   // Shell.
-  ctx.shadowColor = 'rgba(0,0,0,0.65)';
-  ctx.shadowBlur = 22;
-  ctx.shadowOffsetY = 14;
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 10;
   const shell = ctx.createLinearGradient(0, 0, W0, 0);
   shell.addColorStop(0, '#0d0d0d');
   shell.addColorStop(0.08, '#262626');
@@ -1183,6 +1225,15 @@ function vhsCase(ctx, x, y, deg, who) {
   ctx.shadowColor = 'transparent';
   ctx.strokeStyle = '#3a3a3a';
   ctx.lineWidth = 1;
+  ctx.stroke();
+  // Bevel: light catches the top-left edge, the bottom-right falls into shade.
+  const bevel = ctx.createLinearGradient(0, 0, W0, H0);
+  bevel.addColorStop(0, 'rgba(255,255,255,0.35)');
+  bevel.addColorStop(0.45, 'rgba(255,255,255,0.05)');
+  bevel.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.strokeStyle = bevel;
+  ctx.lineWidth = 2;
+  roundRect(ctx, 1.5, 1.5, W0 - 3, H0 - 3, 8);
   ctx.stroke();
   // Hinge on the left: raised ridges.
   for (let hy = 16; hy < H0 - 16; hy += 6) {
@@ -1253,13 +1304,30 @@ function vhsCase(ctx, x, y, deg, who) {
   }
   // Clear plastic: a soft diagonal glare and a bright top edge.
   const glare = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
-  glare.addColorStop(0, 'rgba(255,255,255,0.14)');
+  glare.addColorStop(0, 'rgba(255,255,255,0.16)');
   glare.addColorStop(0.28, 'rgba(255,255,255,0.03)');
   glare.addColorStop(0.5, 'rgba(255,255,255,0)');
   glare.addColorStop(0.72, 'rgba(255,255,255,0.06)');
   glare.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = glare;
   ctx.fillRect(sx, sy, sw, sh);
+  // Soft light from above, fading down the cover, and a little shade at the foot.
+  const lit = ctx.createLinearGradient(0, sy, 0, sy + sh);
+  lit.addColorStop(0, 'rgba(255,240,205,0.14)');
+  lit.addColorStop(0.35, 'rgba(255,240,205,0)');
+  lit.addColorStop(0.8, 'rgba(0,0,0,0)');
+  lit.addColorStop(1, 'rgba(0,0,0,0.25)');
+  ctx.fillStyle = lit;
+  ctx.fillRect(sx, sy, sw, sh);
+  // A diagonal glint across the plastic.
+  ctx.beginPath();
+  ctx.moveTo(sx + sw * 0.55, sy);
+  ctx.lineTo(sx + sw * 0.7, sy);
+  ctx.lineTo(sx + sw * 0.2, sy + sh);
+  ctx.lineTo(sx + sw * 0.05, sy + sh);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  ctx.fill();
   ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,0.18)';
   ctx.lineWidth = 1;
@@ -1477,6 +1545,22 @@ async function drawSimple(ctx, W, H, team, base) {
   glow.addColorStop(0, 'rgba(255,216,77,0.10)');
   glow.addColorStop(1, 'rgba(255,216,77,0)');
   ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  // Soft spotlights from above, one on each case, for contrast against the dark wall.
+  for (let i = 0; i < 4; i += 1) {
+    const lx = 48 + i * ((W - 96 - 66) / 4 + 22) + (W - 96 - 66) / 8;
+    const spot = ctx.createRadialGradient(lx, 200, 0, lx, 230, 240);
+    spot.addColorStop(0, 'rgba(255,236,190,0.13)');
+    spot.addColorStop(0.55, 'rgba(255,236,190,0.04)');
+    spot.addColorStop(1, 'rgba(255,236,190,0)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(lx - 260, 120, 520, 300);
+  }
+  // A light vignette keeps the eye on the shelf.
+  const vig = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.4, W / 2, H * 0.45, W * 0.75);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.45)');
+  ctx.fillStyle = vig;
   ctx.fillRect(0, 0, W, H);
   sprockets(ctx, 0, 0, W, 20, false);
   sprockets(ctx, 0, H - 20, W, 20, false);
