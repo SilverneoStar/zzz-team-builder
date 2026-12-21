@@ -186,13 +186,58 @@ export const GLOSSARY = [
   { term: 'Phase', also: 'Refinement, P1–P5', category: 'Gear', text: 'A W-Engine’s upgrade level from duplicate copies, which strengthens its passive.' },
   { term: 'Drive Disc', category: 'Gear', text: 'Six-slot equipment. Slots 1 to 3 always roll flat HP, ATK and DEF; slots 4 to 6 can roll different main stats. Matching sets give 2-piece and 4-piece bonuses.' },
 
-  // Stats
-  { term: 'Impact', category: 'Stats', text: 'How much Daze an Agent’s attacks deal. Key for Stun Agents.' },
-  { term: 'Anomaly Proficiency', category: 'Stats', text: 'Raises the damage of the Attribute Anomalies an Agent triggers.' },
-  { term: 'Anomaly Mastery', category: 'Stats', text: 'Raises how fast an Agent builds up Attribute Anomalies.' },
-  { term: 'PEN Ratio', category: 'Stats', text: 'Ignores a share of the enemy’s DEF.' },
-  { term: 'Energy', also: 'Energy Regen', category: 'Stats', text: 'A per-Agent resource spent on EX Special Attacks. Energy Regen raises how fast it refills.' },
-  { term: 'Sheer Force', category: 'Stats', text: 'The stat Rupture Agents scale on for Sheer DMG.' },
+  // Stats. `calc`: how the Agent screen (and this site) works the stat out, shown under "How it's worked out".
+  { term: 'Stat calculation', also: 'How stats add up', category: 'Stats', text: 'The Agent screen adds stats in three steps: the Agent’s Lv.60 base with their Core Skill, then every always-on gear bonus, then one formula per stat. This site follows the same steps.', calc: [
+    'Base: the Agent’s Lv.60 stats plus their Core Skill level (the site assumes F unless you set it). Every Agent starts at CRIT Rate 5% and CRIT DMG 50%.',
+    'Gear: Drive Disc main stats and substats, the W-Engine’s base ATK (DEF for Armorers) and advanced stat, and the 2-piece bonus of each set with two or more discs.',
+    'Percent bonuses (ATK%, HP%, DEF%, Impact%, Anomaly Mastery%, Energy Regen%) multiply the base, and flat ones are added after.',
+    'Passives counted: Core Skill stat bonuses, Sunbringer turning CRIT DMG into CRIT Rate, and Rupture Agents’ Sheer Force.',
+    'Not counted (they only work in combat): 4-piece set effects, W-Engine passives, Mindscapes, Additional Abilities, Bangboo and team buffs.',
+  ], related: ['ATK', 'HP', 'DEF', 'CRIT Rate', 'CRIT DMG'] },
+  { term: 'HP', category: 'Stats', text: 'An Agent’s health.', calc: [
+    'Lv.60 base HP × (1 + HP%), rounded to the nearest point, then + flat HP.',
+    'HP%: disc slot 4–6 mains (30% at S-rank), substats (3% a roll), some Core Skills, W-Engines and 2-pieces.',
+    'Flat HP: disc slot 1 (2,200 at S-rank) and substats (112 a roll).',
+  ] },
+  { term: 'ATK', category: 'Stats', text: 'Raises the damage of most attacks.', calc: [
+    '(Lv.60 base ATK with any Core Skill ATK + the W-Engine’s base ATK) × (1 + ATK%), rounded to the nearest point, then + flat ATK.',
+    'ATK%: disc slot 4–6 mains (30% at S-rank), substats (3% a roll), the W-Engine’s advanced stat, and 2-pieces (Hormone Punk +10%).',
+    'Flat ATK: disc slot 2 (316 at S-rank) and substats (19 a roll).',
+  ] },
+  { term: 'DEF', category: 'Stats', text: 'Lowers the damage an Agent takes. Armorer Agents also deal Sharp DMG from it.', related: ['Sharp DMG'], calc: [
+    '(Lv.60 base DEF + an Armorer W-Engine’s base DEF) × (1 + DEF%), rounded to the nearest point, then + flat DEF.',
+    'DEF%: disc slot 4–6 mains (48% at S-rank), substats (4.8% a roll), W-Engines and 2-pieces.',
+    'Flat DEF: disc slot 3 (184 at S-rank) and substats (15 a roll).',
+  ] },
+  { term: 'CRIT Rate', category: 'Stats', text: 'The chance for a hit to be a critical hit. Anything above 100% is wasted.', related: ['CRIT DMG'], calc: [
+    '5% + Core Skill + disc slot 4 main (24% at S-rank) + substats (2.4% a roll) + W-Engine advanced stat + 2-pieces (Woodpecker Electro +8%).',
+    'Sunbringer also gets 0.35% CRIT Rate for each 1% CRIT DMG from her Core Passive.',
+  ] },
+  { term: 'CRIT DMG', category: 'Stats', text: 'How much extra damage a critical hit deals.', calc: [
+    '50% + Core Skill + disc slot 4 main (48% at S-rank) + substats (4.8% a roll) + W-Engine advanced stat + 2-pieces that list CRIT DMG.',
+  ] },
+  { term: 'Impact', category: 'Stats', text: 'How much Daze an Agent’s attacks deal. Key for Stun Agents.', calc: [
+    'Base Impact × (1 + Impact%), fraction dropped.',
+    'Impact%: disc slot 6 main (18% at S-rank), W-Engines and 2-pieces (Shockstar Disco +6%). There are no Impact substats.',
+  ] },
+  { term: 'Anomaly Proficiency', category: 'Stats', text: 'Raises the damage of the Attribute Anomalies an Agent triggers.', calc: [
+    'Base + disc slot 4 main (92 at S-rank) + substats (9 a roll) + W-Engines + 2-pieces (Freedom Blues +30). All flat, nothing multiplies it.',
+  ] },
+  { term: 'Anomaly Mastery', category: 'Stats', text: 'Raises how fast an Agent builds up Attribute Anomalies.', calc: [
+    'Base Anomaly Mastery × (1 + Anomaly Mastery%), fraction dropped.',
+    'Anomaly Mastery%: disc slot 6 main (30% at S-rank), W-Engines and 2-pieces. There are no Anomaly Mastery substats.',
+  ] },
+  { term: 'PEN Ratio', also: 'PEN', category: 'Stats', text: 'Ignores a share of the enemy’s DEF. Flat PEN ignores a set amount.', calc: [
+    'PEN Ratio: base + disc slot 5 main (24% at S-rank) + W-Engine advanced stat + 2-pieces (Puffer Electro +8%).',
+    'PEN: substats only (9 a roll at S-rank).',
+  ] },
+  { term: 'Energy', also: 'Energy Regen', category: 'Stats', text: 'A per-Agent resource spent on EX Special Attacks. Energy Regen raises how fast it refills.', calc: [
+    'Base Energy Regen × (1 + Energy Regen%), to 2 decimals.',
+    'Energy Regen%: disc slot 6 main (60% at S-rank), W-Engines and 2-pieces. There are no Energy Regen substats.',
+  ] },
+  { term: 'Sheer Force', category: 'Stats', text: 'The stat Rupture Agents scale on for Sheer DMG.', calc: [
+    '30% of ATK + 10% of Max HP, fraction dropped. The HP part comes from the Core Passive every current Rupture Agent has.',
+  ] },
   { term: 'Sharp DMG', also: 'Laceration, Maim', category: 'Stats', text: 'Armorer Agents’ damage, which scales with DEF. Their CRITs use a Laceration DMG bonus, and Maim sets off stacked damage.' },
 
   // Modes
