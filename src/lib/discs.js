@@ -1,4 +1,4 @@
-import { DISC_FIXED, DISC_MAIN_STATS, DRIVE_DISC_BY_ID } from '../data/game.js';
+import { DISC_FIXED, DISC_MAIN_MAX, DISC_MAIN_STATS, DRIVE_DISC_BY_ID } from '../data/game.js';
 
 // Six Drive Disc slots per Agent. Each slot: { set, rank, main, subs, four }
 // where set is a Drive Disc set id (or null), rank 'S' | 'A' | 'B', main the
@@ -94,23 +94,11 @@ export const formatStat = (stat, v) =>
 export const emptyDiscs = () => SLOTS.map(() => emptyDisc());
 
 // Highest main stat at level 15, by rank (B-rank maxima aren't published).
+// Main stat at level 15 (max), by rank. S-rank values live in data/game.js
+// (slots 1–3 fixed flat stats, 4–6 the choices) so the Drive Discs page and
+// this file can't drift apart; A-rank is two thirds of S.
 const MAIN_MAX = {
-  S: {
-    HP: '2,200',
-    ATK: '316',
-    DEF: '184',
-    'HP%': '30%',
-    'ATK%': '30%',
-    'DEF%': '48%',
-    'CRIT Rate': '24%',
-    'CRIT DMG': '48%',
-    'Anomaly Proficiency': '92',
-    'PEN Ratio': '24%',
-    'Attribute DMG': '30%',
-    'Anomaly Mastery': '30%',
-    Impact: '18%',
-    'Energy Regen': '60%',
-  },
+  S: { ...Object.fromEntries(DISC_FIXED.map((f) => [f.stat, f.max])), ...DISC_MAIN_MAX },
   A: {
     HP: '1,468',
     ATK: '212',
