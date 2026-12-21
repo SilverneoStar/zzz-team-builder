@@ -26,6 +26,7 @@ import { memberIndex, shownFaction } from './memberArt.js';
 import { passiveStatus } from './analyze.js';
 import { EXPORT_SCALE } from './exportSettings.js';
 import QRCode, { QRErrorCorrectLevel } from './vendor/qrcode.js';
+import { BANGBOO_SKILLS, needText } from '../data/bangbooSkills.js';
 import { SYNERGY_MOODS, SYNERGY_RANK_STOPS, synergyScore } from './synergy.js';
 
 // Re-exported so older imports keep working.
@@ -611,6 +612,20 @@ export async function loadRoleIcons(base, agents) {
  * "[icon] Electric · [icon] Stun · S-Rank" at (x, baseline y), in the current
  * font and fill. Returns the width drawn.
  */
+/** Who a Bangboo is for, from its Additional Ability (e.g. "Sunbringer", "2 Physical Agents"). */
+function bangbooBestWith(bangboo) {
+  const need = BANGBOO_SKILLS[bangboo.id]?.ability?.[1];
+  if (need?.agent)
+    return [need.agent]
+      .flat()
+      .map((id) => AGENT_BY_ID[id]?.name ?? id)
+      .join(' or ');
+  const text = need && needText(need).replace(/ in the squad$/, '');
+  if (text) return text;
+  const attr = ATTRIBUTE_BY_ID[bangboo.attribute];
+  return attr ? `${attr.name} squads` : 'Any squad';
+}
+
 export function roleLine(ctx, a, icons, x, y, size, { rank = true } = {}) {
   let cx = x;
   const icon = (img) => {
@@ -1876,10 +1891,7 @@ async function drawSimple(ctx, W, H, team, base) {
     ? [
         ['RANK', `${bangboo.rank ?? '?'}-Rank Bangboo`],
         ['ATTRIBUTE', ATTRIBUTE_BY_ID[bangboo.attribute]?.name ?? 'None'],
-        [
-          'BEST WITH',
-          ATTRIBUTE_BY_ID[bangboo.attribute] ? `${ATTRIBUTE_BY_ID[bangboo.attribute].name} squads` : 'Any squad',
-        ],
+        ['BEST WITH', bangbooBestWith(bangboo)],
         ...(bangboo.faction ? [['FACTION', bangboo.faction]] : []),
       ]
     : [];
