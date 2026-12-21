@@ -97,3 +97,7 @@ See [NOTICE.md](NOTICE.md) for full attribution.
 The source code is released under the [MIT License](LICENSE). The license covers this project's original code only; it grants no rights to third-party game content, trademarks or artwork.
 
 Cortado, the site mascot, and all Cortado stickers and images are licensed under [CC BY-NC-ND 4.0](LICENSE-ARTWORK.md), not the MIT License.
+
+## Sources
+
+Every outside source and the files it feeds are listed in [SOURCES.md](SOURCES.md). When you add information from a new source, add it there in the same commit, so it can be found and removed if the source asks.

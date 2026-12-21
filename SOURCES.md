@@ -1,0 +1,40 @@
+# Sources
+
+Every outside source this site's information comes from, and exactly which files use it, so anything taken from one source can be found and changed or removed if that source asks. Game data is factual information; texts are short summaries written for this site, not copied wording. [NOTICE.md](NOTICE.md) has the full attribution, and each data file names its sources in its header comment.
+
+**Rule for changes:** whenever information from a new source is added, list the source here in the same commit, with the files it went into. To remove a source's information, change or delete the entries in the files listed under it.
+
+## Official (HoYoverse)
+
+| Source | What it gave | Files |
+| --- | --- | --- |
+| Zenless Zone Zero (the game itself: in-game screens and text) | Endgame rotations (Deadly Assault and Shiyu Defense dates, weaknesses, buffs, waves, score targets), W-Engine passives, Severian's trial build | `src/data/endgame.js`, `src/data/wEngines.js`, `src/data/builds.js` |
+| Official reveals, drip marketing, livestreams and Special Programs | Upcoming Agents (Phoenix, Severian, Sunbringer, Kafka, Robin), their teams, What's New, faction ties | `src/data/upcoming.js`, `src/data/news.js`, `src/data/presets.js`, `src/data/passives.js`, `src/data/factions.js`, `src/data/banners.js`, `src/data/offers.js` |
+| HoYoLAB (official posts and the Agent Upgrade Guide) | Core Skill drops, Roscaelifer emblem and department logos, stat goals and some build picks | `src/data/materials.js`, `src/data/statTargets.js`, `src/data/builds.js`, `src/lib/buildReview.js`, `src/lib/statEstimate.js`, `public/factions/` |
+| Official art, icons and the "En-Nah Stroll" sticker pack | Agent, Bangboo, W-Engine, Drive Disc, attribute, specialty, skill, item and faction art; Eous sticker | `public/agents/`, `public/bangboo/`, `public/w-engines/`, `public/discs/`, `public/attributes/`, `public/specialties/`, `public/skills/`, `public/materials/`, `public/factions/`, `public/stickers/eous.webp`, `public/news/` |
+| Official soundtrack on YouTube | Tea Room music (played in YouTube's own player, nothing copied) | `public/music/playlist.txt`, `src/components/MusicRoom.jsx` |
+
+## Community sites and guides
+
+| Source | What it gave | Files |
+| --- | --- | --- |
+| [Zenless Zone Zero Wiki](https://zenless-zone-zero.fandom.com/) on Fandom (CC BY-SA 4.0) | Agents, W-Engines, Drive Discs, Bangboo, skills, Additional Abilities, Potentials, kit links, materials | `src/data/agents.js`, `src/data/wEngines.js`, `src/data/driveDiscs.js`, `src/data/bangboo.js`, `src/data/bangbooSkills.js`, `src/data/skills/`, `src/data/passives.js`, `src/data/potentials.js`, `src/data/kitLinks.js`, `src/data/kitConditions.js`, `src/data/fieldTime.js`, `src/data/materials.js` |
+| [Icy Veins](https://www.icy-veins.com/zenless-zone-zero/) | Recommended builds and best teams; leveling costs; faction facts; Critical Node rotation; Pam and Sleepwalkerboo skills | `src/data/builds.js`, `src/data/levelMats.js`, `src/data/glossary.js`, `src/data/endgame.js`, `src/data/bangbooSkills.js` |
+| [Game8](https://game8.co) | Faction facts; boss gimmicks | `src/data/glossary.js`, `src/data/endgame.js` |
+| ZZZ Team Forge | Boss gimmicks | `src/data/endgame.js` |
+| [ZZZ Build](https://zzz-build.com) | Skill upgrade order per Agent | `src/data/skillPriority.js` |
+| [zzz.gg](https://zzz.gg) | Incarcerating Grip's stats and passive from Severian's trial | `src/data/wEngines.js` |
+| [ZZZ Agent Build Guide](https://docs.google.com/spreadsheets/d/e/2PACX-1vTj2PaPq6Py_1B5fsOPj_Moc-tN_7mut7fICczI6lz1njyEIAInTnfB7lAraX4pYCRGNbaHGlIbFZ90/pubhtml) (community Google Sheet) | Agent roles and stat targets | `src/data/statTargets.js` |
+| [Enka.Network](https://enka.network) and its [API-docs](https://github.com/EnkaNetwork/API-docs) store files | Import from UID; ID tables; Agent base stats | `src/lib/enka.js`, `src/data/enkaMap.js`, `src/data/agentStats.js`, `tools/enka/` |
+| Nanoka (fan account) | 3.4 preview images: beta art, stats and effects of Kafka's, Sunbringer's and Robin's signature W-Engines (marked Beta) | `src/data/upcoming.js`, `src/data/wEngines.js`, `public/w-engines/` |
+| Fan datamine and beta sites (3.5 beta) | Upcoming Agents' kits, builds and base stats, shown only with beta info on | `src/data/upcoming.js`, `src/data/agentStatsBeta.js`, `src/data/enginePicks.js`, `src/data/teamBuffs.js` |
+
+Synergy checks, team suggestions for endgame, build review grades and "Worth pulling" verdicts are this site's own rules, worked out from the data above.
+
+## Software and services
+
+See [NOTICE.md](NOTICE.md#third-party-software): React, Vite, Google Fonts, Tesseract.js, the QR Code encoder by Kazuhiko Arase, jsQR, Enka.Network and YouTube's embedded player.
+
+## Removal requests
+
+Rights holders can ask for any of the information above to be changed or removed by [opening an issue](https://github.com/SilverneoStar/zzz-team-builder/issues); it will be removed from the files listed under that source.

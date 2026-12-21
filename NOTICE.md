@@ -14,6 +14,8 @@ Recommended builds and best teams on the Agent pages (`src/data/builds.js`) are 
 
 Agent roles and stat targets on the Build tab (`src/data/statTargets.js`) come from the community [ZZZ Agent Build Guide](https://docs.google.com/spreadsheets/d/e/2PACX-1vTj2PaPq6Py_1B5fsOPj_Moc-tN_7mut7fICczI6lz1njyEIAInTnfB7lAraX4pYCRGNbaHGlIbFZ90/pubhtml) on Google Sheets; each entry notes the game version it was last updated for.
 
+Every source, and the files that use it, is listed in [SOURCES.md](SOURCES.md), so information from any one source can be changed or removed on request.
+
 ## Artwork
 
 | Content | Source | Terms |
