@@ -65,7 +65,7 @@ import { PRESETS } from '../data/presets.js';
 import { UPCOMING } from '../data/upcoming.js';
 import { BANGBOO_SKILLS, needMet } from '../data/bangbooSkills.js';
 import { kitLinks, passiveStatus } from './analyze.js';
-import { GEAR_BUFFS, TEAM_BUFFS } from '../data/teamBuffs.js';
+import { DISC_TEAM_BUFFS, GEAR_BUFFS, TEAM_BUFFS } from '../data/teamBuffs.js';
 import { KIT_LINKS } from '../data/kitLinks.js';
 import { KIT_CONDITIONS } from '../data/kitConditions.js';
 import { W_ENGINE_BY_ID, DRIVE_DISC_BY_ID, SPECIALTY_BY_ID } from '../data/game.js';
@@ -607,6 +607,26 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
     buffPts += 5;
     buffBits.push(`${shortName(giver)}: ${b.text} (${helped.map(shortName).join(', ')})`);
   });
+  const SPEC_NAME = { stun: 'Stun', support: 'Support' };
+  // Drive Disc sets with a squad buff for one damage type (counted once each).
+  DISC_TEAM_BUFFS.forEach((b) => {
+    const giver = squad.find(
+      (a) => a.specialty === b.wearer && (loadouts[a.id]?.discs ?? []).filter((d) => d?.set === b.set).length >= 4,
+    );
+    if (!giver) {
+      // Worn by someone else (a Support, say): only its own stats apply.
+      const other = squad.find((a) => (loadouts[a.id]?.discs ?? []).filter((d) => d?.set === b.set).length >= 4);
+      if (other && squad.some((a) => b.to.specialties.includes(a.specialty)))
+        buffBits.push(
+          `${shortName(other)}: 4-piece ${DRIVE_DISC_BY_ID[b.set]?.name} gives the squad Sharp DMG only on a ${SPEC_NAME[b.wearer]} Agent`,
+        );
+      return;
+    }
+    const helped = squad.filter((a) => a.id !== giver.id && b.to.specialties.includes(a.specialty));
+    if (!helped.length) return;
+    buffPts += 5;
+    buffBits.push(`${shortName(giver)}: ${b.text} (${helped.map(shortName).join(', ')})`);
+  });
   // PEN buffs wasted on a Rupture carry are worth pointing out.
   const pensOnly = TEAM_BUFFS.filter((b) => b.kind === 'pen' && squad.some((a) => a.id === b.agent));
   const ruptureCarry = squad.some((a) => a.specialty === 'rupture');
@@ -717,6 +737,10 @@ export function synergyScore(memberIds, bangbooId, loadouts = {}) {
           gearBits.push(
             `${DRIVE_DISC_BY_ID[set]?.name} on ${shortName(a)} needs a different specialty to buff the squad`,
           );
+          return;
+        }
+        if (g.squad && !g.squad(squad)) {
+          gearBits.push(`4-piece ${DRIVE_DISC_BY_ID[set]?.name} on ${shortName(a)}: the squad ${g.squadMiss}`);
           return;
         }
         seen.add(set);

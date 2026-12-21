@@ -99,10 +99,23 @@ export const TEAM_BUFFS = [
   { agent: 'cecilia', kind: 'general', bucket: 'atk', text: 'squad ATK +250, up to +1,150 at 100% initial CRIT Rate', to: { specialties: DEALERS.concat('rupture'), others: true }, beta: true },
 ];
 
+// Drive Disc 4-pieces whose squad buff only pays off for certain damage, used
+// in the Team buffs part like the Agent buffs above. `wearer` says who must
+// wear it for the buff to work, `to` works as above.
+export const DISC_TEAM_BUFFS = [
+  {
+    set: 'crimson-wing-nocturne',
+    wearer: 'stun',
+    text: '4-piece Bloodwing Nocturne: squad Sharp DMG +8% after EX and Chain Attacks',
+    to: { specialties: ['armorer'] },
+  },
+];
+
 // Gear that buffs the whole squad: 4-piece Drive Disc sets and W-Engine
 // passives. `when` says who must wear it for the squad buff to work (a
 // W-Engine's passive also needs a matching specialty, checked in synergy.js).
-// Same-name effects don't stack, so each counts once per squad.
+// Same-name effects don't stack, so each counts once per squad. Optional
+// `squad` says who else must be in the squad for the buff to pay off.
 const any = () => true;
 const isAttr = (...attrs) => (a, base) => attrs.includes(base(a.attribute));
 const isSpec = (spec) => (a) => a.specialty === spec;
@@ -115,6 +128,13 @@ export const GEAR_BUFFS = {
     'astral-voice': { text: 'Astral: DMG for whoever comes in by Quick Assist', when: any },
     'swing-jazz': { text: 'squad DMG +15% after Chain Attacks and Ultimates', when: any },
     'proto-punk': { text: 'squad DMG +15% after Defensive or Evasive Assists', when: any },
+    // Stun wearer only, and the Sharp DMG only matters with an Armorer in the squad.
+    'crimson-wing-nocturne': {
+      text: 'squad Sharp DMG +8% after EX and Chain Attacks, for the Armorers',
+      when: isSpec('stun'),
+      squad: (sq) => sq.some((m) => m.specialty === 'armorer'),
+      squadMiss: 'has no Armorer to use its Sharp DMG',
+    },
   },
   wEngines: {
     'reverb-mark-i': { text: 'squad Impact on EX', when: any },
