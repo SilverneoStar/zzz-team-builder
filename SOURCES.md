@@ -13,6 +13,7 @@ Every outside source this site's information comes from, and exactly which files
 | HoYoLAB (official posts and the Agent Upgrade Guide) | Core Skill drops, Roscaelifer emblem and department logos, stat goals and some build picks | `src/data/materials.js`, `src/data/statTargets.js`, `src/data/builds.js`, `src/lib/buildReview.js`, `src/lib/statEstimate.js`, `public/factions/` |
 | Official art, icons and the "En-Nah Stroll" sticker pack | Agent, Bangboo, W-Engine, Drive Disc, attribute, specialty, skill, item and faction art; Eous sticker | `public/agents/`, `public/bangboo/`, `public/w-engines/`, `public/discs/`, `public/attributes/`, `public/specialties/`, `public/skills/`, `public/materials/`, `public/factions/`, `public/stickers/eous.webp`, `public/news/` |
 | Official soundtrack on YouTube | Tea Room music (played in YouTube's own player, nothing copied) | `public/music/playlist.txt`, `src/components/MusicRoom.jsx` |
+| Eous's official design (the Random Play Bangboo), as seen in official Zenless Zone Zero merchandise photos | The light theme's colours: his white hood (page), black body (nav, tabs, filters), orange ears and scarf (accent) and lime eyes (highlights). Only colours were taken; no picture is used | `src/styles.css` (light theme palette from Eous block) |
 
 ## Community sites and guides
 

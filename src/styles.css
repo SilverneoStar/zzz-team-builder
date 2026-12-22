@@ -20039,3 +20039,329 @@ details.disc-guide + details.disc-guide {
   border-radius: 8px;
   padding: 7px 8px;
 }
+
+/* ---- Backdrop refinements: a soft projector light from the top, a
+   vignette at the edges, film grain, and strips that fade a little
+   towards the bottom so they sit behind the content. ---- */
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.backdrop::before {
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 255, 255, 0.07), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+.backdrop::after {
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 180px 180px;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+.backdrop span,
+.backdrop span:nth-child(n) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.55) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.55) 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05);
+}
+:root[data-theme='light'] .backdrop::before {
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 255, 255, 0.8), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.06) 100%);
+}
+:root[data-theme='light'] .backdrop::after {
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+:root[data-theme='light'] .backdrop span,
+:root[data-theme='light'] .backdrop span:nth-child(n) {
+  box-shadow:
+    inset 1px 0 0 rgba(0, 0, 0, 0.04),
+    inset -1px 0 0 rgba(0, 0, 0, 0.04),
+    0 0 0 1px rgba(0, 0, 0, 0.02);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .backdrop::before {
+    background:
+      radial-gradient(70% 55% at 50% -8%, rgba(255, 255, 255, 0.8), transparent 70%),
+      radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.06) 100%);
+  }
+  :root:not([data-theme='dark']) .backdrop::after {
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+  }
+}
+
+/* ---- More contrast and definition: crisper film strips, firmer borders and a
+   soft lift under the main containers. ---- */
+.backdrop {
+  --film: #d8d8d8;
+  --film-frame: #e9e9e9;
+  --film-hole: #fbfbfb;
+}
+:root { --line: #c2c2c2; }
+.analysis, .syn, .checks, .share, .frame, .card, .roster .card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.12);
+}
+:root[data-theme='dark'] .backdrop {
+  --film: #171717;
+  --film-frame: #222222;
+  --film-hole: #060606;
+}
+:root[data-theme='dark'] { --line: #404040; }
+:root[data-theme='dark'] .backdrop span, :root[data-theme='dark'] .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.09), inset -1px 0 0 rgba(255, 255, 255, 0.09), 0 0 18px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme='dark'] .analysis, :root[data-theme='dark'] .syn, :root[data-theme='dark'] .checks, :root[data-theme='dark'] .share, :root[data-theme='dark'] .frame, :root[data-theme='dark'] .card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px -8px rgba(0, 0, 0, 0.7);
+}
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme='light']) .backdrop {
+  --film: #171717;
+  --film-frame: #222222;
+  --film-hole: #060606;
+}
+:root:not([data-theme='light']) { --line: #404040; }
+:root:not([data-theme='light']) .backdrop span, :root:not([data-theme='light']) .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.09), inset -1px 0 0 rgba(255, 255, 255, 0.09), 0 0 18px rgba(0, 0, 0, 0.55);
+}
+:root:not([data-theme='light']) .analysis, :root:not([data-theme='light']) .syn, :root:not([data-theme='light']) .checks, :root:not([data-theme='light']) .share, :root:not([data-theme='light']) .frame, :root:not([data-theme='light']) .card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px -8px rgba(0, 0, 0, 0.7);
+}
+}
+
+/* ---- Light theme: sage-green film strips on coffee creme (instead of gray on white),
+   matching the NTE site's light theme. ---- */
+:root[data-theme='light'] {
+  --bg: #f3eadb;
+  --surface: #fbf6ec;
+  --surface-2: #efe4d1;
+  --line: #d6c7ab;
+  --frame-line: #cbbb9c;
+  --band-fill: rgba(86, 140, 74, 0.08);
+  --band-line: rgba(70, 120, 60, 0.18);
+  --arc-base: #fbf6ec;
+}
+:root[data-theme='light'] body { background: var(--bg); }
+:root[data-theme='light'] .backdrop {
+  --film: #d3dcc3;
+  --film-frame: #e3e9d6;
+  --film-hole: #f6efe2;
+}
+:root[data-theme='light'] .backdrop span, :root[data-theme='light'] .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(50, 80, 35, 0.08), inset -1px 0 0 rgba(50, 80, 35, 0.08), 0 4px 14px -6px rgba(60, 80, 40, 0.16);
+}
+:root[data-theme='light'] .backdrop::before {
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 250, 238, 0.85), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(90, 60, 30, 0.07) 100%);
+}
+:root[data-theme='light'] .analysis, :root[data-theme='light'] .syn, :root[data-theme='light'] .checks, :root[data-theme='light'] .share, :root[data-theme='light'] .frame, :root[data-theme='light'] .card {
+  box-shadow: 0 1px 2px rgba(70, 50, 20, 0.07), 0 6px 16px -6px rgba(70, 50, 20, 0.16);
+}
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) {
+  --bg: #f3eadb;
+  --surface: #fbf6ec;
+  --surface-2: #efe4d1;
+  --line: #d6c7ab;
+  --frame-line: #cbbb9c;
+  --band-fill: rgba(86, 140, 74, 0.08);
+  --band-line: rgba(70, 120, 60, 0.18);
+  --arc-base: #fbf6ec;
+}
+:root:not([data-theme='dark']) body { background: var(--bg); }
+:root:not([data-theme='dark']) .backdrop {
+  --film: #d3dcc3;
+  --film-frame: #e3e9d6;
+  --film-hole: #f6efe2;
+}
+:root:not([data-theme='dark']) .backdrop span, :root:not([data-theme='dark']) .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(50, 80, 35, 0.08), inset -1px 0 0 rgba(50, 80, 35, 0.08), 0 4px 14px -6px rgba(60, 80, 40, 0.16);
+}
+:root:not([data-theme='dark']) .backdrop::before {
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 250, 238, 0.85), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(90, 60, 30, 0.07) 100%);
+}
+:root:not([data-theme='dark']) .analysis, :root:not([data-theme='dark']) .syn, :root:not([data-theme='dark']) .checks, :root:not([data-theme='dark']) .share, :root:not([data-theme='dark']) .frame, :root:not([data-theme='dark']) .card {
+  box-shadow: 0 1px 2px rgba(70, 50, 20, 0.07), 0 6px 16px -6px rgba(70, 50, 20, 0.16);
+}
+}
+
+/* ---- Light theme: the creme fades to white down the page and inside the main
+   panels, with darker outlines for contrast. ---- */
+:root[data-theme='light'] { --line: #bba98a; --frame-line: #b09d7c; }
+:root[data-theme='light'] .backdrop {
+  background: linear-gradient(170deg, #f1e4cd 0%, #f7efe2 40%, #fcf9f3 70%, #ffffff 100%);
+}
+:root[data-theme='light'] .analysis, :root[data-theme='light'] .syn, :root[data-theme='light'] .checks, :root[data-theme='light'] .share {
+  background: linear-gradient(180deg, #f8f0e2 0%, #fefcf8 60%, #ffffff 100%);
+  border-color: #bba98a;
+}
+:root[data-theme='light'] .backdrop span, :root[data-theme='light'] .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(60, 85, 40, 0.22), inset -1px 0 0 rgba(60, 85, 40, 0.22), 0 4px 14px -6px rgba(60, 80, 40, 0.18);
+}
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) { --line: #bba98a; --frame-line: #b09d7c; }
+:root:not([data-theme='dark']) .backdrop {
+  background: linear-gradient(170deg, #f1e4cd 0%, #f7efe2 40%, #fcf9f3 70%, #ffffff 100%);
+}
+:root:not([data-theme='dark']) .analysis, :root:not([data-theme='dark']) .syn, :root:not([data-theme='dark']) .checks, :root:not([data-theme='dark']) .share {
+  background: linear-gradient(180deg, #f8f0e2 0%, #fefcf8 60%, #ffffff 100%);
+  border-color: #bba98a;
+}
+:root:not([data-theme='dark']) .backdrop span, :root:not([data-theme='dark']) .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(60, 85, 40, 0.22), inset -1px 0 0 rgba(60, 85, 40, 0.22), 0 4px 14px -6px rgba(60, 80, 40, 0.18);
+}
+}
+
+/* ---- Light theme fixes: greyed-out roster cards stay solid (only their contents fade),
+   so the background no longer shows through them. ---- */
+:root[data-theme='light'] .card:disabled { opacity: 1; }
+:root[data-theme='light'] .card:disabled > * { opacity: 0.5; }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) .card:disabled { opacity: 1; }
+:root:not([data-theme='dark']) .card:disabled > * { opacity: 0.5; }
+}
+
+/* ---- Light theme colour plan (60-30-10): 60% creme-to-white, 30% matcha green
+   for the structure (nav, tabs, headings, filters), 10% plum violet, the complement of green on the colour wheel. ---- */
+:root[data-theme='light'] {
+  --g-deep: #2f6b3a;
+  --g-mid: #5a8a4c;
+  --g-soft: #dde7cf;
+  --accent: #6d3fa3;
+  --on-accent: #ffffff;
+}
+/* 30%: matcha green carries the structure */
+:root[data-theme='light'] .nav { background: var(--g-soft); box-shadow: inset 0 0 0 1px rgba(47, 107, 58, 0.18); }
+:root[data-theme='light'] .nav__link { color: #3d5a3f; }
+:root[data-theme='light'] .nav__link:hover { color: var(--g-deep); }
+:root[data-theme='light'] .nav__link[aria-current='page'] { background: var(--g-deep); color: #ffffff; box-shadow: 0 2px 6px -2px rgba(47, 107, 58, 0.5); }
+:root[data-theme='light'] .tab[aria-selected='true'] { background: var(--g-deep); border-color: var(--g-deep); color: #ffffff; }
+:root[data-theme='light'] .section-title { color: var(--g-deep); }
+:root[data-theme='light'] .afilter__btn { background: #1d3a24; border-color: #2f6b3a; }
+:root[data-theme='light'] .afilter__btn[aria-pressed='true'] { background: #183020; border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+:root[data-theme='light'] .btn:hover:not(:disabled) { border-color: var(--g-mid); }
+/* 10%: the accent, opposite green on the colour wheel, for the few things that should pop */
+:root[data-theme='light'] .btn--primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+:root[data-theme='light'] .btn--primary:hover:not(:disabled) { background: #5a3289; border-color: #5a3289; }
+:root[data-theme='light'] .card--in { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 4px 12px -6px rgba(109, 63, 163, 0.35); background: color-mix(in srgb, var(--accent) 6%, #fffdf8); }
+:root[data-theme='light'] .tab--add { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) {
+  --g-deep: #2f6b3a;
+  --g-mid: #5a8a4c;
+  --g-soft: #dde7cf;
+  --accent: #6d3fa3;
+  --on-accent: #ffffff;
+}
+/* 30%: matcha green carries the structure */
+:root:not([data-theme='dark']) .nav { background: var(--g-soft); box-shadow: inset 0 0 0 1px rgba(47, 107, 58, 0.18); }
+:root:not([data-theme='dark']) .nav__link { color: #3d5a3f; }
+:root:not([data-theme='dark']) .nav__link:hover { color: var(--g-deep); }
+:root:not([data-theme='dark']) .nav__link[aria-current='page'] { background: var(--g-deep); color: #ffffff; box-shadow: 0 2px 6px -2px rgba(47, 107, 58, 0.5); }
+:root:not([data-theme='dark']) .tab[aria-selected='true'] { background: var(--g-deep); border-color: var(--g-deep); color: #ffffff; }
+:root:not([data-theme='dark']) .section-title { color: var(--g-deep); }
+:root:not([data-theme='dark']) .afilter__btn { background: #1d3a24; border-color: #2f6b3a; }
+:root:not([data-theme='dark']) .afilter__btn[aria-pressed='true'] { background: #183020; border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+:root:not([data-theme='dark']) .btn:hover:not(:disabled) { border-color: var(--g-mid); }
+/* 10%: the accent, opposite green on the colour wheel, for the few things that should pop */
+:root:not([data-theme='dark']) .btn--primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+:root:not([data-theme='dark']) .btn--primary:hover:not(:disabled) { background: #5a3289; border-color: #5a3289; }
+:root:not([data-theme='dark']) .card--in { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 4px 12px -6px rgba(109, 63, 163, 0.35); background: color-mix(in srgb, var(--accent) 6%, #fffdf8); }
+:root:not([data-theme='dark']) .tab--add { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+
+/* ---- Light theme palette from Eous (official ZZZ Bangboo design): his white hood for
+   the page (60%), his black body for the structure (30%), his orange ears and scarf for
+   the few things that should pop (10%), with his lime eyes as a small highlight. ---- */
+:root[data-theme='light'] {
+  --bg: #f4f2ee;
+  --surface: #fdfcfa;
+  --surface-2: #ecebe7;
+  --line: #bdbab3;
+  --frame-line: #a9a59d;
+  --arc-base: #fdfcfa;
+  --g-deep: #1c1c1e;
+  --g-mid: #4a4a4e;
+  --g-soft: #e3e2de;
+  --accent: #ef7419;
+  --on-accent: #ffffff;
+  --eous-eye: #a6d93b;
+}
+:root[data-theme='light'] .backdrop {
+  background: linear-gradient(170deg, #ebe8e2 0%, #f4f2ee 40%, #fbfaf8 70%, #ffffff 100%);
+  --film: #dcd9d3;
+  --film-frame: #eeece8;
+  --film-hole: #fdfcfa;
+}
+:root[data-theme='light'] .backdrop span, :root[data-theme='light'] .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(28, 28, 30, 0.16), inset -1px 0 0 rgba(28, 28, 30, 0.16), 0 4px 14px -6px rgba(28, 28, 30, 0.18);
+}
+:root[data-theme='light'] .backdrop::before {
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(40% 35% at 92% 10%, rgba(239, 116, 25, 0.08), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(28, 28, 30, 0.07) 100%);
+}
+:root[data-theme='light'] .analysis, :root[data-theme='light'] .syn, :root[data-theme='light'] .checks, :root[data-theme='light'] .share { background: linear-gradient(180deg, #f6f4f0 0%, #fdfcfa 60%, #ffffff 100%); border-color: #bdbab3; }
+:root[data-theme='light'] .nav { background: #1c1c1e; box-shadow: none; }
+:root[data-theme='light'] .nav__link { color: #c9c7c2; }
+:root[data-theme='light'] .nav__link:hover { color: #ffffff; }
+:root[data-theme='light'] .nav__link[aria-current='page'] { background: #fdfcfa; color: #1c1c1e; box-shadow: inset 0 -2px 0 var(--accent); }
+:root[data-theme='light'] .tab[aria-selected='true'] { background: #1c1c1e; border-color: #1c1c1e; color: #ffffff; box-shadow: inset 0 -2px 0 var(--accent); }
+:root[data-theme='light'] .section-title { color: #1c1c1e; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+:root[data-theme='light'] .afilter__btn { background: #1c1c1e; border-color: #3a3a3e; }
+:root[data-theme='light'] .afilter__btn[aria-pressed='true'] { background: #111113; border-color: var(--eous-eye); box-shadow: 0 0 0 2px var(--accent); }
+:root[data-theme='light'] .btn:hover:not(:disabled) { border-color: #1c1c1e; }
+:root[data-theme='light'] .card--in { background: color-mix(in srgb, var(--accent) 7%, #ffffff); }
+:root[data-theme='light'] :focus-visible { outline-color: var(--eous-eye); }
+@media (prefers-color-scheme: light) {
+:root:not([data-theme='dark']) {
+  --bg: #f4f2ee;
+  --surface: #fdfcfa;
+  --surface-2: #ecebe7;
+  --line: #bdbab3;
+  --frame-line: #a9a59d;
+  --arc-base: #fdfcfa;
+  --g-deep: #1c1c1e;
+  --g-mid: #4a4a4e;
+  --g-soft: #e3e2de;
+  --accent: #ef7419;
+  --on-accent: #ffffff;
+  --eous-eye: #a6d93b;
+}
+:root:not([data-theme='dark']) .backdrop {
+  background: linear-gradient(170deg, #ebe8e2 0%, #f4f2ee 40%, #fbfaf8 70%, #ffffff 100%);
+  --film: #dcd9d3;
+  --film-frame: #eeece8;
+  --film-hole: #fdfcfa;
+}
+:root:not([data-theme='dark']) .backdrop span, :root:not([data-theme='dark']) .backdrop span:nth-child(n) {
+  box-shadow: inset 1px 0 0 rgba(28, 28, 30, 0.16), inset -1px 0 0 rgba(28, 28, 30, 0.16), 0 4px 14px -6px rgba(28, 28, 30, 0.18);
+}
+:root:not([data-theme='dark']) .backdrop::before {
+  background:
+    radial-gradient(70% 55% at 50% -8%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(40% 35% at 92% 10%, rgba(239, 116, 25, 0.08), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(28, 28, 30, 0.07) 100%);
+}
+:root:not([data-theme='dark']) .analysis, :root:not([data-theme='dark']) .syn, :root:not([data-theme='dark']) .checks, :root:not([data-theme='dark']) .share { background: linear-gradient(180deg, #f6f4f0 0%, #fdfcfa 60%, #ffffff 100%); border-color: #bdbab3; }
+:root:not([data-theme='dark']) .nav { background: #1c1c1e; box-shadow: none; }
+:root:not([data-theme='dark']) .nav__link { color: #c9c7c2; }
+:root:not([data-theme='dark']) .nav__link:hover { color: #ffffff; }
+:root:not([data-theme='dark']) .nav__link[aria-current='page'] { background: #fdfcfa; color: #1c1c1e; box-shadow: inset 0 -2px 0 var(--accent); }
+:root:not([data-theme='dark']) .tab[aria-selected='true'] { background: #1c1c1e; border-color: #1c1c1e; color: #ffffff; box-shadow: inset 0 -2px 0 var(--accent); }
+:root:not([data-theme='dark']) .section-title { color: #1c1c1e; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+:root:not([data-theme='dark']) .afilter__btn { background: #1c1c1e; border-color: #3a3a3e; }
+:root:not([data-theme='dark']) .afilter__btn[aria-pressed='true'] { background: #111113; border-color: var(--eous-eye); box-shadow: 0 0 0 2px var(--accent); }
+:root:not([data-theme='dark']) .btn:hover:not(:disabled) { border-color: #1c1c1e; }
+:root:not([data-theme='dark']) .card--in { background: color-mix(in srgb, var(--accent) 7%, #ffffff); }
+:root:not([data-theme='dark']) :focus-visible { outline-color: var(--eous-eye); }
+}
