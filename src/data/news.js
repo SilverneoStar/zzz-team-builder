@@ -89,7 +89,41 @@ export const EXTRAS = [
   },
 ];
 
-export const CODES = { list: [], note: 'No codes running right now. The 3.4 program’s code, SUNCHASER, ended on Nov 22.' };
+// Redeem codes, checked against several trackers. None has an announced end date.
+export const CODES = {
+  checked: 'Dec 23',
+  list: [
+    { code: 'ZZZ34SUNBRINGER', rewards: 'Polychrome ×60, Denny ×6,666', since: 'Nov 20' },
+    {
+      code: 'RETURN2ZZZ',
+      rewards: 'Polychrome ×60, Denny ×6,666',
+      since: 'Dec 4',
+      note: 'One tracker says it shares a claim with ZZZ34SUNBRINGER, so only one may work.',
+    },
+    { code: 'ZZZHSRCOLLAB', rewards: 'Polychrome ×50', since: 'Nov 20' },
+    {
+      code: 'SUNBRINGERBANGBOO34',
+      rewards: 'Polychrome ×50',
+      since: 'Dec 20',
+      note: 'Reported for the America and Europe servers only.',
+    },
+    { code: 'LEVELUP34', rewards: 'Polychrome ×20, Denny ×2,222', since: 'Nov 21' },
+    { code: 'INKSHIFT34', rewards: 'Polychrome ×20, Denny ×2,222', since: 'Nov 21' },
+    { code: 'HOLLOWRUN34', rewards: 'Polychrome ×20, Denny ×2,222', since: 'Nov 21' },
+    {
+      code: 'ZENLESSGIFT',
+      rewards: 'Polychrome ×50, Official Investigator Log ×2, W-Engine Power Supply ×3, Bangboo Algorithm Module ×1',
+      note: 'A long-running code, so older accounts have probably used it.',
+    },
+  ],
+  ended: [
+    ['SUNBRINGERCOMBAT34', 'Dec 20'],
+    ['3BRINGER1202', 'Dec 2'],
+    ['SUNCHASER', 'Nov 22'],
+  ],
+};
+/** The official redemption page, with the code filled in. */
+export const redeemUrl = (code) => `https://zenless.hoyoverse.com/redemption?code=${code}`;
 
 export const FUTURE = [
   ['Version 3.5', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],

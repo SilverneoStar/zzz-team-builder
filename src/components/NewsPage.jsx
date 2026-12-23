@@ -1,8 +1,9 @@
 // What's New: the current version's banners, free rewards, events and extras,
 // with a countdown to the next phase or version (data in data/news.js).
+import { useState } from 'react';
 import { AGENT_BY_ID, signatureOf } from '../data/game.js';
 import { BANNERS } from '../data/banners.js';
-import { CHANNEL_NOTE, CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, AGENT_IMAGES, VERSION } from '../data/news.js';
+import { CHANNEL_NOTE, CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, AGENT_IMAGES, VERSION, redeemUrl } from '../data/news.js';
 import Carousel from './Carousel.jsx';
 import Countdown from './Countdown.jsx';
 import Fold from './Fold.jsx';
@@ -24,6 +25,25 @@ function phases() {
     for (const id of b.reruns ?? []) by.get(k).push({ id, rerun: true, start: b.start, end: b.end });
   }
   return [...by.entries()].map(([phase, list]) => ({ phase, list }));
+}
+
+// A redeem code's Copy button.
+function CopyCode({ code }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setDone(true);
+      setTimeout(() => setDone(false), 1500);
+    } catch {
+      /* clipboard blocked: the code is still selectable */
+    }
+  };
+  return (
+    <button type="button" className="news-code__btn" onClick={copy} aria-label={`Copy ${code}`}>
+      {done ? 'Copied' : 'Copy'}
+    </button>
+  );
 }
 
 // A news card: image, title and text.
@@ -133,9 +153,39 @@ export default function NewsPage() {
             <Card key={f.name} image={f.image} title={f.name} text={f.text} />
           ))}
         </Carousel>
-        <p className="muted news-sub">
-          Redeem codes: {CODES.list.length ? CODES.list.map((c) => c.code).join(', ') : CODES.note}
-        </p>
+      </Fold>
+
+      <Fold
+        id="news-codes"
+        sticker="mascot.svg"
+        title="Redeem codes"
+        sub={`no end dates announced; checked ${CODES.checked}`}
+        count={CODES.list.length}
+      >
+        <ul className="news-codes">
+          {CODES.list.map((c) => (
+            <li key={c.code} className="news-card news-code">
+              <code>{c.code}</code>
+              <span className="news-code__do">
+                <CopyCode code={c.code} />
+                <a
+                  className="news-code__btn"
+                  href={redeemUrl(c.code)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Redeem ${c.code} on the official site`}
+                >
+                  Redeem
+                </a>
+              </span>
+              <span className="news-small">{c.rewards}</span>
+              {(c.since || c.note) && (
+                <span className="news-small muted">{[c.since && `Since ${c.since}.`, c.note].filter(Boolean).join(' ')}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="news-small muted">Ended: {CODES.ended.map(([code, when]) => `${code} (${when})`).join(', ')}</p>
       </Fold>
 
       <Fold
