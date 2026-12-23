@@ -8,7 +8,7 @@ import { BANGBOO } from './bangboo.js';
 
 export { AGENTS, W_ENGINES, DRIVE_DISC_SETS, BANGBOO };
 
-export const DATA_VERSION = '3.2';
+export const DATA_VERSION = '3.4';
 export const TEAM_SIZE = 3;
 
 // Attribute colours are matched to the in-game attribute icons.
