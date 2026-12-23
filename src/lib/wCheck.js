@@ -6,7 +6,7 @@ import { BUILDS } from '../data/builds.js';
 import { UPCOMING } from '../data/upcoming.js';
 import { AGENT_BY_ID, W_ENGINE_BY_ID, baseAttribute } from '../data/game.js';
 import { engineOptions } from './alternatives.js';
-import { wPassiveBuffs } from './wPassive.js';
+import { phaseGrowth, wPassiveBuffs } from './wPassive.js';
 
 // Specialties that deal the team's damage.
 const LEAD = new Set(['attack', 'anomaly', 'rupture', 'armorer']);
@@ -77,8 +77,10 @@ export function checkEngine(agentId, wEngineId, refinement = 1) {
   // stand-in sits further behind for them and closes less of it per Phase.
   const lead = LEAD.has(agent.specialty);
   if (place !== 0 && lead) pct = Math.round(pct * 0.92);
-  // Higher Phases close part of the gap (passives grow about 15% per Phase).
-  if (place !== 0) pct = Math.min(lead ? 95 : 99, Math.round(pct + (Math.max(1, refinement) - 1) * (lead ? 1.5 : 2.5)));
+  // Higher Phases close part of the gap, more for W-Engines whose passive doubles by Phase 5.
+  const grow = (phaseGrowth(w) - 1) / 0.6;
+  if (place !== 0)
+    pct = Math.min(lead ? 95 : 99, Math.round(pct + (Math.max(1, refinement) - 1) * (lead ? 1.5 : 2.5) * grow));
   const notes = [];
   if (place === 0) notes.push('Their best W-Engine.');
   else if (place > 0)
@@ -151,8 +153,8 @@ export function signatureWorth(agentId) {
 
 /**
  * How many Phases (merged copies, P1–P5) of a W-Engine are worth getting:
- * { stop, steps: [{ p, text }], text } — each Phase adds about 15% of the
- * passive (P5 = 1.6× P1). A limited signature: P1 for most players. An
+ * { stop, steps: [{ p, text }], text } — how much a Phase adds differs per
+ * W-Engine (data/enginePhases.js: P5 is 1.3 to 2 times P1). A limited signature: P1 for most players. An
  * A-Rank: P5, as its copies are easy to come by. A standard S-Rank: P1, more
  * as copies come from the Stable Channel or the shop.
  */
@@ -167,6 +169,6 @@ export function enginePhases(wEngineId, kind) {
     ? `An A-Rank: copies come easily, so merge it up to P5 (${at(5) || 'its passive'} at P5).`
     : kind === 'standard'
       ? `P1 does the job. More Phases come as you get copies from the Stable Channel or the shop (${at(1)} at P1, ${at(5)} at P5).`
-      : `Most players stop at P1: each extra Phase adds about 15% of the passive (${at(1)} at P1, ${at(5)} at P5), and every Phase is another limited copy.`;
+      : `Most players stop at P1: each extra Phase adds about ${Math.round((phaseGrowth(w) - 1) * 25)}% of the passive (${at(1)} at P1, ${at(5)} at P5), and every Phase is another limited copy.`;
   return { stop, steps, text };
 }

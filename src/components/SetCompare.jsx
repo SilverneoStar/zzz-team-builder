@@ -354,13 +354,20 @@ export default function SetCompare({ agent: a, bare = false }) {
                 : sp === 'rupture'
                   ? ['Sheer Force', 'CRIT Rate', 'CRIT DMG', 'DMG%']
                   : ['ATK', 'CRIT Rate', 'CRIT DMG', 'DMG%', 'PEN Ratio'];
+        // Only when either side ignores RES.
+        if (keys.includes('DMG%') && (res.A.inCombat['RES ignored'] || res.B.inCombat['RES ignored']))
+          keys.push('RES ignored');
         return keys.map((k) => {
           const va = res.A.inCombat[k] ?? 0;
           const vb = res.B.inCombat[k] ?? 0;
           const max = Math.max(
             va,
             vb,
-            k === 'CRIT Rate' ? 100 : k === 'PEN Ratio' || k === 'DMG%' || k === 'Daze%' ? 30 : 1,
+            k === 'CRIT Rate'
+              ? 100
+              : k === 'PEN Ratio' || k === 'RES ignored' || k === 'DMG%' || k === 'Daze%'
+                ? 30
+                : 1,
           );
           return { k, va, vb, max };
         });

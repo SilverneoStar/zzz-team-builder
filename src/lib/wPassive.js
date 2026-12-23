@@ -5,6 +5,8 @@
 // `attr` limits a buff to that attribute's hits; `only` to an Agent type.
 // Heuristic: written against the passive texts as they are worded on this site.
 
+import { ENGINE_PHASES } from '../data/enginePhases.js';
+
 const ATTRS = 'Physical|Fire|Ice|Electric|Ether|Wind';
 const MOVES =
   /(Basic Attack|Dash Attack|Dodge Counter|EX Special Attack|Special Attack|Ultimate|Chain Attack|Aftershock|Assist)s?\s+(?:and\s+\w+\s+\w+\s+)?(?:[A-Z][a-z]+\s+)?(?:DMG|Daze)/;
@@ -23,13 +25,48 @@ function stacksOf(sentence) {
   return Math.min(k, 15);
 }
 
+const phaseOf = (p) => Math.min(5, Math.max(1, Math.round(p) || 1));
+
 /**
- * W-Engine passive at a Phase (1–5). Most W-Engines' passive numbers grow
- * by 15% of their Phase 1 value per Phase (Phase 5 = 1.6×).
+ * A W-Engine's passive text at a Phase (1–5), with its exact numbers
+ * (data/enginePhases.js). Null when its Phase values aren't known yet.
+ */
+export function passiveTextAt(w, phase = 1) {
+  const effect = w?.passive?.effect ?? [];
+  const p = phaseOf(phase);
+  if (p === 1) return effect;
+  const rows = ENGINE_PHASES[w?.id];
+  if (!rows) return null;
+  const to = new Map();
+  for (const row of rows) {
+    // "%" rows are percentages, "s" rows cooldowns in seconds.
+    const pct = /^[%s]/.exec(row)?.[0] ?? '';
+    const v = row.replace(/^[%s]/, '').split('/');
+    to.set(v[0] + pct, v[p - 1] + pct);
+  }
+  // Durations and distances keep their number: only "N%" or a bare number that isn't followed by a unit.
+  return effect.map((t) =>
+    t.replace(/(?<![\d.,])\d+(?:\.\d+)?(?:%|s\b)?(?!m\b| stacks| meters| seconds| times)/g, (n) => to.get(n) ?? n),
+  );
+}
+
+/**
+ * W-Engine passive at a Phase (1–5), from its exact numbers. The few without
+ * published Phase values grow by 15% per Phase, the most common pattern.
  */
 export function wPassiveBuffs(w, phase = 1) {
-  const k = 1 + 0.15 * (Math.min(5, Math.max(1, phase || 1)) - 1);
+  const text = passiveTextAt(w, phase);
+  if (text) return parseBuffs(text);
+  const k = 1 + 0.15 * (phaseOf(phase) - 1);
   return parseBuffs(w?.passive?.effect ?? []).map((b) => ({ ...b, value: Math.round(b.value * k * 10) / 10 }));
+}
+
+/** How much stronger the passive is at Phase 5 than at Phase 1 (1.6 = +60%): its numbers' average. */
+export function phaseGrowth(w) {
+  const rows = (ENGINE_PHASES[w?.id] ?? [])
+    .map((r) => r.replace(/^[%s]/, '').split('/').map(Number))
+    .filter((v) => v[0] && v[4] > v[0]);
+  return rows.length ? rows.reduce((n, v) => n + v[4] / v[0], 0) / rows.length : 1.6;
 }
 
 /** The same reading for any list of effect texts (Agent kits, Mindscapes). */
@@ -72,18 +109,24 @@ export function parseBuffs(effects) {
           return ' ';
         });
       };
-      // Ignored RES / DEF.
+      // Ignored RES / DEF: "12.5% per stack" counts every stack; a plain number is the total.
+      const per = /(?:RES|DEF)(?: \w+)? per stack|ignores? [^.]*\(stacks up to/i.test(s) ? 1 : k;
+      const move =
+        /(Basic Attack|Dash Attack|EX Special Attack|Chain Attack|Ultimate|Aftershock)[\w\s]*? ignores? /.test(s);
       take(new RegExp(`ignores? ([\\d.]+)% (?:of )?(?:the target's |the enemy's |enemy )?(${ATTRS}) RES`, 'gi'), (m) =>
-        push('DMG%', n(m[1]) / k, { attr: m[2].toLowerCase(), res: true }),
+        push('DMG%', n(m[1]) / per, { attr: m[2].toLowerCase(), res: true, part: move }),
       );
-      take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?(?:\w+ )?(?:RES)/gi, (m) =>
-        push('DMG%', n(m[1]) / k, { res: true }),
+      take(
+        /ignores? ([\d.]+)% (?:of )?(?:the target['’]s |the enemy['’]s |enem(?:y|ies['’]) )?(?:[\w-]+ ){0,2}RES/gi,
+        (m) => push('DMG%', n(m[1]) / per, { res: true, part: move }),
       );
       take(
         /ignore ([\d.]+)% of (?:the target's |the enemy's |enemy )?DEF|ignore (?:[\d.]+)% of enemy DEF|DEF -([\d.]+)%/gi,
-        (m) => push('PEN Ratio', n(m[1] ?? m[2] ?? 20) / k),
+        (m) => push('PEN Ratio', n(m[1] ?? m[2] ?? 20) / per, { part: move }),
       );
-      take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?DEF/gi, (m) => push('PEN Ratio', n(m[1]) / k));
+      take(/ignores? ([\d.]+)% of (?:the target's |the enemy's |enemy )?DEF/gi, (m) =>
+        push('PEN Ratio', n(m[1]) / per, { part: move }),
+      );
       // Attribute DMG.
       take(
         new RegExp(

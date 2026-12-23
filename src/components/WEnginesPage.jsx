@@ -1,5 +1,6 @@
 // The W-Engines tab: every W-Engine by specialty and rank, with search, and
 // the selected W-Engine's stats, passive, materials and who can use it.
+import { passiveTextAt } from '../lib/wPassive.js';
 import { setShowBeta, useShowBeta } from '../lib/betaInfo.js';
 import SpecialtyIcon, { SpecialtyTag } from './SpecialtyIcon.jsx';
 import { useMemo, useState } from 'react';
@@ -231,6 +232,39 @@ function NameWithRank({ name, rank }) {
 }
 
 // One W-Engine's details.
+// The passive's text at a chosen Phase, with its exact numbers.
+function PassiveAt({ w }) {
+  const [phase, setPhase] = useState(1);
+  const known = passiveTextAt(w, 5);
+  return (
+    <>
+      {known && (
+        <div className="chips" role="radiogroup" aria-label="Phase">
+          {[1, 2, 3, 4, 5].map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="radio"
+              className="chip chip--small"
+              aria-checked={p === phase}
+              aria-pressed={p === phase}
+              onClick={() => setPhase(p)}
+            >
+              P{p}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul>
+        {passiveTextAt(w, phase).map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+      {!known && <p className="muted small">Phase 1 values. A higher Phase strengthens them.</p>}
+    </>
+  );
+}
+
 function WEngineDetail({ w, onClose }) {
   const sig = w.signatureOf && AGENT_BY_ID[w.signatureOf];
   const fits = AGENTS.filter((a) => a.specialty === w.specialty && a.id !== w.signatureOf && !a.upcoming);
@@ -279,15 +313,8 @@ function WEngineDetail({ w, onClose }) {
       {w.passive && (
         <section className="passive-text">
           <h3 className="mini-title">Passive · {w.passive.name}</h3>
-          <ul>
-            {w.passive.effect.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <p className="muted small">
-            Phase 1 values. A higher Phase strengthens them. Only {SPECIALTY_BY_ID[w.specialty]?.name} Agents get the
-            passive.
-          </p>
+          <PassiveAt key={w.id} w={w} />
+          <p className="muted small">Only {SPECIALTY_BY_ID[w.specialty]?.name} Agents get the passive.</p>
         </section>
       )}
       {w.provisional && (

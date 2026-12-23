@@ -10,8 +10,9 @@
 //   Agent's Core Passive, Additional Ability and Mindscapes (lib/wPassive.js);
 //   buffs that only cover some hits count at half.
 // - Output: a relative number for what the Agent does most. Damage dealers:
-//   ATK (Sheer Force for Rupture) × crit × DMG% × PEN; Anomaly: ATK × Anomaly
-//   Proficiency × DMG% × PEN; Stun: Impact × Daze. Support and Defense have none.
+//   ATK × crit × DMG% × PEN × RES ignored (Rupture: Sheer Force × crit × DMG% × RES
+//   ignored, as Sheer DMG ignores DEF); Anomaly: ATK × Anomaly Proficiency × DMG%
+//   × PEN × RES ignored; Stun: Impact × Daze. Support and Defense have none.
 // - Fit: 0–100 from what the gear gives, not from guide rankings:
 //   - what it does for this Agent (40): how many of its effects turn on,
 //     weighted by the stats their role uses (effectFit);
@@ -43,6 +44,8 @@ export function helps(e, agent) {
   if (e.attr && e.attr !== baseAttribute(agent.attribute)) return false;
   if (e.for) return [e.for].flat().includes(sp);
   if (e.stat === 'CRIT DMG' || e.stat === 'CRIT Rate') return CRIT_DEALERS.has(sp);
+  // Sheer DMG already ignores all DEF, so DEF ignored adds nothing for Rupture Agents.
+  if (e.stat === 'PEN Ratio' && sp === 'rupture') return false;
   if (e.stat === 'Anomaly Proficiency') return sp === 'anomaly';
   if (e.stat === 'Daze%' || e.stat === 'Impact%' || e.stat === 'Impact') return sp === 'stun';
   return DEALERS.has(sp);
@@ -233,6 +236,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
     Impact: 0,
     'Sheer Force': 0,
     'PEN Ratio': 0,
+    RES: 0,
   };
   const squad = { 'DMG%': 0, 'CRIT DMG': 0, ATK: 0 };
   // Every squad buff this side gives, for the team view: [{ stat, value, for, attr, from }].
@@ -313,7 +317,8 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
       const ok = !why;
       if (e.squad && (ok || e.others) && e.stat in squad) squad[e.stat] += e.value;
       if (e.squad && (ok || e.others)) squadList.push({ ...e, from: label(e) });
-      if (ok) combat[e.stat] += e.part ? e.value / 2 : e.value;
+      // Ignored RES is its own multiplier, not part of the DMG bonus.
+      if (ok) combat[e.res ? 'RES' : e.stat] += e.part ? e.value / 2 : e.value;
       const text = e.res
         ? `ignores ${e.value}% of${e.attr ? ` ${cap(e.attr)}` : ''} RES`
         : `${nice[e.stat] ?? e.stat} +${e.value}${unit(e.stat)}${e.attr ? ` (${cap(e.attr)})` : ''}`;
@@ -365,23 +370,27 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
   // +40% already in the fight keeps a set's +10% from counting as a full 10%.
   const dmg = 1 + (40 + combat['DMG%']) / 100;
   const crit = 1 + (cr / 100) * (cd / 100);
-  // PEN Ratio against a typical endgame enemy's DEF: about half its value as DMG.
-  const penRatio = (screen['PEN Ratio'] ?? 0) + combat['PEN Ratio'];
-  const pen = 1 + penRatio / 200;
+  // PEN Ratio, from the game's DEF formula: a Lv.60 attacker (level value 794) against
+  // a typical endgame enemy with 953 DEF. Next to no PEN, 24% is about +15% damage and 40% +28%.
+  const penRatio = Math.min(100, (screen['PEN Ratio'] ?? 0) + combat['PEN Ratio']);
+  const pen = (794 + 953) / (794 + 953 * (1 - penRatio / 100));
+  // Each 1% of RES ignored is about 1% more damage against an enemy without RES to that attribute.
+  const res = 1 + combat.RES / 100;
   let output = null;
   let outputName = null;
   if (base.specialty === 'rupture') {
-    output = (atk * 0.3 + screen.HP * 0.1 + combat['Sheer Force']) * crit * dmg * pen;
+    // Sheer DMG ignores DEF, so PEN Ratio and DEF ignored change nothing.
+    output = (atk * 0.3 + screen.HP * 0.1 + combat['Sheer Force']) * crit * dmg * res;
     outputName = 'Damage';
   } else if (base.specialty === 'armorer') {
     // Armorers' Sharp DMG scales with DEF.
-    output = screen.DEF * crit * dmg * pen;
+    output = screen.DEF * crit * dmg * pen * res;
     outputName = 'Damage';
   } else if (base.specialty === 'attack') {
-    output = atk * crit * dmg * pen;
+    output = atk * crit * dmg * pen * res;
     outputName = 'Damage';
   } else if (base.specialty === 'anomaly') {
-    output = atk * (ap / 100) * dmg * pen;
+    output = atk * (ap / 100) * dmg * pen * res;
     outputName = 'Anomaly DMG';
   } else if (base.specialty === 'stun') {
     output = impact * (1 + combat['Daze%'] / 100);
@@ -414,6 +423,7 @@ function sideOf(agentId, loadout, { w, four, two, phase = 1 }, core, kit, mindsc
       'Daze%': combat['Daze%'],
       Impact: impact,
       'PEN Ratio': Math.round(penRatio * 10) / 10,
+      'RES ignored': Math.round(combat.RES * 10) / 10,
     },
     squad,
     squadList,
