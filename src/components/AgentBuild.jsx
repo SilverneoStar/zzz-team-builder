@@ -13,7 +13,7 @@ import {
 } from '../data/game.js';
 
 const SPECIALTY_NAME = new Proxy({}, { get: (_, k) => SPECIALTY_BY_ID[k]?.name ?? k });
-import { BUILDS } from '../data/builds.js';
+import { BUILDS, SET_WHEN } from '../data/builds.js';
 import { UPCOMING } from '../data/upcoming.js';
 import { GUIDE_URL, STAT_TARGETS } from '../data/statTargets.js';
 import StatProgress from './StatProgress.jsx';
@@ -290,6 +290,7 @@ function SetList({ ids, two = false, skip = [] }) {
             {/* The set's bonus in short: the 2-piece stat, or the gist of the 4-piece. */}
             <span className="build__bonus">{two ? bonus(id) : DRIVE_DISC_BY_ID[id].fourShort}</span>
             {same.includes(id) && <span className="fit-tag fit-tag--kit">Best</span>}
+            {!two && SET_WHEN[id] && <span className="fit-tag fit-tag--when">{SET_WHEN[id]}</span>}
           </li>
         ))}
       </ul>

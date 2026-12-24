@@ -106,6 +106,11 @@ const RAW = {
   'zhu-yuan': {"w":["cordis-germina","sol-exuvia","the-brimstone","riot-suppressor-mark-vi","starlight-engine","marcato-desire"],"d4":["the-sky-ablaze","puffer-electro","chaotic-metal"],"d2":["branch-and-blade-song","woodpecker-electro","puffer-electro","chaotic-metal","astral-voice","hormone-punk"],"main":["CRIT Rate / CRIT DMG > ATK %","Ether DMG / PEN Ratio / ATK %","ATK %","CRIT Rate = CRIT DMG > ATK % > PEN > ATK"],"teams":[["dialyn","nicole-demara"],["qingyi","nicole-demara"],["astra-yao","nicole-demara"],["dialyn","sunna"],["dialyn","astra-yao"]],"bangboo":["resonaboo"]},
 };
 
+// 4-piece sets that only pay off in some teams, shown as a tag on build lists.
+export const SET_WHEN = {
+  'crimson-wing-nocturne': 'With an Armorer',
+};
+
 export const BUILDS = Object.fromEntries(
   Object.entries(RAW).map(([id, b]) => [
     id,
