@@ -1,0 +1,290 @@
+/* Page furniture shaped after the owner's Zenless Zone Zero references (the Twitch
+   Drops cassette player and the 3.4 "Finality of the Day" page): thick player frames,
+   deck-key buttons with a small light, slanted Anton titles. Shapes only: colours
+   are this site's own. Everything here sits above styles.css, which index.css
+   loads in a lower layer, so these rules win without !important. */
+:root {
+  --ch: #404040;
+  --ch2: #2a2a2a;
+  --key: #222;
+  --keyfg: #f2f2f2;
+  --on: #f2f2f2;
+  --onfg: #0a0a0a;
+  --lamp: #f7a71b;
+  --screen: #161616;
+  --inset: #0a0a0a;
+  --ghost: #1c1c1c;
+  --head: #101010;
+  --bar: #2e2e2e;
+  --barfg: #f2f2f2;
+}
+:root[data-theme='light'] {
+  --ch: #bdbab3;
+  --ch2: #9d9a92;
+  --key: #fdfcfa;
+  --keyfg: #1c1c1e;
+  --on: #1c1c1e;
+  --onfg: #fff;
+  --lamp: #ef7419;
+  --screen: #fdfcfa;
+  --inset: #ecebe7;
+  --ghost: #ece9e2;
+  --head: #fdfcfa;
+  --bar: #1c1c1e;
+  --barfg: #fff;
+}
+.masthead {
+  position: relative;
+  overflow: hidden;
+  background: var(--head);
+  border: 3px solid var(--ch);
+  border-radius: 22px;
+  padding: 14px 18px 12px;
+  margin-bottom: 22px;
+}
+.masthead::before {
+  content: 'TEAM BUILDER';
+  position: absolute;
+  right: -10px;
+  top: -26px;
+  font: 400 150px/1 Anton,'Arial Narrow',sans-serif;
+  letter-spacing: -.02em;
+  color: var(--ghost);
+  transform: rotate(-5deg);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.masthead>* {
+  position: relative;
+}
+.masthead__line {
+  display: none;
+}
+.brand {
+  font: 400 38px/1 Anton,'Arial Narrow',sans-serif;
+  letter-spacing: .01em;
+  transform: skewX(-7deg);
+  padding-right: 6px;
+}
+.brand__small {
+  letter-spacing: .2em;
+}
+.nav {
+  background: var(--ch);
+  border: 0;
+  border-radius: 14px;
+  padding: 6px;
+  gap: 5px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.2);
+}
+.nav__link,
+.tab,
+.swipe__tab {
+  position: relative;
+  background: var(--key);
+  color: var(--keyfg);
+  border: 0;
+  border-radius: 9px;
+  font: 400 14px/1 Anton,'Arial Narrow',sans-serif;
+  letter-spacing: .03em;
+  padding: 11px 12px 14px;
+  box-shadow: none;
+}
+.nav__link::after,
+.tab::after,
+.swipe__tab::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  top: auto;
+  right: auto;
+  width: 38%;
+  height: 4px;
+  margin-left: -19%;
+  border-radius: 3px 3px 0 0;
+  background: rgba(128,128,128,.4);
+}
+.nav__link[aria-current],
+.tab[aria-selected='true'],
+.swipe__tab.is-on {
+  background: var(--on);
+  color: var(--onfg);
+}
+.nav__link[aria-current]::after,
+.tab[aria-selected='true']::after,
+.swipe__tab.is-on::after {
+  background: var(--lamp);
+}
+.tab__count {
+  color: inherit;
+  opacity: .75;
+}
+.tab--add {
+  background: transparent;
+  color: var(--fg);
+  outline: 2px dashed var(--ch);
+  outline-offset: -2px;
+}
+.btn {
+  border-radius: 8px;
+  font: 400 14px/1 Anton,'Arial Narrow',sans-serif;
+  letter-spacing: .03em;
+  min-height: 40px;
+}
+.btn--primary {
+  border-radius: 0;
+  border: 0;
+  clip-path: polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);
+  padding-inline: 24px;
+}
+.page__title,
+.team-name {
+  font: 400 40px/1.1 Anton,'Arial Narrow',sans-serif;
+  letter-spacing: .01em;
+  transform: skewX(-7deg);
+  transform-origin: left bottom;
+}
+.team-name {
+  font-size: 28px;
+  height: auto;
+  padding-block: 4px;
+}
+.detail,
+.countdown__main,
+.countdown__then,
+.analysis,
+.share,
+.roster {
+  border: 9px solid var(--ch);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 4px var(--inset),0 2px 0 var(--ch2),0 12px 24px rgba(0,0,0,.22);
+  overflow: hidden;
+}
+.detail,
+.countdown__then,
+.analysis,
+.share,
+.roster {
+  background: var(--screen);
+}
+.analysis,
+.share,
+.roster {
+  padding: 16px;
+}
+.countdown__main {
+  position: relative;
+  padding: 18px 20px;
+}
+.countdown__label {
+  font: 400 26px/1.15 Anton,'Arial Narrow',sans-serif;
+}
+.section-title {
+  font: 400 24px/1.1 Anton,'Arial Narrow',sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 5px solid var(--lamp);
+}
+.detail__name {
+  font: 400 44px/1 Anton,'Arial Narrow',sans-serif;
+  transform: skewX(-7deg);
+  transform-origin: left;
+}
+.detail__head {
+  border-radius: 10px;
+  padding: 14px;
+  background: radial-gradient(circle,rgba(0,0,0,.3) 3px,transparent 3.6px) right 0/13px 13px,linear-gradient(90deg,var(--screen) 45%,var(--ch2));
+}
+:root[data-theme='light'] .detail__head {
+  background: radial-gradient(circle,rgba(90,80,60,.13) 3px,transparent 3.6px) right 0/13px 13px,linear-gradient(90deg,var(--screen) 45%,#ecebe7);
+}
+.detail__close,
+.loadout__close,
+.sheet__close {
+  min-width: 42px;
+  padding: 0;
+  font: 700 17px/1 'IBM Plex Sans';
+  display: grid;
+  place-items: center;
+}
+.swipe__tabs {
+  background: var(--ch);
+  padding: 7px;
+  gap: 5px;
+  border: 0;
+}
+.fold {
+  background: var(--screen);
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 20px rgba(0,0,0,.2);
+}
+.fold__head {
+  background: var(--bar);
+  color: var(--barfg);
+  padding: 12px 14px;
+}
+.fold__title {
+  font: 400 21px/1.1 Anton,'Arial Narrow',sans-serif;
+  color: var(--barfg);
+}
+.fold__sub {
+  color: var(--barfg);
+  opacity: .8;
+}
+.fold__chev {
+  border-color: var(--barfg);
+}
+.news-hero {
+  border: 9px solid var(--ch);
+  border-radius: 22px;
+  box-shadow: 0 12px 24px rgba(0,0,0,.25);
+}
+.news-hero strong {
+  font: 400 clamp(30px,5vw,54px)/1.05 Anton,'Arial Narrow',sans-serif;
+  transform: skewX(-10deg);
+  transform-origin: left;
+}
+.banner {
+  border-left: 5px solid var(--lamp);
+  border-radius: 4px 10px 10px 4px;
+}
+@media (hover:hover) {
+  .nav__link:hover:not([aria-current]),
+  .tab:hover:not([aria-selected='true']),
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+.btn--quiet:not(.is-on):not([aria-pressed='true']) {
+  background: var(--key);
+}
+@media (max-width:700px) {
+  .masthead {
+    padding: 12px 14px;
+    margin-inline: -6px;
+  }
+  .masthead::before {
+    font-size: 96px;
+    top: -12px;
+  }
+  .brand {
+    font-size: 32px;
+  }
+  .detail__name {
+    font-size: 34px;
+  }
+  .page__title {
+    font-size: 34px;
+  }
+}

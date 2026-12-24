@@ -31,7 +31,7 @@ Official artwork is used only for this free, non-commercial fan project, within 
 
 - [React](https://react.dev): MIT License
 - [Vite](https://vitejs.dev): MIT License
-- Fonts via [Google Fonts](https://fonts.google.com): Big Shoulders Display, IBM Plex Sans and IBM Plex Mono, under the SIL Open Font License 1.1
+- Fonts via [Google Fonts](https://fonts.google.com): Big Shoulders Display, Anton, IBM Plex Sans and IBM Plex Mono, under the SIL Open Font License 1.1
 
 ## Contact
 

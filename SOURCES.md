@@ -14,6 +14,7 @@ Every outside source this site's information comes from, and exactly which files
 | Official art, icons and the "En-Nah Stroll" sticker pack | Agent, Bangboo, W-Engine, Drive Disc, attribute, specialty, skill, item and faction art; Eous sticker | `public/agents/`, `public/bangboo/`, `public/w-engines/`, `public/discs/`, `public/attributes/`, `public/specialties/`, `public/skills/`, `public/materials/`, `public/factions/`, `public/stickers/eous.webp`, `public/news/` |
 | Official soundtrack on YouTube | Tea Room music (played in YouTube's own player, nothing copied) | `public/music/playlist.txt`, `src/components/MusicRoom.jsx` |
 | Eous's official design (the Random Play Bangboo), as seen in official Zenless Zone Zero merchandise photos | The light theme's colours: his white hood (page), black body (nav, tabs, filters), orange ears and scarf (accent) and lime eyes (highlights). Only colours were taken; no picture is used | `src/styles.css` (light theme palette from Eous block) |
+| Design references: screenshots of the official Zenless Zone Zero Twitch Drops page and version 3.4 page, shared by the project owner (Dec 2026) | Shapes and lettering style only (player frames, deck-key buttons, slanted titles); no artwork or code copied | `src/frames.css` |
 
 ## Community sites and guides
 
