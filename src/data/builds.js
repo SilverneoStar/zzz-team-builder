@@ -108,7 +108,7 @@ const RAW = {
 
 // 4-piece sets that only pay off in some teams, shown as a tag on build lists.
 export const SET_WHEN = {
-  'crimson-wing-nocturne': 'With an Armorer',
+  'crimson-wing-nocturne': 'Armorer teams',
 };
 
 export const BUILDS = Object.fromEntries(
