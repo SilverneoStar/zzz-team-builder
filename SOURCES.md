@@ -32,6 +32,7 @@ Every outside source this site's information comes from, and exactly which files
 | [ZZZ Agent Build Guide](https://docs.google.com/spreadsheets/d/e/2PACX-1vTj2PaPq6Py_1B5fsOPj_Moc-tN_7mut7fICczI6lz1njyEIAInTnfB7lAraX4pYCRGNbaHGlIbFZ90/pubhtml) (community Google Sheet) | Agent roles and stat targets | `src/data/statTargets.js` |
 | [Enka.Network](https://enka.network) and its [API-docs](https://github.com/EnkaNetwork/API-docs) store files | Import from UID; ID tables; Agent base stats | `src/lib/enka.js`, `src/data/enkaMap.js`, `src/data/agentStats.js`, `tools/enka/` |
 | Nanoka (fan account) | 3.4 preview images: beta art, stats and effects of Kafka's, Sunbringer's and Robin's signature W-Engines (marked Beta) | `src/data/upcoming.js`, `src/data/wEngines.js`, `public/w-engines/` |
+| Kafka community build guide (infographic shared by the project owner, Dec 2026) | Kafka's W-Engine order, 4-piece and 2-piece sets, main stats, substats, skill order and teams | `src/data/upcoming.js` |
 | Fan datamine and beta sites (3.5 beta) | Upcoming Agents' kits, builds and base stats, shown only with beta info on | `src/data/upcoming.js`, `src/data/agentStatsBeta.js`, `src/data/enginePicks.js`, `src/data/teamBuffs.js` |
 
 Synergy checks, team suggestions for endgame, build review grades and "Worth pulling" verdicts are this site's own rules, worked out from the data above.
