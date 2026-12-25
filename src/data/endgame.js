@@ -253,13 +253,13 @@ export const SHIYU_DEFENSE = {
               },
             },
           ],
-          // An Anomaly room built around Disorder, with Electric for the buff.
+          // An Anomaly room built around Disorder: an Electric Anomaly (Kafka, Yanagi) turns the buff on.
           ranked: true,
           picks: [
             ['remielle-dan', 'aria', 'velina-airgid'],
-            ['vivian-banshee', 'tsukishiro-yanagi', 'astra-yao'],
+            ['kafka', 'vivian-banshee', 'ukinami-yuzuha'],
+            ['kafka', 'ukinami-yuzuha', 'nangong-yu'],
             ['alice-thymefield', 'tsukishiro-yanagi', 'ukinami-yuzuha'],
-            ['aria', 'tsukishiro-yanagi', 'nangong-yu'],
           ],
         },
         {
@@ -297,12 +297,12 @@ export const SHIYU_DEFENSE = {
               favors: { specialty: { armorer: 3, stun: 1.5, support: 1 }, attribute: { fire: 3, electric: 2 } },
             },
           ],
-          // A Fire Armorer room: Sunbringer or Claret.
+          // A Fire or Electric Armorer room: Sunbringer or Claret, with a Fire Stunner.
           ranked: true,
           picks: [
             ['sunbringer', 'koleda-belobog', 'robin-hsr'],
             ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
-            ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
+            ['claret-flint', 'koleda-belobog', 'alexandrina-sebastiane'],
             ['claret-flint', 'norma-hollowell', 'alexandrina-sebastiane'],
           ],
         },
@@ -341,13 +341,13 @@ export const SHIYU_DEFENSE = {
               favors: { specialty: { rupture: 3, stun: 1, support: 1 }, attribute: { ether: 3, wind: 2.5 } },
             },
           ],
-          // A Rupture room: Yixuan or Starlight Billy.
+          // A Rupture room: Yixuan (Ether, which every enemy here is weak to) or Starlight Billy.
           ranked: true,
           picks: [
             ['starlight-billy-kid', 'dialyn', 'lucia-elowen'],
             ['yixuan', 'ju-fufu', 'lucia-elowen'],
-            ['yixuan', 'dialyn', 'lucia-elowen'],
-            ['starlight-billy-kid', 'pan-yinhu', 'ju-fufu'],
+            ['yixuan', 'ju-fufu', 'pan-yinhu'],
+            ['starlight-billy-kid', 'pan-yinhu', 'lucia-elowen'],
           ],
         },
       ],
