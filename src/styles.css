@@ -10323,6 +10323,9 @@ details.disc-guide + details.disc-guide {
 .bangboo-grid > li {
   content-visibility: auto;
   contain-intrinsic-size: auto 220px;
+  /* content-visibility clips to the box, so leave room for the leaning
+     frames' top-right and bottom-left tips and their shadow. */
+  overflow-clip-margin: 24px;
 }
 
 /* Agent filters (AgentFilters.jsx), in the style of HoYoLAB's Agent
