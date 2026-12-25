@@ -259,8 +259,8 @@ export const SHIYU_DEFENSE = {
             ['remielle-dan', 'aria', 'velina-airgid'],
             ['kafka', 'vivian-banshee', 'ukinami-yuzuha'],
             ['kafka', 'ukinami-yuzuha', 'nangong-yu'],
-            ['alice-thymefield', 'tsukishiro-yanagi', 'ukinami-yuzuha'],
-            ['alice-thymefield', 'velina-airgid', 'ukinami-yuzuha'],
+            ['aria', 'nangong-yu', 'sunna'],
+            ['remielle-dan', 'alice-thymefield', 'velina-airgid'],
           ],
         },
         {
@@ -305,6 +305,7 @@ export const SHIYU_DEFENSE = {
             ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
             ['claret-flint', 'koleda-belobog', 'alexandrina-sebastiane'],
             ['claret-flint', 'norma-hollowell', 'alexandrina-sebastiane'],
+            ['sunbringer', 'claret-flint', 'robin-hsr'],
           ],
         },
         {
@@ -347,7 +348,7 @@ export const SHIYU_DEFENSE = {
           picks: [
             ['starlight-billy-kid', 'dialyn', 'lucia-elowen'],
             ['yixuan', 'ju-fufu', 'lucia-elowen'],
-            ['yixuan', 'ju-fufu', 'pan-yinhu'],
+            ['banyue', 'ju-fufu', 'pan-yinhu'],
             ['yidhari-murphy', 'norma-hollowell', 'lucia-elowen'],
             ['starlight-billy-kid', 'pan-yinhu', 'lucia-elowen'],
           ],
