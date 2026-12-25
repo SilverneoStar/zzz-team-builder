@@ -260,6 +260,7 @@ export const SHIYU_DEFENSE = {
             ['kafka', 'vivian-banshee', 'ukinami-yuzuha'],
             ['kafka', 'ukinami-yuzuha', 'nangong-yu'],
             ['alice-thymefield', 'tsukishiro-yanagi', 'ukinami-yuzuha'],
+            ['alice-thymefield', 'velina-airgid', 'ukinami-yuzuha'],
           ],
         },
         {
@@ -347,6 +348,7 @@ export const SHIYU_DEFENSE = {
             ['starlight-billy-kid', 'dialyn', 'lucia-elowen'],
             ['yixuan', 'ju-fufu', 'lucia-elowen'],
             ['yixuan', 'ju-fufu', 'pan-yinhu'],
+            ['yidhari-murphy', 'norma-hollowell', 'lucia-elowen'],
             ['starlight-billy-kid', 'pan-yinhu', 'lucia-elowen'],
           ],
         },
