@@ -87,6 +87,14 @@ export function scoreTeam(ids, target, buffs = []) {
   if (resisted.length) reasons.push(`${resisted.map((a) => shortName(a)).join(', ')} resisted`);
   // Main damage dealer first, so Load team builds around them.
   const ordered = [main.id, ...ids.filter((id) => id !== main.id)];
+  // Remielle copies the Agent to her right, so keep her just before the one
+  // she was picked next to (Remielle + Aria stays in that order).
+  const ri = ids.indexOf('remielle-dan');
+  if (ri >= 0 && ids.length > 1) {
+    const right = ids[(ri + 1) % ids.length];
+    ordered.splice(ordered.indexOf('remielle-dan'), 1);
+    ordered.splice(ordered.indexOf(right), 0, 'remielle-dan');
+  }
   return { ids: ordered, score: Math.round(score * 10) / 10, reasons };
 }
 
