@@ -449,7 +449,8 @@ export function slantedArt(ctx, { x, y, w, h, lean, art, agent, color, border = 
 }
 
 /** Small S/A/B badge drawn on the canvas, in the site's rank colours. */
-export function rankBadge(ctx, rank, cx, cy, r) {
+// Kept in its own colours on both cards, like the game's rank icon.
+export const rankBadge = kept(function rankBadge(ctx, rank, cx, cy, r) {
   const stops = {
     S: ['#ffe866', '#ff9d3a', '#ff3d8f'],
     A: ['#ff7ad9', '#e04cff', '#9c46ff'],
@@ -475,7 +476,7 @@ export function rankBadge(ctx, rank, cx, cy, r) {
   ctx.strokeText(rank, cx + 0.5, cy + 1);
   ctx.fillText(rank, cx + 0.5, cy + 1);
   ctx.restore();
-}
+});
 
 /**
  * The rank badge on the simplified card's cases: the site's rank colours in a

@@ -5,7 +5,7 @@
 // Build, farm and my-build cards also come in a tall 1080×1250 shape (my build 1080×1350) for
 // Instagram and phones (same content, stacked).
 // Same black / gray / white look as the team images.
-import { cardContext } from './cardTheme.js';
+import { cardContext, keepColors } from './cardTheme.js';
 import {
   AGENT_BY_ID,
   ATTRIBUTE_BY_ID,
@@ -2133,14 +2133,21 @@ function drawGoalBar(ctx, g, x, y, w) {
   roundRect(ctx, bx, y, bw, 22, 11);
   ctx.fill();
   const f = Math.max(0.06, Math.min(1, g.have / g.value));
-  // `plain`: a count, not a goal (active modifiers): amber, no tick ring.
-  ctx.fillStyle = g.plain ? '#b9782a' : met ? '#3f9a64' : '#3d6fd6';
-  roundRect(ctx, bx, y, bw * f, 22, 11);
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `${g.typed || g.plain ? '700' : 'italic 700'} 13px ${FONT}`;
-  const t = g.plain ? `${g.have} of ${g.value}` : `${fmtStat(g.have, g.pct)} / ${fmtStat(g.value, g.pct)}`;
-  ctx.fillText(fit(ctx, t, bw - 20), bx + 10, y + 15.5);
+  // The filled part and its white numbers keep their colours on both cards.
+  keepColors(ctx, () => {
+    // `plain`: a count, not a goal (active modifiers): amber, no tick ring.
+    ctx.fillStyle = g.plain ? '#b9782a' : met ? '#2f8a55' : '#3264c8';
+    roundRect(ctx, bx, y, bw * f, 22, 11);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `${g.typed || g.plain ? '700' : 'italic 700'} 13px ${FONT}`;
+    const t = g.plain ? `${g.have} of ${g.value}` : `${fmtStat(g.have, g.pct)} / ${fmtStat(g.value, g.pct)}`;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 3;
+    ctx.fillText(fit(ctx, t, bw - 20), bx + 10, y + 15.5);
+    ctx.restore();
+  });
   if (g.plain) return;
   // A tick when it's reached, an empty ring when not.
   ctx.beginPath();
