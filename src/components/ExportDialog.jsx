@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CARD_THEMES } from '../lib/cardTheme.js';
 import { CARD_SHAPES, EXPORT_SCALE, EXPORT_SIZES, TEAM_LAYOUTS, canvasToBlob } from '../lib/exportSettings.js';
 
 // The team image drawing code loads only when a team image is made.
@@ -13,6 +14,16 @@ const savedScale = () => {
     return EXPORT_SIZES.some((x) => x.id === v) ? v : EXPORT_SCALE;
   } catch {
     return EXPORT_SCALE;
+  }
+};
+
+// Dark or Light card colours, remembered on this device.
+const THEME_KEY = 'zzz-team-builder:cardTheme';
+const savedTheme = () => {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
   }
 };
 
@@ -119,7 +130,7 @@ export default function ExportDialog({
   const shaped = !!kinds?.find((k) => k.id === kind)?.tall;
   const cardShape = shaped ? shape : 'wide';
   const fileName = () =>
-    `${slug(label)}-${kind ? `${suffix}-${kind}${cardShape === 'tall' ? '-tall' : ''}` : `${suffix}${layout && layout !== 'columns' ? `-${layout}` : ''}`}.png`;
+    `${slug(label)}-${kind ? `${suffix}-${kind}${cardShape === 'tall' ? '-tall' : ''}` : `${suffix}${layout && layout !== 'columns' ? `-${layout}` : ''}`}${theme === 'light' ? '-light' : ''}.png`;
   const pickLayout = (id) => {
     setLayout(id);
     try {
@@ -137,6 +148,15 @@ export default function ExportDialog({
       /* storage unavailable */
     }
   };
+  const [theme, setTheme] = useState(savedTheme);
+  const pickTheme = (v) => {
+    setTheme(v);
+    try {
+      localStorage.setItem(THEME_KEY, v);
+    } catch {
+      /* storage unavailable */
+    }
+  };
   const [dims, setDims] = useState(null);
   const [url, setUrl] = useState(null);
   const [blob, setBlob] = useState(null);
@@ -148,8 +168,8 @@ export default function ExportDialog({
     let objectUrl;
     setUrl(null);
     (render
-      ? render({ base: BASE, kind, scale, shape: cardShape })
-      : renderTeamCard(team, { base: BASE, layout, scale })
+      ? render({ base: BASE, kind, scale, shape: cardShape, theme })
+      : renderTeamCard(team, { base: BASE, layout, scale, theme })
     )
       .then((canvas) => {
         if (!cancelled) setDims([canvas.width, canvas.height]);
@@ -170,7 +190,7 @@ export default function ExportDialog({
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [team, layout, kind, scale, cardShape]);
+  }, [team, layout, kind, scale, cardShape, theme]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -268,6 +288,22 @@ export default function ExportDialog({
             ))}
           </div>
         )}
+
+        <div className="layout-pick layout-pick--size" role="radiogroup" aria-label="Card colours">
+          {CARD_THEMES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="radio"
+              aria-checked={theme === x.id}
+              className={`layout-pick__opt${theme === x.id ? ' is-on' : ''}`}
+              onClick={() => pickTheme(x.id)}
+            >
+              <b>{x.label}</b>
+              <span className="muted">{x.id === 'dark' ? 'Black, like the game' : 'White, like Eous'}</span>
+            </button>
+          ))}
+        </div>
 
         <div className="layout-pick layout-pick--size" role="radiogroup" aria-label="Image size">
           {EXPORT_SIZES.map((z) => (

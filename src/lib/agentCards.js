@@ -5,6 +5,7 @@
 // Build, farm and my-build cards also come in a tall 1080×1250 shape (my build 1080×1350) for
 // Instagram and phones (same content, stacked).
 // Same black / gray / white look as the team images.
+import { cardContext } from './cardTheme.js';
 import {
   AGENT_BY_ID,
   ATTRIBUTE_BY_ID,
@@ -2594,6 +2595,7 @@ export async function renderAgentCard(
     base = '/',
     kind = 'build',
     scale = EXPORT_SCALE,
+    theme = 'dark',
     loadout = null,
     shape = 'wide',
     note = '',
@@ -2611,7 +2613,7 @@ export async function renderAgentCard(
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
   canvas.height = H * scale;
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';

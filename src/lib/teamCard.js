@@ -1,6 +1,7 @@
 // Draws team images on a canvas, and the shared drawing helpers (fonts,
 // backgrounds, Agent art, rank badges) that agentCards.js and
 // endgameCards.js reuse. Loaded only when an image is exported.
+import { cardContext, kept } from './cardTheme.js';
 import { FILM_STRIPS } from './filmStrips.js';
 import {
   AGENT_BY_ID,
@@ -1092,7 +1093,9 @@ function sprockets(ctx, x, y, w, h, vertical) {
  * serrated ends, a film-frame camera mark, the synergy score and rank, a
  * details line, and NOW SHOWING up a safety-yellow stub.
  */
-function ticket(ctx, cx, cy, deg, { syn, admit }) {
+// The ticket, tapes and rental slips are props, so they keep their own colours
+// on the Light card too (kept(): see cardTheme.js).
+const ticket = kept(function ticket(ctx, cx, cy, deg, { syn, admit }) {
   const w = 268;
   const h = 86;
   const stub = 62;
@@ -1232,7 +1235,7 @@ function ticket(ctx, cx, cy, deg, { syn, admit }) {
   ctx.fillText('SHOWING', 0, 15);
   ctx.restore();
   ctx.restore();
-}
+});
 
 /** Hex colour to [h, s, l] (0–360, 0–100, 0–100). */
 function hexHsl(hex) {
@@ -1258,7 +1261,7 @@ function hexHsl(hex) {
  */
 const CASE_W = 188;
 const CASE_H = 252;
-function vhsCase(ctx, x, y, who) {
+const vhsCase = kept(function vhsCase(ctx, x, y, who) {
   const W0 = CASE_W;
   const H0 = CASE_H;
   const R = 9;
@@ -1525,7 +1528,7 @@ function vhsCase(ctx, x, y, who) {
     ctx.textAlign = 'left';
   }
   ctx.restore();
-}
+});
 
 /** Wraps text into at most `lines` lines of `w`, the last one cut with "…" if needed. */
 function wrapLines(ctx, text, w, lines) {
@@ -1551,7 +1554,7 @@ const RANK_EDGE = { S: '#f2a93b', A: '#b56cff', B: '#3fa7ff' };
  * A rental slip: paper with a notched top edge and the title, then
  * `body(x, y, w)` draws the contents below the dashed line.
  */
-function slip(ctx, x, y, w, h, title, no, body, bgColor) {
+const slip = kept(function slip(ctx, x, y, w, h, title, no, body, bgColor) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.5)';
   ctx.shadowBlur = 16;
@@ -1581,7 +1584,7 @@ function slip(ctx, x, y, w, h, title, no, body, bgColor) {
   ctx.stroke();
   ctx.setLineDash([]);
   body?.(x + 14, y + 48, w - 28);
-}
+});
 
 /** Small tag pills in a row from (x, baseline y); `tags` are { text, color, filled }. */
 function tagPills(ctx, tags, x, y, maxW) {
@@ -1981,7 +1984,10 @@ async function drawSimple(ctx, W, H, team, base) {
 const DRAW = { columns: drawColumns, squad: drawSquad, square: drawSquare, simple: drawSimple };
 
 // Draw the team image.
-export async function renderTeamCard(team, { base = '/', layout = 'columns', scale = EXPORT_SCALE } = {}) {
+export async function renderTeamCard(
+  team,
+  { base = '/', layout = 'columns', scale = EXPORT_SCALE, theme = 'dark' } = {},
+) {
   await document.fonts?.ready;
   const id = DRAW[layout] ? layout : 'columns';
   const [W, H] = SIZES[id];
@@ -1990,7 +1996,7 @@ export async function renderTeamCard(team, { base = '/', layout = 'columns', sca
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
   canvas.height = H * scale;
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';

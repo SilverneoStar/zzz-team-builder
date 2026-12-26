@@ -1,6 +1,7 @@
 // Shareable images for the Endgame tab: the current Deadly Assault and
 // Shiyu Defense rotations, each enemy's weaknesses and the site's plan.
 // Same black / grey / white look as the team and Agent cards.
+import { cardContext } from './cardTheme.js';
 import { AGENT_BY_ID, ATTRIBUTE_BY_ID, shortName } from '../data/game.js';
 import { DEADLY_ASSAULT, SHIYU_DEFENSE } from '../data/endgame.js';
 import { bestBuff, disjointTeams, suggestTeams } from './endgame.js';
@@ -581,7 +582,10 @@ export const ENDGAME_CARDS = { 'deadly-assault': drawDeadlyAssault, shiyu: drawS
  * { kind: 'used' | 'suggest', teams: [[id, id, id] …], scores: [n …],
  *   buffs: [buffId …] (Deadly Assault), bonus: [ids], bonusScore }.
  */
-export async function renderEndgameCard(mode, { base = '/', scale = EXPORT_SCALE, custom = null } = {}) {
+export async function renderEndgameCard(
+  mode,
+  { base = '/', scale = EXPORT_SCALE, custom = null, theme = 'dark' } = {},
+) {
   try {
     await document.fonts?.load(`italic 900 32px ${BADGE}`);
   } catch {
@@ -591,7 +595,7 @@ export async function renderEndgameCard(mode, { base = '/', scale = EXPORT_SCALE
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
   canvas.height = H * scale;
-  const ctx = canvas.getContext('2d');
+  const ctx = cardContext(canvas, theme);
   ctx.scale(scale, scale);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
