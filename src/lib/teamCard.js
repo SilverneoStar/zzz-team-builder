@@ -1,7 +1,7 @@
 // Draws team images on a canvas, and the shared drawing helpers (fonts,
 // backgrounds, Agent art, rank badges) that agentCards.js and
 // endgameCards.js reuse. Loaded only when an image is exported.
-import { cardContext, keepColors, kept } from './cardTheme.js';
+import { cardContext, keepColors, kept, lightColor } from './cardTheme.js';
 import { FILM_STRIPS } from './filmStrips.js';
 import {
   AGENT_BY_ID,
@@ -1583,7 +1583,8 @@ const slip = kept(function slip(ctx, x, y, w, h, title, no, body, bgColor) {
   ctx.fillStyle = '#f0eee8';
   ctx.fillRect(x, y, w, h);
   ctx.restore();
-  ctx.fillStyle = bgColor;
+  // The punched holes show the wall behind, so they follow the card's colours.
+  ctx.fillStyle = ctx.cardTheme === 'light' ? lightColor(bgColor) : bgColor;
   for (let nx = x + 6; nx < x + w; nx += 12) {
     ctx.beginPath();
     ctx.arc(nx, y, 4, 0, Math.PI * 2);
