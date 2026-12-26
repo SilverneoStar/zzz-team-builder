@@ -42,14 +42,17 @@ const INK = [28, 28, 30];
 const GROUND = new Set(['#0a0a0a']);
 // How far a grey goes from paper to ink: dark surfaces stay close to paper, and
 // anything meant as text is dark enough to read.
+// Outlines (the 0.15 to 0.3 greys) come out a clear mid grey, and text greys
+// land close to full ink so muted labels still read on white.
 const CURVE = [
   [0.07, 0],
-  [0.17, 0.09],
-  [0.24, 0.17],
-  [0.32, 0.3],
-  [0.45, 0.68],
-  [0.7, 0.8],
-  [0.9, 1],
+  [0.13, 0.06],
+  [0.17, 0.16],
+  [0.24, 0.3],
+  [0.32, 0.46],
+  [0.45, 0.82],
+  [0.6, 0.92],
+  [0.75, 1],
   [1, 1],
 ];
 const inkFor = (l) => {
@@ -73,23 +76,61 @@ export function lightColor(value) {
       // Greys: turned over, from paper (dark panels) to ink (light text).
       const t = inkFor(l);
       const [x, y, z] = PAPER.map((p, i) => Math.round(lerp(p, INK[i], t)));
-      out = `rgba(${x}, ${y}, ${z}, ${a})`;
+      // See-through text and lines get firmer, or they fade into the white.
+      const A = t > 0.4 ? Math.min(1, a * 1.4 + 0.08) : t > 0.12 ? Math.min(1, a * 1.25) : a;
+      out = `rgba(${x}, ${y}, ${z}, ${+A.toFixed(3)})`;
     } else {
       // Accents: bright ones get deeper, dark tints get pale.
       // Golds and oranges need to go further than the rest to read on cream.
-      const gold = h > 20 && h < 75 ? 0.8 : 1;
-      const L = l > 0.42 ? lerp(0.42, 0.33, (l - 0.42) / 0.58) : l < 0.3 ? 0.88 : l;
-      out = `hsla(${h.toFixed(1)}, ${Math.round(Math.min(s, 0.85) * 100)}%, ${Math.round((L < 0.5 ? L * gold : L) * 100)}%, ${a})`;
+      const gold = h > 20 && h < 75 ? 0.76 : 1;
+      const L = l > 0.42 ? lerp(0.38, 0.3, (l - 0.42) / 0.58) : l < 0.3 ? 0.88 : l;
+      const A = L < 0.5 ? Math.min(1, a * 1.2) : a;
+      out = `hsla(${h.toFixed(1)}, ${Math.round(Math.min(s, 0.9) * 100)}%, ${Math.round((L < 0.5 ? L * gold : L) * 100)}%, ${+A.toFixed(3)})`;
     }
   }
   cache.set(value, out);
   return out;
 }
 
+/** A dark-card colour with a little more contrast: muted text and outlines brighter. */
+export function darkColor(value) {
+  if (typeof value !== 'string') return value;
+  const key = `d:${value}`;
+  if (cache.has(key)) return cache.get(key);
+  const c = parse(value.trim());
+  let out = value;
+  if (c) {
+    const [r, g, b, a] = c;
+    if (Math.max(r, g, b) - Math.min(r, g, b) < 40) {
+      const l = (Math.max(r, g, b) + Math.min(r, g, b)) / 510;
+      // Outline greys and muted text greys step up; panels and white stay put.
+      const up = l >= 0.15 && l < 0.35 ? 0.05 : l >= 0.35 && l < 0.8 ? 0.1 : 0;
+      if (up || (a < 1 && l > 0.6)) {
+        const v = Math.round(Math.min(1, l + up) * 255);
+        const A = a < 1 && l > 0.6 ? Math.min(1, a * 1.2) : a;
+        out = `rgba(${v}, ${v}, ${v}, ${+A.toFixed(3)})`;
+      }
+    }
+  }
+  cache.set(key, out);
+  return out;
+}
+
 /** The canvas context for a card in the chosen colours. */
 export function cardContext(canvas, theme = 'dark') {
   const ctx = canvas.getContext('2d');
-  if (theme !== 'light') return ctx;
+  if (theme !== 'light') {
+    // Dark cards: only the fills and strokes of text and lines get the contrast step.
+    ctx.keep = 0;
+    for (const prop of ['fillStyle', 'strokeStyle']) {
+      const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, prop);
+      Object.defineProperty(ctx, prop, {
+        get: () => d.get.call(ctx),
+        set: (v) => d.set.call(ctx, ctx.keep ? v : darkColor(v)),
+      });
+    }
+    return ctx;
+  }
   ctx.cardTheme = 'light';
   ctx.keep = 0;
   const map = (v) => (ctx.keep ? v : lightColor(v));
@@ -124,7 +165,7 @@ export function cardContext(canvas, theme = 'dark') {
 
 /** Draw something (art, an icon disc, a QR code) with its colours as they are. */
 export function keepColors(ctx, draw) {
-  if (ctx.cardTheme !== 'light') return draw();
+  if (ctx.keep == null) return draw();
   ctx.keep += 1;
   try {
     return draw();
