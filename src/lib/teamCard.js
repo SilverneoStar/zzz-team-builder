@@ -244,7 +244,8 @@ async function header(ctx, W, team, base, { titleSize = 54, qr = true } = {}) {
 }
 
 /** Cortado's face screen (mascot drawn at x, y, size) with a synergy rank letter. */
-export function rankFace(ctx, rank, x, y, size) {
+// Kept in its own colours, so his dark screen stays dark on the Light card.
+export const rankFace = kept(function rankFace(ctx, rank, x, y, size) {
   const k = size / 64;
   ctx.save();
   ctx.translate(x, y);
@@ -282,7 +283,7 @@ export function rankFace(ctx, rank, x, y, size) {
     ctx.stroke(drop);
   }
   ctx.restore();
-}
+});
 
 // QR codes on images carry the team or build code ("ZZZ:" + the code), so
 // "Read a code from an image" on the site reads it exactly, even from a
