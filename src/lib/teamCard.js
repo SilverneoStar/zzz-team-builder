@@ -1,7 +1,7 @@
 // Draws team images on a canvas, and the shared drawing helpers (fonts,
 // backgrounds, Agent art, rank badges) that agentCards.js and
 // endgameCards.js reuse. Loaded only when an image is exported.
-import { cardContext, kept } from './cardTheme.js';
+import { cardContext, keepColors, kept } from './cardTheme.js';
 import { FILM_STRIPS } from './filmStrips.js';
 import {
   AGENT_BY_ID,
@@ -707,7 +707,7 @@ function fitText(ctx, text, x, y, w, size, min, weight = 600, family = FONT) {
 }
 
 /** A faded faction logo inside a panel (clipped to it), behind its content. */
-function factionWatermark(ctx, img, clip, x, y, size, alpha = 0.11) {
+function factionWatermark(ctx, img, clip, x, y, size, alpha = 0.2) {
   if (!img) return;
   ctx.save();
   roundRect(ctx, clip.x, clip.y, clip.w, clip.h, clip.r);
@@ -1422,6 +1422,27 @@ const vhsCase = kept(function vhsCase(ctx, x, y, who) {
       const aw = (who.art.width / who.art.height) * ah;
       ctx.drawImage(who.art, sx + (sw - aw) / 2, sy + sh - ah - 18, aw, ah);
     }
+    // The faction logo again as a clear badge in the corner, over the art.
+    if (who.logo) {
+      const bs = 34;
+      const ls = Math.min(bs / who.logo.width, bs / who.logo.height);
+      const bw = who.logo.width * ls;
+      const bh = who.logo.height * ls;
+      const bx = sx + sw - 8 - bs;
+      const by = sy + sh - 24 - bs;
+      ctx.save();
+      ctx.fillStyle = 'rgba(10,10,10,0.72)';
+      ctx.beginPath();
+      ctx.arc(bx + bs / 2, by + bs / 2, bs / 2 + 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 4;
+      ctx.drawImage(who.logo, bx + (bs - bw) / 2, by + (bs - bh) / 2, bw, bh);
+      ctx.restore();
+    }
     // Tagline along the foot.
     const fade = ctx.createLinearGradient(0, sy + sh - 34, 0, sy + sh);
     fade.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1721,13 +1742,24 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#131313';
   for (let x = 46; x < W; x += 48) ctx.fillRect(x, 0, 2, H);
+  // The Light card skips the warm glow and spotlights (they turn into muddy
+  // patches on white) and gets a soft grey vignette instead.
+  const light = ctx.cardTheme === 'light';
+  if (light)
+    keepColors(ctx, () => {
+      const v = ctx.createRadialGradient(W / 2, H * 0.4, H * 0.45, W / 2, H * 0.4, W * 0.8);
+      v.addColorStop(0, 'rgba(28,28,30,0)');
+      v.addColorStop(1, 'rgba(28,28,30,0.08)');
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, W, H);
+    });
   const glow = ctx.createRadialGradient(W / 2, H * 0.34, 0, W / 2, H * 0.34, 640);
   glow.addColorStop(0, 'rgba(255,216,77,0.10)');
   glow.addColorStop(1, 'rgba(255,216,77,0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+  if (!light) ctx.fillRect(0, 0, W, H);
   // Soft spotlights from above, one on each case, for contrast against the dark wall.
-  for (let i = 0; i < 4; i += 1) {
+  for (let i = 0; i < (light ? 0 : 4); i += 1) {
     const lx = 48 + i * ((W - 96 - 66) / 4 + 22) + (W - 96 - 66) / 8;
     const spot = ctx.createRadialGradient(lx, 200, 0, lx, 230, 240);
     spot.addColorStop(0, 'rgba(255,236,190,0.13)');
@@ -1741,7 +1773,7 @@ async function drawSimple(ctx, W, H, team, base) {
   vig.addColorStop(0, 'rgba(0,0,0,0)');
   vig.addColorStop(1, 'rgba(0,0,0,0.45)');
   ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, W, H);
+  if (!light) ctx.fillRect(0, 0, W, H);
   sprockets(ctx, 0, 0, W, 20, false);
   sprockets(ctx, 0, H - 20, W, 20, false);
 
@@ -1783,19 +1815,21 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.fillStyle = '#333';
   ctx.fillRect(48, 126, W - 96, 1);
 
-  // Shelf with the four tapes standing on it.
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.6)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetY = 10;
-  const sg = ctx.createLinearGradient(0, 388, 0, 404);
-  sg.addColorStop(0, '#3a3a3a');
-  sg.addColorStop(1, '#1e1e1e');
-  ctx.fillStyle = sg;
-  ctx.fillRect(30, 388, W - 60, 16);
-  ctx.restore();
-  ctx.fillStyle = YELLOW;
-  ctx.fillRect(30, 388, W - 60, 3);
+  // Shelf with the four tapes standing on it (a dark plank on both cards, like the tapes).
+  keepColors(ctx, () => {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 10;
+    const sg = ctx.createLinearGradient(0, 388, 0, 404);
+    sg.addColorStop(0, '#3a3a3a');
+    sg.addColorStop(1, '#1e1e1e');
+    ctx.fillStyle = sg;
+    ctx.fillRect(30, 388, W - 60, 16);
+    ctx.restore();
+    ctx.fillStyle = YELLOW;
+    ctx.fillRect(30, 388, W - 60, 3);
+  });
   const icon = (a) => [roles.attr[attrIconId(a.attribute)], roles.spec[a.specialty]];
   // Each case stands over its rental slip.
   const slipW = (W - 96 - 3 * 22) / 4;
