@@ -4,6 +4,7 @@ import { AGENTS, AGENT_BY_ID, STANDARD_S_RANKS, W_ENGINES, signatureOf } from '.
 import { BANNERS } from '../data/banners.js';
 import { inSignalSearch } from '../data/engineSources.js';
 import Portrait from './Portrait.jsx';
+import FullReveal, { reducedMotion } from './FullReveal.jsx';
 import WEngineArt, { wEngineArtStem } from './WEngineArt.jsx';
 
 const BASE = import.meta.env.BASE_URL;
@@ -116,22 +117,38 @@ function Curve({ p, pulls }) {
   );
 }
 
+const sTag = (ch, t) => (t.featured ? 'Featured' : ch === 'agent' ? 'Lost 50/50' : 'Lost 75/25');
+
 // What a search gave: its art (the Agent, or a W-Engine) and name.
 function tileInfo(ch, t) {
   const engine = (w) =>
-    w ? { art: <WEngineArt w={w} size={96} />, name: w.name, engine: true } : { name: `${t.rank}-Rank` };
+    w
+      ? { art: <WEngineArt w={w} size={96} />, name: w.name, engine: true, specialty: w.specialty }
+      : { name: `${t.rank}-Rank` };
   if (t.agentId && AGENT_BY_ID[t.agentId]) {
     const a = AGENT_BY_ID[t.agentId];
-    return { art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />, name: a.name };
+    return {
+      art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />,
+      name: a.name,
+      attribute: a.attribute,
+      specialty: a.specialty,
+    };
   }
   if (t.engineId) return engine(W_ENGINES.find((x) => x.id === t.engineId));
   const a = AGENT_BY_ID[t.who];
   if (!a) return { name: `${t.rank}-Rank` };
-  if (ch === 'agent') return { art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />, name: a.name };
+  if (ch === 'agent')
+    return {
+      art: <img src={`${BASE}agents/${a.id}.webp`} alt="" />,
+      name: a.name,
+      attribute: a.attribute,
+      specialty: a.specialty,
+    };
   return engine(signatureOf(a.id));
 }
 
 // Search results as a row of old TVs switching on, S-Rank first.
+const MODE_KEY = 'zzz-team-builder:pullReveal';
 const VIEW_KEY = 'zzz-team-builder:pullView';
 // Pull results as TVs or a grid.
 function TvResults({ ch, tiles }) {
@@ -183,11 +200,7 @@ function TvResults({ ch, tiles }) {
                 <span className="zz-tv__screen">
                   <span className="zz-tv__art">{info.art}</span>
                   <b className="zz-tv__rank">{t.rank}</b>
-                  {t.rank === 'S' && (
-                    <span className="zz-tv__tag">
-                      {t.featured ? 'Featured' : ch === 'agent' ? 'Lost 50/50' : 'Lost 75/25'}
-                    </span>
-                  )}
+                  {t.rank === 'S' && <span className="zz-tv__tag">{sTag(ch, t)}</span>}
                 </span>
                 <span className="zz-tv__panel" aria-hidden="true">
                   <i />
@@ -496,6 +509,22 @@ export function PullSimulator() {
     log: [],
   });
   const [play, setPlay] = useState(() => fresh('agent'));
+  const [mode, setMode] = useState(() => {
+    try {
+      return localStorage.getItem(MODE_KEY) === 'quick' ? 'quick' : 'full';
+    } catch {
+      return 'full';
+    }
+  });
+  const [full, setFull] = useState(null); // { tiles, key } while the full reveal plays
+  const pickMode = (m) => {
+    setMode(m);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* not remembered */
+    }
+  };
   const doPull = (n) => {
     let st = play.state;
     const tiles = [];
@@ -519,6 +548,7 @@ export function PullSimulator() {
         log.push({ ...r, at: play.total + i + 1, pity });
       }
     }
+    setFull(mode === 'full' && !reducedMotion() ? { tiles, key: Date.now() } : null);
     setPlay({
       ...play,
       state: st,
@@ -592,7 +622,47 @@ export function PullSimulator() {
             Reset
           </button>
         </div>
+        <div className="pc__mode">
+          <span id="sim-reveal">Reveal</span>
+          <div className="chips" role="radiogroup" aria-labelledby="sim-reveal">
+            {[
+              ['full', 'Full'],
+              ['quick', 'Quick'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                className="chip chip--small"
+                aria-checked={mode === id}
+                aria-pressed={mode === id}
+                onClick={() => pickMode(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <small className="muted">
+            {mode === 'full' ? 'The whole animation, full screen' : 'Straight to your results, right here'}
+          </small>
+        </div>
         {play.tiles.length > 0 && <TvResults ch={play.ch} tiles={play.tiles} />}
+        {full && (
+          <FullReveal
+            key={full.key}
+            items={full.tiles.map((t) => ({
+              rank: t.rank,
+              ...tileInfo(play.ch, t),
+              tag: t.rank === 'S' ? sTag(play.ch, t) : null,
+              won: t.featured,
+            }))}
+            again={`Search ×${full.tiles.length}`}
+            onAgain={() => doPull(full.tiles.length)}
+            onClose={() => setFull(null)}
+          >
+            <TvResults ch={play.ch} tiles={full.tiles} />
+          </FullReveal>
+        )}
         <SRankLog ch={play.ch} log={play.log} />
         <p className="small muted">
           {play.total} searches · {play.s} S-Rank{play.s === 1 ? '' : 's'} ({play.featured} featured) · pity{' '}

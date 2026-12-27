@@ -36,6 +36,7 @@ Every outside source this site's information comes from, and exactly which files
 | Fan datamine and beta sites (3.5 beta) | Upcoming Agents' kits, builds and base stats, shown only with beta info on | `src/data/upcoming.js`, `src/data/agentStatsBeta.js`, `src/data/enginePicks.js`, `src/data/teamBuffs.js` |
 
 Synergy checks, team suggestions for endgame, build review grades and "Worth pulling" verdicts are this site's own rules, worked out from the data above.
+| [GameWith: Gacha Animations](https://gamewith.net/zenless-zone-zero/46255) (read Dec 27, 2026) | In the game's search animation the TVs show each rank's letter: gold for S, purple for A, blue for B. The pyramid of ten TVs is from the project owner (Dec 27, 2026). The reveal itself is drawn by this site | `src/lib/tvWall.js`, `src/components/FullReveal.jsx`, `src/reveal.css` |
 
 ## Software and services
 

@@ -1,3 +1,4 @@
 /* Load order: the base styles in their own layer, then the frames on top of them. */
 @import './styles.css' layer(base);
 @import './frames.css';
+@import './reveal.css';
