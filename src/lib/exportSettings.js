@@ -18,8 +18,9 @@ export const AGENT_CARDS = [
   { id: 'build', label: 'Build', hint: 'Wide or tall', tall: true },
   { id: 'farm', label: 'Farming', hint: 'Wide or tall', tall: true },
   { id: 'guide', label: 'Guide', hint: '4:5' },
+  { id: 'teams', label: 'Teams', hint: '4:5' },
 ];
-/** Only offered once the reader has saved their own build for the Agent. */
+/** Always listed; without a saved build it leads to the My build tab instead. */
 export const MY_BUILD_CARD = { id: 'mine', label: 'My build', hint: 'Wide or tall', tall: true };
 /** Shapes for Agent cards that come in both (see `tall` above). */
 export const CARD_SHAPES = [

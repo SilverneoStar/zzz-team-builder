@@ -2,15 +2,18 @@
 //   build  1200×675  W-Engines, Drive Disc sets, main stats and Bangboo
 //   farm   1200×675  everything to farm, grouped by what it's for
 //   guide  1080×1350 one-page guide: build, best teams and what to farm
+//   teams  1080×1350 best teams, who turns on what, and more teammates
 // Build, farm and my-build cards also come in a tall 1080×1250 shape (my build 1080×1350) for
 // Instagram and phones (same content, stacked).
 // Same black / gray / white look as the team images.
 import { cardContext, keepColors } from './cardTheme.js';
 import {
+  AGENTS,
   AGENT_BY_ID,
   ATTRIBUTE_BY_ID,
   BANGBOO_BY_ID,
   DRIVE_DISC_BY_ID,
+  SPECIALTY_BY_ID,
   W_ENGINE_BY_ID,
   acquisition,
   shortName,
@@ -25,7 +28,7 @@ import { DISCS_WITH_ART } from '../components/DiscArt.jsx';
 import { BANGBOO_WITH_ART } from '../components/BangbooArt.jsx';
 import { BANGBOO_SKILLS } from '../data/bangbooSkills.js';
 import { PASSIVES } from '../data/passives.js';
-import { passiveStatus } from './analyze.js';
+import { kitLinks, passiveStatus, teammatesFor } from './analyze.js';
 import { teamTiers } from './teamTiers.js';
 // Agents' skill files (for the Additional Ability text), loaded when a card needs one.
 const SKILL_FILES = import.meta.glob('../data/skills/*.json', { import: 'default' });
@@ -72,7 +75,7 @@ import {
 
 // Card types live in exportSettings.js; re-exported so older imports keep working.
 export { AGENT_CARDS, MY_BUILD_CARD } from './exportSettings.js';
-const SIZES = { build: [1200, 675], farm: [1200, 675], guide: [1080, 1350], mine: [1200, 675] };
+const SIZES = { build: [1200, 675], farm: [1200, 675], guide: [1080, 1350], teams: [1080, 1350], mine: [1200, 675] };
 const TALL = [1080, 1250];
 // My build's and the Build card's tall shape is Instagram's full 4:5 (room for stats and teams).
 const TALL_MINE = [1080, 1350];
@@ -2593,7 +2596,132 @@ function drawDiscRow(ctx, d, slot, discArt, fav, label, tx, ty, tw, th, ic, grad
   });
 }
 
-const DRAW = { build: drawBuild, farm: drawFarm, guide: drawGuide, mine: drawMine };
+// Teams: up to six of the Agent's best teams, a row each with how easy the
+// teammates are to get, whose Additional Abilities turn on and which kits link
+// up, then the Bangboo and more teammates who fit.
+async function drawTeams(ctx, W, H, a, base) {
+  const b = cardBuild(a);
+  await head(ctx, W, a, base, b?.upcoming ? `Agent teams · ${b.label}` : 'Agent teams');
+  const key = (t) => [...t].sort().join();
+  // Premium to F2P first, as on the Guide card, then the rest of the listed teams.
+  const tiers = b ? teamTiers(a.id, b.teams, b.cardTeams) : [];
+  const seen = new Set(tiers.map((t) => key(t.team)));
+  const teams = [
+    ...tiers,
+    ...(b?.teams ?? []).filter((t) => !seen.has(key(t))).map((team) => ({ tier: 'more', label: 'More', team })),
+  ].slice(0, 6);
+  const inTeams = new Set(teams.flatMap((t) => t.team));
+  const others = teammatesFor(a, AGENTS)
+    .filter((m) => !inTeams.has(m.agent.id) && !m.agent.upcoming && !m.agent.beta && m.on)
+    .slice(0, 6);
+  const ids = [...new Set([...inTeams, ...others.map((m) => m.agent.id)])];
+  const [art, ...rest] = await Promise.all([loadAgentArt(a, base), ...ids.map((id) => loadAgentArt(id, base))]);
+  const arts = Object.fromEntries(ids.map((id, i) => [id, rest[i]]));
+  agentBlock(ctx, a, art, 56, 100, {
+    w: 150,
+    h: 196,
+    lean: 28,
+    nameSize: 52,
+    nameW: W - 234 - 160,
+    roles: await loadRoleIcons(base, [a]),
+  });
+  infoBlock(ctx, a, 234, 206, 760, 2, await loadFactionLogo(a, base));
+  let y = 322;
+  const bottom = H - 66;
+  const mateH = others.length ? 156 : 0;
+  const bangH = b?.bangboo?.length || (b && skillOrder(a, b)) ? 120 : 0;
+  const n = teams.length;
+  if (n) {
+    const room = bottom - y - 52 - (mateH ? mateH + 8 : 0) - (bangH ? bangH + 8 : 0);
+    const rowH = Math.min(132, room / n);
+    const ph = 52 + n * rowH;
+    panel(ctx, 40, y, 1000, ph, 'Best teams', 'premium → free to play');
+    teams.forEach((t, i) => {
+      const ty = y + 48 + i * rowH;
+      const th = rowH - 14;
+      const stops = {
+        premium: ['#ffe866', '#ff9d3a', '#ff3d8f'],
+        solid: ['#ff7ad9', '#e04cff', '#9c46ff'],
+        f2p: ['#c35bff', '#7f7dff', '#47d9ff'],
+        more: ['#d5d9e2', '#8d93a3'],
+      }[t.tier];
+      const g = ctx.createLinearGradient(0, ty, 0, ty + th);
+      stops.forEach((c, k) => g.addColorStop(k / (stops.length - 1), c));
+      ctx.fillStyle = g;
+      roundRect(ctx, 56, ty, 28, th, 9);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(70, ty + th / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#141414';
+      ctx.font = `800 13px ${MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(t.label.split(' · ')[0].toUpperCase(), 0, 5);
+      ctx.restore();
+      const r = Math.min(38, (th - 42) / 2);
+      teamRow(ctx, t.team, arts, 116, ty + 2, 440, a.id, { tags: true, r, step: 146 });
+      // On the right: what makes the team work.
+      const on = passiveStatus(t.team);
+      const links = kitLinks(t.team);
+      const lx = 568;
+      let px = lx;
+      px += pill(ctx, `Abilities ${on.active}/${on.total}`, px, ty + 4, { h: 26, size: 13 }) + 8;
+      for (const k of links) {
+        ctx.font = `600 13px ${FONT}`;
+        if (px + ctx.measureText(k.name).width + 24 > 1020) break;
+        px += pill(ctx, k.name, px, ty + 4, { h: 26, size: 13, fg: '#ffd84d', line: '#6b5a1e' }) + 8;
+      }
+      // The Agent's own kit link, if there is one, else what each member does.
+      const why = links.flatMap((k) => k.payoff).find((p) => p.agent.id === a.id) ?? links[0]?.payoff[0];
+      const room = Math.max(1, Math.floor((th - 32) / 18));
+      ctx.font = `500 14.5px ${FONT}`;
+      if (why) {
+        ctx.fillStyle = K.text;
+        wrap(ctx, `${shortName(why.agent)}: ${why.text}`, 1020 - lx, room).forEach((l, k) =>
+          ctx.fillText(l, lx, ty + 50 + k * 18),
+        );
+      } else
+        t.team.slice(0, room).forEach((id, k) => {
+          const m = AGENT_BY_ID[id];
+          const st = on.byId[id];
+          const ly = ty + 50 + k * 18;
+          ctx.font = `700 14.5px ${FONT}`;
+          ctx.fillStyle = id === a.id ? K.fg : K.text;
+          ctx.fillText(shortName(m), lx, ly);
+          const nw = ctx.measureText(shortName(m)).width;
+          ctx.font = `500 14.5px ${FONT}`;
+          ctx.fillStyle = K.muted;
+          const role = STAT_TARGETS[id]?.role ?? SPECIALTY_BY_ID[m.specialty]?.name ?? '';
+          const off = st?.known && !st.active ? ' · Ability off here' : '';
+          ctx.fillText(fit(ctx, `${role}${off}`, 1020 - lx - nw - 12), lx + nw + 12, ly);
+        });
+      if (i) {
+        ctx.strokeStyle = K.line;
+        ctx.beginPath();
+        ctx.moveTo(100, ty - 7);
+        ctx.lineTo(1020, ty - 7);
+        ctx.stroke();
+      }
+    });
+    y += ph + 8;
+  }
+  if (bangH) y += (await bangbooAndPriority(ctx, a, b, base, 40, y, 1000, bangH)) + 8;
+  if (others.length) {
+    panel(ctx, 40, y, 1000, mateH, 'Also fits', 'turns on the Additional Ability');
+    teamRow(
+      ctx,
+      others.map((m) => m.agent.id),
+      arts,
+      80,
+      y + 44,
+      960,
+      a.id,
+      { tags: true, r: 34, step: 160 },
+    );
+  }
+  await foot(ctx, W, H, base);
+}
+const DRAW = { build: drawBuild, farm: drawFarm, guide: drawGuide, teams: drawTeams, mine: drawMine };
 
 /** Renders one of the Agent cards onto a canvas. */
 export async function renderAgentCard(
@@ -2613,7 +2741,7 @@ export async function renderAgentCard(
 ) {
   await document.fonts?.ready;
   const id = DRAW[kind] ? kind : 'build';
-  const tall = shape === 'tall' && id !== 'guide';
+  const tall = shape === 'tall' && id !== 'guide' && id !== 'teams';
   const [W, H] = tall ? (id === 'mine' || id === 'build' ? TALL_MINE : TALL) : SIZES[id];
   // Drawn at `scale`× (same layout, more pixels; 2× by default) so text and icons stay sharp
   // when the image is zoomed, shared at full size or shown on high-DPI screens.

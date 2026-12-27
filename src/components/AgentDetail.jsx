@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { SpecialtyTag } from './SpecialtyIcon.jsx';
 import { ATTRIBUTE_BY_ID } from '../data/game.js';
 import { PRESETS } from '../data/presets.js';
+import { BUILDS } from '../data/builds.js';
+import { UPCOMING } from '../data/upcoming.js';
 import AttributeGlyph from './AttributeGlyph.jsx';
 import Portrait from './Portrait.jsx';
 import SwipeTabs from './SwipeTabs.jsx';
@@ -244,7 +246,12 @@ export default function AgentDetail({
           title="Agent card"
           name={a.name}
           suffix="zzz"
-          kinds={myBuildOf(a.id) ? [...AGENT_CARDS, MY_BUILD_CARD] : AGENT_CARDS}
+          kinds={[
+            ...AGENT_CARDS.filter((k) => k.id !== 'teams' || (BUILDS[a.id] ?? UPCOMING[a.id])?.teams?.length),
+            myBuildOf(a.id)
+              ? MY_BUILD_CARD
+              : { ...MY_BUILD_CARD, hint: 'Fill it in first', tall: false, go: `agent-${a.id}~mine` },
+          ]}
           kind={card}
           onKind={setCard}
           render={(opts) => renderAgentCard(a, { ...opts, loadout: myBuildOf(a.id), ...myExtrasOf(a.id) })}

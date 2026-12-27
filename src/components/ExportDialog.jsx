@@ -242,7 +242,7 @@ export default function ExportDialog({
                 role="radio"
                 aria-checked={kind === k.id}
                 className={`layout-pick__opt${kind === k.id ? ' is-on' : ''}`}
-                onClick={() => onKind(k.id)}
+                onClick={() => (k.go ? (onClose(), (window.location.hash = k.go)) : onKind(k.id))}
               >
                 <b>{k.label}</b>
                 <span className="muted">{k.hint}</span>
