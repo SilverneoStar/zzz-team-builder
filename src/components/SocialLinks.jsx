@@ -75,8 +75,22 @@ const LINKS = [
   },
 ];
 
+// The other team builders, introduced by Matcha, Cortado’s sister.
+const SISTER_SITES = [
+  {
+    url: 'https://silverneostar.github.io/nte-team-builder/',
+    name: 'NTE Team Builder',
+    about: 'Teams, builds and farming for Neverness to Everness',
+  },
+  {
+    url: 'https://silverneostar.github.io/sp-team-builder/',
+    name: 'Silver Palace Team Builder',
+    about: 'Teams, builds and farming for Silver Palace',
+  },
+];
+
 // The footer's three columns: follow (with where to send requests), the
-// sister site, and the about notes the page passes in as children.
+// sister sites, and the about notes the page passes in as children.
 export default function SocialLinks({ children }) {
   return (
     <div className="foot__grid">
@@ -111,21 +125,25 @@ export default function SocialLinks({ children }) {
         <h2 id="sister-title" className="social__title">
           Also by Cortado
         </h2>
-        <a
-          className="sister"
-          href="https://silverneostar.github.io/nte-team-builder/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img className="sister__icon" src={`${import.meta.env.BASE_URL}mascot.svg`} alt="" width="36" height="36" />
-          <span className="sister__text">
-            <span className="sister__name">NTE Team Builder</span>
-            <span className="sister__game">Teams, builds and farming for Neverness to Everness</span>
-          </span>
-          <span className="sister__arrow" aria-hidden="true">
-            →
-          </span>
-        </a>
+        {SISTER_SITES.map((site) => (
+          <a key={site.url} className="sister" href={site.url} target="_blank" rel="noopener noreferrer">
+            <img
+              className="sister__icon"
+              src={`${import.meta.env.BASE_URL}matcha/link.webp`}
+              alt=""
+              width="52"
+              height="50"
+              loading="lazy"
+            />
+            <span className="sister__text">
+              <span className="sister__name">{site.name}</span>
+              <span className="sister__game">{site.about}</span>
+            </span>
+            <span className="sister__arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        ))}
       </section>
       <section className="foot__col" aria-labelledby="about-title">
         <h2 id="about-title" className="social__title">
