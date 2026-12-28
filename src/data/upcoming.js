@@ -101,18 +101,20 @@ export const UPCOMING = {
         'Her Core Passive gives the whole squad’s Disorder DMG an extra 40% Stun DMG Multiplier on enemies that aren’t Stunned (and at least 140% on Stunned ones), so Disorder teams get the most from her.',
         'Freedom Blues 4-piece is the usual pick: it cuts the enemy’s Anomaly Buildup RES after her EX Special hits, with an Energy Regen 2-piece. Chaos Jazz and Feathered Fate 4-piece are close alternatives, with a Freedom Blues or Chaos Jazz 2-piece for more Anomaly Proficiency. Thunder Metal 4-piece also works.',
         'Her signature, Requiem Araneae, is also in the Filmgoer Thank-You Gift’s W-Engine choice.',
+        'Her Additional Ability needs a Support or Anomaly Agent in the squad: her Shock lasts longer, Discordant Echo can extend Electric Anomaly past its usual cap, and her Anomaly Mastery rises with her starting Energy Regen.',
       ],
     },
     teams: [
-      { members: ['kafka', 'vivian-banshee', 'remielle-dan'], source: 'Community guides' },
+      // HoYoverse's own picks (Kafka Agent posts, Dec 2026) first.
+      { members: ['kafka', 'vivian-banshee', 'ukinami-yuzuha'], source: 'HoYoverse · Vivian with Potential' },
+      { members: ['kafka', 'vivian-banshee', 'remielle-dan'], source: 'HoYoverse · Vivian with Potential' },
+      { members: ['kafka', 'nangong-yu', 'ukinami-yuzuha'], source: 'HoYoverse' },
       { members: ['kafka', 'burnice-white', 'remielle-dan'], source: 'Community guides · Fire' },
       { members: ['kafka', 'velina-airgid', 'remielle-dan'], source: 'Community guides · Wind' },
       { members: ['kafka', 'velina-airgid', 'ukinami-yuzuha'], source: 'Community guides · Wind' },
       { members: ['kafka', 'alice-thymefield', 'remielle-dan'], source: 'Community guides · Physical' },
       { members: ['kafka', 'alice-thymefield', 'ukinami-yuzuha'], source: 'Community guides · Physical' },
-      { members: ['kafka', 'nangong-yu', 'ukinami-yuzuha'], source: 'Community guides · Hypercarry' },
       { members: ['kafka', 'nangong-yu', 'alexandrina-sebastiane'], source: 'Community guides · Hypercarry' },
-      { members: ['kafka', 'vivian-banshee', 'ukinami-yuzuha'], source: 'Beta clears' },
     ],
   },
 
