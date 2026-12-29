@@ -84,7 +84,7 @@ The app has no backend, accounts, analytics or tracking. Anything you save stays
 
 **Trademarks and game content.** *Zenless Zone Zero*, *ZZZ*, and all related names, characters, artwork and other game content are trademarks or copyrighted material of their respective owners. They are referenced here for identification and informational purposes only, and all rights remain with their owners.
 
-**Artwork.** Cortado, the site mascot, and his sister Matcha are original artwork licensed separately under [CC BY-NC-ND 4.0](LICENSE-ARTWORK.md): share them unchanged with credit, but don't edit them, remove the watermark or use them commercially. Any official artwork added to the project is used only where its publisher allows it for fan use, under that publisher's terms, and is not covered by this repository's license.
+**Artwork.** Cortado, the site mascot, and his sister Matcha are original artwork licensed separately under [CC BY-NC-ND 4.0](LICENSE-ARTWORK.md): share them unchanged with credit, but don't edit them, remove the watermark or use them commercially. Non-commercial fan art is welcome, with credit. Any official artwork added to the project is used only where its publisher allows it for fan use, under that publisher's terms, and is not covered by this repository's license.
 
 **No monetisation.** The project carries no advertising, paid features or donations and will not be monetised.
 
