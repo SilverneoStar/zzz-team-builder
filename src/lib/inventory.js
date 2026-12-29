@@ -5,7 +5,7 @@
 // Step costs come from data/materials.js; EXP and W-Engine steps are below.
 import { useEffect, useState } from 'react';
 import { AGENT_BY_ID, SPECIALTY_BY_ID } from '../data/game.js';
-import { AGENT_MATS_KNOWN, EXPERT, HUNT, planFor } from '../data/materials.js';
+import { AGENT_MATS, EXPERT, HUNT, planFor } from '../data/materials.js';
 import { ITEMS } from '../data/items.js';
 import { CORE_LETTERS } from './myBuilds.js';
 
@@ -58,7 +58,8 @@ export const newPlan = () => ({
   eFrom: 0,
   eTo: 11,
 });
-export const canPlan = (id) => AGENT_MATS_KNOWN(id);
+// Every Agent pays the same amounts, so one whose drops have no name yet still counts.
+export const canPlan = (id) => !!AGENT_MATS[id];
 
 /** The plan card's controls, in order. */
 export const fieldsOf = (id, p) => [
@@ -108,6 +109,17 @@ const exp = (id, name, from, best, items) => ({
   items: items.map(([label, item], i) => ({ name: item, label, tier: i + 1, exp: [100, 600, 3000][i] })),
 });
 export const GROUPS = [
+  {
+    id: 'tba',
+    kind: 'single',
+    tba: true,
+    name: 'Not known yet',
+    from: 'The amounts are the same for every Agent',
+    items: [
+      { name: 'Higher Dimensional Data', label: 'Expert Challenge drop', tier: 3 },
+      { name: 'Notorious Hunt drop', label: 'Notorious Hunt drop', tier: 4 },
+    ],
+  },
   exp(
     'agentExp',
     'Agent EXP',

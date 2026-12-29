@@ -170,14 +170,16 @@ function Card({ g, r, planning }) {
         {items.map((it) => (
           <li key={it.name}>
             <span className={`inv__pic inv__pic--${it.tier}`} title={it.name}>
+              {g.tba && <b>?</b>}
               {materialIcon(it.name) && (
                 <img src={materialIcon(it.name)} alt="" width="46" height="46" loading="lazy" />
               )}
             </span>
             <span className="inv__label">{it.label}</span>
-            <Amount name={it.name} />
+            {!g.tba && <Amount name={it.name} />}
             {exp && <small>{fmt(it.exp)} EXP</small>}
-            {planning && !exp && (
+            {g.tba && <small>needs {fmt(it.want)}</small>}
+            {planning && !exp && !g.tba && (
               <>
                 {it.want > 0 && <small>needs {fmt(it.want)}</small>}
                 {!it.want ? (
@@ -216,7 +218,11 @@ export default function Inventory() {
   const planned = roster.filter((c) => inv.plans[c.id]);
   const planning = planned.length > 0;
   const need = totalNeed(Object.fromEntries(planned.map((c) => [c.id, inv.plans[c.id]])));
-  const cards = GROUPS.map((g) => ({ g, r: groupLeft(g, need, inv.have, inv.craft) }));
+  const cards = GROUPS.map((g) => ({ g, r: groupLeft(g, need, inv.have, inv.craft) })).filter(
+    // Drops without a name yet show only when someone needs them, last.
+    ({ g, r }) => !g.tba || r.want > 0,
+  );
+  cards.sort((a, b) => !!a.g.tba - !!b.g.tba);
   const wanted = cards.filter((x) => x.r.want > 0);
   const mode = planning ? show : 'all';
   const list = mode === 'all' ? cards : mode === 'left' ? wanted.filter((x) => !x.r.done) : wanted;
@@ -225,6 +231,7 @@ export default function Inventory() {
     mode === 'all' || g.kind !== 'single'
       ? { g, r }
       : { g, r: { ...r, rows: r.rows.filter((x) => (mode === 'left' ? x.left : x.want)) } };
+  const named = wanted.filter((x) => !x.g.tba);
   const moneyLeft = Math.max(0, (need[MONEY] ?? 0) - (inv.have[MONEY] ?? 0));
   return (
     <div className="inv">
@@ -261,7 +268,7 @@ export default function Inventory() {
       </section>
       <section className="tool">
         <h3 className="mini-title">
-          Your materials{planning ? ` · ${wanted.filter((x) => x.r.done).length} of ${wanted.length} ready` : ''}
+          Your materials{planning ? ` · ${named.filter((x) => x.r.done).length} of ${named.length} ready` : ''}
         </h3>
         <div className="inv__bar">
           <label className="inv__money">
