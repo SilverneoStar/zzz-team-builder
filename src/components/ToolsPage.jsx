@@ -7,6 +7,7 @@ import MatchaPeek from './MatchaPeek.jsx';
 import Portrait from './Portrait.jsx';
 import SetCompare from './SetCompare.jsx';
 import CompareTool from './CompareTool.jsx';
+import Inventory from './Inventory.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import AgentCollection from './AgentCollection.jsx';
 import DiscChecker from './DiscChecker.jsx';
@@ -28,7 +29,7 @@ export default function ToolsPage({ agentId, tool }) {
       <header className="page__head page__head--peek">
         <MatchaPeek />
         <h2 className="page__title">Tools</h2>
-        <p className="muted">Helpers for planning gear and pulls, kept here so Agent pages stay tidy.</p>
+        <p className="muted">Helpers for planning gear, farming and pulls, kept here so Agent pages stay tidy.</p>
         <ToolSwitch
           current={
             tool === 'collection'
@@ -39,11 +40,13 @@ export default function ToolsPage({ agentId, tool }) {
                   ? 'pull-calculator'
                   : tool === 'sim'
                     ? 'pull-simulator'
-                    : tool === 'worth'
-                      ? 'worth-pulling'
-                      : tool === 'compare'
-                        ? 'compare'
-                        : 'tools'
+                    : tool === 'inventory'
+                      ? 'inventory'
+                      : tool === 'worth'
+                        ? 'worth-pulling'
+                        : tool === 'compare'
+                          ? 'compare'
+                          : 'tools'
           }
         />
       </header>
@@ -55,6 +58,8 @@ export default function ToolsPage({ agentId, tool }) {
         <PullSimulator />
       ) : tool === 'discs' ? (
         <DiscChecker />
+      ) : tool === 'inventory' ? (
+        <Inventory />
       ) : tool === 'worth' ? (
         <AgentCollection key="worth" buildsVersion={allMyBuilds().length} mode="pulls" />
       ) : tool === 'collection' ? (

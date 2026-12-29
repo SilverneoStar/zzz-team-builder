@@ -32,6 +32,8 @@ export function parseHash(hash) {
   if (h === 'compare') return { view: 'tools', tool: 'compare' };
   // #pull-simulator: Tools' Pull simulator (search for fun).
   if (h === 'pull-simulator') return { view: 'tools', tool: 'sim' };
+  // #inventory: Tools' Inventory (materials you own and what's left to farm).
+  if (h === 'inventory') return { view: 'tools', tool: 'inventory' };
   // #worth-pulling: Tools' Worth pulling (banner and Agent advice).
   if (h === 'worth-pulling') return { view: 'tools', tool: 'worth' };
   if (h === 'endgame') return { view: 'ethereals' };

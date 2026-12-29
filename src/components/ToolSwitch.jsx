@@ -8,6 +8,7 @@ export default function ToolSwitch({ current }) {
     { id: 'compare', label: 'Compare' },
     { id: 'disc-checker', label: 'Disc checker' },
     { id: 'collection', label: 'Agent collection' },
+    { id: 'inventory', label: 'Inventory' },
     { id: 'worth-pulling', label: 'Worth pulling' },
     { id: 'pull-calculator', label: 'Pull calculator' },
     { id: 'pull-simulator', label: 'Pull simulator' },

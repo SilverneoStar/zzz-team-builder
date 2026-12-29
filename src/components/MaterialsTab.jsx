@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { materialIcon } from '../lib/materialIcons.js';
 import { ATTRIBUTE_BY_ID, SPECIALTY_BY_ID, shortName, signatureOf } from '../data/game.js';
 import { AGENT_MATS_KNOWN, ESTIMATED_MATS, SKILL_COUNT, materialsFor, planFor, sharedWith } from '../data/materials.js';
+import { canPlan, track } from '../lib/inventory.js';
 import { CORE_LETTERS, SKILL_ORDER, myBuildOf, myExtrasOf } from '../lib/myBuilds.js';
 import MiniAgents from './MiniAgents.jsx';
 import WEngineArt from './WEngineArt.jsx';
@@ -67,6 +68,12 @@ export default function MaterialsTab({ agent: a }) {
         Everything to take {shortName(a)} from where they are to where you want them, and where it drops. Starts as a
         full build: set your current levels to see only what’s left.
       </p>
+
+      {canPlan(a.id) && (
+        <a className="btn btn--quiet btn--small" href="#inventory" onClick={() => track(a.id)}>
+          Track what I’m missing
+        </a>
+      )}
 
       <div className="mats__plan" aria-label="Plan">
         <PlanRow label="Level" from={level[0]} to={level[1]} options={LEVELS} onChange={setLevel} />
