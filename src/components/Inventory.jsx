@@ -170,7 +170,7 @@ function Card({ g, r, planning }) {
         {items.map((it) => (
           <li key={it.name}>
             <span className={`inv__pic inv__pic--${it.tier}`} title={it.name}>
-              {g.tba && <b>?</b>}
+              {g.tba && <b>×{fmt(it.want)}</b>}
               {materialIcon(it.name) && (
                 <img src={materialIcon(it.name)} alt="" width="46" height="46" loading="lazy" />
               )}
@@ -178,7 +178,7 @@ function Card({ g, r, planning }) {
             <span className="inv__label">{it.label}</span>
             {!g.tba && <Amount name={it.name} />}
             {exp && <small>{fmt(it.exp)} EXP</small>}
-            {g.tba && <small>needs {fmt(it.want)}</small>}
+            {g.tba && <small className="muted">{it.from}</small>}
             {planning && !exp && !g.tba && (
               <>
                 {it.want > 0 && <small>needs {fmt(it.want)}</small>}

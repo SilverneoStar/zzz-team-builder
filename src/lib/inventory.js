@@ -113,11 +113,11 @@ export const GROUPS = [
     id: 'tba',
     kind: 'single',
     tba: true,
-    name: 'Not known yet',
+    name: 'Core Skill drops, names to come',
     from: 'The amounts are the same for every Agent',
     items: [
-      { name: 'Higher Dimensional Data', label: 'Expert Challenge drop', tier: 3 },
-      { name: 'Notorious Hunt drop', label: 'Notorious Hunt drop', tier: 4 },
+      { name: 'Higher Dimensional Data', label: 'Higher Dimensional Data', from: 'Expert Challenge', tier: 3 },
+      { name: 'Notorious Hunt drop', label: 'Notorious Hunt drop', from: 'Weekly boss', tier: 4 },
     ],
   },
   exp(
