@@ -265,7 +265,8 @@ export default function App() {
 
             {state.isExample && (
               <p className="banner">
-                These two example teams are community archetypes. Edit them or add your own with “New team”.
+                These two example teams are strong picks for the current version. Edit them or add your own with “New
+                team”.
               </p>
             )}
 

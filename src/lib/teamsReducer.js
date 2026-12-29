@@ -1,5 +1,5 @@
 import { AGENT_BY_ID, MAX_MINDSCAPE, MAX_REFINEMENT, TEAM_SIZE } from '../data/game.js';
-import { PRESETS, presetLoadouts } from '../data/presets.js';
+import { EXAMPLES, presetBangboo, presetLoadouts, onlyOldExamples } from '../data/presets.js';
 import { MAX_POTENTIAL } from '../data/potentials.js';
 import { emptyDiscs, normaliseDiscs } from './discs.js';
 
@@ -41,7 +41,7 @@ export function loadoutOf(team, agentId) {
 
 // Starting state, from saved teams.
 export function initialState(saved) {
-  if (saved) {
+  if (saved && !onlyOldExamples(saved.teams)) {
     // Older saves or hand-edited storage: keep only Agents that still exist.
     const teams = saved.teams.map((t) => ({
       ...t,
@@ -52,7 +52,7 @@ export function initialState(saved) {
     const activeId = teams.some((t) => t.id === saved.activeId) ? saved.activeId : teams[0].id;
     return { teams, activeId, notice: null };
   }
-  const teams = PRESETS.slice(0, 2).map((p) => makeTeam(p.name, p.members, presetLoadouts(p.members), p.bangboo));
+  const teams = EXAMPLES.map((p) => makeTeam(p.name, p.members, presetLoadouts(p.members), presetBangboo(p)));
   return { teams, activeId: teams[0].id, notice: null, isExample: true };
 }
 
@@ -159,10 +159,10 @@ export function teamsReducer(state, action) {
           ...t,
           name: action.name,
           members: [...action.members],
-          bangboo: action.bangboo ?? null,
+          bangboo: action.bangboo ?? presetBangboo(action),
           loadouts: structuredClone(presetLoadouts(action.members)),
         })),
-        notice: `Loaded ${action.name} into this team, with each Agent’s signature W-Engine.`,
+        notice: `Loaded ${action.name} into this team, with each Agent’s recommended W-Engine and Drive Discs.`,
       };
 
     case 'setLoadout':
