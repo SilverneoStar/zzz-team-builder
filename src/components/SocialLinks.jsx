@@ -57,7 +57,7 @@ const LINKS = [
     id: 'discord',
     label: 'Discord',
     handle: 'Community server',
-    href: 'https://discord.gg/VprngnR4b',
+    href: 'https://discord.gg/8rAN4KPq6E',
     icon: (
       <svg
         viewBox="0 0 24 24"
