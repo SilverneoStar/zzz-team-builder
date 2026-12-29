@@ -20649,3 +20649,15 @@ a.news-code__btn {
   letter-spacing: 0;
   margin-left: -2px;
 }
+
+/* Link back to the hub page that lists every team builder */
+.hub-link {
+  color: var(--fg);
+  font-weight: 600;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+.hub-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

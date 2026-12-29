@@ -2,19 +2,19 @@
 
 Cortado, the mascot of the NTE Team Builder and ZZZ Team Builder, is original artwork.
 
-© 2026 SilverneoStar (SilverStarneo-Cortado). Some rights reserved.
+© 2026 SilverStarNeo. Some rights reserved.
 
 ## What this covers
 
 - The mascot files in `public/` (`mascot.svg`, `mascot-beanie.svg`, `mascot-beret.svg`, `mascot-lid.svg`) and the site icons made from them (`favicon.ico`, `icon-*.png`, `apple-touch-icon.png`)
 - The Cortado drawing in `src/components/Mascot.jsx` and its emotes
-- Every Cortado sticker, emote and social media image published by SilverStarneo-Cortado, wherever it is posted
+- Every Cortado sticker, emote and social media image published by SilverStarNeo, wherever it is posted
 
 ## Terms
 
 This artwork is licensed under the [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License](https://creativecommons.org/licenses/by-nc-nd/4.0/) (CC BY-NC-ND 4.0).
 
-In short, you may share Cortado images unchanged, for non-commercial purposes, as long as you credit **SilverStarneo-Cortado** and link to this project. You may not:
+In short, you may share Cortado images unchanged, for non-commercial purposes, as long as you credit **SilverStarNeo** and link to this project. You may not:
 
 - edit, redraw, trace or remix Cortado, or make new artwork of him
 - remove or cover the `salman-SilverStarneo` watermark

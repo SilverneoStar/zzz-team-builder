@@ -178,7 +178,10 @@ export default function App() {
         </div>
         <div className="masthead__meta-row">
           <p className="masthead__meta">
-            Unofficial fan project · Game data v{DATA_VERSION} · Not affiliated with HoYoverse
+            <a className="hub-link" href="https://silverneostar.github.io/">
+              ← All builders
+            </a>{' '}
+            · Unofficial fan project · Game data v{DATA_VERSION} · Not affiliated with HoYoverse
           </p>
           <div className="masthead__tools">
             <ThemeToggle />

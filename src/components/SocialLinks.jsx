@@ -78,6 +78,12 @@ const LINKS = [
 // The other team builders, introduced by Matcha, Cortado’s sister.
 const SISTER_SITES = [
   {
+    url: 'https://silverneostar.github.io/',
+    name: 'All team builders',
+    about: 'SilverStarNeo Galactic Café, the home of every builder',
+    icon: 'mascot.svg',
+  },
+  {
     url: 'https://silverneostar.github.io/nte-team-builder/',
     name: 'NTE Team Builder',
     about: 'Teams, builds and farming for Neverness to Everness',
@@ -129,7 +135,7 @@ export default function SocialLinks({ children }) {
           <a key={site.url} className="sister" href={site.url} target="_blank" rel="noopener noreferrer">
             <img
               className="sister__icon"
-              src={`${import.meta.env.BASE_URL}matcha/link.webp`}
+              src={`${import.meta.env.BASE_URL}${site.icon ?? 'matcha/link.webp'}`}
               alt=""
               width="52"
               height="50"

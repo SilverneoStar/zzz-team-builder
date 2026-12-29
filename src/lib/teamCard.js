@@ -1312,7 +1312,7 @@ const vhsCase = kept(function vhsCase(ctx, x, y, who) {
   ctx.fillStyle = '#1c1c1c';
   ctx.fillRect(0, 0, DX, H0);
   if (who) {
-    // Printed in the Agent's attribute colour, with the name at the top and SilverStarneo in the middle.
+    // Printed in the Agent's attribute colour, with the name at the top and SilverStarNeo in the middle.
     const col = who.color || '#888888';
     const sg = ctx.createLinearGradient(0, 0, 0, H0);
     sg.addColorStop(0, col);
@@ -1338,7 +1338,7 @@ const vhsCase = kept(function vhsCase(ctx, x, y, who) {
     ctx.fillStyle = hexHsl(col)[2] > 55 ? '#111' : '#f2f2f2';
     ctx.font = `700 8px ${MONO}`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
-    ctx.fillText('SilverStarneo', 0, 0);
+    ctx.fillText('SilverStarNeo', 0, 0);
     ctx.restore();
     ctx.strokeStyle = ink;
     ctx.lineWidth = 0.8;
@@ -2008,7 +2008,7 @@ async function drawSimple(ctx, W, H, team, base) {
   ctx.font = `400 10.5px ${FONT}`;
   ctx.fillStyle = '#8d8d8d';
   ctx.fillText(
-    'Made with the ZZZ Team Builder · fan-made, unofficial · character art © HoYoverse · SilverStarneo',
+    'Made with the ZZZ Team Builder · fan-made, unofficial · character art © HoYoverse · SilverStarNeo',
     88,
     H - 28,
   );
