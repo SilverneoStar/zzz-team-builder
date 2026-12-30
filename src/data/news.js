@@ -240,14 +240,29 @@ export const FUTURE = [
     'news/v40-teased-girl.webp',
   ],
   [
-    'Ghost',
-    'Also yet to come. Ghost appears among the names on the Hive Lord Hollow card.',
-    'news/v40-ghost.webp',
+    'The four keys',
+    'Jinni, Ghost, Youkai and Fairy. Jinni shows Upload Initiated while the other three are still Offline.',
+    'news/v40-four-keys.webp',
   ],
   [
     'Jinni, the Storyteller',
-    'Also yet to come. Jinni appears among the names on the Papago Hollow card.',
+    'Teased in a 3.x stream as the Storyteller. The first of the four keys to come online, and named on the Papago Hollow card.',
     'news/v40-jinni.webp',
+  ],
+  [
+    'Ghost',
+    'One of the four keys, still Offline. Named on the Hive Lord Hollow card.',
+    'news/v40-ghost.webp',
+  ],
+  [
+    'Youkai',
+    'One of the four keys, still Offline.',
+    'news/v40-youkai.webp',
+  ],
+  [
+    'Fairy',
+    'One of the four keys, still Offline.',
+    'news/v40-fairy.webp',
   ],
   ['Version 4.x', 'Seven new Agents were revealed at the end of the 3.5 Special Program, each tied to one of the seven Great Hollows.'],
   ['In Honkai: Star Rail', 'Astra Yao and Ellen Joe join Honkai: Star Rail for its side of the crossover, with Astra Yao free there.'],
