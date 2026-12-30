@@ -199,7 +199,42 @@ export const FUTURE = [
     'news/v35-speed-rush.webp',
   ],
   ['Version 3.5 release', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
-  ['Version 4.0', 'New Agents for 4.0 were teased at the end of the 3.5 Special Program.'],
+  [
+    'Ashley Dragnard · Cretan Hollow',
+    'New Agent for Version 4.x. Episode 01, The Day the Morning Star Fell. Tied to the Outsiders and the Ethereal-Slaying Katana Tailless.',
+    'news/v40-ashley.webp',
+  ],
+  [
+    'Merrow Lamentia · Lemnian Hollow',
+    'New Agent for Version 4.x. Episode 02. Tied to the Mercenary Troupe and the Qingming Sword.',
+    'news/v40-merrow.webp',
+  ],
+  [
+    'Rosvita Perrault · Solove Hollow',
+    'New Agent for Version 4.x. Episode 03, The Dirge for All Souls. Tied to the Dark Wall and the Guard of Staves.',
+    'news/v40-rosvita.webp',
+  ],
+  [
+    'Hyde Gardener · Papago Hollow',
+    'New Agent for Version 4.x. Episode 04. Tied to the Investigator’s Guild, Misty Ether and Jinni.',
+    'news/v40-hyde.webp',
+  ],
+  [
+    'Lyosia Alfheim · Pursenas Hollow',
+    'New Agent for Version 4.x. Episode 05. Tied to the White Castle, Remielle and Prehistoric Assets.',
+    'news/v40-lyosia.webp',
+  ],
+  [
+    'Leona Noctua · Hive Lord Hollow',
+    'New Agent for Version 4.x. Episode 06. Tied to Sunbringer, Ghost and Project Sunseeker.',
+    'news/v40-leona.webp',
+  ],
+  [
+    'Lilith Antyhope · Hawara Hollow',
+    'New Agent for Version 4.x. Episode 07. Tied to Arche, Ether and The Creator.',
+    'news/v40-lilith.webp',
+  ],
+  ['Version 4.x', 'Seven new Agents were revealed at the end of the 3.5 Special Program, each tied to one of the seven Great Hollows.'],
   ['In Honkai: Star Rail', 'Astra Yao and Ellen Joe join Honkai: Star Rail for its side of the crossover, with Astra Yao free there.'],
   ['DJMAX RESPECT V', 'A collaboration with the rhythm game, some time in 2027.'],
 ];
