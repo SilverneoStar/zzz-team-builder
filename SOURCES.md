@@ -45,6 +45,7 @@ Every outside source this site's information comes from, and exactly which files
 | KodieCalcs Kafka page and infographic (kodiecalcs.pages.dev/zzz/kafka, 3.4 CES), plus Kafka build guides on Icy Veins, GamsGo, TOPUPlive and GameMarket (Dec 2026) | Kafka's 4-piece and 2-piece alternatives, and the note that most of her damage is Disorder | `src/data/upcoming.js` |
 | Kafka community build guide (infographic shared by the project owner, Dec 2026) | Kafka's W-Engine order, 4-piece and 2-piece sets, main stats, substats, skill order and teams | `src/data/upcoming.js` |
 | Fan datamine and beta sites (3.5 beta) | Upcoming Agents' kits, builds and base stats, shown only with beta info on | `src/data/upcoming.js`, `src/data/agentStatsBeta.js`, `src/data/enginePicks.js`, `src/data/teamBuffs.js` |
+| [GameTrader: ZZZ 3.5 starts 13 Jan 2027](https://www.gametrader.sg/blog/zenless-zone-zero-3-5-in-our-times-cecilia-hugie-13-january-2027/) (Dec 30, 2026), a summary of the official 3.5 Intel Report | Phase 1 and 2 channel end times, First-Rate Audience, the login events, gameplay modes and quality-of-life changes | `src/data/news.js` (`FUTURE`) |
 
 Synergy checks, team suggestions for endgame, build review grades and "Worth pulling" verdicts are this site's own rules, worked out from the data above.
 | [GameWith: Gacha Animations](https://gamewith.net/zenless-zone-zero/46255) (read Dec 27, 2026) | In the game's search animation the TVs show each rank's letter: gold for S, purple for A, blue for B. The pyramid of ten TVs is from the project owner (Dec 27, 2026). The reveal itself is drawn by this site | `src/lib/tvWall.js`, `src/components/FullReveal.jsx`, `src/reveal.css` |
@@ -56,4 +57,3 @@ See [NOTICE.md](NOTICE.md#third-party-software): React, Vite, Google Fonts, Tess
 ## Removal requests
 
 Rights holders can ask for any of the information above to be changed or removed by [opening an issue](https://github.com/SilverneoStar/zzz-team-builder/issues); it will be removed from the files listed under that source.
-| [GameTrader: ZZZ 3.5 starts 13 Jan 2027](https://www.gametrader.sg/blog/zenless-zone-zero-3-5-in-our-times-cecilia-hugie-13-january-2027/) (Dec 30, 2026), a summary of the official 3.5 Intel Report | Phase 1 and 2 channel end times, First-Rate Audience, the login events, gameplay modes and quality-of-life changes | `src/data/news.js` (`FUTURE`) |
