@@ -24,6 +24,7 @@ export const UPCOMING = {
         'Initial CRIT Rate 100% (Agent screen): each 1% above 50% gives the squad +18 ATK, up to +900 on top of the base +250',
       ],
       notes: [
+        'HoYoverse’s role card (3.5 Special Program): pairs well with Attack Agents, gives teammates a massive DMG buff, raises the enemy’s Stun DMG Multiplier and can activate Ether Veil. Her signature W-Engine is Seadream Pearl (Phase 1 of 3.5).',
         'Discs and W-Engines follow Sunna and Lucia: Moonlight Lullaby 4-piece (or Swing Jazz) and Energy Regen on slot 6, so her EX Specials keep coming.',
         'Where they build ATK or HP, she builds CRIT Rate instead: her Core Skill gives +14.4%, and Woodpecker Electro 2-piece and a CRIT Rate disc 4 cover most of the rest.',
         'EX Special Attack 01 gives the squad the Brigade Buff (CRIT DMG +30% for 30s) and sends her off-field to follow up when the on-field Agent Perfect Dodges, uses an Assist Follow-Up or attacks.',
@@ -62,6 +63,7 @@ export const UPCOMING = {
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
       targets: ['Base HP 19,500 (Agent screen): each 500 over 12,000 gives +4% CRIT Rate, up to +60%'],
       notes: [
+        'HoYoverse’s role card (3.5 Special Program): raises her CRIT Rate based on Max HP, can unleash a powerful, precise attack in midair, and deals burst damage with her Ultimate when an enemy is Stunned. Her signature W-Engine is Featherveil Bite (Phase 2 of 3.5).',
         'Her Additional Ability turns HP into CRIT Rate (with a Support, Stun or Defense teammate), so HP % comes before CRIT Rate: at 19,500 base HP she gets the full +60%, and disc 4 can go CRIT DMG.',
         'Her aerial EX Specials cost 10% of her Max HP per hit (only above 30% HP) and her Enhanced EXs heal 30% and 10% back, so a bigger HP pool also keeps her flying longer.',
         'Her Ultimate fills Combo to 6 and starts Burst for up to 6s: Basic Attack chains on its own, ignores the HP limit and refunds the HP spent.',

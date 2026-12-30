@@ -1,12 +1,11 @@
 // What's New: the current version, from the Version 3.4 Special Program
-// (Nov 20, 2026) and the official posts and images. Dates are server time
+// (Nov 20, 2026); Coming later from the 3.5 Special Program (Dec 30, 2026) and the official posts and images. Dates are server time
 // (Asia, UTC+8). Images in public/news. Add the next version when its
 // program airs.
 
 // For the countdown. Phase 2 times from the official Limited-Time Channels post
 // (Kafka Jan 1 12:00 to Jan 21 14:59, Alice Jan 1 12:00 to Jan 12 14:59). `expected`: not announced yet.
 export const MILESTONES = [
-  { label: '3.5 Special Program', detail: 'Livestream for Version 3.5, with a redeem code', at: '2026-12-30T19:30:00+08:00' },
   { label: '3.4 Phase 2', detail: 'Kafka’s debut and Alice’s rerun', at: '2027-01-01T12:00:00+08:00' },
   { label: 'Phase 1 ends', detail: 'Last day for Sunbringer and Robin’s channels', at: '2027-01-12T15:00:00+08:00' },
   { label: 'Version 3.5', detail: 'When Kafka’s channel ends', at: '2027-01-21T11:00:00+08:00', expected: true },
@@ -101,10 +100,17 @@ export const EXTRAS = [
   },
 ];
 
-// Redeem codes, checked against several trackers. None has an announced end date.
+// Redeem codes, checked against several trackers. None has an announced end date
+// except the livestream code.
 export const CODES = {
   checked: 'Dec 30',
   list: [
+    {
+      code: 'WITHCECILIA',
+      rewards: 'Polychrome ×300, Denny ×30,000, Senior Investigator Log ×2, W-Engine Energy Module ×3',
+      since: 'Dec 30',
+      note: 'The 3.5 Special Program code. Valid until Jan 1, 23:59 (UTC+8).',
+    },
     { code: 'ZZZ34SUNBRINGER', rewards: 'Polychrome ×60, Denny ×6,666', since: 'Nov 20' },
     {
       code: 'RETURN2ZZZ',
@@ -143,8 +149,32 @@ export const CODES = {
 /** The official redemption page, with the code filled in. */
 export const redeemUrl = (code) => `https://zenless.hoyoverse.com/redemption?code=${code}`;
 
+// From the Version 3.5 "In Our Times" Special Program (Dec 30, 2026). `image`: optional.
 export const FUTURE = [
-  ['Version 3.5', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
+  [
+    'Version 3.5 · Phase 1',
+    'New: Cecilia (S-Rank Wind Support, Angels of Delusion), Night’s Glow on the Shimmering Ocean, with her W-Engine Seadream Pearl.',
+    'news/v35-cecilia.webp',
+  ],
+  ['Version 3.5 · Phase 1', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy.', 'news/v35-vivian.webp'],
+  [
+    'Version 3.5 · Phase 2',
+    'New: Hugie Hermond (S-Rank Ice Rupture, Ridu Times), Truth in the Making, with her W-Engine Featherveil Bite.',
+    'news/v35-hugie.webp',
+  ],
+  ['Version 3.5 · Phase 2', 'Rerun: Remielle, Paradise Regained, with Ode of Resurrected Wings.', 'news/v35-remielle.webp'],
+  [
+    'Main Story Season 3 Interlude: In Our Times',
+    'The next Major Commission. The ballads of years past, and the dawn of something new.',
+    'news/v35-in-our-times.webp',
+  ],
+  [
+    'Extra! Extra! The Great Firework Heist!',
+    'A 3.5 event with the Hermond sisters on Gilded Carrot Day. Polychromes among the rewards.',
+    'news/v35-firework-heist.webp',
+  ],
+  ['Version 3.5 release', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
+  ['Version 4.0', 'New Agents for 4.0 were teased at the end of the 3.5 Special Program.'],
   ['In Honkai: Star Rail', 'Astra Yao and Ellen Joe join Honkai: Star Rail for its side of the crossover, with Astra Yao free there.'],
   ['DJMAX RESPECT V', 'A collaboration with the rhythm game, some time in 2027.'],
 ];

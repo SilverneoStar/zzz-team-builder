@@ -170,7 +170,7 @@ export default function NewsPage() {
         id="news-codes"
         sticker="mascot.svg"
         title="Redeem codes"
-        sub={`no end dates announced · checked ${CODES.checked}`}
+        sub={`checked ${CODES.checked} · end dates noted where announced`}
         count={CODES.list.length}
       >
         <ul className="news-codes">
@@ -223,9 +223,14 @@ export default function NewsPage() {
         </Carousel>
       </Fold>
 
-      <Fold id="news-later" sticker="mascot.svg" title="Coming later" sub="announced or expected" defaultOpen={false}>
+      <Fold id="news-later" sticker="mascot.svg" title="Coming later" sub="Version 3.5 and beyond" defaultOpen={false}>
+        <Carousel steady label="Coming later" perView={1} perViewWide={3}>
+          {FUTURE.filter((x) => x[2]).map(([name, text, image]) => (
+            <Card key={image} image={image} title={name} text={text} />
+          ))}
+        </Carousel>
         <ul className="news-list">
-          {FUTURE.map(([name, text]) => (
+          {FUTURE.filter((x) => !x[2]).map(([name, text]) => (
             <li key={name} className="news-card">
               <strong>{name}</strong>
               <span className="news-small">{text}</span>
