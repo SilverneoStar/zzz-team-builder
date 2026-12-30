@@ -234,6 +234,16 @@ export const FUTURE = [
     'New Agent for Version 4.x. Episode 07. Tied to Arche, Ether and The Creator.',
     'news/v40-lilith.webp',
   ],
+  [
+    'A girl still to be named',
+    'Teased at the end of the 3.5 Special Program, watching the fireworks over the city. Her name and Hollow are not out yet.',
+    'news/v40-teased-girl.webp',
+  ],
+  [
+    'Jinni, the Storyteller',
+    'Also yet to come. Jinni appears among the names on the Papago Hollow card.',
+    'news/v40-jinni.webp',
+  ],
   ['Version 4.x', 'Seven new Agents were revealed at the end of the 3.5 Special Program, each tied to one of the seven Great Hollows.'],
   ['In Honkai: Star Rail', 'Astra Yao and Ellen Joe join Honkai: Star Rail for its side of the crossover, with Astra Yao free there.'],
   ['DJMAX RESPECT V', 'A collaboration with the rhythm game, some time in 2027.'],
