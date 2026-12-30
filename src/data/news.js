@@ -8,7 +8,7 @@
 export const MILESTONES = [
   { label: '3.4 Phase 2', detail: 'Kafka’s debut and Alice’s rerun', at: '2027-01-01T12:00:00+08:00' },
   { label: 'Phase 1 ends', detail: 'Last day for Sunbringer and Robin’s channels', at: '2027-01-12T15:00:00+08:00' },
-  { label: 'Version 3.5', detail: 'When Kafka’s channel ends', at: '2027-01-21T11:00:00+08:00', expected: true },
+  { label: 'Version 3.5', detail: 'The Jan 13 update. Cecilia’s channel opens after it', at: '2027-01-13T06:00:00+08:00', expected: true },
 ];
 
 export const VERSION = {
@@ -153,10 +153,10 @@ export const redeemUrl = (code) => `https://zenless.hoyoverse.com/redemption?cod
 export const FUTURE = [
   [
     'Version 3.5 · Phase 1',
-    'New: Cecilia (S-Rank Wind Support, Angels of Delusion), Night’s Glow on the Shimmering Ocean, with her W-Engine Seadream Pearl. Until Feb 3, 11:59.',
+    'New: Cecilia (S-Rank Wind Support, Angels of Delusion), Night’s Glow on the Shimmering Ocean, with her W-Engine Seadream Pearl. From the Jan 13 update to Feb 3, 11:59.',
     'news/v35-cecilia.webp',
   ],
-  ['Version 3.5 · Phase 1', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy. Until Feb 3, 11:59.', 'news/v35-vivian.webp'],
+  ['Version 3.5 · Phase 1', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy. From the Jan 13 update to Feb 3, 11:59.', 'news/v35-vivian.webp'],
   [
     'Version 3.5 · Phase 2',
     'New: Hugie Hermond (S-Rank Ice Rupture, Ridu Times), Truth in the Making, with her W-Engine Featherveil Bite. Feb 3, 12:00 to Feb 23, 14:59.',
@@ -198,20 +198,22 @@ export const FUTURE = [
     'Log in daily from Feb 5 to 10 and take part in the prediction for a share of 6.6 billion Polychromes.',
     'news/v35-speed-rush.webp',
   ],
-  ['Free W-Engine: First-Rate Audience', 'A free A-Rank Support W-Engine in 3.5.'],
+  ['Free W-Engine: First-Rate Audience', 'A new A-Rank Support W-Engine, given as a gift in 3.5.'],
   [
     'Login events',
     'Three 7-day login events: Grand Opening Gift and Fireworks for the New Year (Encrypted Master Tape ×10 each), and the “En-Nah” Commemorative Gift (Boopon ×10).',
   ],
   [
     'Gameplay',
-    'Enigma of the Labyrinth: Data Catcher and Annihilation Simulacrum. Advanced Bounty and Data Bounty give double rewards.',
+    'Enigma of the Labyrinth: Data Catcher and Annihilation Simulacrum. Advanced Bounty: Area Patrol and Data Bounty: Combat Simulation give double rewards.',
   ],
   [
     'Quality of life',
-    'A-Rank W-Engines can be overclocked in batches, Achievements can be claimed in one click, Titles and Badges get their own screens, and the Compendium shows material counts in Combat Simulation.',
+    'A-Rank W-Engines can be overclocked in batches, Achievements can be claimed in one click, Titles and Badges get their own screens with markers on the editable ones, and the Compendium’s Combat Simulation shows how many upgrade materials you hold (from Legendary Proxy).',
   ],
-  ['Version 3.5 release', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
+  ['More 3.5 events', 'Luck and Fortune Are All Around, Operation: Top-Rank Expose, Gilded Fortune’s Lumina Gift! and Charge! Verdict Against the Negative Reviews.'],
+  ['Gifts up for grabs', 'Robin can still be claimed by logging in during 3.5. The 3.4 check-in event for 1,600 Polychromes starts Jan 1.'],
+  ['Version 3.5 release', 'Jan 13, 2027. The channels open after the update.'],
   [
     'Ashley Dragnard · Cretan Hollow',
     'New Agent for Version 4.x. Episode 01, The Day the Morning Star Fell. Tied to the Outsiders and the Ethereal-Slaying Katana Tailless.',
