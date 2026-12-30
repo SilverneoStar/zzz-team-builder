@@ -246,7 +246,7 @@ export const FUTURE = [
   ],
   [
     'Jinni, the Storyteller',
-    'Teased in a 3.x stream as the Storyteller. The first of the four keys to come online, and named on the Papago Hollow card.',
+    'Teased in a 3.x stream as the Storyteller. The only one of the four keys with its upload started. Named on the Papago Hollow card.',
     'news/v40-jinni.webp',
   ],
   [
