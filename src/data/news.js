@@ -38,9 +38,9 @@ export const FREE = [
     text: 'Log in to claim her during 3.4 or 3.5, with materials to reach Level 40 and a set of Drive Discs with her recommended main stats.',
   },
   {
-    name: 'Surprises Are on the Way (Jan 1 to 12)',
+    name: 'Surprises Are on the Way',
     image: 'news/surprises-checkin.webp',
-    text: 'The version giveaway: log in on any 7 days during the event for Polychrome ×1,600.',
+    text: 'The version giveaway, Jan 1 10:00 to Jan 12 03:59 (server time): log in on any 7 days for Polychrome ×1,600. Needs Inter-Knot Lv. 5 and the Event feature, unlocked in the Prologue “The Hare and the Proxy”.',
   },
   {
     name: 'Check-in rewards',
