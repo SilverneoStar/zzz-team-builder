@@ -3,7 +3,18 @@
 import { useState } from 'react';
 import { AGENT_BY_ID, signatureOf } from '../data/game.js';
 import { BANNERS } from '../data/banners.js';
-import { CHANNEL_NOTE, CODES, EVENTS, EXTRAS, FREE, FUTURE, MILESTONES, AGENT_IMAGES, VERSION, redeemUrl } from '../data/news.js';
+import {
+  CHANNEL_NOTE,
+  CODES,
+  EVENTS,
+  EXTRAS,
+  FREE,
+  FUTURE,
+  MILESTONES,
+  AGENT_IMAGES,
+  VERSION,
+  redeemUrl,
+} from '../data/news.js';
 import Carousel from './Carousel.jsx';
 import Countdown from './Countdown.jsx';
 import Fold from './Fold.jsx';
@@ -159,7 +170,7 @@ export default function NewsPage() {
         id="news-codes"
         sticker="mascot.svg"
         title="Redeem codes"
-        sub={`no end dates announced; checked ${CODES.checked}`}
+        sub={`no end dates announced · checked ${CODES.checked}`}
         count={CODES.list.length}
       >
         <ul className="news-codes">
@@ -180,7 +191,9 @@ export default function NewsPage() {
               </span>
               <span className="news-small">{c.rewards}</span>
               {(c.since || c.note) && (
-                <span className="news-small muted">{[c.since && `Since ${c.since}.`, c.note].filter(Boolean).join(' ')}</span>
+                <span className="news-small muted">
+                  {[c.since && `Since ${c.since}.`, c.note].filter(Boolean).join(' ')}
+                </span>
               )}
             </li>
           ))}

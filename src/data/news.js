@@ -6,6 +6,7 @@
 // For the countdown. Phase 2 times from the official Limited-Time Channels post
 // (Kafka Jan 1 12:00 to Jan 21 14:59, Alice Jan 1 12:00 to Jan 12 14:59). `expected`: not announced yet.
 export const MILESTONES = [
+  { label: '3.5 Special Program', detail: 'Livestream for Version 3.5, with a redeem code', at: '2026-12-30T19:30:00+08:00' },
   { label: '3.4 Phase 2', detail: 'Kafka’s debut and Alice’s rerun', at: '2027-01-01T12:00:00+08:00' },
   { label: 'Phase 1 ends', detail: 'Last day for Sunbringer and Robin’s channels', at: '2027-01-12T15:00:00+08:00' },
   { label: 'Version 3.5', detail: 'When Kafka’s channel ends', at: '2027-01-21T11:00:00+08:00', expected: true },
@@ -92,7 +93,7 @@ export const EXTRAS = [
 
 // Redeem codes, checked against several trackers. None has an announced end date.
 export const CODES = {
-  checked: 'Dec 23',
+  checked: 'Dec 30',
   list: [
     { code: 'ZZZ34SUNBRINGER', rewards: 'Polychrome ×60, Denny ×6,666', since: 'Nov 20' },
     {
@@ -107,6 +108,12 @@ export const CODES = {
       rewards: 'Polychrome ×50',
       since: 'Dec 20',
       note: 'Reported for the America and Europe servers only.',
+    },
+    {
+      code: 'SEASUNBRINGER',
+      rewards: 'W-Engine Energy Module ×1, Denny ×20,000',
+      since: 'Dec 28',
+      note: 'Posted on the official X account.',
     },
     { code: 'LEVELUP34', rewards: 'Polychrome ×20, Denny ×2,222', since: 'Nov 21' },
     { code: 'INKSHIFT34', rewards: 'Polychrome ×20, Denny ×2,222', since: 'Nov 21' },

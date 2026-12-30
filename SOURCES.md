@@ -31,6 +31,7 @@ Every outside source this site's information comes from, and exactly which files
 | [Game8's Sheer Force guide](https://game8.co/games/Zenless-Zone-Zero/archives/529477), [Icy Veins](https://www.icy-veins.com/forums/topic/83917-zenless-zone-zero-20-new-rage-meter-and-rupture-mechanic-updates), and the community damage formula ([Thereallo's notes](https://gist.github.com/Thereallo1026/b9caf4eb58405db2f79fc4b99d411baf)) | Sheer DMG ignores DEF; DEF and RES as separate multipliers | `src/lib/setCompare.js` |
 | ZZZ Team Forge | Boss gimmicks | `src/data/endgame.js` |
 | [ZZZ Build](https://zzz-build.com) | Skill upgrade order per Agent | `src/data/skillPriority.js` |
+| [Gaming Route](https://gamingroute.com/zenless-zone-zero-codes/) (Dec 26, 2026) | The Version 3.5 livestream time (Dec 30, 11:30 UTC) | `src/data/news.js` (`MILESTONES`) |
 | [GachaRevenue](https://revenue.ennead.cc/codes), [zenlesscodes.com](https://zenlesscodes.com/), [gachafeed.moe](https://gachafeed.moe/zzz/codes/), [timesaver.gg](https://timesaver.gg/blog/zenless-zone-zero-codes-september-2026) | Redeem codes, rewards, servers and end dates | `src/data/news.js` (`CODES`) |
 | [zzz.gg](https://zzz.gg) | Incarcerating Grip's stats and passive from Severian's trial | `src/data/wEngines.js` |
 | [ZZZ Agent Build Guide](https://docs.google.com/spreadsheets/d/e/2PACX-1vTj2PaPq6Py_1B5fsOPj_Moc-tN_7mut7fICczI6lz1njyEIAInTnfB7lAraX4pYCRGNbaHGlIbFZ90/pubhtml) (community Google Sheet) | Agent roles and stat targets | `src/data/statTargets.js` |
