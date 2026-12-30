@@ -241,27 +241,27 @@ export const FUTURE = [
   ],
   [
     'The four keys',
-    'Jinni, Ghost, Youkai and Fairy. Jinni shows Upload Initiated while the other three are still Offline.',
+    'Jinni, Ghost, Youkai and Fairy.',
     'news/v40-four-keys.webp',
   ],
   [
     'Jinni, the Storyteller',
-    'Teased in a 3.x stream as the Storyteller. The only one of the four keys with its upload started. Named on the Papago Hollow card.',
+    'Teased in a 3.x stream as the Storyteller. One of the four keys, named on the Papago Hollow card.',
     'news/v40-jinni.webp',
   ],
   [
     'Ghost',
-    'One of the four keys, still Offline. Named on the Hive Lord Hollow card.',
+    'One of the four keys. Named on the Hive Lord Hollow card.',
     'news/v40-ghost.webp',
   ],
   [
     'Youkai',
-    'One of the four keys, still Offline.',
+    'One of the four keys.',
     'news/v40-youkai.webp',
   ],
   [
     'Fairy',
-    'One of the four keys, still Offline.',
+    'One of the four keys.',
     'news/v40-fairy.webp',
   ],
   ['Version 4.x', 'Seven new Agents were revealed at the end of the 3.5 Special Program, each tied to one of the seven Great Hollows.'],
