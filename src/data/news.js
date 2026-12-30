@@ -174,6 +174,21 @@ export const FUTURE = [
     'news/v35-firework-heist.webp',
   ],
   [
+    'Cecilia outfit: Tidestained Melody',
+    'A new outfit for Cecilia. Cloaked in moonlight, she rises from the depths of the tides.',
+    'news/v35-cecilia-outfit.webp',
+  ],
+  [
+    'Munin, Hugie’s sister',
+    'The Ridu Times girl in the beret, Hugie’s younger sister, is confirmed to be playable later.',
+    'news/v35-munin.webp',
+  ],
+  [
+    'Lucia sheep plush accessory',
+    'A little sheep plush modelled on Lucia, for the 2027 Year of the Sheep.',
+    'news/v35-lucia-sheep.webp',
+  ],
+  [
     'Ridu Fashion Project (from Jan 27)',
     'A free outfit vote: pick between new outfit designs for Lucia, Dialyn and Zhao. The Agent with the most votes gets the new outfit, free in a future version.',
     'news/v35-ridu-fashion.webp',
