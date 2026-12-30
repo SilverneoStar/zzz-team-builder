@@ -38,6 +38,9 @@ Every outside source this site's information comes from, and exactly which files
 | Nanoka (fan account) | 3.4 preview images: beta art, stats and effects of Kafka's, Sunbringer's and Robin's signature W-Engines (marked Beta) | `src/data/upcoming.js`, `src/data/wEngines.js`, `public/w-engines/` |
 | HoYoverse's Kafka Agent posts (Agent Intro, Gameplay Details, Recommended W-Engine, Dec 2026, shared by the project owner) | Kafka's recommended teams and Additional Ability note | `src/data/upcoming.js` |
 | Remielle and Velina team guides on Mobalytics, Icy Veins and GameMarket (Dec 2026) | Remielle + Velina as a top team for Kafka, Aria, Grace, Vivian and Piper | `src/data/builds.js`, `src/data/upcoming.js` |
+| zzz.gachabase.net Kafka beta pages (3.4.2) | Kafka's Core Skill stats (Base ATK +75, Energy Regen +0.36) | `src/data/agentStats.js` |
+| Kafka build guides on Icy Veins, GamsGo, GameMarket and BuffBuff (Nov to Dec 2026) | Kafka's slot 5 and 6 main stats, substat order, Thunder Metal 2-piece | `src/data/upcoming.js` |
+| Alice build guides on Mobalytics, Icy Veins, GenshinBuilds, Sportskeeda and GosuGamers | Alice's 2-piece order, slot 5 main stat, substat order, Timeweaver | `src/data/builds.js` |
 | KodieCalcs Kafka page and infographic (kodiecalcs.pages.dev/zzz/kafka, 3.4 CES), plus Kafka build guides on Icy Veins, GamsGo, TOPUPlive and GameMarket (Dec 2026) | Kafka's 4-piece and 2-piece alternatives, and the note that most of her damage is Disorder | `src/data/upcoming.js` |
 | Kafka community build guide (infographic shared by the project owner, Dec 2026) | Kafka's W-Engine order, 4-piece and 2-piece sets, main stats, substats, skill order and teams | `src/data/upcoming.js` |
 | Fan datamine and beta sites (3.5 beta) | Upcoming Agents' kits, builds and base stats, shown only with beta info on | `src/data/upcoming.js`, `src/data/agentStatsBeta.js`, `src/data/enginePicks.js`, `src/data/teamBuffs.js` |

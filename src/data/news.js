@@ -3,8 +3,8 @@
 // (Asia, UTC+8). Images in public/news. Add the next version when its
 // program airs.
 
-// For the countdown. Phase 2's opening hour isn't in the posts, so it uses
-// the usual one. `expected`: not announced yet.
+// For the countdown. Phase 2 times from the official Limited-Time Channels post
+// (Kafka Jan 1 12:00 to Jan 21 14:59, Alice Jan 1 12:00 to Jan 12 14:59). `expected`: not announced yet.
 export const MILESTONES = [
   { label: '3.4 Phase 2', detail: 'Kafka’s debut and Alice’s rerun', at: '2027-01-01T12:00:00+08:00' },
   { label: 'Phase 1 ends', detail: 'Last day for Sunbringer and Robin’s channels', at: '2027-01-12T15:00:00+08:00' },
@@ -27,7 +27,8 @@ export const AGENT_IMAGES = {
   kafka: { src: 'news/kafka-debut.webp', alt: 'Kafka, Final Act’s Nocturne, with Requiem Araneae' },
   'alice-thymefield': { src: 'news/alice-rerun.webp', alt: 'Alice, Sworn to Noble Courage, with Practiced Perfection' },
 };
-export const CHANNEL_NOTE = 'Phase 1 channels run until Jan 12, 14:59. Kafka’s runs Jan 1 to 21 and Alice’s Jan 1 to 12.';
+export const CHANNEL_NOTE =
+  'Phase 1 channels run until Jan 12, 14:59. Phase 2 opens Jan 1 at 12:00: Kafka and Requiem Araneae until Jan 21, 14:59, and Alice’s rerun with Practiced Perfection until Jan 12, 14:59 (server time).';
 
 export const FREE = [
   {

@@ -90,9 +90,9 @@ export const UPCOMING = {
     trial: {
       source: 'Beta + community guides',
       fourPiece: ['freedom-blues', 'chaos-jazz', 'feathered-fate', 'thunder-metal'],
-      twoPiece: ['swing-jazz', 'moonlight-lullaby', 'chaos-jazz', 'freedom-blues'],
-      main: { 4: 'Anomaly Proficiency', 5: 'PEN Ratio / Electric DMG / ATK %', 6: 'Energy Regen' },
-      substats: 'ATK % and Anomaly Proficiency',
+      twoPiece: ['swing-jazz', 'moonlight-lullaby', 'chaos-jazz', 'freedom-blues', 'thunder-metal'],
+      main: { 4: 'Anomaly Proficiency', 5: 'Electric DMG / PEN Ratio / ATK %', 6: 'Energy Regen / Anomaly Mastery' },
+      substats: 'Anomaly Proficiency > ATK % > PEN > ATK',
       skills: ['core', 'special', 'chain', 'basic', 'assist', 'dodge'],
       notes: [
         'Most of her damage comes from Disorder (mainly off Shock), not her own hits, so Anomaly Proficiency is her main stat.',
