@@ -240,6 +240,11 @@ export const FUTURE = [
     'news/v40-teased-girl.webp',
   ],
   [
+    'Ghost',
+    'Also yet to come. Ghost appears among the names on the Hive Lord Hollow card.',
+    'news/v40-ghost.webp',
+  ],
+  [
     'Jinni, the Storyteller',
     'Also yet to come. Jinni appears among the names on the Papago Hollow card.',
     'news/v40-jinni.webp',
