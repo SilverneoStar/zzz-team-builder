@@ -64,9 +64,9 @@ export const EVENTS = [
   { name: 'Unbelievable Heart!', when: 'Event', image: 'news/unbelievable-heart.webp', text: 'Pour your heart into a love note. Polychromes among the rewards.' },
   {
     name: 'Snap! Tracking Hot Topics!',
-    when: 'Jan 1 to 12',
+    when: 'Camera combat event',
     image: 'news/snap-hot-topics.webp',
-    text: 'A camera combat event: battle and take a photo. Polychrome ×300 among the rewards.',
+    text: 'Jan 1 10:00 to Jan 12 03:59 (server time). Find Sheila on Sixth Street for a camera combat event: 6 themed stages, one more each day. Use “Flash of Insight” at the right moment for a filter buff that lasts longer and gets stronger with each use. Cleared stages unlock a “Hyperfocus Shot” mode with no objectives. Rewards include a Tuning Calibrator, Polychromes (×300) and Boopons. Needs Inter-Knot Lv. 20 and Chapter 1 Intermission.',
   },
   {
     name: 'Filmgoer Thank-You Gift (paid, top-ups)',
