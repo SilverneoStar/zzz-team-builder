@@ -173,6 +173,16 @@ export const FUTURE = [
     'A 3.5 event with the Hermond sisters on Gilded Carrot Day. Polychromes among the rewards.',
     'news/v35-firework-heist.webp',
   ],
+  [
+    'Ridu Fashion Project (from Jan 27)',
+    'A free outfit vote: pick between new outfit designs for Lucia, Dialyn and Zhao. The Agent with the most votes gets the new outfit, free in a future version.',
+    'news/v35-ridu-fashion.webp',
+  ],
+  [
+    '6.6 Billion: Speed Rush (Feb 5 to 10)',
+    'Log in daily from Feb 5 to 10 and take part in the prediction for a share of 6.6 billion Polychromes.',
+    'news/v35-speed-rush.webp',
+  ],
   ['Version 3.5 release', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
   ['Version 4.0', 'New Agents for 4.0 were teased at the end of the 3.5 Special Program.'],
   ['In Honkai: Star Rail', 'Astra Yao and Ellen Joe join Honkai: Star Rail for its side of the crossover, with Astra Yao free there.'],
