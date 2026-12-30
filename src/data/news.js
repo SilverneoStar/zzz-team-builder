@@ -153,16 +153,16 @@ export const redeemUrl = (code) => `https://zenless.hoyoverse.com/redemption?cod
 export const FUTURE = [
   [
     'Version 3.5 · Phase 1',
-    'New: Cecilia (S-Rank Wind Support, Angels of Delusion), Night’s Glow on the Shimmering Ocean, with her W-Engine Seadream Pearl.',
+    'New: Cecilia (S-Rank Wind Support, Angels of Delusion), Night’s Glow on the Shimmering Ocean, with her W-Engine Seadream Pearl. Until Feb 3, 11:59.',
     'news/v35-cecilia.webp',
   ],
-  ['Version 3.5 · Phase 1', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy.', 'news/v35-vivian.webp'],
+  ['Version 3.5 · Phase 1', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy. Until Feb 3, 11:59.', 'news/v35-vivian.webp'],
   [
     'Version 3.5 · Phase 2',
-    'New: Hugie Hermond (S-Rank Ice Rupture, Ridu Times), Truth in the Making, with her W-Engine Featherveil Bite.',
+    'New: Hugie Hermond (S-Rank Ice Rupture, Ridu Times), Truth in the Making, with her W-Engine Featherveil Bite. Feb 3, 12:00 to Feb 23, 14:59.',
     'news/v35-hugie.webp',
   ],
-  ['Version 3.5 · Phase 2', 'Rerun: Remielle, Paradise Regained, with Ode of Resurrected Wings.', 'news/v35-remielle.webp'],
+  ['Version 3.5 · Phase 2', 'Rerun: Remielle, Paradise Regained, with Ode of Resurrected Wings. Feb 3, 12:00 to Feb 23, 14:59.', 'news/v35-remielle.webp'],
   [
     'Main Story Season 3 Interlude: In Our Times',
     'The next Major Commission. The ballads of years past, and the dawn of something new.',
@@ -197,6 +197,19 @@ export const FUTURE = [
     '6.6 Billion: Speed Rush (Feb 5 to 10)',
     'Log in daily from Feb 5 to 10 and take part in the prediction for a share of 6.6 billion Polychromes.',
     'news/v35-speed-rush.webp',
+  ],
+  ['Free W-Engine: First-Rate Audience', 'A free A-Rank Support W-Engine in 3.5.'],
+  [
+    'Login events',
+    'Three 7-day login events: Grand Opening Gift and Fireworks for the New Year (Encrypted Master Tape ×10 each), and the “En-Nah” Commemorative Gift (Boopon ×10).',
+  ],
+  [
+    'Gameplay',
+    'Enigma of the Labyrinth: Data Catcher and Annihilation Simulacrum. Advanced Bounty and Data Bounty give double rewards.',
+  ],
+  [
+    'Quality of life',
+    'A-Rank W-Engines can be overclocked in batches, Achievements can be claimed in one click, Titles and Badges get their own screens, and the Compendium shows material counts in Combat Simulation.',
   ],
   ['Version 3.5 release', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
   [

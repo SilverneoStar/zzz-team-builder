@@ -56,3 +56,4 @@ See [NOTICE.md](NOTICE.md#third-party-software): React, Vite, Google Fonts, Tess
 ## Removal requests
 
 Rights holders can ask for any of the information above to be changed or removed by [opening an issue](https://github.com/SilverneoStar/zzz-team-builder/issues); it will be removed from the files listed under that source.
+| [GameTrader: ZZZ 3.5 starts 13 Jan 2027](https://www.gametrader.sg/blog/zenless-zone-zero-3-5-in-our-times-cecilia-hugie-13-january-2027/) (Dec 30, 2026), a summary of the official 3.5 Intel Report | Phase 1 and 2 channel end times, First-Rate Audience, the login events, gameplay modes and quality-of-life changes | `src/data/news.js` (`FUTURE`) |
