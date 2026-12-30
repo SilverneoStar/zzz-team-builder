@@ -38,6 +38,11 @@ export const FREE = [
     text: 'Log in to claim her during 3.4 or 3.5, with materials to reach Level 40 and a set of Drive Discs with her recommended main stats.',
   },
   {
+    name: 'Surprises Are on the Way (Jan 1 to 12)',
+    image: 'news/surprises-checkin.webp',
+    text: 'The version giveaway: log in on any 7 days during the event for Polychrome ×1,600.',
+  },
+  {
     name: 'Check-in rewards',
     text: '2,320 Polychromes, 10 Encrypted Master Tapes, 10 Boopons and a Pom-Pom accessory.',
   },
@@ -57,7 +62,12 @@ export const EVENTS = [
   { name: 'Opening Act: Enter the Knight', when: 'Event', image: 'news/enter-the-knight.webp', text: 'A stage show with a Bangboo knight.' },
   { name: 'Speak Your Mind Tea Party!', when: 'Event', image: 'news/tea-party.webp', text: 'A tea party with Sunbringer.' },
   { name: 'Unbelievable Heart!', when: 'Event', image: 'news/unbelievable-heart.webp', text: 'Pour your heart into a love note. Polychromes among the rewards.' },
-  { name: 'Snap! Tracking Hot Topics!', when: 'Event', image: 'news/snap-hot-topics.webp', text: 'Battle and take a photo.' },
+  {
+    name: 'Snap! Tracking Hot Topics!',
+    when: 'Jan 1 to 12',
+    image: 'news/snap-hot-topics.webp',
+    text: 'A camera combat event: battle and take a photo. Polychrome ×300 among the rewards.',
+  },
   {
     name: 'Filmgoer Thank-You Gift (paid, top-ups)',
     when: 'Until Jan 13, 05:59',
