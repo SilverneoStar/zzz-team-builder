@@ -126,9 +126,7 @@ export const DEADLY_ASSAULT = {
       buff: 'da-1',
       // HoYoverse's Inter-Knot picks: Sunbringer with Robin and a Stunner, then Ye Shunguang or Claret.
       picks: [
-        ['sunbringer', 'ju-fufu', 'robin-hsr'],
-        ['sunbringer', 'trigger', 'robin-hsr'],
-        ['sunbringer', 'roxy-ifrita-pryce', 'robin-hsr'],
+        ['sunbringer', ['ju-fufu', 'trigger', 'roxy-ifrita-pryce'], 'robin-hsr'],
         ['ye-shunguang', 'dialyn', 'zhao'],
         ['claret-flint', 'roxy-ifrita-pryce', 'alexandrina-sebastiane'],
       ],
