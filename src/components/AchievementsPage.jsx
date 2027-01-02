@@ -319,8 +319,7 @@ export default function AchievementsPage({ section }) {
       <div className="ach-foot">
         <p className="muted small">
           List compiled from community trackers (checked Jan 2, 2027). What to do is summed up in short; the game has
-          the exact wording. Achievements that come in either/or versions are one entry, since you can only earn one of
-          them.
+          the exact wording. Achievements that come in either/or versions are listed once: you only need one.
         </p>
         <button
           type="button"
