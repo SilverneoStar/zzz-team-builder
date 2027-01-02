@@ -1,0 +1,101 @@
+/* The game's names with a plain tag and a note */
+.term button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  cursor: help;
+}
+.term button:hover,
+.term button[aria-expanded='true'] {
+  color: var(--accent);
+}
+.term__kind {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.term__note {
+  position: fixed;
+  z-index: 60;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.term__note b {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--fg);
+}
+.term__note i,
+.names dt i {
+  margin-left: 4px;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.86em;
+}
+.changes {
+  margin: 14px 0;
+}
+.changes h4 {
+  margin: 0 0 6px;
+}
+.changes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.changes li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.changes li > b {
+  color: var(--fg);
+}
+.changes em {
+  font-style: normal;
+  color: var(--accent);
+}
+.changes em::after {
+  content: ': ';
+}
+.names {
+  margin-top: 22px;
+}
+.names dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0 26px;
+  margin: 0 0 12px;
+}
+.names dl > div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.names dt {
+  color: var(--fg);
+  font-weight: 600;
+}
+.names dd {
+  margin: 2px 0 0;
+}
+.changes h4 {
+  font-size: 0.95rem;
+}

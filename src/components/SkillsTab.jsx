@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useShowBeta } from '../lib/betaInfo.js';
 import BetaHidden from './BetaHidden.jsx';
+import Plain, { NameList } from './Plain.jsx';
 import { AGENTS } from '../data/agents.js';
 import { passiveCondition, passiveStatus } from '../lib/analyze.js';
 
@@ -53,7 +54,15 @@ function fill(text, values) {
   });
 }
 
-const paras = (text, values = []) => text.split('\n').map((line, i) => <p key={i}>{fill(line, values)}</p>);
+// Each paragraph, with the game's names explained (Plain).
+const paras = (id, text, values = []) =>
+  text.split('\n').map((line, i) => (
+    <p key={i}>
+      <Plain id={id} rest={(s) => fill(s, values)}>
+        {line}
+      </Plain>
+    </p>
+  ));
 
 // A skill with several versions (like Pyrois's four Ultimates): each one's
 // effect in short and when it's best to use.
@@ -213,7 +222,9 @@ export default function SkillsTab({ agent: a, team }) {
                 <li key={kind + name}>
                   <span className="skills__kind">{kind}</span>
                   <b className="skills__name">{name}</b>
-                  <p>{text}</p>
+                  <p>
+                    <Plain id={a.id}>{text}</Plain>
+                  </p>
                   {parts && <Parts parts={parts} />}
                 </li>
               ))}
@@ -226,14 +237,20 @@ export default function SkillsTab({ agent: a, team }) {
         <Rotation key={r.title} r={r} agentId={a.id} />
       ))}
 
-      <Core core={kit.core} />
+      <Core id={a.id} core={kit.core} />
       {kit.ability && <Ability agent={a} ability={kit.ability} team={inTeam ? team : null} />}
-      {kit.mindscapes?.length > 0 && <Mindscapes list={kit.mindscapes} current={mindscape} />}
+      {kit.mindscapes?.length > 0 && <Mindscapes id={a.id} list={kit.mindscapes} current={mindscape} />}
       {kit.potential && (
-        <Potential potential={kit.potential} current={inTeam ? (team.loadouts?.[a.id]?.potential ?? 0) : null} />
+        <Potential
+          id={a.id}
+          potential={kit.potential}
+          current={inTeam ? (team.loadouts?.[a.id]?.potential ?? 0) : null}
+        />
       )}
       {kit.potentialBeta &&
         (showBeta ? <PotentialBeta p={kit.potentialBeta} /> : <BetaHidden what={`${a.name}’s upcoming Potential`} />)}
+
+      <NameList agent={a} />
 
       {kit.source ? (
         <p className="muted small skills__src">
@@ -283,7 +300,7 @@ function LevelPicker({ labels, value, onChange, name }) {
 }
 
 // The Core Passive, with a level picker.
-function Core({ core }) {
+function Core({ id, core }) {
   const [lv, setLv] = useState(LEVELS.length - 1);
   const keys = Object.keys(core.values);
   const vals = keys.map((k) => core.values[k][lv]);
@@ -298,7 +315,7 @@ function Core({ core }) {
       </summary>
       <div className="skills__body">
         {keys.length > 0 && <LevelPicker labels={LEVELS} value={lv} onChange={setLv} name="Core Passive level" />}
-        {paras(core.text, vals)}
+        {paras(id, core.text, vals)}
         {extra.length > 0 && (
           <dl className="skills__values">
             {extra.map((k) => (
@@ -325,7 +342,7 @@ function Ability({ agent: a, ability, team }) {
         {s && <span className={`skills__state${s.active ? ' is-on' : ''}`}>{s.active ? 'On' : 'Off'}</span>}
       </summary>
       <div className="skills__body">
-        {paras(ability.text)}
+        {paras(a.id, ability.text)}
         <p className="muted small">
           {s
             ? s.active
@@ -339,7 +356,7 @@ function Ability({ agent: a, ability, team }) {
 }
 
 // The Mindscapes list.
-function Mindscapes({ list, current }) {
+function Mindscapes({ id, list, current }) {
   return (
     <details className="skills__group">
       <summary>
@@ -350,7 +367,9 @@ function Mindscapes({ list, current }) {
         {list.map((t, i) => (
           <li key={i} className={current != null && i < current ? 'is-on' : ''}>
             <span className="skills__ms-n">M{i + 1}</span>
-            <p>{t}</p>
+            <p>
+              <Plain id={id}>{t}</Plain>
+            </p>
           </li>
         ))}
       </ol>
@@ -387,7 +406,7 @@ function PotentialBeta({ p }) {
 }
 
 // Potential, with a level picker.
-function Potential({ potential: p, current }) {
+function Potential({ id, potential: p, current }) {
   const [lv, setLv] = useState(current || 1);
   const aw = p.awakened;
   const awIdx = lv - (aw?.from ?? 2);
@@ -422,7 +441,9 @@ function Potential({ potential: p, current }) {
             <li key={kind + name}>
               <span className="skills__kind">{kind}</span>
               <b className="skills__name">{name}</b>
-              <p>{text}</p>
+              <p>
+                <Plain id={id}>{text}</Plain>
+              </p>
             </li>
           ))}
         </ul>
@@ -431,6 +452,7 @@ function Potential({ potential: p, current }) {
             <h4 className="micro-title">Awakened Potential · {aw.name}</h4>
             {awIdx >= 0 ? (
               paras(
+                id,
                 aw.text,
                 aw.values.map((v) => v[awIdx]),
               )

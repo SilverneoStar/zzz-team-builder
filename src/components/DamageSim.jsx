@@ -6,6 +6,7 @@ import { gearBuildOf } from '../lib/builds.js';
 import { simulate } from '../lib/damage.js';
 import { baseStats } from '../lib/statEstimate.js';
 import { goalsOf, loadMyStats } from '../lib/statGoals.js';
+import Plain from './Plain.jsx';
 import Portrait from './Portrait.jsx';
 import '../sim.css';
 
@@ -336,7 +337,9 @@ export default function DamageSim({ agentId }) {
           <li key={m.id} className={m.count ? '' : 'is-off'}>
             <div className="sim__what">
               <b>{m.press}</b>
-              <span>{m.does}</span>
+              <span>
+                <Plain id={a.id}>{m.does}</Plain>
+              </span>
               <span className="muted small sim__nums">
                 {m.kind === ECHO ? 'Adds up by itself' : numbers(m)} · {int(m.plain)}
                 {m.crit ? ` normal, ${int(m.crit)} CRIT` : m.kind !== ECHO && ', never CRITs'}

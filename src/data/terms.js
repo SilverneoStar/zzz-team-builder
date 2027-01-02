@@ -1,0 +1,627 @@
+// The game's own names in plain words, per Agent: [name, kind, what it is,
+// another spelling]. And CHANGES: why the same button does something else.
+// Rewritten from data/skills/*.json (sources in SOURCES.md).
+export const KINDS = {
+  Meter: 'fills up as you fight; full, or full enough, it unlocks something',
+  Charge: 'a few points you save and spend',
+  Mark: 'sits on the enemy',
+  Buff: 'makes the squad or this Agent stronger',
+  Mode: 'changes what the buttons do for a while',
+  Move: 'one attack',
+  Zone: 'a field that buffs the squad while it’s open',
+  Effect: 'something that happens by itself',
+  Helper: 'fights next to you',
+};
+
+// Used in many kits: these get a note, but no tag.
+const COMMON = [
+  ['Burn', 'Anomaly', 'The Fire one. The enemy takes damage again and again for 10 seconds.'],
+  ['Shock', 'Anomaly', 'The Electric one. Lightning hits the enemy for 10 seconds.'],
+  ['Corruption', 'Anomaly', 'The Ether one. The enemy takes damage again and again for 10 seconds.'],
+  ['Assault', 'Anomaly', 'The Physical one. A single big hit that also makes the enemy flinch.', 'Assaults'],
+  ['Frostbite', 'Anomaly', 'The Ice one. Freezes the enemy for a moment; breaking out of it is a Shatter.'],
+  ['Shatter', 'Anomaly', 'The hit when a frozen enemy breaks free.'],
+  ['Windswept', 'Anomaly', 'The Wind one.'],
+  ['Vortex', 'Anomaly', 'What happens when Wind meets another Anomaly on the same enemy: a big hit.', 'Vortexes'],
+  ['Disorder', 'Anomaly', 'A second Anomaly replaces the first one: what was left of it lands at once.'],
+  ['Polarity Disorder', 'Anomaly', 'A smaller Disorder that leaves the Anomaly on the enemy, so you can do it again.'],
+  ['Abloom', 'Anomaly', 'The Anomaly on the enemy deals its damage one extra time, and stays.', 'Ablooms'],
+  ['Aftershock', 'Attack type', 'Extra hits that come by themselves, often from off the field. Some Agents and discs make them stronger.', 'Aftershocks'],
+  ['Ether Veil', 'Zone', 'A special field one Agent opens. It lasts a while and buffs the squad.', 'Ether Veils'],
+  ['Totalize', 'Attack type', 'One huge hit that uses up what is left of the Stun.'],
+  ['Gash', 'Mark', 'A wound on the enemy, up to 3. Armorers open them and spend them.'],
+  ['Maim', 'Attack type', 'The extra hit from spending one Gash.', 'Maims'],
+  ['Laceration', 'Stat', 'What Armorers use instead of CRIT DMG. Past 100% CRIT Rate it can land twice.'],
+  ['Sharpness', 'Resource', 'What Armorers use instead of Energy.'],
+  ['Adrenaline', 'Resource', 'What Rupture Agents use instead of Energy.'],
+  ['Sheer Force', 'Stat', 'What Rupture Agents attack with. It ignores the enemy’s DEF.'],
+  ['Vital View', 'Effect', 'The short slow motion after a Perfect Dodge.'],
+  ['Perfect Block', 'Effect', 'Your attack meets the enemy’s just in time: no damage taken.', 'Perfect Blocks'],
+  ['Assist Points', 'Resource', 'What parries cost. They come back from Chain Attacks and Ultimates.', 'Assist Point'],
+  ['Control Skill', 'Enemy attack', 'An attack that grabs or traps you.', 'Control Skills'],
+  ['Contaminated', 'Mark', 'The enemy has Wind and another Attribute mixed on it.', 'Contamination'],
+];
+
+const OWN = {
+  'severian-lowell': [
+    ['Flow', 'Meter', 'Up to 150. Attacks and Perfect Dodges fill it. At 100, hold Attack for his biggest move.'],
+    ['Shadowflash', 'Charge', 'Up to 2. Each one dodges a hit for you and strikes back.'],
+    ['Windborne', 'Charge', 'From Perfect Dodges. Lets him switch in with a free attack.'],
+    ['Raging Whirlwind', 'Move', 'The strike that comes out by itself when he dodges with an attack.'],
+  ],
+  'sigrid-de-lazur': [
+    ['Aerial Patrol Spear', 'Mode', 'A few seconds of much more CRIT Rate. In it, holding Attack uses the big spear.'],
+    ['Converging Spear', 'Move', 'Hold Attack with a charge ready. Three stages, each bigger; then it starts over.'],
+    ['Unbridled Spear', 'Move', 'Any attack that gives a spear charge: 4th Attack, EX Special, Dodge Counter, Chain Attack, Ultimate.'],
+    ['Formation Breaker', 'Mode', 'After her Chain Attack on a Stunned boss: keep holding for all three stages in a row.'],
+  ],
+  pyrois: [
+    ['Solar Prominence', 'Meter', 'Up to 60. Hits fill it. From 30, hold Attack to spend it.'],
+    ['Mirage', 'Mode', '21 seconds after the up Ultimate: the last two held hits repeat.'],
+    ['Sunflare', 'Buff', 'From the down Ultimate. Long-lasting: more damage and Energy.'],
+    ['Phaethon', 'Helper', 'Joins in with an extra hit on his Ultimates and EX Special.'],
+  ],
+  cissia: [
+    ['Venom', 'Charge', 'Attacks give it. She spends 1 every 5 seconds for a hit, or all of it with her leap.'],
+    ['Corrode Bone', 'Move', 'The hit each Venom does. Happens by itself.'],
+    ['Serpentine Shadow', 'Charge', 'One per 6 Venom, up to 3. Hold Attack to spend one on the leap.'],
+  ],
+  'ye-shunguang': [
+    ['Enlightened Mind', 'Mode', '16 seconds after her Ultimate or Illuminating Darkness. All her buttons get stronger.'],
+    ['Qingming Sword Force', 'Charge', 'Up to 6. You need 6 to enter Enlightened Mind without an Ultimate, and you spend it there.', 'Sword Force'],
+    ['Bearer', 'Charge', 'Sword Force you gained past the limit. It turns back into Force later.'],
+    ['Culmination', 'Charge', 'Pays for some of the Force her held Special would cost.'],
+    ['Veil Vulnerability', 'Mark', 'Her hits count as if the enemy were Stunned, even when it isn’t.'],
+    ['Unity', 'Buff', 'On from the start of the fight: CRIT Rate and damage.'],
+  ],
+  seed: [
+    ['Steel Charge', 'Meter', 'Up to 150. Her hits and the Energy you spend fill it. At 120 she can punch and fire.'],
+    ['Slaughter', 'Move', 'The charged punch. It opens the way to the volleys.'],
+    ['Downfall', 'Move', 'The two big volleys after the punch, 60 Steel Charge each.'],
+    ['Vanguard', 'Helper', 'Your other Attack Agent: the one with the most ATK.'],
+    ['Besiege', 'Buff', 'When both of you have used an EX Special: more damage for both.'],
+  ],
+  'orphie-magnusson-and-magus': [
+    ['Bottled Heat', 'Meter', 'Up to 125. Their other moves fill it. At 100, hold Special for the long laser.'],
+    ['Zeroed In', 'Buff', 'From the long laser: ATK for the whole squad.'],
+    ['Crimson Vortex', 'Move', 'The laser they fire from off the field with 60 Energy.'],
+    ['Corrosive Flash', 'Move', 'The weaker one they fire without it.'],
+  ],
+  'hugo-vlad': [
+    ['Dark Abyss Reverb', 'Buff', '6 seconds of more CRIT, after a Stun or his Chain Attack.'],
+    ['Punishment', 'Move', 'His EX Special. Its last hit ends a Stun for huge damage.'],
+    ['Blaspheme', 'Move', 'His Ultimate. Its last hit does the same.'],
+  ],
+  'soldier-0-anby': [
+    ['Silver Star', 'Mark', 'Put on by her hits. She deals more damage to it.'],
+    ['White Thunder', 'Charge', 'Up to 3, from hitting the marked enemy. Special spends one per dash for an extra hit.'],
+    ['Azure Flash', 'Move', 'The dash through the marked enemy.'],
+    ['Thunder Smite', 'Move', 'The bolt after every 3rd extra hit.'],
+  ],
+  'evelyn-chevalier': [
+    ['Binding Seal', 'Mode', 'The enemy is tied to her: more CRIT Rate, and Special detonates the wires.'],
+    ['Burning Embers', 'Meter', 'Her damage fills it. Hold Attack spends half.', 'Embers'],
+    ['Burning Tether Point', 'Charge', 'Up to 3, from held Attacks and Ultimates. At 3, the next held Attack is a Chain Attack.', 'Tether Point'],
+    ['Garrote', 'Move', 'Her held Attack.', 'Garrotes'],
+  ],
+  'asaba-harumasa': [
+    ['Electro Quivers', 'Helper', 'Arrows he leaves around the enemy, up to 6. His held Attack fires them.', 'Electro Quiver'],
+    ['Electro Prison', 'Mark', 'Each arrow adds one. His dash slashes spend 2 per hit.'],
+    ['X-Mark', 'Mark', 'Shows that there are enough marks to dash and slash.', 'X-Marked'],
+    ['Gleaming Edge', 'Buff', 'From CRITs: more CRIT DMG on the slashes.'],
+  ],
+  'ellen-joe': [
+    ['Flash Freeze Charge', 'Charge', 'Each one turns an Attack into a strong Ice swing.', 'Flash Freeze Charges'],
+    ['Roaming', 'Mode', 'Hold Dodge: she skates around the enemy. Attack from here to charge her scissors.'],
+    ['Charged Scissors', 'Move', 'Hold Attack while roaming. Gives 3 Charges.'],
+    ['Swift Scissors', 'Move', 'The quick version. Gives 1 Charge.'],
+    ['Quick Charge', 'Buff', 'Her next scissors charge faster.'],
+  ],
+  'zhu-yuan': [
+    ['Enhanced Shotshells', 'Charge', 'Strong Ether shells. EX Special, Chain Attack and Ultimate give 3 each.', 'Enhanced Shotshell'],
+    ['Suppressive Mode', 'Mode', 'While you hold Attack: she fires shells.'],
+    ['Assault Mode', 'Mode', 'Her normal Attacks.'],
+  ],
+  'soldier-11': [
+    ['Fire Suppression', 'Move', 'The burning version of her Attacks. Press in rhythm, or use her EX Special to get it every time.'],
+  ],
+  'billy-kid': [
+    ['Crouching Shot', 'Mode', 'Keep attacking and he crouches: +50% DMG until you move.'],
+    ['Rolling Shot', 'Move', 'Steer while shooting: he rolls to another spot.'],
+  ],
+  'anton-ivanov': [
+    ['Burst Mode', 'Mode', 'From his EX Special. His Attacks turn Electric and use up Energy.'],
+    ['Piledriver', 'Move', 'The heavy hits of his combo.', 'Piledriver Attack'],
+    ['Drill', 'Move', 'The held 2nd Attack in Burst Mode.', 'Drill Attack'],
+  ],
+  kafka: [
+    ['Hunter’s Overture', 'Mode', 'From Special with Energy. Attack becomes slashes and Special becomes shots.'],
+    ['Recitative', 'Move', 'Attack in Hunter’s Overture: a slash that makes the Anomaly burst.'],
+    ['Aria', 'Move', 'Special in Hunter’s Overture: shots that build Shock.'],
+    ['Lightning Surge', 'Move', 'The burst itself. It counts as Disorder and leaves the Anomaly on.'],
+    ['Improvised Performance', 'Meter', 'Up to 120. Slashes and shots give 15 each. At 90, hold Attack for the big one.'],
+    ['Discordant Echo', 'Move', 'Hold Attack at 90 points: the big burst.'],
+  ],
+  'phoenix-reffaella': [
+    ['Pyreflame', 'Meter', 'Up to 120. Her fire moves fill it. At 90, hold Attack to spend it.'],
+    ['Promotion', 'Charge', 'One, from her second EX Special. Pays for a free third one.'],
+    ['Combustion Attack', 'Move', 'Any move that fills Pyreflame: EX Specials, 3rd and 4th Attack, Chain Attack, Ultimate.', 'Combustion Attacks'],
+    ['Searing Corrosion', 'Mark', 'Lets Anomaly damage CRIT on this enemy, for the whole squad.', 'Seared'],
+    ['Life Drain', 'Mode', 'After her Ultimate: she can’t attack until you bring her back in, which restores her HP.'],
+  ],
+  'remielle-dan': [
+    ['Floating Radiance', 'Meter', 'Her attacks fill it. At 120 she can start fighting on her own.'],
+    ['Phase Flow', 'Mode', 'You swap out and she keeps attacking by herself.'],
+    ['Voidflare', 'Charge', 'A teammate’s Anomaly she has stored, up to 3.', 'Voidflares'],
+    ['Luminize', 'Move', 'Sets off every stored Anomaly at once.'],
+    ['Refringe', 'Effect', 'When she strengthens a teammate’s Anomaly and stores it.', 'Refringes'],
+    ['Luminous Reflection', 'Mode', 'Her held Attack gets stronger.'],
+    ['Lumiflux Buildup', 'Mark', 'Her light on the enemy. Teammates’ Anomalies on it get stronger.'],
+    ['Prismatic', 'Mark', 'The squad builds Anomalies faster on this enemy.'],
+  ],
+  'velina-airgid': [
+    ['Windbloom', 'Meter', 'Up to 135, 45 per EX Special. At 90, hold Special for the big cyclone.'],
+    ['Sweeping Cyclone', 'Helper', 'The big cyclone. Hits every half second and explodes at the end.'],
+    ['Condensed Cyclone', 'Helper', 'A small one left by her Vortex.'],
+    ['Windbite', 'Charge', 'One per Vortex. At 2, the next Vortex is stronger and leaves the big cyclone.'],
+    ['Chromatic Tint', 'Effect', 'The cyclone takes on a teammate’s Attribute.'],
+  ],
+  promeia: [
+    ['Corrosive Chill', 'Meter', 'Her hits fill it. Every 50 becomes one Trial by Cold.'],
+    ['Trial by Cold', 'Charge', 'Up to 2. Pays for her big finisher.'],
+    ['Merciless Judgment', 'Move', 'The finisher: keep holding after her 5th Attack or after she takes the cape back.'],
+    ['Bound Absolution', 'Helper', 'Her cape, thrown next to the enemy. It keeps cutting.'],
+    ['Absolute Order', 'Mode', 'The cape is out: Special leaps in and takes it back.'],
+    ['Frost Oath', 'Charge', 'From her Ultimate: one free strong strike.'],
+  ],
+  aria: [
+    ['Fandom Power', 'Charge', 'Left on the field by her moves. Two of them skip straight to the big slam.'],
+    ['Perfect Pitch', 'Move', 'Her held Attack. The 3rd hit is the big slam that sets off Anomalies.'],
+    ['Moment of Delusion', 'Mode', 'Up to 15 seconds after her Ultimate: the slam is stronger.'],
+    ['All-Out Cheering', 'Charge', 'Three from her Ultimate. Each one charges the slam for you.', 'Cheering'],
+  ],
+  'alice-thymefield': [
+    ['Blade Etiquette', 'Meter', 'Three bars. Her hits fill them, and holding Attack spends them.'],
+    ['Polarized Assault', 'Move', 'The free Assault at the end of a full charge. Works with any Anomaly.'],
+    ['Victory State', 'Buff', 'Mindscape 6: squad hits add her extra hits.'],
+  ],
+  'vivian-banshee': [
+    ['Flight Feathers', 'Charge', 'Up to 5, from her own moves. They do nothing until you turn them into Guard Feathers.', 'Flight Feather'],
+    ['Guard Feathers', 'Charge', 'Ready to use. Each one is a strike from off the field.', 'Guard Feather'],
+    ['Featherbloom', 'Move', 'That strike. On an Anomaly it also sets it off.'],
+    ['Noblewoman', 'Mode', 'Attack dashes and gives Flight Feathers.'],
+    ['Fluttering Frock', 'Mode', 'Attack turns Flight Feathers into Guard Feathers.'],
+    ['Vivian’s Prophecy', 'Mark', 'Small hits until the Anomaly ends.'],
+  ],
+  'hoshimi-miyabi': [
+    ['Fallen Frost', 'Charge', 'Up to 6. EX Specials, her Ultimate and teammates’ Disorder give it. Hold Attack spends 2 per level.'],
+    ['Shimotsuki Stance', 'Mode', 'While you hold Attack: she charges her draw.'],
+    ['Shimotsuki', 'Move', 'The draw itself. Level 3 is by far the strongest.'],
+    ['Icefire', 'Mark', 'Put on by her Frost. Her Anomaly builds faster on it.'],
+    ['Frostburn', 'Mark', 'After her Frostbite: everyone builds Anomalies faster on this enemy.'],
+  ],
+  'tsukishiro-yanagi': [
+    ['Shinrabanshou', 'Mode', '15 seconds after her EX Special: her Attacks start from the 3rd hit.'],
+    ['Jougen', 'Mode', 'One of her two stances: more Electric DMG.'],
+    ['Kagen', 'Mode', 'The other one: ignores some DEF. Special switches between them.'],
+  ],
+  'burnice-white': [
+    ['Nitro-Fuel Cocktail', 'Mode', 'From 50 Heat until it runs out. Her moves set enemies on fire.'],
+    ['Heat', 'Meter', 'Up to 100. Spending Energy fills it. Her fire uses it up.'],
+    ['Scorched', 'Mark', 'Teammates’ hits on it set off her fire.'],
+    ['Afterburn', 'Move', 'That fire. It costs Heat and comes by itself, even from off the field.', 'Afterburns'],
+    ['Emberflow', 'Charge', 'With Potential: one strong entry after many Afterburns.'],
+  ],
+  'jane-doe': [
+    ['Passion Stream', 'Meter', 'Hits and Perfect Dodges fill it. Full, she enters Passion; then it drains.'],
+    ['Passion', 'Mode', 'Builds Assault faster and gives ATK. Hold Attack once for the long flurry.'],
+    ['Gnawed', 'Mark', 'Put on by her hits. Assault can CRIT on it.'],
+    ['Salchow Jump', 'Move', 'The long flurry.'],
+  ],
+  'grace-howard': [
+    ['Zap', 'Charge', 'Up to 8, from her shots. At 8, the next grenade builds Shock much faster.'],
+    ['Pulse', 'Charge', 'With Potential: from her Ultimate, for an extra grenade.'],
+  ],
+  'piper-wheel': [
+    ['Power', 'Charge', 'Up to 20, from spinning. Builds Assault faster, and at 20 the squad deals more damage.'],
+    ['Tire Spin', 'Move', 'Hold Special: the spin.'],
+    ['Engine Spin', 'Move', 'Keep holding with Energy: the faster spin.'],
+  ],
+  'starlight-billy-kid': [
+    ['Determination', 'Meter', 'Up to 120. Hits, blocks and Perfect Dodges fill it. At 100, hold Attack for the laser.'],
+    ['Drive Suppression', 'Move', 'Special: he rides in. Costs HP.'],
+    ['Cool Wheelie', 'Move', 'What the ride ends in. Press Special again from here.'],
+    ['Through the Galaxy', 'Mode', 'He’s on the motorcycle.'],
+  ],
+  banyue: [
+    ['Wrathful Fires', 'Meter', 'Up to 150. Adrenaline spent, parries and Perfect Dodges fill it. At 120, hold Attack.'],
+    ['Visage of Wrath', 'Mode', 'His strong form. His Specials are almost free in it.'],
+    ['Mountain’s Might', 'Charge', 'Four, in Visage of Wrath. Each one pays for an EX Special.'],
+    ['Vidyaraja', 'Buff', 'More Fire DMG, up to 3, from those EX Specials.'],
+    ['Crushing Peaks', 'Move', 'Attack after two different EX Specials: binds enemies.'],
+    ['Toppling Mountain', 'Move', 'Throws the mountain and ends Visage of Wrath.'],
+  ],
+  'yidhari-murphy': [
+    ['Frostbite Embrace', 'Move', 'Her held Attack. Spends HP to charge, up to level 3.'],
+    ['Wellspring', 'Zone', 'Her Ether Veil: she charges faster, and the squad has more Max HP.'],
+    ['Surging Cold', 'Move', 'Special that meets an enemy attack: charges her at once.'],
+    ['Glacial Crush', 'Move', 'Her leaping EX Special. Heals her.'],
+  ],
+  'komano-manato': [
+    ['Blazing Heart', 'Meter', 'Up to 100. Spending HP fills it. At 75 he enters Molten Edge.'],
+    ['Molten Edge', 'Mode', 'His sword burns: stronger Attacks that cost HP.'],
+    ['Sacrifice', 'Move', 'Hold Special: spends HP to fill Blazing Heart.'],
+    ['Remnant Flame', 'Charge', 'From his Chain Attack and Ultimate. Heals him a little per hit.'],
+  ],
+  yixuan: [
+    ['Auric Ink Point', 'Charge', 'From her second Ultimate. Lets her hold Attack for the array.'],
+    ['Auric Array', 'Move', 'Hold Attack with a point: damage, and Adrenaline back.'],
+    ['Technique Points', 'Meter', 'Up to 120. Spending Adrenaline fills it. Full, it pays for a second Ultimate.'],
+    ['Cloud-Shaper', 'Move', 'Hold Special: ink around the enemy for 2 seconds.'],
+    ['Meditation', 'Buff', '15 seconds of CRIT DMG after an Ultimate.'],
+  ],
+  sunbringer: [
+    ['Wishfire', 'Meter', 'Up to 160. Each Gash spent gives 40. At 120, hold Attack.'],
+    ['Gathering Blades', 'Move', 'That held Attack. It readies her two strongest EX Specials.'],
+    ['Chain Teeth', 'Charge', 'Lindverne’s big EX Special is ready.'],
+    ['Flag Order', 'Charge', 'Eldreda’s big EX Special is ready.'],
+    ['Wishcore', 'Charge', 'The second Ultimate is ready.'],
+    ['Embermark', 'Mark', 'Remembers part of her big hits.'],
+    ['Emberburst', 'Move', 'The Embermark goes off: all of that damage at once.'],
+    ['Lindverne', 'Helper', 'One of the three sisters. Attacks when you use Nightburn.'],
+    ['Eldreda', 'Helper', 'One of the three sisters. Attacks when you use Kindled Light.'],
+    ['Dracaene', 'Helper', 'One of the three sisters. Does the parries.'],
+    ['Eternal Day', 'Buff', 'Much more CRIT Rate. Her EX Specials keep it going.'],
+  ],
+  'claret-flint': [
+    ['Crimson Inscription', 'Mode', '16 seconds after her EX Special: the hammer is an axe, and all her buttons change.'],
+    ['Starforging', 'Move', 'Her Attacks with the axe. Mash the 3rd.'],
+    ['Blood Burial Assault', 'Move', 'Hold Special with the axe: three slashes, one Gash each.'],
+    ['Remnant Edge', 'Buff', 'After any Maim: stronger CRITs for Armorers.'],
+  ],
+  'roxy-ifrita-pryce': [
+    ['Wind Energy', 'Charge', 'Up to 3, one per 25 Energy spent. The wind cannon uses them all.'],
+    ['Eye of the Storm', 'Helper', 'Left by the cannon. Blows up later.', 'Eyes of the Storm'],
+    ['Whirlwind', 'Mode', 'Hold Special: a tornado you steer. Drains Energy.'],
+    ['Cleanse', 'Effect', 'Turns Wind back into the Anomaly it covered.'],
+  ],
+  'norma-hollowell': [
+    ['Preheated Chamber', 'Meter', 'Fills by itself on the field. At 80%, hold Attack for a free Chain Attack.', 'Chamber'],
+    ['Tech Divide', 'Mark', 'Up to 10. The enemy takes more damage while Stunned, and the Stun lasts longer.'],
+    ['En-Nah Turrets', 'Helper', 'Her turrets. They shoot by themselves.'],
+    ['Hat Trick', 'Move', 'Hold Attack: throws her hat.'],
+  ],
+  dialyn: [
+    ['Positive Reviews', 'Meter', 'Up to 120. Fills over time and with EX Specials. At 90, a Chain Attack can become an Ultimate.', 'Reviews'],
+    ['Customer Complaint', 'Charge', 'One, at 90 Reviews or after an Ultimate. Hold Special to spend it.'],
+    ['Malicious Complaint', 'Mark', 'From Paper. Makes the next Stun longer and stronger.'],
+    ['Overwhelmingly Positive', 'Buff', 'The whole squad deals more damage.'],
+  ],
+  'nangong-yu': [
+    ['Downbeats', 'Meter', 'Up to 100. Fills over time. The 2nd and 3rd held Attacks cost 50 each.'],
+    ['Vibrato', 'Mark', 'Up to 4, from Anomalies during a Stun. Makes the burst at the end bigger.'],
+    ['Dance Prowess', 'Charge', 'Two when an enemy is Stunned. Each one makes a heavy hit burst the Anomaly.'],
+    ['Misstep', 'Mark', 'The enemy takes more damage while Stunned, for longer.'],
+    ['Adorable Explosive Impact', 'Move', 'Her held Attack. Let go on time.'],
+  ],
+  'ju-fufu': [
+    ['Hu Wei', 'Helper', 'Her tiger. He fights on his own while you play someone else.'],
+    ['Might', 'Meter', 'Up to 200. At 100, her tiger follows up a Chain Attack.'],
+    ['Momentum', 'Charge', 'Pays for her long spin.'],
+    ['Tiger’s Roar', 'Buff', 'The squad’s CRIT DMG, Chain Attacks and Ultimates get stronger.'],
+  ],
+  'pulchra-fellini': [
+    ['Hunter’s Gait', 'Mode', 'From her EX Special. It waits for her while she’s off the field.'],
+    ['Nightmare Shadow', 'Move', 'Her attack from off the field, after a teammate’s heavy hit.'],
+    ['Binding Trap', 'Mark', 'Aftershocks do more damage to this enemy.'],
+  ],
+  trigger: [
+    ['Purge', 'Meter', 'Sniping fills it. Each shot from off the field uses some.'],
+    ['Coordinated Support', 'Mode', 'A few seconds where any teammate’s hit makes her shoot.'],
+    ['Harmonizing Shot', 'Move', 'Her shots from off the field.'],
+    ['Sniper Stance', 'Mode', 'While you hold Attack.'],
+  ],
+  lighter: [
+    ['Morale', 'Meter', 'Up to 100. Fills over time and when the squad spends Energy. At 80, finish his combo.'],
+    ['Morale Burst', 'Mode', 'His 5th Attack becomes a long flurry until Morale runs out.'],
+    ['Collapse', 'Mark', 'Makes the Stun last longer.'],
+    ['Elation', 'Buff', 'Ice and Fire DMG for the squad.'],
+  ],
+  qingyi: [
+    ['Flash Connect Voltage', 'Meter', 'Her Electric hits fill it. From 75%, hold Attack.'],
+    ['Flash Connect', 'Mode', 'The held Attack is ready.'],
+    ['Moonlit Blossoms', 'Move', 'That held Attack: five rushes and a finisher.'],
+    ['Subjugation', 'Mark', 'Up to 20. The enemy takes more damage in the next Stun.'],
+  ],
+  'koleda-belobog': [
+    ['Furnace Fire', 'Charge', 'From her EX Special. Makes the next Attacks much stronger.'],
+    ['Ben', 'Helper', 'With him in the squad they do some attacks together.'],
+  ],
+  sunna: [
+    ['Bubblegum', 'Helper', 'Her cat. Attacks by itself.'],
+    ['Cat’s Gaze', 'Mark', 'Put on by the cat. Your damage dealer’s hits make it burst.'],
+    ['Claw Sharpener', 'Charge', 'What the cat needs to attack from off the field.', 'Claw Sharpeners'],
+    ['Angelic Chord-ination', 'Buff', 'ATK for the whole squad, 40 seconds.'],
+  ],
+  'lucia-elowen': [
+    ['Dream Points', 'Meter', 'Up to 100. Full, she enters Dream; then it drains.'],
+    ['Dream', 'Mode', 'Her moves become Harmonies, and teammates’ hits call her figure.'],
+    ['Whim', 'Move', 'The weaker version of her figure’s attacks.', 'Whims'],
+    ['Harmony', 'Move', 'The stronger version. Also buffs the squad.', 'Harmonies'],
+    ['Darkbreaker', 'Buff', 'Sheer Force for the squad.'],
+    ['Dreamer’s Nursery Rhyme', 'Buff', '20% more damage for the squad.'],
+    ['Wellspring', 'Zone', 'Her Ether Veil: more Max HP for the squad.'],
+  ],
+  'ukinami-yuzuha': [
+    ['Sugar Points', 'Charge', 'Up to 6. Each pays for a shell from off the field.', 'Sugar Point'],
+    ['Sweet Scare', 'Mark', 'From her EX Special or Ultimate. Sparkles hit this enemy every second.'],
+    ['Flavor Match', 'Effect', 'The sparkles take on your teammate’s Attribute.'],
+    ['Tanuki Wish', 'Buff', 'ATK and damage for the squad, 40 seconds.'],
+    ['Kama', 'Helper', 'Her tanuki. Joins teammates’ attacks.'],
+  ],
+  'astra-yao': [
+    ['Idyllic Cadenza', 'Mode', 'Her song. She stands still, can’t be hit off the field, and the squad gets stronger.', 'Cadenza'],
+    ['Tremolo', 'Move', 'The notes she fires.', 'Tremolos'],
+    ['Tone Clusters', 'Move', 'Smaller notes.'],
+    ['Chord', 'Charge', 'One per 25 Energy. Lets teammates’ hits call for a swap.', 'Chords'],
+    ['Finale', 'Move', 'Hold Attack: ends the song with a buff.'],
+  ],
+  'alexandrina-sebastiane': [
+    ['Drusilla', 'Helper', 'One of her two Bangboo.'],
+    ['Anastella', 'Helper', 'The other one. While either is out, the squad ignores more DEF.'],
+    ['Fright', 'Charge', 'With Potential: up to 6, for a stronger hit.'],
+  ],
+  'luciana-de-montefio': [
+    ['Cheer On!', 'Buff', 'ATK for the squad and the boars.', 'Cheer On'],
+    ['Line Drive', 'Move', 'Tap: hits a boar straight ahead.'],
+    ['Fly Ball', 'Move', 'Hold: hits it up high. The buff lasts longer.'],
+    ['Spinning Swing', 'Move', 'The boars spin their bats.'],
+  ],
+  soukaku: [
+    ['Fly the Flag', 'Move', 'Hold Special: plants the flag and gives ATK.'],
+    ['Frosted Banner', 'Mode', 'After the flag at 3 Vortex points: her Attacks turn to Ice.'],
+    ['Vortex', 'Charge', 'Up to 3. EX Special and Chain Attack give 1, Ultimate 3. The flag spends them for double the buff.'],
+  ],
+  'robin-hsr': [
+    ['Backstage Concerto', 'Mode', 'She sings off the field for 80 seconds and attacks by herself.'],
+    ['Starglow', 'Meter', 'Up to 160. Her attacks from backstage fill it. At 120, bring her in.'],
+    ['Moment of Starglow', 'Move', 'The huge hit when she comes in.'],
+    ['Guardian Aria', 'Buff', 'DEF for the squad.'],
+    ['Rousing Aria', 'Buff', '20% more damage for whoever has her shield.'],
+    ['Harmonic Shield', 'Buff', 'Her shield. New ones add up.'],
+    ['Accent Beat', 'Charge', 'One, from her big moves. Makes the next concert’s DEF bonus bigger.'],
+  ],
+  zhao: [
+    ['Frostbite Points', 'Meter', 'Up to 100. The squad’s hits fill it. Full, her switch-in opens the Ether Veil.'],
+    ['Wellspring', 'Zone', 'Her Ether Veil: more Max HP, and +1,000 ATK when it opens.'],
+    ['Final Verdict', 'Move', 'Hold Attack. She also charges it by herself.'],
+  ],
+  'caesar-king': [
+    ['Radiant Aegis', 'Buff', 'Her big Shield. Whoever is on the field wears it: +1,000 ATK.'],
+    ['Retaliation', 'Move', 'Hitting back after you block.'],
+  ],
+  'pan-yinhu': [
+    ['Break Force', 'Charge', 'Three per EX Special. Each one is a hit he does by himself.'],
+    ['Touch of Death', 'Move', 'That hit.'],
+    ['Depleted Qi', 'Mark', 'The enemy takes 20% more damage.'],
+    ['Meridian Flow', 'Buff', 'Sheer Force for the Agent who comes in after him.'],
+  ],
+  'seth-lowell': [
+    ['Resolve', 'Meter', 'EX Special, Chain Attack and Ultimate give 75%. At 75%, hold Attack.'],
+    ['Shield of Firm Resolve', 'Buff', 'A Shield that also gives 100 Anomaly Proficiency.'],
+  ],
+  'ben-bigger': [
+    ['Block Counter', 'Move', 'The strike after he blocks a hit.', 'Block Counters'],
+    ['Guardian Shield', 'Buff', 'A Shield for the whole squad that also gives CRIT Rate.'],
+  ],
+};
+
+export const ownTerms = (id) => OWN[id] ?? [];
+/** An Agent's own names first, then the common ones ([…, true]: no tag in brackets). */
+export const termsOf = (id) => {
+  const own = ownTerms(id);
+  const have = new Set(own.map((t) => t[0]));
+  return [...own, ...COMMON.filter((t) => !have.has(t[0])).map(([a, b, c, d]) => [a, b, c, d, true])];
+};
+
+// Why the same button does something else: [button, when, what it does].
+export const CHANGES = {
+  'severian-lowell': [
+    ['Attack', 'just before he’s hit', 'dodges and strikes back'],
+    ['Hold Attack', '100 Flow', 'his biggest move'],
+    ['Swap in', 'with Windborne', 'a strong slash'],
+  ],
+  'sigrid-de-lazur': [
+    ['Hold Attack', 'the 1st, 2nd and 3rd time', 'a bigger spear each time, then back to the 1st'],
+  ],
+  pyrois: [
+    ['Ultimate', 'up', 'for a Stun: held Attacks repeat'],
+    ['Ultimate', 'down', 'to open the fight: more damage'],
+    ['Ultimate', 'left', 'against Contaminated enemies'],
+    ['Ultimate', 'right', 'ends a Stun with a huge hit'],
+  ],
+  'ye-shunguang': [
+    ['Attack', 'in Enlightened Mind, with Force', 'a rising strike, then hits from the air'],
+    ['Hold Special', 'in Enlightened Mind, with Force', 'rapid slashes that burn it'],
+    ['Special', 'in Enlightened Mind, no Force left', 'a wide finisher that ends it'],
+    ['Ultimate', 'after an Ultimate, no Force left', 'the giant blade, for free'],
+  ],
+  seed: [
+    ['Attack', 'at 120 Steel Charge, after the punch', 'the first volley'],
+    ['Attack', 'right after that', 'the second, bigger one'],
+  ],
+  'orphie-magnusson-and-magus': [
+    ['Special', 'with Energy', 'a sweep, then a slash'],
+    ['Hold Special', '100 Bottled Heat', 'the long laser'],
+  ],
+  'soldier-0-anby': [
+    ['Special', 'no White Thunder', 'a plain slash'],
+    ['Special', 'with White Thunder', 'dashes through for extra hits'],
+    ['Hold Special', 'with Energy', 'throws her swords and fills the mark'],
+  ],
+  'evelyn-chevalier': [
+    ['Special', 'enemy not tied', 'pulls it in and ties it'],
+    ['Special', 'enemy tied', 'detonates the wires'],
+    ['Hold Attack', '3 Tether Points', 'a Chain Attack'],
+  ],
+  'asaba-harumasa': [
+    ['Attack in a dash', 'no mark', 'a weak Physical hit'],
+    ['Attack in a dash', 'enemy marked', 'the strong slashes'],
+  ],
+  'ellen-joe': [
+    ['Attack', 'no Charges', 'Physical and weak'],
+    ['Attack', 'with Charges', 'Ice and strong'],
+    ['Special', 'with Energy, twice', 'two different EX Specials'],
+  ],
+  'zhu-yuan': [
+    ['Attack', 'tapped', 'punches and buckshot'],
+    ['Attack', 'held', 'fires shells'],
+  ],
+  'soldier-11': [
+    ['Attack', 'plain', 'Physical and weak'],
+    ['Attack', 'in rhythm, or after an EX Special', 'Fire and strong'],
+  ],
+  'anton-ivanov': [
+    ['Attack', 'in Burst Mode', 'Electric drills; hold the 2nd and 3rd'],
+    ['Special', 'in Burst Mode', 'another heavy hit'],
+  ],
+  kafka: [
+    ['Special', 'with Energy', 'opens Hunter’s Overture'],
+    ['Attack', 'in Hunter’s Overture', 'slashes that burst the Anomaly'],
+    ['Special', 'in Hunter’s Overture', 'shots that build Shock'],
+    ['Hold Attack', '90 points', 'the big burst'],
+  ],
+  'phoenix-reffaella': [
+    ['Special', 'with Energy', 'a fast spin'],
+    ['Special', 'again, soon after', 'leaps and throws her weapon'],
+    ['Special', 'with a Promotion', 'a free rising slash'],
+    ['Attack', 'after a plain Special that blocked nothing', 'a follow-up slash'],
+  ],
+  'remielle-dan': [
+    ['Hold Attack', 'no Voidflares', 'a plain area slash'],
+    ['Hold Attack', 'with Voidflares', 'sets them off'],
+    ['Swap out', 'at 120 Floating Radiance, after holding Special', 'she fights on by herself'],
+  ],
+  'velina-airgid': [
+    ['Special', 'with Energy', 'dodges, then blasts'],
+    ['Special', 'again with Energy', 'a fan combo'],
+    ['Hold Special', '90 Windbloom', 'the big cyclone'],
+  ],
+  promeia: [
+    ['Special', 'the cape is out', 'leaps in and takes it back'],
+    ['Keep holding', 'with Trial by Cold, after a landing or the 5th Attack', 'the finisher'],
+  ],
+  aria: [
+    ['Hold Attack', 'alone', 'charges, then slams'],
+    ['Hold Attack', 'with 2 Fandom Power, after most moves', 'straight to the big slam'],
+    ['Special', 'after her 4th Attack', 'a faster kick that leaves Fandom Power'],
+  ],
+  'alice-thymefield': [
+    ['Hold Attack', '1 or 2 bars', 'slashes only'],
+    ['Hold Attack', '3 bars', 'slashes and a free Assault'],
+    ['Special', 'pushing forward', 'a piercing thrust'],
+    ['Special', 'standing or moving back', 'a backstep slash, then the thrust'],
+  ],
+  'vivian-banshee': [
+    ['Attack', 'in Noblewoman', 'dashes and collects feathers'],
+    ['Attack', 'in Fluttering Frock', 'readies them all'],
+  ],
+  'hoshimi-miyabi': [
+    ['Hold Attack', '2, 4 or 6 Fallen Frost', 'a level 1, 2 or 3 draw'],
+    ['Special', 'with Energy', 'a rush'],
+    ['Special', 'again with Energy', 'a heavier one'],
+  ],
+  'tsukishiro-yanagi': [
+    ['Special', 'tapped', 'a slash that changes stance'],
+    ['Special', 'held, with Energy', 'the thrust and the strike'],
+  ],
+  'burnice-white': [
+    ['Special', 'with Energy', 'one-handed flames'],
+    ['Special', 'again during it', 'both hands'],
+    ['Hold Attack', 'with 50 Heat', 'a spinning spray'],
+  ],
+  'jane-doe': [['Hold Attack', 'in Passion, once', 'the long flurry']],
+  'piper-wheel': [
+    ['Hold Special', 'no Energy', 'spins and charges'],
+    ['Hold Special', 'at full charge with Energy', 'a faster, stronger spin'],
+  ],
+  'starlight-billy-kid': [
+    ['Special', 'tapped', 'rides in, then a wheelie'],
+    ['Special', 'after the wheelie, with Adrenaline', 'a bike and cannon combo'],
+    ['Special', 'held, with Adrenaline', 'the bike slam'],
+  ],
+  banyue: [
+    ['Hold Attack', '120 Wrathful Fires', 'enters Visage of Wrath'],
+    ['Hold Attack', 'in Visage of Wrath', 'throws the mountain and ends it'],
+    ['Attack', 'in Visage of Wrath, after two different EX Specials', 'binds enemies first'],
+  ],
+  'yidhari-murphy': [
+    ['Special', 'tapped or held, with Adrenaline', 'two different EX Specials'],
+    ['Special', 'just as you’re hit', 'charges her at once'],
+    ['Attack', 'after an EX Special', 'the finishing slam'],
+  ],
+  'komano-manato': [
+    ['Attack', 'in Molten Edge', 'burning slashes that cost HP'],
+    ['Special', 'in Molten Edge, with Adrenaline', 'a leaping slash that heals'],
+  ],
+  yixuan: [
+    ['Special', 'tapped or charged', 'a wing strike; press on for two more'],
+    ['Special', 'held', 'ink around the enemy, then an implosion'],
+    ['Ultimate', '120 Technique Points', 'the second Ultimate, used first'],
+  ],
+  sunbringer: [
+    ['Special', 'with Sharpness', 'two sisters attack together'],
+    ['Special', 'with Chain Teeth or Flag Order', 'a much stronger one'],
+    ['Hold Attack', '120 Wishfire', 'gives you both of those'],
+    ['Ultimate', 'with a Wishcore', 'the second one: everything bursts'],
+  ],
+  'claret-flint': [
+    ['Attack', 'in Crimson Inscription', 'axe slashes; mash the 3rd'],
+    ['Attack', 'after a Maim', 'a spin and slam'],
+    ['Special', 'in Crimson Inscription', 'two slashes; hold it for three that spend Gash'],
+  ],
+  'norma-hollowell': [
+    ['Special', 'enemy not Stunned', 'missiles that fill Daze'],
+    ['Special', 'enemy Stunned', 'missiles that hurt more'],
+    ['Hold Attack', '80% Chamber', 'a free Chain Attack'],
+  ],
+  'roxy-ifrita-pryce': [
+    ['Special', 'tapped', 'a slide, then the cannon'],
+    ['Special', 'held', 'the whirlwind first'],
+  ],
+  dialyn: [
+    ['Special', '1st, 2nd and 3rd time', 'Rock, Scissors, Paper'],
+    ['Hold Special', 'with a Customer Complaint', 'calls a teammate'],
+  ],
+  'nangong-yu': [['Hold Attack', 'the 1st is free, the next two cost 50 Downbeats each', 'hits harder each time']],
+  lighter: [
+    ['5th Attack', 'under 80 Morale', 'a short flurry'],
+    ['5th Attack', 'from 80 Morale', 'a long one that weakens the enemy'],
+  ],
+  qingyi: [
+    ['Hold Attack', 'under 75% Voltage', 'a plain rush'],
+    ['Hold Attack', 'from 75%', 'five rushes and a finisher'],
+  ],
+  'koleda-belobog': [['Attack', 'with Furnace Fire, after the 2nd hit', 'an enhanced hit']],
+  sunna: [['Special', 'after her first EX Special', 'the photo: opens the Ether Veil']],
+  'lucia-elowen': [['Most buttons', 'in Dream', 'the stronger version, for 25 Dream Points']],
+  'astra-yao': [
+    ['Attack', 'in her song', 'fires a note'],
+    ['Hold Attack', 'in her song', 'ends it with a buff'],
+  ],
+  'luciana-de-montefio': [
+    ['Special', 'tapped', 'straight ahead'],
+    ['Special', 'held', 'up high: a longer buff'],
+  ],
+  soukaku: [
+    ['Hold Special', 'under 3 Vortex', 'the flag, with half the buff'],
+    ['Hold Special', 'at 3', 'the full buff, and her Attacks turn to Ice'],
+  ],
+  'robin-hsr': [['Swap in', 'at 120 Starglow', 'the huge hit; ends the concert']],
+  zhao: [['Swap in', 'at full Frostbite Points', 'opens the Ether Veil']],
+  'caesar-king': [['Special', 'just as you’re hit', 'blocks it, and the next EX Special is free']],
+  'ben-bigger': [
+    ['Special', 'you block a hit', 'a much stronger counter'],
+    ['Special', 'again after his EX Special', 'shields the squad'],
+  ],
+};

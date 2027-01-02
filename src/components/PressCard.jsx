@@ -1,6 +1,7 @@
 // "What to press": the short version of how to play one Agent, or a whole team.
 import { AGENT_BY_ID } from '../data/game.js';
 import { PRESS, PRESS_KEY } from '../data/press.js';
+import Plain, { ButtonChanges } from './Plain.jsx';
 import Portrait from './Portrait.jsx';
 import '../press.css';
 
@@ -20,7 +21,9 @@ const Steps = ({ id }) => (
     {PRESS[id].steps.map(([button, what], i) => (
       <li key={i} className={`press__step press__step--${kind(button)}`}>
         <b>{button}</b>
-        <span>{what}</span>
+        <span>
+          <Plain id={id}>{what}</Plain>
+        </span>
       </li>
     ))}
   </ol>
@@ -44,10 +47,15 @@ export default function PressCard({ agent: a }) {
       <h3 className="mini-title">What to press</h3>
       <p className="press__job">{p.job}</p>
       <Steps id={a.id} />
-      {p.after && <p>{p.after}</p>}
+      {p.after && (
+        <p>
+          <Plain id={a.id}>{p.after}</Plain>
+        </p>
+      )}
       <p className="press__remember">
-        <b>If you remember one thing:</b> {p.remember}
+        <b>If you remember one thing:</b> <Plain id={a.id}>{p.remember}</Plain>
       </p>
+      <ButtonChanges agent={a} />
       <Key />
       <p className="small press__more">
         A simple way to play, not the best rotation.{' '}
