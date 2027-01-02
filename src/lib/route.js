@@ -2,7 +2,8 @@ import { startTransition, useEffect, useState } from 'react';
 
 // Tiny hash router: #builder, #my-agents, #agents, #agent-<id>, #w-engines,
 // #w-engines-<specialty>, #w-engine-<id>, #drive-discs, #drive-disc-<id>,
-// #news, #bangboo, #ethereals (or #endgame), #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
+// #news, #bangboo, #ethereals (or #endgame), #achievements, #achievements-<group or category>,
+// #glossary, #tools, #tools-<agentId>. Hashes stay plain tokens so links work wherever the
 // app is hosted.
 export const VIEWS = [
   { id: 'builder', label: 'Team Builder' },
@@ -13,6 +14,7 @@ export const VIEWS = [
   { id: 'drive-discs', label: 'Drive Discs' },
   { id: 'bangboo', label: 'Bangboo' },
   { id: 'ethereals', label: 'Endgame' },
+  { id: 'achievements', label: 'Achievements' },
   { id: 'tools', label: 'Tools' },
   { id: 'glossary', label: 'Glossary' },
 ];
@@ -48,6 +50,8 @@ export function parseHash(hash) {
   if (h.startsWith('w-engine-')) return { view: 'w-engines', wEngineId: h.slice(9) };
   if (h.startsWith('drive-disc-')) return { view: 'drive-discs', discId: h.slice(11) };
   if (h.startsWith('bangboo-')) return { view: 'bangboo', bangbooId: h.slice(8) };
+  // #achievements-<group or category>, e.g. #achievements-story or #achievements-trust.
+  if (h.startsWith('achievements-')) return { view: 'achievements', section: h.slice(13) };
   if (h.startsWith('tools-')) return { view: 'tools', agentId: h.slice(6) };
   if (VIEWS.some((v) => v.id === h)) return { view: h };
   return { view: 'builder' };
@@ -62,11 +66,15 @@ export function navigate(target) {
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
   useEffect(() => {
+    let last = parseHash(window.location.hash).view;
     const onChange = () => {
       // A transition keeps the current page on screen while the next one's
       // code downloads, instead of flashing a "Loading…" placeholder.
-      startTransition(() => setRoute(parseHash(window.location.hash)));
-      window.scrollTo({ top: 0 });
+      const next = parseHash(window.location.hash);
+      startTransition(() => setRoute(next));
+      // Switching achievement category keeps your place, so the tabs stay in reach.
+      if (!(next.view === 'achievements' && last === 'achievements')) window.scrollTo({ top: 0 });
+      last = next.view;
     };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);

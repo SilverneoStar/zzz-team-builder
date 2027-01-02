@@ -54,7 +54,7 @@ export const NEW_PLAYER_PICKS = new Set(['soldier-0-anby', 'hugo-vlad', 'jane-do
 export const FREE_AGENTS = new Set(['pyrois']);
 // Agents given free for a limited time (a login event), limited the rest of the
 // time, as Harumasa and Zhao were before: free until the end of `until`.
-export const FREE_FOR_NOW = { 'robin-hsr': { until: '2027-01-21', how: '3.4 login event' } };
+export const FREE_FOR_NOW = { 'robin-hsr': { until: '2027-02-23', how: '3.4 and 3.5 login event' } };
 /** Where a free Agent comes from, for labels. */
 export const FREE_FROM = { pyrois: 'Chapter 3.0 on' };
 

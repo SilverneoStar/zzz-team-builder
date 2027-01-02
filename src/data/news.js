@@ -5,10 +5,15 @@
 
 // For the countdown. Phase 2 times from the official Limited-Time Channels post
 // (Kafka Jan 1 12:00 to Jan 21 14:59, Alice Jan 1 12:00 to Jan 12 14:59). `expected`: not announced yet.
+// 3.5 is Jan 13; the update starts at 06:00 and usually takes about five hours.
 export const MILESTONES = [
   { label: '3.4 Phase 2', detail: 'Kafka’s debut and Alice’s rerun', at: '2027-01-01T12:00:00+08:00' },
   { label: 'Phase 1 ends', detail: 'Last day for Sunbringer and Robin’s channels', at: '2027-01-12T15:00:00+08:00' },
-  { label: 'Version 3.5', detail: 'When Kafka’s channel ends', at: '2027-01-21T11:00:00+08:00', expected: true },
+  {
+    label: 'Version 3.5',
+    detail: 'After the update: Cecilia’s debut and Vivian’s rerun',
+    at: '2027-01-13T11:00:00+08:00',
+  },
 ];
 
 export const VERSION = {
@@ -101,16 +106,10 @@ export const EXTRAS = [
 ];
 
 // Redeem codes, checked against several trackers. None has an announced end date
-// except the livestream code.
+// (livestream codes do; those move to `ended` once they're over).
 export const CODES = {
-  checked: 'Dec 30',
+  checked: 'Jan 2',
   list: [
-    {
-      code: 'WITHCECILIA',
-      rewards: 'Polychrome ×300, Denny ×30,000, Senior Investigator Log ×2, W-Engine Energy Module ×3',
-      since: 'Dec 30',
-      note: 'The 3.5 Special Program code. Valid until Jan 1, 23:59 (UTC+8).',
-    },
     { code: 'ZZZ34SUNBRINGER', rewards: 'Polychrome ×60, Denny ×6,666', since: 'Nov 20' },
     {
       code: 'RETURN2ZZZ',
@@ -141,6 +140,7 @@ export const CODES = {
     },
   ],
   ended: [
+    ['WITHCECILIA', 'Jan 1'],
     ['SUNBRINGERCOMBAT34', 'Dec 20'],
     ['3BRINGER1202', 'Dec 2'],
     ['SUNCHASER', 'Nov 22'],
@@ -152,17 +152,17 @@ export const redeemUrl = (code) => `https://zenless.hoyoverse.com/redemption?cod
 // From the Version 3.5 "In Our Times" Special Program (Dec 30, 2026). `image`: optional.
 export const FUTURE = [
   [
-    'Version 3.5 · Phase 1',
+    'Version 3.5 · Phase 1 · Jan 13 to Feb 3',
     'New: Cecilia (S-Rank Wind Support, Angels of Delusion), Night’s Glow on the Shimmering Ocean, with her W-Engine Seadream Pearl.',
     'news/v35-cecilia.webp',
   ],
-  ['Version 3.5 · Phase 1', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy.', 'news/v35-vivian.webp'],
+  ['Version 3.5 · Phase 1 · Jan 13 to Feb 3', 'Rerun: Vivian, Soar into the Gentle Night, with Flight of Fancy.', 'news/v35-vivian.webp'],
   [
-    'Version 3.5 · Phase 2',
+    'Version 3.5 · Phase 2 · Feb 3 to 23',
     'New: Hugie Hermond (S-Rank Ice Rupture, Ridu Times), Truth in the Making, with her W-Engine Featherveil Bite.',
     'news/v35-hugie.webp',
   ],
-  ['Version 3.5 · Phase 2', 'Rerun: Remielle, Paradise Regained, with Ode of Resurrected Wings.', 'news/v35-remielle.webp'],
+  ['Version 3.5 · Phase 2 · Feb 3 to 23', 'Rerun: Remielle, Paradise Regained, with Ode of Resurrected Wings.', 'news/v35-remielle.webp'],
   [
     'Main Story Season 3 Interlude: In Our Times',
     'The next Major Commission. The ballads of years past, and the dawn of something new.',
@@ -198,7 +198,7 @@ export const FUTURE = [
     'Log in daily from Feb 5 to 10 and take part in the prediction for a share of 6.6 billion Polychromes.',
     'news/v35-speed-rush.webp',
   ],
-  ['Version 3.5 release', 'Expected when Kafka’s channel ends on Jan 21. Robin can still be claimed free in 3.5.'],
+  ['Version 3.5 release', 'Jan 13, after the update that starts at 06:00 (server time). Kafka’s channel stays open until Jan 21, and Robin can be claimed free until Feb 24, 05:59.'],
   [
     'Ashley Dragnard · Cretan Hollow',
     'New Agent for Version 4.x. Episode 01, The Day the Morning Star Fell. Tied to the Outsiders and the Ethereal-Slaying Katana Tailless.',

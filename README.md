@@ -19,6 +19,7 @@ Plan squads, gear up Agents, browse W-Engines, Drive Discs and Bangboo, and shar
 - **Builds and best teams.** Each released Agent's page has a Build tab (W-Engines in order, 4-piece and 2-piece Drive Disc sets, main stats and substats) and a Best teams tab. Equip the build on the Agent in your current team, or load a best team with everyone's recommended gear.
 - **Bangboo details.** Each Bangboo's Active Skill, Additional Ability (with whether your current team turns it on, and its values at levels 1–5), Chain Attack, and the Agents it's recommended for.
 - **Agents, W-Engines, Drive Discs and Bangboo pages** with filters, sorting, grid and list views, and detail views.
+- **Achievements** tracker: every achievement up to the current version, by category and medal, with the Polychromes you have left. Progress is saved in your browser.
 - **Glossary** of game terms.
 - **Display size** that scales on large screens, with a manual picker saved per browser.
 - **Light and dark themes**, following your system setting.

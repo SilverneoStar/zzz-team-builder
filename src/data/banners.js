@@ -50,4 +50,6 @@ export const BANNERS = [
   { v: '3.4', phase: 1, start: '2026-12-02', end: '2027-01-12', agents: ['sunbringer', 'robin-hsr'] },
   { v: '3.4', phase: 2, start: '2027-01-01', end: '2027-01-21', agents: ['kafka'] },
   { v: '3.4', phase: 2, start: '2027-01-01', end: '2027-01-12', reruns: ['alice-thymefield'] },
+  { v: '3.5', phase: 1, start: '2027-01-13', end: '2027-02-03', agents: ['cecilia'], reruns: ['vivian-banshee'] },
+  { v: '3.5', phase: 2, start: '2027-02-03', end: '2027-02-23', agents: ['hugie-hermond'], reruns: ['remielle-dan'] },
 ];

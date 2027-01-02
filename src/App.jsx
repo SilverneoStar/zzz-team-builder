@@ -37,6 +37,7 @@ const PAGE_CODE = {
   bangboo: () => import('./components/BangbooPage.jsx'),
   'drive-discs': () => import('./components/DriveDiscsPage.jsx'),
   ethereals: () => import('./components/EtherealsPage.jsx'),
+  achievements: () => import('./components/AchievementsPage.jsx'),
   glossary: () => import('./components/GlossaryPage.jsx'),
   tools: () => import('./components/ToolsPage.jsx'),
   'w-engines': () => import('./components/WEnginesPage.jsx'),
@@ -50,6 +51,7 @@ const MusicRoom = lazyPage(PAGE_CODE.music);
 const DriveDiscsPage = lazyPage(PAGE_CODE['drive-discs']);
 const EtherealsPage = lazyPage(PAGE_CODE.ethereals);
 const ExportDialog = lazyPage(() => import('./components/ExportDialog.jsx'));
+const AchievementsPage = lazyPage(PAGE_CODE.achievements);
 const GlossaryPage = lazyPage(PAGE_CODE.glossary);
 const ToolsPage = lazyPage(PAGE_CODE.tools);
 const WEnginesPage = lazyPage(PAGE_CODE['w-engines']);
@@ -247,6 +249,7 @@ export default function App() {
               }}
             />
           )}
+          {route.view === 'achievements' && <AchievementsPage section={route.section} />}
           {route.view === 'glossary' && <GlossaryPage />}
           {route.view === 'news' && <NewsPage />}
           {route.view === 'tools' && <ToolsPage agentId={route.agentId} tool={route.tool} />}

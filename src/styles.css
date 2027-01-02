@@ -4871,6 +4871,32 @@ th[aria-sort='descending'] .th-btn {
   }
 }
 
+/* 852 rows: ones off screen aren't drawn until they're near. */
+.achievements .ach {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+.achievements .type-tab[aria-current='page'] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+.ach-cats .chip {
+  color: inherit;
+  text-decoration: none;
+}
+.ach-cats .chip[aria-current='page'] {
+  border-color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+  font-weight: 600;
+}
+.achievements .ach-progress__bar > .is-started {
+  min-width: 10px;
+}
+.ach-cats small {
+  font: 500 0.7rem var(--font-mono);
+  opacity: 0.75;
+}
+
 /* ---- Stat highlights: stat names in the accent, values warm ---- */
 .hl-num {
   color: var(--hl-num);
