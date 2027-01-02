@@ -131,10 +131,9 @@ export const HUNT = {
   'Doomsday Blade': 'new 3.4 boss, not named yet',
 };
 
-// Agents whose Core Skill drops are estimates until release.
-// Upcoming Agents whose Core Skill drops come from beta screenshots (Kafka's
-// Core Skill material cost shows Marrow-Draining Thorn and Toxic Edge).
-export const ESTIMATED_MATS = new Set(['kafka']);
+// Upcoming Agents whose Core Skill drops are estimates until release. Kafka's came
+// from beta screenshots and are confirmed since her release (Jan 2027).
+export const ESTIMATED_MATS = new Set([]);
 
 /** True when the Core Skill drops (Expert Challenge and Notorious Hunt) are known. */
 export const AGENT_MATS_KNOWN = (id) => Boolean(AGENT_MATS[id]?.[2] && AGENT_MATS[id]?.[3]);

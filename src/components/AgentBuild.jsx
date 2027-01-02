@@ -614,11 +614,17 @@ function Targets({ agent }) {
       )}
       {t.note && <p className="muted small">{t.note}</p>}
       <p className="muted small targets__src">
-        From the community{' '}
-        <a href={GUIDE_URL} target="_blank" rel="noreferrer">
-          ZZZ Agent Build Guide
-        </a>
-        {t.version ? ` (updated for ${t.version})` : ''}.
+        {t.from ? (
+          `From ${t.from}.`
+        ) : (
+          <>
+            From the community{' '}
+            <a href={GUIDE_URL} target="_blank" rel="noreferrer">
+              ZZZ Agent Build Guide
+            </a>
+            {t.version ? ` (updated for ${t.version})` : ''}.
+          </>
+        )}
       </p>
     </div>
   );

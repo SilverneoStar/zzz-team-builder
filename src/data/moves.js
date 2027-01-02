@@ -61,7 +61,7 @@ export const MOVES = {
     disorder: { base: 450, per: 125, max: 13 },
     // Her Core Passive: Disorder on enemies that aren't Stunned counts as 135%, and at least that when they are.
     disorderStun: 135,
-    signature: { ap: 90, dmg: 30, disorder: 20 },
+    signature: { ap: 90, dmg: 35, disorder: 15 },
     note: 'Two rounds of Hunter’s Overture, then Discordant Echo and her Ultimate, on an enemy that is already Shocked.',
     missing: 'Lightning Surge’s bounces to other enemies aren’t counted.',
     moves: [

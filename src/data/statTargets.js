@@ -410,6 +410,20 @@ export const STAT_TARGETS = {
     ],
     goalsFrom: 'HoYoLAB’s Agent Upgrade Guide (a player’s guide)',
   },
+  'kafka': {
+    version: '3.4',
+    role: 'On-Field DPS · Disorder',
+    targets: [
+      'Energy Regen 2.88 with her signature W-Engine: +140 Anomaly Mastery in combat, the most her Additional Ability gives (about 2.16 without it)',
+      'Anomaly Proficiency as high as you can: most of her damage is Disorder',
+    ],
+    note: 'Each 0.12 Energy Regen above 1.2 gives +10 Anomaly Mastery, up to +140 at 2.88, so more than that only helps her Energy. Requiem Araneae, an Energy Regen disc 6 and an Energy Regen 2-piece reach it. With her signature, Chaos Jazz, Feathered Fate and Freedom Blues 4-piece are about equal: use the one with the best substats. Without it, Freedom Blues is the pick: it lowers the enemy’s Anomaly Buildup RES after her EX Specials. Her Additional Ability needs a Support or another Anomaly Agent. Requiem Araneae is also one of the W-Engines you can pick in the Filmgoer Thank-You Gift. HoYoverse’s own teams with Vivian use her with her Potential unlocked.',
+    goals: [
+      { stat: 'Energy Regen', value: 2.88, hint: 'Caps the Anomaly Mastery from her Additional Ability' },
+    ],
+    goalsFrom: 'her Additional Ability and community guides',
+    from: 'her kit’s own numbers and community guides (January 2027)',
+  },
   'sunbringer': {
     version: '3.4',
     role: 'On-Field DPS · Armorer',
