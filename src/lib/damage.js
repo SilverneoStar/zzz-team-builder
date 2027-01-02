@@ -44,8 +44,16 @@ export function simulate(kit, stats, counts = {}, opts = {}) {
   // Passives worked out from your stats, with the fight's own bonuses in.
   const seen = {
     critRate: (stats.critRate || 0) + sum('critRate'),
+    critDmg: (stats.critDmg || 0) + sum('critDmg'),
     am: (stats.am || 0) + sum('am'),
+    ap: (stats.ap || 0) + sum('ap'),
     er: stats.er || 0,
+    imp: stats.imp || 0,
+    atk: stats.atk || 0,
+    hp: stats.hp || 0,
+    def: stats.def || 0,
+    pen: stats.penRatio || 0,
+    screenCrit: stats.critRate || 0,
   };
   for (const b of [...parts]) if (b.make) parts.push(b.make(seen));
 
@@ -54,12 +62,12 @@ export function simulate(kit, stats, counts = {}, opts = {}) {
   const sheer = 0.3 * atk + 0.1 * (stats.hp || 0) * (1 + p(sum('hp'))) + sum('sheerFlat');
   const isSharp = kit.by === 'sharp';
   const lac = p(LACERATION + sum('lac'));
-  const again = isSharp ? Math.min(1, Math.max(0, p(seen.critRate) - 1)) : 0;
-  const rate = Math.min(1, p(seen.critRate));
+  const again = isSharp ? Math.min(1, Math.max(0, p((stats.critRate || 0) + sum('critRate')) - 1)) : 0;
+  const critRate = (stats.critRate || 0) + sum('critRate');
   const critMore = p((stats.critDmg || 0) + sum('critDmg'));
-  const stunMult = p((stats.stun || 150) + (stunned ? sum('stunPlus') : 0));
+  const stunMult = p((stats.stun || 150) + (stunned ? sum('stunPlus') + sum('stunMore') : 0));
   const foe = ENEMIES[enemy] ?? ENEMIES.neutral;
-  const taken = 1 + p(stats.taken);
+  const taken = 1 + p((stats.taken || 0) + sum('taken'));
   const levels = (mind >= 3 ? 2 : 0) + (mind >= 5 ? 2 : 0);
   const left = Math.min(kit.disorder?.max ?? 0, Math.floor(stats.left ?? kit.left ?? 0));
   const fullDisorder = kit.disorder ? kit.disorder.base + kit.disorder.per * left : 0;
@@ -70,12 +78,18 @@ export function simulate(kit, stats, counts = {}, opts = {}) {
     const more = on('extra', id);
     let percent = ratio * grow + more;
     if (kind === ABLOOM)
-      percent = o.abloomAm ? p(kit.inst) * o.abloomAm * (seen.am / 10) : o.abloom[0] + o.abloom[1] * levels + more;
+      percent = o.abloomAm
+        ? p(kit.inst) * o.abloomAm * (seen.am / 10)
+        : o.abloomAp
+          ? p(kit.inst) * o.abloomAp * (ap / 10)
+          : o.abloom[0] + o.abloom[1] * levels + more + (o.perAp || 0) * ap;
     percent *= 1 + p(on('times', id));
-    if (kind === DIS) percent = p(o.share) * fullDisorder;
+    if (kind === DIS) percent = p(o.share + more) * fullDisorder;
     const apPart = o.ap ? o.ap[0] + o.ap[1] * levels : 0;
     const of = o.by ?? kit.by ?? 'atk';
-    const base = { atk, sheer, ap, sharp: stats.def || 0 }[of] * p(percent) + ap * p(apPart);
+    const base =
+      { atk, sheer, ap, sharp: stats.def || 0, def: stats.def || 0, hp: stats.hp || 0 }[of] * p(percent) +
+      ap * p(apPart);
 
     const bonus =
       1 + p(sum('dmg') + (stats.dmg || 0) + (o.neutral ? 0 : stats.element || 0) + (stats[kind] || 0) + on('dmg', id));
@@ -93,20 +107,20 @@ export function simulate(kit, stats, counts = {}, opts = {}) {
     const sharpMore = 1 + p(isSharp ? sum('sharp') : 0);
     const kindMore =
       kind === DIS
-        ? p(sum('disorder') + (stats.disorderDmg || 0))
+        ? p(sum('disorder') + (stats.disorderDmg || 0) + on('anomaly', id))
         : anomalous
-          ? p(sum('anomaly') + (stats.anomalyDmg || 0) + (kind === ABLOOM ? sum('abloom') : 0))
+          ? p(sum('anomaly') + (stats.anomalyDmg || 0) + (kind === ABLOOM ? sum('abloom') : 0) + on('anomaly', id))
           : 0;
     const plain = base * bonus * def * res * stun * taken * sharpMore * (1 + kindMore) * (anomalous ? p(ap) * 2 : 1);
 
-    const anomRate = sum('anomRate') + (kind === ABLOOM ? sum('abloomRate') : 0);
+    const anomRate = sum('anomRate') + on('anomRate', id) + (kind === ABLOOM ? sum('abloomRate') : 0);
     const canCrit = !anomalous || anomRate > 0;
-    const chance = o.crit ? 1 : anomalous ? Math.min(1, p(anomRate)) : rate;
+    const chance = o.crit ? 1 : anomalous ? Math.min(1, p(anomRate)) : Math.min(1, p(critRate + on('critRate', id)));
     const crit =
       plain *
       (1 +
         (anomalous
-          ? p(sum('anomDmg') + (o.anomDmg || 0) + (kind === ABLOOM ? sum('abloomDmg') : 0))
+          ? p(sum('anomDmg') + on('anomDmg', id) + (o.anomDmg || 0) + (kind === ABLOOM ? sum('abloomDmg') : 0))
           : isSharp
             ? lac
             : critMore + p(on('critDmg', id))));
@@ -141,5 +155,5 @@ export function simulate(kit, stats, counts = {}, opts = {}) {
     burst.twice = null;
     burst.total = burst.count ? burst.plain : 0;
   }
-  return { rows, total: rows.reduce((n, r) => n + r.total, 0), atk, ap, sheer, critRate: seen.critRate };
+  return { rows, total: rows.reduce((n, r) => n + r.total, 0), atk, ap, sheer, critRate };
 }

@@ -7,6 +7,7 @@
 //   fixed: grows with no skill level. need: only from that Mindscape on. crit: always CRITs.
 //   veil: uses the enemy's Stun DMG Multiplier even when it isn't Stunned (Ye Shunguang).
 // kinds ANOM, ABLOOM and DIS scale with Anomaly Proficiency and never use CRIT Rate:
+//   Abloom can also be abloomAp (% of kit.inst per 10 Anomaly Proficiency) and perAp (% more per point).
 //   ANOM: the % of the whole Attribute Anomaly. abloom: [% of ATK at Lv. 12, per level], or
 //   abloomAm: % of one instance of her own Anomaly (kit.inst) per 10 Anomaly Mastery. DIS: share (% of a full Disorder), ap: [% of Anomaly Proficiency, per level].
 // disorder: { base, per, max }: % at once, % for each second left on the Anomaly, and the most seconds.
@@ -14,7 +15,11 @@
 // A part is { dmg, atk, atkFlat, critRate, critDmg, res, def, pen, ap, am, anomRate, anomDmg,
 //   disorder, anomaly, abloom, abloomRate, abloomDmg, sheer, sheerFlat, sharp, lac, hp } for everything,
 //   or `on` { dmg, res, def, pen, sheer, critDmg, extra, times: { move: % } }.
+//   Also taken, stunMore (Stun DMG Multiplier), and on: critRate, anomRate, anomDmg, anomaly.
+//   kit.uses: extra stats to ask for (am, er, imp, hp, def, anomaly).
 //   if: only when that move is in the combo. stun: only on Stunned enemies. make(stats): worked out from stats.
+import { MORE_MOVES } from './movesMore.js';
+
 const B = 'basic';
 const D = 'dodge';
 const S = 'special';
@@ -49,6 +54,7 @@ export const ENEMIES = {
 const all = (ids, v) => Object.fromEntries(ids.split(' ').map((id) => [id, v]));
 
 export const MOVES = {
+  ...MORE_MOVES,
   kafka: {
     always: { ap: 90 },
     left: 8,
@@ -115,6 +121,7 @@ export const MOVES = {
   },
 
   'phoenix-reffaella': {
+    uses: ['am'],
     always: {
       ap: 85,
       anomDmg: 25,
@@ -302,6 +309,7 @@ export const MOVES = {
   },
 
   'alice-thymefield': {
+    uses: ['am'],
     ability: { make: ({ am }) => ({ ap: 1.6 * Math.max(0, am - 140) }) },
     left: 5,
     // 450% + 7.5% a second, plus her Core Passive's 18% a second.
@@ -458,6 +466,7 @@ export const MOVES = {
   },
 
   cissia: {
+    uses: ['er'],
     always: {
       critRate: 18,
       on: { extra: { cb: 335 } },
@@ -485,6 +494,7 @@ export const MOVES = {
   },
 
   promeia: {
+    uses: ['am'],
     always: {
       make: ({ am }) => ({ ap: 1.5 * Math.max(0, am - 150), abloom: 0.35 * Math.max(0, am - 150) }),
     },
@@ -524,6 +534,7 @@ export const MOVES = {
   },
 
   aria: {
+    uses: ['am'],
     always: { ap: 90 },
     ability: { on: { extra: { co: 375 } } },
     stun: { on: { times: all('a3 ae', 50) } },
@@ -660,6 +671,7 @@ export const MOVES = {
   },
 
   'orphie-magnusson-and-magus': {
+    uses: ['er'],
     always: {
       critRate: 25,
       on: { dmg: all('fb cf wy cv hc fe ch ult ux m6', 85) },

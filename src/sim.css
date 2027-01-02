@@ -10,6 +10,18 @@
   background: var(--surface-2);
   font-size: 0.88rem;
 }
+.sim__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.sim__roles .chip {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  min-height: 32px;
+}
 .sim__total {
   display: flex;
   flex-wrap: wrap;

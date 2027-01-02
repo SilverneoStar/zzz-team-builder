@@ -23,12 +23,23 @@ const read = () => {
 // Newest Agents first.
 const AGENT_IDS = Object.keys(MOVES).sort((x, y) => Number(AGENT_BY_ID[y].version) - Number(AGENT_BY_ID[x].version));
 
+const ROLES = [
+  ['attack', 'Attack'],
+  ['anomaly', 'Anomaly'],
+  ['rupture', 'Rupture'],
+  ['armorer', 'Armorer'],
+  ['stun', 'Stun'],
+  ['support', 'Support'],
+  ['defense', 'Defense'],
+];
+
 // Stat names on the site → the sim's fields.
 const NAME = {
   ATK: 'atk',
   HP: 'hp',
   DEF: 'def',
   'Energy Regen': 'er',
+  Impact: 'imp',
   'CRIT Rate': 'critRate',
   'CRIT DMG': 'critDmg',
   'Anomaly Proficiency': 'ap',
@@ -56,7 +67,9 @@ const usualStats = (id) => {
   return {
     atk,
     hp: sheer ? Math.round((sheer - 0.3 * atk) / 10) * 100 : Math.round((b.hp * 1.3 + 2200) / 100) * 100,
+    def: Math.round((b.def * 1.3) / 10) * 10,
     er: b.er,
+    imp: b.impact,
     critRate: b.critRate,
     critDmg: b.critDmg,
     ap: id === 'kafka' ? 380 : b.ap,
@@ -68,11 +81,12 @@ const usualStats = (id) => {
 
 const FIELDS = [
   ['atk', 'ATK', null, 'atk'],
-  ['def', 'DEF', null, 'sharp'],
-  ['hp', 'Max HP', null, 'sheer'],
+  ['def', 'DEF', null, 'defStat'],
+  ['hp', 'Max HP', null, 'hp'],
   ['critRate', 'CRIT Rate %'],
   ['critDmg', 'CRIT DMG %', null, 'atk'],
   ['er', 'Energy Regen', null, 'er'],
+  ['imp', 'Impact', null, 'imp'],
   ['ap', 'Anomaly Proficiency', null, 'anomaly'],
   ['am', 'Anomaly Mastery', null, 'am'],
   ['element', 'element'],
@@ -102,7 +116,7 @@ const ROLLS = [
 const num = (v) => Math.min(99999, Math.max(0, parseFloat(String(v).replace(/[^0-9.]/g, '')) || 0));
 const int = (n) => Math.round(n).toLocaleString('en-US');
 const pct = (n) => `${Number(n.toFixed(1)).toLocaleString('en-US')}%`;
-const OF = { atk: 'ATK', sheer: 'Sheer Force', ap: 'Anomaly Proficiency', sharp: 'DEF' };
+const OF = { atk: 'ATK', sheer: 'Sheer Force', ap: 'Anomaly Proficiency', sharp: 'DEF', def: 'DEF', hp: 'Max HP' };
 
 function Field({ k, label, hint, stats, set, placeholder = '0' }) {
   return (
@@ -156,6 +170,7 @@ export default function DamageSim() {
       /* not remembered */
     }
   };
+  const [role, setRole] = useState(() => AGENT_BY_ID[s.agent].specialty);
   const who = useRef(null);
   // On phones the Agents are one row that scrolls sideways: bring the chosen one into view.
   useEffect(() => {
@@ -163,7 +178,7 @@ export default function DamageSim() {
     const on = row?.querySelector('.is-on');
     if (on && row.scrollWidth > row.clientWidth)
       row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
-  }, [s.agent]);
+  }, [s.agent, role]);
 
   const kit = MOVES[s.agent];
   const a = AGENT_BY_ID[s.agent];
@@ -175,14 +190,17 @@ export default function DamageSim() {
   const setStats = (patch) => setMine({ stats: { ...(mine.stats ?? {}), ...patch } });
   const saved = byField(Object.entries(loadMyStats(a.id)));
 
+  const asks = (k) => !!kit.uses?.includes(k);
   const uses = {
-    sheer: kit.by === 'sheer',
+    hp: kit.by === 'sheer' || asks('hp'),
     def: kit.by !== 'sheer',
     atk: kit.by !== 'sharp',
     sharp: kit.by === 'sharp',
-    er: ['cissia', 'orphie-magnusson-and-magus'].includes(a.id),
-    anomaly: !!kit.disorder,
-    am: ['alice-thymefield', 'phoenix-reffaella', 'promeia', 'aria'].includes(a.id),
+    defStat: kit.by === 'sharp' || asks('def'),
+    anomaly: !!kit.disorder || asks('anomaly'),
+    am: asks('am'),
+    er: asks('er'),
+    imp: asks('imp'),
   };
   const shown = (list) => list.filter((f) => !f[3] || uses[f[3]]);
   const run = (st, patch = {}) => simulate(kit, st, mine.counts, { ...mine, enemy: s.enemy, ...patch });
@@ -190,7 +208,7 @@ export default function DamageSim() {
   const top = Math.max(1, ...r.rows.map((x) => x.total));
   const share = (n) => (r.total ? Math.round((n / r.total) * 100) : 0);
   const base = bases(a.id);
-  const needs = { hp: 'sheer', ap: 'anomaly', pen: 'def', atk: 'atk', def: 'sharp' };
+  const needs = { hp: 'hp', ap: 'anomaly', pen: 'def', atk: 'atk', def: 'defStat' };
   const gains = ROLLS.filter(([, k]) => !needs[k] || uses[needs[k]])
     .map(([name, k, step, of]) => {
       const st = { ...stats, [k]: (stats[k] || 0) + (of ? (base[of] * step) / 100 : step) };
@@ -210,15 +228,22 @@ export default function DamageSim() {
     <section className="tool sim" style={{ '--el': ATTRIBUTE_BY_ID[a.attribute].color }}>
       <h3 className="mini-title">Damage sim</h3>
       <p className="muted small">
-        What each button does in numbers, with your own stats. {AGENT_IDS.length} Agents so far, more to come.
+        What each button does in numbers, with your own stats. All {AGENT_IDS.length} released Agents.
       </p>
       <p className="sim__warn">
         <b>The combos here are simple examples, not the best ones.</b> Use them to compare builds on one Agent and see
         where the damage comes from, not as what you should expect to hit: that depends on your timing, team and enemy.
         Combos differ in length, so the totals don’t rank Agents against each other.
       </p>
+      <div className="sim__roles" role="group" aria-label="Specialty">
+        {ROLES.map(([id, label]) => (
+          <button key={id} type="button" className="chip" aria-pressed={role === id} onClick={() => setRole(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="sim__who" ref={who} role="radiogroup" aria-label="Agent">
-        {AGENT_IDS.map((id) => (
+        {AGENT_IDS.filter((id) => AGENT_BY_ID[id].specialty === role).map((id) => (
           <button
             key={id}
             type="button"
@@ -431,9 +456,10 @@ export default function DamageSim() {
 
       <SimFold title="What’s counted, and what isn’t">
         <p className="muted small">
-          {kit.missing} Lv. 60 with skills at Lv. 12 and the Core Skill at F, against one enemy with 953 DEF. How fast
-          Anomalies build up, Daze and teammates’ own hits aren’t counted, and the passives above count as always on.
-          Use it to compare builds, not to predict exact numbers.
+          {kit.missing} Lv. 60 with skills at Lv. 12 and the Core Skill at F, against one enemy with 953 DEF. Attacks
+          that mix two Attributes count as {a.name}’s own. How fast Anomalies build up, Daze and teammates’ own hits
+          aren’t counted, and the passives above count as always on. Use it to compare builds, not to predict exact
+          numbers.
         </p>
       </SimFold>
     </section>
