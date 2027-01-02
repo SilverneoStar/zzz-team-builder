@@ -125,7 +125,7 @@ export function parsePlaylist(text) {
  * `hostRef` points at. YouTube takes at most 200 videos in one list, so only
  * the album being played is loaded; moving past its end loads the next album.
  * Returns { ready, error, playing, waiting (an ad or loading), index, title, author, blocked, play, pause,
- * toggle, next, prev, playAt, shuffle, setShuffle }. `blocked` holds the ids
+ * toggle, next, prev, playAt, time, seek, shuffle, setShuffle, repeat, setRepeat }. `blocked` holds the ids
  * of songs YouTube won't play outside its own site (they're skipped).
  */
 export function usePlaylistPlayer(hostRef, songs) {
@@ -137,12 +137,14 @@ export function usePlaylistPlayer(hostRef, songs) {
   songs.forEach((x, i) => {
     const last = groups[groups.length - 1];
     // A whole YouTube playlist is loaded on its own.
-    if (last && !x.list && !songs[i - 1].list && songs[i - 1].album === x.album) last.end = i + 1;
+    if (last && !x.list && !songs[i - 1].list && songs[i - 1].album === x.album && songs[i - 1].from === x.from)
+      last.end = i + 1;
     else groups.push({ start: i, end: i + 1, list: x.list || null });
   });
   const ref = useRef({});
   ref.current.ids = ids;
   ref.current.groups = groups;
+  ref.current.from = songs.map((x) => x.from);
   const loaded = useRef(-1);
   const shuffleRef = useRef(false);
   const [st, setSt] = useState({
@@ -159,6 +161,14 @@ export function usePlaylistPlayer(hostRef, songs) {
   const stRef = useRef(st);
   stRef.current = st;
   const [shuffle, setShuffleState] = useState(false);
+  // Repeat: the song on plays again when it ends. `want` is that song, and
+  // `ended` when it last finished: YouTube may already be moving to the next one.
+  const repeatRef = useRef(false);
+  const [repeat, setRepeatState] = useState(false);
+  const want = useRef(null);
+  const ended = useRef(0);
+  // Songs played before this one, for Previous while shuffling.
+  const past = useRef([]);
 
   const groupOf = (i) => ref.current.groups.findIndex((g) => i >= g.start && i < g.end);
   // Play song i (or just cue it), loading its album first when another one is in the player.
@@ -167,6 +177,8 @@ export function usePlaylistPlayer(hostRef, songs) {
     const k = groupOf(i);
     if (!p || k < 0) return;
     const g = ref.current.groups[k];
+    want.current = g.list ? null : ref.current.ids[i];
+    ended.current = 0;
     if (loaded.current === k && play) {
       p.playVideoAt(i - g.start);
       return;
@@ -199,9 +211,22 @@ export function usePlaylistPlayer(hostRef, songs) {
     const cur = stRef.current.index;
     const at = cur < 0 || cur >= n ? (dir > 0 ? -1 : 0) : cur;
     if (shuffleRef.current && n > 1) {
-      let r = at;
-      while (r === at) r = Math.floor(Math.random() * n);
-      load(r);
+      const { from, ids: all } = ref.current;
+      if (dir < 0) {
+        while (past.current.length) {
+          const i = all.indexOf(past.current.pop());
+          if (i >= 0) return load(i);
+        }
+      } else if (cur >= 0) past.current.push(all[cur]);
+      // With both games in the list, pick a game first, so the longer list doesn't drown out the other.
+      const games = [...new Set(from)];
+      let pool = all.map((_, i) => i).filter((i) => i !== at);
+      if (games.length > 1) {
+        const g = games[Math.floor(Math.random() * games.length)];
+        const some = pool.filter((i) => from[i] === g);
+        if (some.length) pool = some;
+      }
+      load(pool[Math.floor(Math.random() * pool.length)]);
     } else load((at + dir + n) % n);
   };
 
@@ -275,13 +300,33 @@ export function usePlaylistPlayer(hostRef, songs) {
               poll = setInterval(() => sync(), 1000);
             },
             onStateChange: (e) => {
-              if (e.data === YT.PlayerState.PLAYING) skips = 0;
+              if (e.data === YT.PlayerState.PLAYING) {
+                skips = 0;
+                const on = player.current.getVideoData?.()?.video_id;
+                // Repeating, and YouTube had already gone on to the next song: bring this one back.
+                if (
+                  repeatRef.current &&
+                  want.current &&
+                  on &&
+                  on !== want.current &&
+                  Date.now() - ended.current < 5000
+                ) {
+                  ended.current = 0;
+                  const i = ref.current.ids.indexOf(want.current);
+                  if (i >= 0) return load(i);
+                } else if (on && !ref.current.groups[loaded.current]?.list) want.current = on;
+              }
               sync({ playing: e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING });
               // The end of a song: YouTube moves on inside the album; past its last
               // song (or on shuffle), pick the next song here.
               if (e.data === YT.PlayerState.ENDED) {
                 const g = ref.current.groups[loaded.current];
                 const pl = inPlaylist();
+                if (repeatRef.current) {
+                  ended.current = Date.now();
+                  player.current.playVideoAt(Math.max(0, pl ? pl.at : (player.current.getPlaylistIndex?.() ?? 0)));
+                  return;
+                }
                 // YouTube moves on inside its own playlist; after its last song, go on here.
                 if (pl) {
                   if (shuffleRef.current || pl.at >= pl.count - 1) step(1);
@@ -328,7 +373,19 @@ export function usePlaylistPlayer(hostRef, songs) {
     unMute: () => call('unMute'),
     next: () => step(1),
     prev: () => step(-1),
-    playAt: (i) => load(i),
+    // Play song i, or with play = false just get it ready.
+    playAt: (i, play = true) => {
+      if (play && st.index >= 0) past.current.push(ids[st.index]);
+      load(i, play);
+    },
+    // Where the song is and how long it is, in seconds.
+    time: () => ({ at: call('getCurrentTime') || 0, length: call('getDuration') || 0 }),
+    seek: (s) => call('seekTo', s, true),
+    repeat,
+    setRepeat: (on) => {
+      repeatRef.current = on;
+      setRepeatState(on);
+    },
     // How far into the song (0..1), or null when YouTube hasn't said yet.
     progress: () => {
       const d = player.current?.getDuration?.();

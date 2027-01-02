@@ -1,21 +1,53 @@
-// The hidden Tea Room: Matcha peeks out on the Drive Discs page, and
-// tapping her opens this page. The game's official soundtrack plays through
-// YouTube's own embedded player (the songs listed in public/music/playlist.txt), the track's
-// cover spins on a disc, and Cortado and Matcha bop along.
+// The hidden Tea Room: Matcha peeks out on one of the pages, and tapping her
+// opens this one. The games' official soundtracks play through YouTube's own
+// embedded player (the songs listed in each site's public/music/playlist.txt),
+// the track's cover spins on a record player or in an Arc player, and Cortado
+// and Matcha bop along.
+//
+// This file is the same in the NTE and ZZZ team builders; what differs is in
+// data/musicSite.js. Each room can also play the other game's songs, read from
+// its site (same address), and both share favourites and hidden songs.
 //
 // The beat bar can't hear the music (a page can't read sound from YouTube's
 // player), so it pulses at a steady tempo while a track plays.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { songAgents, songFactions, songVersions, AGENT_NAMES } from '../lib/songAgents.js';
+import { PEOPLE } from '../lib/songAgents.js';
+import { countTags, songTagger } from '../lib/songPeople.js';
+import { adoptPicks, useSongPicks } from '../lib/songPicks.js';
 import { parsePlaylist, thumb, usePlaylistPlayer, playlistCover } from '../lib/youtube.js';
 import { MOODS, SPECTRUM, guessMood, useBeatEngine, useMicAnalyser } from '../lib/beatEngine.js';
 import { navigate } from '../lib/route.js';
 import { Tail } from './Mascot.jsx';
+import MatchaTails from './MatchaTails.jsx';
+import { SITE } from '../data/musicSite.js';
+import '../musicGuest.css';
+import '../musicRoom.css';
 
 const BASE = import.meta.env.BASE_URL;
-// The songs: public/music/playlist.txt, one per line as "Song name | YouTube link".
-const LIST_FILE = `${BASE}music/playlist.txt`;
-const CHANNEL = 'https://www.youtube.com/channel/UCtRlMZIFYt3BOq31t0xvq8g';
+// The two games. Songs: each site's music/playlist.txt, one per line as "Song name | YouTube link".
+const GAMES = {
+  zzz: {
+    name: 'Zenless Zone Zero',
+    short: 'ZZZ',
+    path: '/zzz-team-builder/',
+    channels: [['Sān-Z', 'https://www.youtube.com/channel/UCtRlMZIFYt3BOq31t0xvq8g']],
+  },
+  nte: {
+    name: 'Neverness to Everness',
+    short: 'NTE',
+    path: '/nte-team-builder/',
+    channels: [
+      ['NTE10AM', 'https://www.youtube.com/channel/UCSCFh5RDT1SI2Ko7t6o9Nrg'],
+      ['NTE Global', 'https://www.youtube.com/@NTE_Official'],
+    ],
+  },
+};
+const OTHER = SITE.game === 'nte' ? 'zzz' : 'nte';
+/** A file on a game's site: here, or on the other builder (same address). */
+const siteFile = (game, file) => `${game === SITE.game ? BASE : GAMES[game].path}${file}`;
+const gamesOf = (choice) => (choice === 'both' ? [SITE.game, OTHER] : [choice]);
+// The Arc's disc changes colour from track to track.
+const TYPES = ['liquid', 'plasma', 'condensate', 'solid', 'gas'];
 const BARS = 28;
 
 /** A track's cover: the square in the middle of its thumbnail. */
@@ -37,7 +69,28 @@ function Cover({ id, className = '' }) {
   );
 }
 
-// The record player from the Drive Discs page, in the finish picked there.
+/** An Arc player (the NTE builder's Arcs page art) with the track's cover in its window. */
+function ArcPlayer({ id, playing, index, type }) {
+  const P = siteFile('nte', 'arc-player');
+  return (
+    <div className="music-arc" aria-hidden="true">
+      <span className={`arc-player${playing ? ' is-spinning' : ''}`}>
+        <img
+          className="arc-player__disc"
+          src={`${P}/disc-${TYPES.includes(type) ? type : TYPES[Math.max(0, index) % TYPES.length]}.svg`}
+          alt=""
+        />
+        <img className="arc-player__layer" src={`${P}/hub.svg`} alt="" />
+        <img className="arc-player__layer" src={`${P}/case.svg`} alt="" />
+        <span className="arc-player__art">
+          <Cover id={id} className="music-arc__cover" />
+        </span>
+      </span>
+    </div>
+  );
+}
+
+// The record player from the ZZZ builder's Drive Discs page, in the finish picked there.
 const DECK_KEY = 'zzz-team-builder:deckTheme';
 const DECKS = [
   { id: 'classic', label: 'Classic', sticker: 'cortado-chill' },
@@ -55,12 +108,12 @@ const loadDeck = () => {
 };
 
 /** The turntable with the track's cover as the record; the arm drops and it spins while playing. */
-function Disc({ id, playing, deck }) {
+function DeckPlayer({ id, playing, deck }) {
   const sticker = (DECKS.find((d) => d.id === deck) ?? DECKS[0]).sticker;
   return (
     <div className="music-deck" data-deck={deck} aria-hidden="true">
       <span className={`deck${playing ? ' is-playing' : ''}`}>
-        <img className="deck__sticker" src={`${BASE}stickers/${sticker}.webp`} alt="" decoding="async" />
+        <img className="deck__sticker" src={`${siteFile('zzz', 'stickers')}/${sticker}.webp`} alt="" decoding="async" />
         <span className="deck__platter">
           <span className="deck__record">
             <Cover id={id} className="music-deck__cover" />
@@ -78,11 +131,17 @@ function Disc({ id, playing, deck }) {
         {/* Sunchaser only: the three Sunbringers sitting in the corner. */}
         <span className="deck__chibis">
           {['dracaene', 'lindverne', 'eldreda'].map((n) => (
-            <img key={n} src={`${BASE}stickers/sunbringer-${n}.webp`} alt="" loading="lazy" decoding="async" />
+            <img
+              key={n}
+              src={`${siteFile('zzz', 'stickers')}/sunbringer-${n}.webp`}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           ))}
         </span>
         <span className="deck__speeds">
-          <img className="deck__matcha" src={`${BASE}stickers/matcha-mini.webp`} alt="" />
+          <img className="deck__matcha" src={`${siteFile('zzz', 'stickers')}/matcha-mini.webp`} alt="" />
           <span className="deck__speed is-on" />
           <span className="deck__speed" />
         </span>
@@ -111,12 +170,13 @@ const MUTED =
 // Expand / shrink the stage (wide view on big screens).
 const EXPAND = 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z';
 const SHRINK = 'M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z';
+const REPEAT = 'M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z';
 const SHUFFLE =
   'M16 3h5v5l-1.8-1.8-4.4 4.4-1.4-1.4 4.4-4.4zM3 5.4 4.4 4l15.6 15.6V16h1v5h-5v-1h3.6zM9.6 13l1.4 1.4-6.6 6.6L3 19.6z';
 
 // The reader's own room: their list of songs, filters and looks. Kept in this
 // browser only (it's just for them).
-const ROOM_KEY = 'zzz-team-builder:musicRoom';
+const ROOM_KEY = `${SITE.game}-team-builder:musicRoom`;
 /**
  * Keeps the phone's screen on (Screen Wake Lock) while `on` is true and the
  * page is showing, so the music isn't stopped by the screen locking. The lock
@@ -151,24 +211,26 @@ function useKeepAwake(on) {
 const ROOM_DEFAULTS = {
   order: 'new',
   awake: false,
-  hidden: [],
   showHidden: false,
-  hide: [],
+  // Whose songs: 'nte', 'zzz' or 'both'. The player: 'match' (a record for ZZZ, an Arc for NTE), 'deck' or 'arc'.
+  game: SITE.game,
+  player: 'match',
   wide: false,
   source: 'all',
   kind: 'all',
+  albums: [],
   moving: true,
   viz: 'bars',
   bars: 'classic',
-  mine: [],
+  disc: 'auto',
   tempo: {},
   moods: {},
   volume: 80,
   muted: false,
 };
 // Look-and-feel settings both Tea Rooms share. The two sites are on the same
-// GitHub Pages address, so they can read the same browser storage; songs,
-// hidden songs and tempos stay per site.
+// GitHub Pages address, so they can read the same browser storage. Favourites and
+// hidden songs are shared too (lib/songPicks.js); tempos stay per site.
 const SHARED_KEY = 'cortado-tea-room:shared';
 const SHARED = ['viz', 'bars', 'moving', 'wide', 'awake', 'volume', 'muted', 'order'];
 const pickShared = (o) => Object.fromEntries(SHARED.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
@@ -189,13 +251,19 @@ function useRoomSettings() {
       const bars = String(v.bars ?? '').startsWith('c-')
         ? 'classic'
         : ({ pixel: 'digital', dots: 'y2k' }[v.bars] ?? v.bars);
+      // The list and hidden songs each room used to keep for itself now live in the shared list.
+      if (v.mine || v.hidden) {
+        adoptPicks(v.mine, v.hidden);
+        delete v.mine;
+        delete v.hidden;
+        localStorage.setItem(ROOM_KEY, JSON.stringify(v));
+      }
       return {
         ...ROOM_DEFAULTS,
         ...v,
         bars: bars ?? ROOM_DEFAULTS.bars,
-        mine: Array.isArray(v.mine) ? v.mine : [],
-        hidden: Array.isArray(v.hidden) ? v.hidden : [],
-        hide: Array.isArray(v.hide) ? v.hide : [],
+        game: v.game in GAMES || v.game === 'both' ? v.game : SITE.game,
+        albums: Array.isArray(v.albums) ? v.albums : [],
         tempo: v.tempo && typeof v.tempo === 'object' ? v.tempo : {},
         moods: v.moods && typeof v.moods === 'object' ? v.moods : {},
       };
@@ -229,10 +297,10 @@ const BAR_STYLES = [
   { id: 'elements', label: 'Elements' },
   { id: 'illusion', label: 'Illusion' },
   { id: 'sunbringer', label: 'Sunchaser' },
+  { id: 'lacrimosa', label: 'Lacrimosa' },
   { id: 'frost', label: 'Frost' },
   { id: 'honed-edge', label: 'Honed Edge' },
   { id: 'auric-ink', label: 'Auric Ink' },
-  { id: 'lacrimosa', label: 'Lacrimosa' },
   { id: 'lumiflux', label: 'Lumiflux' },
   { id: 'starlight-knight', label: 'Starlight' },
 ];
@@ -279,21 +347,50 @@ function Choice({ label, value, options, onChange }) {
   );
 }
 
-// Songs the reader can tick to hide, matched by their title (none at the moment;
-// each song's eye button hides it on its own).
-const HIDES = [];
-const hiddenBy = (room) => HIDES.filter((h) => room.hide.includes(h.id));
+/**
+ * Which albums play: all of them, or the ones the reader ticks (they play one
+ * after another, in playlist order). Kept with the room's other settings.
+ */
+function AlbumPicker({ names, room, setRoom }) {
+  const on = new Set(room.albums.filter((a) => names.includes(a)));
+  const toggle = (a) => {
+    const next = new Set(on);
+    if (next.has(a)) next.delete(a);
+    else next.add(a);
+    setRoom({ albums: names.filter((n) => next.has(n)) });
+  };
+  return (
+    <details className="music__albumpick">
+      <summary>
+        <span className="music__choice-label">Albums</span>
+        <span>{on.size ? `${on.size} of ${names.length} picked` : `All ${names.length}`}</span>
+        <span className="muted small">Pick several to play them back to back</span>
+      </summary>
+      <div className="music__pick-list" role="group" aria-label="Albums to play">
+        {names.map((a) => (
+          <label key={a} className={`music__pick-item${on.has(a) ? ' is-on' : ''}`}>
+            <input type="checkbox" checked={on.has(a)} onChange={() => toggle(a)} />
+            {a}
+          </label>
+        ))}
+      </div>
+      {on.size > 0 && (
+        <button type="button" className="btn btn--quiet btn--small" onClick={() => setRoom({ albums: [] })}>
+          Play every album again
+        </button>
+      )}
+    </details>
+  );
+}
 
-// The playlist's order: as in the file, A to Z, Z to A, newest or oldest first
-// (by release date). Albums keep their songs together; My list sorts song by song.
-/** Hidden by the reader: one by one (the eye button), or by a ticked Hide rule. */
-const isHiddenSong = (room, x) => room.hidden.includes(x.id) || hiddenBy(room).some((h) => h.test.test(x.name));
 // The eye on each song: open while it plays as usual, crossed out while it's hidden.
 const EYE =
   'M12 5C7 5 3 9.5 2 12c1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z';
 const EYE_OFF =
   'M3.3 2 2 3.3l3.1 3.1C3.6 7.7 2.5 9.9 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5.1-1.5l3.6 3.6 1.3-1.3zM12 16.5A4.5 4.5 0 0 1 7.6 11l1.6 1.6a2.8 2.8 0 0 0 2.2 2.2l1.6 1.6c-.3.1-.6.1-1 .1zM12 5c-1.2 0-2.3.2-3.3.6l2.1 2.1a4.5 4.5 0 0 1 5.5 5.5l3.4 3.4c1.2-1.2 2.1-2.6 2.3-3.6-1-2.5-5-7-10-7z';
 
+// The playlist's order: as in the file, A to Z, Z to A, newest or oldest first
+// (by release date). Albums keep their songs together; Favourites sort song by song.
 const ORDERS = [
   { id: 'file', label: 'Playlist' },
   { id: 'az', label: 'A–Z' },
@@ -320,8 +417,8 @@ function sortSongs(list, order, byAlbum) {
   const groups = [];
   list.forEach((x) => {
     const g = groups[groups.length - 1];
-    if (g && g.key === (x.album || '')) g.songs.push(x);
-    else groups.push({ key: x.album || '', date: x.date, fan: x.fan, songs: [x] });
+    if (g && g.key === (x.album || '') && g.from === x.from) g.songs.push(x);
+    else groups.push({ key: x.album || '', from: x.from, date: x.date, fan: x.fan, songs: [x] });
   });
   return groups.sort(cmp).flatMap((g) => g.songs);
 }
@@ -340,8 +437,8 @@ function albumsOf(songs) {
   const out = [];
   songs.forEach((x, i) => {
     const last = out[out.length - 1];
-    if (last && last.name === x.album) last.songs.push(x);
-    else out.push({ name: x.album || 'Songs', date: x.date, fan: x.fan, ai: x.ai, start: i, songs: [x] });
+    if (last && last.name === x.album && last.from === x.from) last.songs.push(x);
+    else out.push({ name: x.album || 'Songs', from: x.from, date: x.date, fan: x.fan, ai: x.ai, start: i, songs: [x] });
   });
   return out;
 }
@@ -358,6 +455,7 @@ function Playlist({
   total,
   mineCount,
   hiddenCount,
+  albumNames,
   find,
   setFind,
   agent,
@@ -369,11 +467,12 @@ function Playlist({
   version,
   setVersion,
   versionCounts,
+  picks,
+  onHide,
 }) {
-  const mine = new Set(room.mine);
-  const toggleHidden = (id) =>
-    setRoom({ hidden: room.hidden.includes(id) ? room.hidden.filter((x) => x !== id) : [...room.hidden, id] });
-  const toggleMine = (id) => setRoom({ mine: mine.has(id) ? room.mine.filter((x) => x !== id) : [...room.mine, id] });
+  const mine = new Set(picks.favs);
+  const gone = new Set(picks.hidden);
+  const both = room.game === 'both';
   const albums = useMemo(() => albumsOf(songs), [songs]);
   const playingAlbum = albums.findIndex((a) => yt.index >= a.start && yt.index < a.start + a.songs.length);
   const [picked, setPicked] = useState(null);
@@ -415,12 +514,12 @@ function Playlist({
         </label>
         {agentCounts.length > 0 && (
           <label className="music__agentpick">
-            <span className="music__choice-label">Agent</span>
+            <span className="music__choice-label">{both ? 'Character' : SITE.person[room.game]}</span>
             <select value={agent} onChange={(e) => setAgent(e.target.value)}>
-              <option value="">All Agents</option>
-              {agentCounts.map(([id, n]) => (
-                <option key={id} value={id}>
-                  {AGENT_NAMES[id]} ({n})
+              <option value="">All {both || room.game === 'nte' ? 'characters' : 'Agents'}</option>
+              {agentCounts.map(([name, n]) => (
+                <option key={name} value={name}>
+                  {name} ({n})
                 </option>
               ))}
             </select>
@@ -466,7 +565,7 @@ function Playlist({
             { id: 'all', label: 'All songs' },
             { id: 'official', label: 'Official only' },
             { id: 'fan', label: 'Fan uploads only' },
-            { id: 'mine', label: `My list (${mineCount})` },
+            { id: 'mine', label: `Favourites (${mineCount})` },
           ]}
         />
         <Choice
@@ -475,45 +574,33 @@ function Playlist({
           onChange={(v) => setRoom({ kind: v })}
           options={[
             { id: 'all', label: 'All' },
-            { id: 'vocal', label: 'Main versions' },
-            { id: 'inst', label: 'Instrumental versions' },
+            { id: 'vocal', label: SITE.kinds.vocal },
+            { id: 'inst', label: SITE.kinds.inst },
+            { id: 'game', label: 'OST' },
           ]}
         />
-        {(HIDES.length > 0 || hiddenCount > 0) && (
-          <div className="music__choice" role="group" aria-label="Hide">
-            <span className="music__choice-label">Hide</span>
+        {hiddenCount > 0 && (
+          <div className="music__choice" role="group" aria-label="Hidden songs">
+            <span className="music__choice-label">Hidden</span>
             <div className="music__ticks">
-              {HIDES.map((h) => (
-                <label key={h.id} className="music__tick">
-                  <input
-                    type="checkbox"
-                    checked={room.hide.includes(h.id)}
-                    onChange={(e) =>
-                      setRoom({ hide: e.target.checked ? [...room.hide, h.id] : room.hide.filter((x) => x !== h.id) })
-                    }
-                  />
-                  {h.label}
-                </label>
-              ))}
-              {hiddenCount > 0 && (
-                <label className="music__tick">
-                  <input
-                    type="checkbox"
-                    checked={room.showHidden}
-                    onChange={(e) => setRoom({ showHidden: e.target.checked })}
-                  />
-                  Show hidden ({hiddenCount})
-                </label>
-              )}
+              <label className="music__tick">
+                <input
+                  type="checkbox"
+                  checked={room.showHidden}
+                  onChange={(e) => setRoom({ showHidden: e.target.checked })}
+                />
+                Show hidden ({hiddenCount})
+              </label>
             </div>
           </div>
         )}
       </div>
+      <AlbumPicker names={albumNames} room={room} setRoom={setRoom} />
       {!songs.length && (
         <p className="music__empty muted">
           {room.source === 'mine' && !mineCount
-            ? 'Your list is empty. Switch to All songs and tap ♡ next to the songs you want here.'
-            : 'No songs match. Try another filter.'}
+            ? 'No favourites here yet. Switch to All songs and tap ♡ next to the songs you want here.'
+            : 'No songs match. Try another filter or pick other albums.'}
         </p>
       )}
 
@@ -539,7 +626,11 @@ function Playlist({
                 >
                   <Cover id={coverOf(a.songs[0])} className="music__albumart" />
                   <span className="music__albumname">{a.name}</span>
-                  {a.date && <span className="music__albumdate small">{monthYear(a.date)}</span>}
+                  {(both || a.date) && (
+                    <span className="music__albumdate small">
+                      {[both && GAMES[a.from].short, monthYear(a.date)].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
                   {(a.fan || a.ai) && (
                     <span className="music__tags">
                       {a.fan && <span className="music__tag">Fan upload</span>}
@@ -588,7 +679,7 @@ function Playlist({
                 const label =
                   x.name || (!x.list && i === yt.index && yt.title) || (x.list ? 'YouTube playlist' : `Song ${j + 1}`);
                 return (
-                  <li key={`${x.id}-${i}`} className={`music__row${isHiddenSong(room, x) ? ' is-hidden' : ''}`}>
+                  <li key={`${x.id}-${i}`} className={`music__row${gone.has(x.id) ? ' is-hidden' : ''}`}>
                     {blocked ? (
                       <a
                         className="music__track is-blocked"
@@ -631,21 +722,21 @@ function Playlist({
                     )}
                     <button
                       type="button"
-                      className={`music__hide${room.hidden.includes(x.id) ? ' is-on' : ''}`}
-                      onClick={() => toggleHidden(x.id)}
-                      aria-pressed={room.hidden.includes(x.id)}
-                      aria-label={room.hidden.includes(x.id) ? `Unhide ${label}` : `Hide ${label} so it isn’t played`}
-                      title={room.hidden.includes(x.id) ? 'Hidden: tap to unhide' : 'Hide this song'}
+                      className={`music__hide${gone.has(x.id) ? ' is-on' : ''}`}
+                      onClick={() => onHide(x)}
+                      aria-pressed={gone.has(x.id)}
+                      aria-label={gone.has(x.id) ? `Unhide ${label}` : `Hide ${label} so it isn’t played`}
+                      title={gone.has(x.id) ? 'Hidden: tap to unhide' : 'Hide this song'}
                     >
-                      <Icon d={room.hidden.includes(x.id) ? EYE_OFF : EYE} />
+                      <Icon d={gone.has(x.id) ? EYE_OFF : EYE} />
                     </button>
                     <button
                       type="button"
                       className={`music__heart${mine.has(x.id) ? ' is-on' : ''}`}
-                      onClick={() => toggleMine(x.id)}
+                      onClick={() => picks.toggle('favs', x.id)}
                       aria-pressed={mine.has(x.id)}
-                      aria-label={mine.has(x.id) ? `Remove ${label} from my list` : `Add ${label} to my list`}
-                      title={mine.has(x.id) ? 'In my list' : 'Add to my list'}
+                      aria-label={mine.has(x.id) ? `Remove ${label} from favourites` : `Add ${label} to favourites`}
+                      title={mine.has(x.id) ? 'A favourite' : 'Add to favourites'}
                     >
                       {mine.has(x.id) ? '♥' : '♡'}
                     </button>
@@ -717,100 +808,212 @@ function Cortado({ chill }) {
   );
 }
 
+/** "3:07" from seconds. */
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Where the song is, and a slider to move through it. */
+function SeekBar({ yt, song }) {
+  const [t, setT] = useState({ at: 0, length: 0 });
+  const [drag, setDrag] = useState(null);
+  const time = useRef(yt.time);
+  time.current = yt.time;
+  useEffect(() => {
+    if (!yt.ready) return undefined;
+    const read = () =>
+      setT((o) => {
+        const n = time.current();
+        return Math.floor(n.at) === Math.floor(o.at) && n.length === o.length ? o : n;
+      });
+    read();
+    const id = setInterval(read, 500);
+    return () => clearInterval(id);
+  }, [yt.ready, song]);
+  const at = Math.min(drag ?? t.at, t.length || 0);
+  const go = () => {
+    if (drag == null) return;
+    yt.seek(drag);
+    setT({ ...t, at: drag });
+    setDrag(null);
+  };
+  return (
+    <div className="music__seek small">
+      <span>{clock(at)}</span>
+      <input
+        type="range"
+        min="0"
+        max={Math.max(1, Math.floor(t.length))}
+        value={Math.floor(at)}
+        onChange={(e) => setDrag(+e.target.value)}
+        onPointerUp={go}
+        onKeyUp={go}
+        onBlur={go}
+        disabled={!yt.ready || !t.length}
+        aria-label="Position in the song"
+        aria-valuetext={`${clock(at)} of ${clock(t.length)}`}
+        style={{ '--v': `${t.length ? (at / t.length) * 100 : 0}%` }}
+      />
+      <span>{clock(t.length)}</span>
+    </div>
+  );
+}
+
+const readText = (url) =>
+  fetch(url, { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.text() : ''))
+    .catch(() => '');
+
+/**
+ * Both games' songs, each loaded when first needed: { songs, failed, tags }.
+ * songs: those of the games asked for (null until the first ones are in).
+ * tags.get(song): the characters, factions and versions it's about.
+ */
+function useSongs(games) {
+  const [lists, setLists] = useState({});
+  const [taggers, setTaggers] = useState(() => ({ [SITE.game]: songTagger(PEOPLE) }));
+  const asked = useRef(new Set());
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const key = games.join();
+  useEffect(() => {
+    for (const g of key.split(',')) {
+      if (asked.current.has(g)) continue;
+      asked.current.add(g);
+      readText(siteFile(g, 'music/playlist.txt')).then((t) => {
+        if (!alive.current) return;
+        const songs = parsePlaylist(t).map((x) => ({ ...x, from: g }));
+        // Didn't load: try again the next time this game is picked.
+        if (!songs.length) asked.current.delete(g);
+        setLists((l) => ({ ...l, [g]: songs }));
+      });
+      if (g === SITE.game) continue;
+      readText(siteFile(g, 'music/people.json')).then((t) => {
+        try {
+          const tag = songTagger(JSON.parse(t));
+          if (alive.current) setTaggers((o) => ({ ...o, [g]: tag }));
+        } catch {
+          /* no character finder for that game: the songs still play */
+        }
+      });
+    }
+  }, [key]);
+  const songs = useMemo(() => {
+    const got = key.split(',').filter((g) => lists[g]);
+    return got.length ? got.flatMap((g) => lists[g]) : null;
+  }, [key, lists]);
+  const tags = useMemo(() => {
+    const both = key.includes(',');
+    return new Map(
+      (songs ?? []).map((x) => {
+        const t = taggers[x.from]?.(x);
+        // With both games in the list, a version needs its game's name.
+        return [x, t && both ? { ...t, versions: t.versions.map((v) => `${GAMES[x.from].short} ${v}`) } : t];
+      }),
+    );
+  }, [key, songs, taggers]);
+  return { songs, failed: key.split(',').filter((g) => lists[g]?.length === 0), tags };
+}
+
 // Matcha's Tea Room (#music).
 export default function MusicRoom() {
   const host = useRef(null);
-  const [songs, setSongs] = useState(null);
-  useEffect(() => {
-    let dead = false;
-    fetch(LIST_FILE, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.text() : ''))
-      .catch(() => '')
-      .then((t) => !dead && setSongs(parsePlaylist(t)));
-    return () => {
-      dead = true;
-    };
-  }, []);
   const [room, setRoom] = useRoomSettings();
-  // Finding songs: by words in the song or album name, by Agent, faction and game version. Not kept
+  const picks = useSongPicks();
+  const both = room.game === 'both';
+  const { songs, failed, tags } = useSongs(gamesOf(room.game));
+  // Finding songs: by words in the song or album name, by character, faction and game version. Not kept
   // between visits.
   const [find, setFind] = useState('');
   const [agent, setAgent] = useState('');
-  const agentsBySong = useMemo(() => new Map((songs ?? []).map((x) => [x, songAgents(x)])), [songs]);
   const [faction, setFaction] = useState('');
-  const factionsBySong = useMemo(
-    () => new Map([...agentsBySong].map(([x, ids]) => [x, songFactions(x, ids)])),
-    [agentsBySong],
-  );
   const [version, setVersion] = useState('');
-  const versionsBySong = useMemo(
-    () => new Map([...agentsBySong].map(([x, ids]) => [x, songVersions(x, ids)])),
-    [agentsBySong],
-  );
-  // Versions with songs, newest first.
-  const versionCounts = useMemo(() => {
-    const n = new Map();
-    for (const vs of versionsBySong.values()) for (const v of vs) n.set(v, (n.get(v) || 0) + 1);
-    return [...n].sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true }));
-  }, [versionsBySong]);
-  // Factions with songs, most songs first.
-  const factionCounts = useMemo(() => {
-    const n = new Map();
-    for (const fs of factionsBySong.values()) for (const f of fs) n.set(f, (n.get(f) || 0) + 1);
-    return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [factionsBySong]);
-  // Agents with songs, most songs first.
-  const agentCounts = useMemo(() => {
-    const n = new Map();
-    for (const ids of agentsBySong.values()) for (const id of ids) n.set(id, (n.get(id) || 0) + 1);
-    return [...n].sort((a, b) => b[1] - a[1] || AGENT_NAMES[a[0]].localeCompare(AGENT_NAMES[b[0]]));
-  }, [agentsBySong]);
-  const playable = useMemo(() => {
+  useEffect(() => {
+    setAgent('');
+    setFaction('');
+    setVersion('');
+  }, [room.game]);
+  const counts = useMemo(() => {
+    const of = (k) => countTags(songs ?? [], (x) => tags.get(x), k);
+    return { people: of('people'), factions: of('factions'), versions: of('versions') };
+  }, [songs, tags]);
+  // The songs under the Play and Songs choices.
+  const filtered = useMemo(() => {
     let list = songs ?? [];
     if (room.source === 'mine') {
       const byId = new Map(list.map((x) => [x.id, x]));
-      list = room.mine.map((id) => byId.get(id)).filter(Boolean);
+      list = picks.favs.map((id) => byId.get(id)).filter(Boolean);
     }
     if (room.source === 'official') list = list.filter((x) => !x.fan);
     if (room.source === 'fan') list = list.filter((x) => x.fan);
     // Hidden songs aren't played (or listed) unless the reader shows them.
-    if (!room.showHidden) list = list.filter((x) => !isHiddenSong(room, x));
+    if (!room.showHidden) list = list.filter((x) => !picks.hidden.includes(x.id));
     const words = find.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length) list = list.filter((x) => words.every((w) => `${x.name} ${x.album}`.toLowerCase().includes(w)));
-    if (agent) list = list.filter((x) => agentsBySong.get(x)?.includes(agent));
-    if (faction) list = list.filter((x) => factionsBySong.get(x)?.includes(faction));
-    if (version) list = list.filter((x) => versionsBySong.get(x)?.includes(version));
-    if (room.kind === 'vocal') list = list.filter((x) => !isInstrumental(x));
-    if (room.kind === 'inst') list = list.filter(isInstrumental);
+    if (agent) list = list.filter((x) => tags.get(x)?.people.includes(agent));
+    if (faction) list = list.filter((x) => tags.get(x)?.factions.includes(faction));
+    if (version) list = list.filter((x) => tags.get(x)?.versions.includes(version));
+    // Lyrical / instrumental versions of the songs; OST: the music from inside the game.
+    if (room.kind === 'vocal') list = list.filter((x) => !x.game && !isInstrumental(x));
+    if (room.kind === 'inst') list = list.filter((x) => !x.game && isInstrumental(x));
+    if (room.kind === 'game') list = list.filter((x) => x.game);
     return sortSongs(list, room.order, room.source !== 'mine');
   }, [
     songs,
+    tags,
     room.source,
     room.kind,
-    room.mine,
     room.order,
-    room.hide,
-    room.hidden,
     room.showHidden,
+    picks.favs,
+    picks.hidden,
     find,
     agent,
-    agentsBySong,
     faction,
-    factionsBySong,
     version,
-    versionsBySong,
   ]);
+  // The albums the picker offers: those with songs under those choices.
+  const albumNames = useMemo(() => [...new Set(filtered.map((x) => x.album).filter(Boolean))], [filtered]);
+  // Picked albums only (none picked, or none of them here: every album), played one after another.
+  const playable = useMemo(() => {
+    const on = new Set(room.albums);
+    return filtered.some((x) => on.has(x.album)) ? filtered.filter((x) => on.has(x.album)) : filtered;
+  }, [filtered, room.albums]);
   const yt = usePlaylistPlayer(host, playable);
   // While music plays and the reader asked for it, the screen stays on.
   const canKeepAwake = useKeepAwake(room.awake && yt.playing);
-  // The reader's volume, handed to YouTube's player once it's ready and on every change.
+  const song = playable[yt.index] ?? null;
+  // Hiding a song: with a way back for a few seconds. The one playing makes way for the next.
+  const [justHid, setJustHid] = useState(null);
+  const moveTo = useRef(null);
+  const onHide = (x) => {
+    const on = !picks.hidden.includes(x.id);
+    if (on && !room.showHidden && x.id === song?.id) moveTo.current = { at: yt.index, play: yt.playing };
+    picks.toggle('hidden', x.id);
+    setJustHid(on ? x : null);
+  };
   useEffect(() => {
-    if (!yt.ready) return;
-    yt.setVolume(room.volume);
-    if (room.muted || room.volume === 0) yt.mute();
-    else yt.unMute();
+    if (!justHid) return undefined;
+    const id = setTimeout(() => setJustHid(null), 9000);
+    return () => clearTimeout(id);
+  }, [justHid]);
+  useEffect(() => {
+    const m = moveTo.current;
+    moveTo.current = null;
+    if (!m) return;
+    if (playable.length) yt.playAt(m.at % playable.length, m.play);
+    else yt.pause();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [yt.ready, room.volume, room.muted]);
+  }, [playable]);
+  // The player: picked, or matching the song's game.
+  const player = ['deck', 'arc'].includes(room.player)
+    ? room.player
+    : (song?.from ?? (both ? SITE.game : room.game)) === 'nte'
+      ? 'arc'
+      : 'deck';
   const [deck, setDeck] = useState(loadDeck);
   const pickDeck = (v) => {
     setDeck(v);
@@ -820,7 +1023,6 @@ export default function MusicRoom() {
       /* not kept: fine */
     }
   };
-  const song = playable[yt.index] ?? null;
   // In a whole YouTube playlist, show the song it's on (the playlist's name goes with the album).
   const title = song?.list ? yt.title || song.name : song?.name || yt.title;
   // The beat: what the reader tapped for this song, else the playlist's tempo, else 100.
@@ -845,6 +1047,14 @@ export default function MusicRoom() {
     const n = (k + dir + albumStarts.length) % albumStarts.length;
     yt.playAt(albumStarts[n]);
   };
+  // The reader's volume, handed to YouTube's player once it's ready and on every change.
+  useEffect(() => {
+    if (!yt.ready) return;
+    yt.setVolume(room.volume);
+    if (room.muted || room.volume === 0) yt.mute();
+    else yt.unMute();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [yt.ready, room.volume, room.muted]);
   const barsRef = useRef(null);
   const pulseRef = useRef(null);
   // The song's type: what the reader picked for it, else a guess from its name.
@@ -895,17 +1105,38 @@ export default function MusicRoom() {
       style={{ '--beat': `${(60 / bpm).toFixed(3)}s` }}
     >
       <header className="page__head music__head">
-        <button type="button" className="btn btn--quiet music__back" onClick={() => navigate('drive-discs')}>
-          ← Drive Discs
+        <button type="button" className="btn btn--quiet music__back" onClick={() => navigate(SITE.back.view)}>
+          ← {SITE.back.label}
         </button>
         <h2 className="page__title">Matcha’s Tea Room</h2>
         <p className="muted">
-          You found Matcha’s hiding spot. Pick a track: it’s the game’s official soundtrack from{' '}
-          <a href={CHANNEL} target="_blank" rel="noopener noreferrer">
-            Sān-Z on YouTube
-          </a>
-          .
+          You found Matcha’s hiding spot. Pick a track: it’s the official soundtrack of{' '}
+          {gamesOf(room.game)
+            .map((g) => GAMES[g].name)
+            .join(' and ')}{' '}
+          from{' '}
+          {gamesOf(room.game)
+            .flatMap((g) => GAMES[g].channels)
+            .map(([name, url], i, all) => (
+              <span key={name}>
+                {i > 0 && (i === all.length - 1 ? ' and ' : ', ')}
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                  {name}
+                </a>
+              </span>
+            ))}{' '}
+          on YouTube.
         </p>
+        <Choice
+          label="Songs from"
+          value={room.game}
+          onChange={(v) => setRoom({ game: v })}
+          options={[
+            { id: SITE.game, label: GAMES[SITE.game].name },
+            { id: OTHER, label: GAMES[OTHER].name },
+            { id: 'both', label: 'Mix both' },
+          ]}
+        />
       </header>
 
       {/* A friendly reminder from Matcha: the room is for unwinding, not for skipping what matters or bothering anyone. */}
@@ -932,11 +1163,14 @@ export default function MusicRoom() {
           <span>{room.wide ? 'Shrink' : 'Expand'}</span>
         </button>
         <Cortado chill={yt.playing} />
-        <Disc id={coverOf(song, yt.videoId)} playing={yt.playing} deck={deck} />
-        {/* Matcha with her two tails as their own layers, so they can sway. */}
+        {player === 'arc' ? (
+          <ArcPlayer id={coverOf(song, yt.videoId)} playing={yt.playing} index={yt.index} type={room.disc} />
+        ) : (
+          <DeckPlayer id={coverOf(song, yt.videoId)} playing={yt.playing} deck={deck} />
+        )}
+        {/* Matcha, with her two tails drawn behind her so they can sway. */}
         <span className="music__pal music__pal--matcha music-matcha">
-          <img className="music-matcha__tail music-matcha__tail--up" src={`${BASE}matcha/tail-upper.webp`} alt="" />
-          <img className="music-matcha__tail music-matcha__tail--low" src={`${BASE}matcha/tail-lower.webp`} alt="" />
+          <MatchaTails seconds={yt.playing ? (60 / bpm) * 2 : 4.2} still={!room.moving} />
           <img
             className="music-matcha__body"
             src={`${BASE}matcha/body-${yt.playing ? 'starry' : 'neutral'}.webp`}
@@ -969,20 +1203,36 @@ export default function MusicRoom() {
       <section className="music__now">
         <p className="music__title" aria-live="polite">
           {yt.error ? (
-            <span className="mybuild__error">{yt.error}</span>
-          ) : songs && !songs.length ? (
-            'No songs in the playlist yet'
+            <span className="music__error">{yt.error}</span>
+          ) : failed.length && !songs?.length ? (
+            'The song list didn’t load'
+          ) : songs && !playable.length ? (
+            'No songs here'
           ) : title ? (
             title
+          ) : yt.waiting ? (
+            'Starting…'
           ) : yt.ready ? (
             'Press play to start'
           ) : (
             'Loading the player…'
           )}
         </p>
+        {yt.waiting && (
+          <p className="music__wait small" role="status">
+            YouTube is playing an ad or still loading. Your song starts right after; the room can’t skip ads.
+          </p>
+        )}
         {(song?.album || yt.author) && (
           <p className="muted small music__artist">
-            {[song?.album, yt.author.replace(/ - Topic$/, ''), song?.ai && 'AI-assisted'].filter(Boolean).join(' · ')}
+            {[
+              both && song && GAMES[song.from].short,
+              song?.album,
+              yt.author.replace(/ - Topic$/, ''),
+              song?.ai && 'AI-assisted',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         )}
         {song && (
@@ -1014,6 +1264,61 @@ export default function MusicRoom() {
             )}
           </p>
         )}
+        {failed.length > 0 && (
+          <p className="music__wait small" role="status">
+            The {failed.map((g) => GAMES[g].name).join(' and ')} songs didn’t load. Check your connection, then reload
+            the page.
+          </p>
+        )}
+        {/* The player, its record finish or Arc disc, and the beat strip's look. */}
+        <p className="music__looks small">
+          <label className="music__pick" title="What the song plays on">
+            <span>Player</span>
+            <select value={room.player} onChange={(e) => setRoom({ player: e.target.value })}>
+              <option value="match">Match the song</option>
+              <option value="deck">Record player</option>
+              <option value="arc">Arc</option>
+            </select>
+          </label>
+          {player === 'arc' ? (
+            <label className="music__pick" title="The disc in the Arc player">
+              <span>Disc</span>
+              <select
+                value={TYPES.includes(room.disc) ? room.disc : 'auto'}
+                onChange={(e) => setRoom({ disc: e.target.value })}
+              >
+                <option value="auto">Changes each song</option>
+                {TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t[0].toUpperCase() + t.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <label className="music__pick" title="The record player's finish">
+              <span>Finish</span>
+              <select value={deck} onChange={(e) => pickDeck(e.target.value)}>
+                {DECKS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="music__pick" title="The beat strip's look">
+            <span>Style</span>
+            <select value={room.bars} onChange={(e) => setRoom({ bars: e.target.value })}>
+              {BAR_STYLES.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </p>
+        <SeekBar yt={yt} song={yt.videoId} />
         <div className="music__controls">
           <button
             type="button"
@@ -1067,7 +1372,46 @@ export default function MusicRoom() {
           >
             <Icon d={NEXT_ALBUM} />
           </button>
+          <button
+            type="button"
+            className={`music__btn${yt.repeat ? ' is-on' : ''}`}
+            onClick={() => yt.setRepeat(!yt.repeat)}
+            aria-pressed={yt.repeat}
+            aria-label="Repeat this song"
+            title="Repeat this song"
+            disabled={!yt.ready}
+          >
+            <Icon d={REPEAT} />
+          </button>
         </div>
+        {song && (
+          <p className="music__picks">
+            <button
+              type="button"
+              className={`music__tap${picks.favs.includes(song.id) ? ' is-fav' : ''}`}
+              onClick={() => picks.toggle('favs', song.id)}
+              aria-pressed={picks.favs.includes(song.id)}
+            >
+              {picks.favs.includes(song.id) ? '♥ Favourite' : '♡ Favourite'}
+            </button>
+            <button
+              type="button"
+              className="music__tap"
+              onClick={() => onHide(song)}
+              title={picks.hidden.includes(song.id) ? 'Play it as usual again' : 'Hide, so it never plays'}
+            >
+              {picks.hidden.includes(song.id) ? 'Unhide this song' : 'Hide this song'}
+            </button>
+          </p>
+        )}
+        {justHid && (
+          <p className="music__undo small" role="status">
+            <span>“{justHid.name || 'This song'}” is hidden and won’t play.</span>
+            <button type="button" className="music__tap" onClick={() => onHide(justHid)}>
+              Undo
+            </button>
+          </p>
+        )}
         <div className="music__volume">
           <button
             type="button"
@@ -1126,7 +1470,6 @@ export default function MusicRoom() {
                 // { id: 'wings', label: 'Wings' }, hidden for now while it's being refined.
               ]}
             />
-            <Choice label="Style" value={room.bars} onChange={(v) => setRoom({ bars: v })} options={BAR_STYLES} />
             <div className="music__choice">
               <span className="music__choice-label">Listen</span>
               <label className="music__tick">
@@ -1152,12 +1495,6 @@ export default function MusicRoom() {
                 </p>
               </div>
             )}
-            <Choice
-              label="Record player"
-              value={deck}
-              onChange={pickDeck}
-              options={DECKS.map((d) => ({ id: d.id, label: d.label }))}
-            />
           </div>
         </details>
       </section>
@@ -1187,19 +1524,22 @@ export default function MusicRoom() {
           room={room}
           setRoom={setRoom}
           total={songs.length}
-          mineCount={room.mine.filter((id) => songs.some((x) => x.id === id)).length}
+          mineCount={songs.filter((x) => picks.favs.includes(x.id)).length}
           find={find}
           setFind={setFind}
           agent={agent}
           setAgent={setAgent}
-          agentCounts={agentCounts}
+          agentCounts={counts.people}
           faction={faction}
           setFaction={setFaction}
-          factionCounts={factionCounts}
+          factionCounts={counts.factions}
           version={version}
           setVersion={setVersion}
-          versionCounts={versionCounts}
-          hiddenCount={songs.filter((x) => isHiddenSong(room, x)).length}
+          versionCounts={counts.versions}
+          hiddenCount={songs.filter((x) => picks.hidden.includes(x.id)).length}
+          albumNames={albumNames}
+          picks={picks}
+          onHide={onHide}
         />
       )}
     </div>

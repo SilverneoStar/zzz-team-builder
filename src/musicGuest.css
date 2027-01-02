@@ -1,0 +1,88 @@
+/* The Arc player, from the NTE builder's Arcs page and Tea Room
+   (nte-team-builder/src/styles.css), for NTE songs in this Tea Room. */
+
+.arc-player {
+  position: relative;
+  display: block;
+  aspect-ratio: 680 / 600;
+  width: 100%;
+  contain: layout paint;
+}
+.arc-player > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.arc-player__disc {
+  transform-origin: 61.76% 61%;
+}
+.arc-player.is-spinning .arc-player__disc {
+  will-change: transform;
+  animation: arc-spin 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-player.is-spinning .arc-player__disc {
+    animation: none;
+  }
+}
+.arc-player__art {
+  position: absolute;
+  left: 12.647%;
+  top: 10.333%;
+  width: 44.118%;
+  height: 50%;
+  overflow: hidden;
+  border-radius: 3.3% 0 0 3.3%;
+  clip-path: polygon(0 0, 100% 0, 100% 84.67%, 84.67% 100%, 0 100%);
+  background: #171a22;
+}
+.arc-player__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.arc-player__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16),
+    transparent 35%,
+    transparent 75%,
+    rgba(255, 255, 255, 0.06)
+  );
+  pointer-events: none;
+}
+
+.music-arc {
+  width: min(380px, 56vw);
+  margin-bottom: 64px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.music-arc .music-arc__cover {
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 560px) {
+  .music-arc {
+    width: min(74vw, 300px);
+    margin-bottom: 92px;
+  }
+}
+@media (min-width: 1000px) {
+  .music.is-wide .music-arc {
+    width: min(540px, 38vw);
+  }
+}
+.music-arc {
+  position: relative;
+  z-index: 1;
+}
+@keyframes arc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
