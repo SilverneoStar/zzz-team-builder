@@ -22,6 +22,7 @@ import { lazyPage } from './lib/lazyPage.js';
 import Portrait from './components/Portrait.jsx';
 import Roster from './components/Roster.jsx';
 import PickerSheet from './components/PickerSheet.jsx';
+import { TeamPress } from './components/PressCard.jsx';
 import SharePanel from './components/SharePanel.jsx';
 import SocialLinks from './components/SocialLinks.jsx';
 import TeamSlots from './components/TeamSlots.jsx';
@@ -300,6 +301,7 @@ export default function App() {
             </p>
 
             <Analysis analysis={analysis} bangboo={active.bangboo} loadouts={loadouts} members={active.members} />
+            <TeamPress members={active.members} />
             <SharePanel team={active} dispatch={dispatch} />
           </div>
 

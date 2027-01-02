@@ -1,0 +1,131 @@
+/* "What to press" cards: on an Agent's page and under a team. */
+.press {
+  margin-bottom: 22px;
+}
+.press__job {
+  font-size: 1.08rem;
+  margin: 0 0 12px;
+}
+.press__steps {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.press__step {
+  --k: var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 11px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--k);
+  border-radius: 8px;
+}
+.press__step b {
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.press__step span {
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.press__step--swap {
+  --k: #f2a93b;
+}
+.press__step--skill {
+  --k: #1e8ef0;
+}
+.press__step--dodge {
+  --k: #3fae7a;
+}
+.press__step--ult {
+  --k: #e0528f;
+}
+.press__remember {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+.press__remember b {
+  color: var(--fg);
+}
+.press__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 8px 0 0;
+}
+
+.teampress {
+  margin: 22px 0;
+  padding: 18px;
+}
+.teampress__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.teampress__row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.teampress__who {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.teampress__who b {
+  display: block;
+  color: var(--fg);
+}
+.teampress__who:hover b {
+  text-decoration: underline;
+}
+.teampress .press__steps {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .teampress {
+    padding: 14px;
+  }
+  .teampress__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .press__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* This site's sizes */
+.press {
+  margin: 14px 0 20px;
+}
+.press p {
+  margin: 0 0 10px;
+}
+.teampress.share {
+  margin: 0;
+}
+.teampress h2 {
+  margin: 0;
+}
+
+.press__more a {
+  color: var(--fg);
+}

@@ -18,6 +18,7 @@ import { AGENT_CARDS, MY_BUILD_CARD } from '../lib/exportSettings.js';
 
 // The card drawing code loads only when a card is exported.
 const renderAgentCard = (agent, opts) => import('../lib/agentCards.js').then((m) => m.renderAgentCard(agent, opts));
+import PressCard from './PressCard.jsx';
 import SkillsTab, { prefetchSkills } from './SkillsTab.jsx';
 import MaterialsTab from './MaterialsTab.jsx';
 import FactionLogo from './FactionLogo.jsx';
@@ -122,6 +123,7 @@ export default function AgentDetail({
           </dd>
         </div>
       </dl>
+      <PressCard agent={a} />
       {featured.length > 0 && (
         <section>
           <h3 className="mini-title">Featured in</h3>

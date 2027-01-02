@@ -159,8 +159,9 @@ const numbers = (m) =>
     .filter(Boolean)
     .join(' + ');
 
-export default function DamageSim() {
-  const [s, setS] = useState(read);
+/** agentId: open on this Agent (from an Agent's page) instead of the last one. */
+export default function DamageSim({ agentId }) {
+  const [s, setS] = useState(() => (MOVES[agentId] ? { ...read(), agent: agentId } : read()));
   const set = (patch) => {
     const n = { ...s, ...patch };
     setS(n);

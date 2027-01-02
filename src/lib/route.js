@@ -29,7 +29,9 @@ export function parseHash(hash) {
   // #disc-checker: Tools' Disc checker.
   if (h === 'disc-checker') return { view: 'tools', tool: 'discs' };
   // #damage-sim: Tools' Damage sim (what each button does in numbers).
+  // #damage-sim-<agentId> opens it on that Agent.
   if (h === 'damage-sim') return { view: 'tools', tool: 'damage' };
+  if (h.startsWith('damage-sim-')) return { view: 'tools', tool: 'damage', agentId: h.slice(11) };
   // #pull-calculator: Tools' Pull calculator.
   if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls' };
   // #compare: Tools' Compare (two teams, Agents or builds).

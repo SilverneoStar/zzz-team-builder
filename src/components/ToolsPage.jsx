@@ -60,7 +60,7 @@ export default function ToolsPage({ agentId, tool }) {
       ) : tool === 'sim' ? (
         <PullSimulator />
       ) : tool === 'damage' ? (
-        <DamageSim />
+        <DamageSim key={agentId} agentId={agentId} />
       ) : tool === 'discs' ? (
         <DiscChecker />
       ) : tool === 'inventory' ? (
