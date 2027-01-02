@@ -140,7 +140,7 @@
   },
   "ability": {
     "name": "Glorious Legion",
-    "text": "Raises his CRIT DMG, and his Chain Attacks give Decibels. (The wiki doesn't list the exact numbers yet.)"
+    "text": "+40% CRIT DMG, and his Chain Attacks give 300 Decibels."
   },
   "mindscapes": [
     "Enters battle with 1,000 Decibels (once per 180s in Investigation Zones). +8% CRIT Rate.",

@@ -1,7 +1,7 @@
 // Damage sim (#damage-sim): what every button does in numbers, with your stats.
 import { useEffect, useRef, useState } from 'react';
 import { AGENT_BY_ID, ATTRIBUTE_BY_ID, W_ENGINE_BY_ID, baseAttribute } from '../data/game.js';
-import { ENEMIES, KIND_LABEL, MOVES } from '../data/moves.js';
+import { ECHO, ENEMIES, KIND_LABEL, MOVES } from '../data/moves.js';
 import { gearBuildOf } from '../lib/builds.js';
 import { simulate } from '../lib/damage.js';
 import { baseStats } from '../lib/statEstimate.js';
@@ -20,10 +20,15 @@ const read = () => {
   }
 };
 
+// Newest Agents first.
+const AGENT_IDS = Object.keys(MOVES).sort((x, y) => Number(AGENT_BY_ID[y].version) - Number(AGENT_BY_ID[x].version));
+
 // Stat names on the site → the sim's fields.
 const NAME = {
   ATK: 'atk',
   HP: 'hp',
+  DEF: 'def',
+  'Energy Regen': 'er',
   'CRIT Rate': 'critRate',
   'CRIT DMG': 'critDmg',
   'Anomaly Proficiency': 'ap',
@@ -38,28 +43,36 @@ const signatureOf = (id) => W_ENGINE_BY_ID[gearBuildOf(id)?.wEngines?.[0]] ?? nu
 const bases = (id) => {
   const b = baseStats(id);
   const engine = Object.values(W_ENGINE_BY_ID).find((w) => w.signatureOf === id) ?? signatureOf(id);
-  return { ...b, atk: b.atk + (Number(engine?.base?.max) || 713) };
+  const extra = Number(engine?.base?.max) || 713;
+  const isDef = engine?.base?.stat === 'DEF';
+  return { ...b, atk: b.atk + (isDef ? 0 : extra), def: b.def + (isDef ? extra : 0) };
 };
 /** A well-built Agent: the site's stat goals, and a fair guess for the rest. */
 const usualStats = (id) => {
   const b = bases(id);
+  const goals = goalsOf(id);
+  const atk = Math.round((b.atk * 1.3 + 316) / 10) * 10;
+  const sheer = goals.find((g) => g.stat === 'Sheer Force')?.value;
   return {
-    atk: Math.round((b.atk * 1.3 + 316) / 10) * 10,
-    hp: Math.round((b.hp * 1.3 + 2200) / 100) * 100,
+    atk,
+    hp: sheer ? Math.round((sheer - 0.3 * atk) / 10) * 100 : Math.round((b.hp * 1.3 + 2200) / 100) * 100,
+    er: b.er,
     critRate: b.critRate,
     critDmg: b.critDmg,
     ap: id === 'kafka' ? 380 : b.ap,
     am: b.am,
     element: 30,
-    ...byField(goalsOf(id).map((g) => [g.stat, g.value])),
+    ...byField(goals.map((g) => [g.stat, g.value])),
   };
 };
 
 const FIELDS = [
-  ['atk', 'ATK'],
+  ['atk', 'ATK', null, 'atk'],
+  ['def', 'DEF', null, 'sharp'],
   ['hp', 'Max HP', null, 'sheer'],
   ['critRate', 'CRIT Rate %'],
-  ['critDmg', 'CRIT DMG %'],
+  ['critDmg', 'CRIT DMG %', null, 'atk'],
+  ['er', 'Energy Regen', null, 'er'],
   ['ap', 'Anomaly Proficiency', null, 'anomaly'],
   ['am', 'Anomaly Mastery', null, 'am'],
   ['element', 'element'],
@@ -67,7 +80,7 @@ const FIELDS = [
   ['pen', 'PEN', null, 'def'],
 ];
 const FIGHT = [
-  ['fightAtk', 'ATK %'],
+  ['fightAtk', 'ATK %', null, 'atk'],
   ['dmg', 'DMG %'],
   ['defCut', 'Enemy DEF ignored or cut %', null, 'def'],
   ['resCut', 'Enemy RES ignored or cut %'],
@@ -79,6 +92,7 @@ const MORE = Object.entries(KIND_LABEL).map(([k, v]) => [k, `${v} DMG %`]);
 // One S-Rank substat roll.
 const ROLLS = [
   ['ATK %', 'atk', 3, 'atk'],
+  ['DEF %', 'def', 4.8, 'def'],
   ['CRIT Rate', 'critRate', 2.4],
   ['CRIT DMG', 'critDmg', 4.8],
   ['Anomaly Proficiency', 'ap', 9],
@@ -88,7 +102,7 @@ const ROLLS = [
 const num = (v) => Math.min(99999, Math.max(0, parseFloat(String(v).replace(/[^0-9.]/g, '')) || 0));
 const int = (n) => Math.round(n).toLocaleString('en-US');
 const pct = (n) => `${Number(n.toFixed(1)).toLocaleString('en-US')}%`;
-const OF = { atk: 'ATK', sheer: 'Sheer Force', ap: 'Anomaly Proficiency' };
+const OF = { atk: 'ATK', sheer: 'Sheer Force', ap: 'Anomaly Proficiency', sharp: 'DEF' };
 
 function Field({ k, label, hint, stats, set, placeholder = '0' }) {
   return (
@@ -155,7 +169,7 @@ export default function DamageSim() {
   const a = AGENT_BY_ID[s.agent];
   const element = ATTRIBUTE_BY_ID[baseAttribute(a.attribute)].name;
   const engine = Object.values(W_ENGINE_BY_ID).find((w) => w.signatureOf === a.id);
-  const mine = { counts: {}, mind: 0, ability: true, ...(s.of[a.id] ?? {}) };
+  const mine = { counts: {}, mind: 0, ability: true, option: !!kit.optionOn, ...(s.of[a.id] ?? {}) };
   const stats = { ...usualStats(a.id), ...(mine.stats ?? {}) };
   const setMine = (patch) => set({ of: { ...s.of, [a.id]: { ...mine, ...patch } } });
   const setStats = (patch) => setMine({ stats: { ...(mine.stats ?? {}), ...patch } });
@@ -164,8 +178,11 @@ export default function DamageSim() {
   const uses = {
     sheer: kit.by === 'sheer',
     def: kit.by !== 'sheer',
+    atk: kit.by !== 'sharp',
+    sharp: kit.by === 'sharp',
+    er: ['cissia', 'orphie-magnusson-and-magus'].includes(a.id),
     anomaly: !!kit.disorder,
-    am: ['alice-thymefield', 'phoenix-reffaella'].includes(a.id),
+    am: ['alice-thymefield', 'phoenix-reffaella', 'promeia', 'aria'].includes(a.id),
   };
   const shown = (list) => list.filter((f) => !f[3] || uses[f[3]]);
   const run = (st, patch = {}) => simulate(kit, st, mine.counts, { ...mine, enemy: s.enemy, ...patch });
@@ -173,9 +190,12 @@ export default function DamageSim() {
   const top = Math.max(1, ...r.rows.map((x) => x.total));
   const share = (n) => (r.total ? Math.round((n / r.total) * 100) : 0);
   const base = bases(a.id);
-  const gains = ROLLS.filter(([, k]) => (k === 'hp' ? uses.sheer : k === 'ap' ? uses.anomaly : k !== 'pen' || uses.def))
+  const needs = { hp: 'sheer', ap: 'anomaly', pen: 'def', atk: 'atk', def: 'sharp' };
+  const gains = ROLLS.filter(([, k]) => !needs[k] || uses[needs[k]])
     .map(([name, k, step, of]) => {
       const st = { ...stats, [k]: (stats[k] || 0) + (of ? (base[of] * step) / 100 : step) };
+      // Armorers turn each 1% CRIT DMG into 0.35% CRIT Rate.
+      if (uses.sharp && k === 'critDmg') st.critRate = (stats.critRate || 0) + step * 0.35;
       return {
         name,
         step,
@@ -190,10 +210,15 @@ export default function DamageSim() {
     <section className="tool sim" style={{ '--el': ATTRIBUTE_BY_ID[a.attribute].color }}>
       <h3 className="mini-title">Damage sim</h3>
       <p className="muted small">
-        What each button does in numbers, with your own stats. {Object.keys(MOVES).length} Agents so far, more to come.
+        What each button does in numbers, with your own stats. {AGENT_IDS.length} Agents so far, more to come.
+      </p>
+      <p className="sim__warn">
+        <b>The combos here are simple examples, not the best ones.</b> Use them to compare builds on one Agent and see
+        where the damage comes from, not as what you should expect to hit: that depends on your timing, team and enemy.
+        Combos differ in length, so the totals don’t rank Agents against each other.
       </p>
       <div className="sim__who" ref={who} role="radiogroup" aria-label="Agent">
-        {Object.keys(MOVES).map((id) => (
+        {AGENT_IDS.map((id) => (
           <button
             key={id}
             type="button"
@@ -212,7 +237,7 @@ export default function DamageSim() {
         <p>
           <b>{int(r.total)}</b>{' '}
           <span className="muted">
-            average damage<span className="sim__wide"> for {a.name}’s combo below</span>
+            average damage<span className="sim__wide"> for the example combo below</span>
           </span>
         </p>
         <div>
@@ -287,8 +312,9 @@ export default function DamageSim() {
               <b>{m.press}</b>
               <span>{m.does}</span>
               <span className="muted small sim__nums">
-                {numbers(m)} · {int(m.plain)}
-                {m.crit ? ` normal, ${int(m.crit)} CRIT` : ', never CRITs'}
+                {m.kind === ECHO ? 'Adds up by itself' : numbers(m)} · {int(m.plain)}
+                {m.crit ? ` normal, ${int(m.crit)} CRIT` : m.kind !== ECHO && ', never CRITs'}
+                {m.twice && `, ${int(m.twice)} double CRIT`}
               </span>
             </div>
             <div className="sim__count">
@@ -318,10 +344,10 @@ export default function DamageSim() {
         ))}
       </ul>
       <p className="muted small">
-        {kit.note}{' '}
+        Example combo: {kit.note[0].toLowerCase() + kit.note.slice(1)}{' '}
         {Object.keys(mine.counts).length > 0 && (
           <button type="button" className="sim__link" onClick={() => setMine({ counts: {} })}>
-            Back to the starting combo
+            Back to the example combo
           </button>
         )}
       </p>
