@@ -87,7 +87,8 @@ export const UPCOMING = {
     // Disorder); build from beta information shared by fan sites.
     style:
       'Electric Anomaly Agent built around Disorder. In Hunter’s Overture she chooses slashes (direct DMG) or shots (faster Anomaly buildup). Slashes on an Anomaly-afflicted enemy trigger Lightning Surge. Build Anomaly Proficiency, with enough Energy Regen to keep EX Specials coming.',
-    // W-Engine order and 4-piece picks: community build guide (Dec 2026), see SOURCES.md.
+    // W-Engine order and 4-piece picks: community build guides (Dec 2026) and
+    // post-release usage and guides (Jan 2027), see SOURCES.md.
     engines: ['kafka-signature', 'timeweaver', 'joyau-dore', 'weeping-gemini', 'fusion-compiler', 'rainforest-gourmet', 'electro-lip-gloss'],
     trial: {
       source: 'Beta + community guides',
@@ -101,7 +102,8 @@ export const UPCOMING = {
         'Her EX Special Attacks are the centre of her kit, so Energy Regen keeps them coming. Each 0.12 Energy Regen above 1.2 also gives +10 Anomaly Mastery, up to +140 at 2.88 Energy Regen, so there is no gain past that.',
         'Recitative (Basic Attack in Hunter’s Overture) and Aria (Special Attack) each give 15 Improvised Performance. At 90, hold Basic Attack for Discordant Echo and its Polarity Disorder.',
         'Her Core Passive gives the whole squad’s Disorder DMG an extra 40% Stun DMG Multiplier on enemies that aren’t Stunned (and at least 140% on Stunned ones), so Disorder teams get the most from her.',
-        'Freedom Blues 4-piece is the usual pick: it cuts the enemy’s Anomaly Buildup RES after her EX Special hits, with an Energy Regen 2-piece. Chaos Jazz and Feathered Fate 4-piece are close alternatives, with a Freedom Blues or Chaos Jazz 2-piece for more Anomaly Proficiency. Thunder Metal 4-piece also works.',
+        'Without her signature, Freedom Blues 4-piece is the pick: it cuts the enemy’s Anomaly Buildup RES after her EX Special hits, with an Energy Regen 2-piece.',
+        'With Requiem Araneae, her Energy Regen reaches 2.88 (signature, Energy Regen disc 6 and an Energy Regen 2-piece) for the full +140 Anomaly Mastery, so Chaos Jazz, Feathered Fate and Freedom Blues 4-piece are about equal: use the one with the best substats. Chaos Jazz is the most used in Deadly Assault. Thunder Metal 4-piece also works.',
         'Her signature, Requiem Araneae, is also in the Filmgoer Thank-You Gift’s W-Engine choice.',
         'Her Additional Ability needs a Support or Anomaly Agent in the squad: her Shock lasts longer, Discordant Echo can extend Electric Anomaly past its usual cap, and her Anomaly Mastery rises with her starting Energy Regen.',
       ],
