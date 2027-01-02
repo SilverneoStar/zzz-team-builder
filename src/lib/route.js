@@ -28,6 +28,8 @@ export function parseHash(hash) {
   if (h === 'collection') return { view: 'tools', tool: 'collection' };
   // #disc-checker: Tools' Disc checker.
   if (h === 'disc-checker') return { view: 'tools', tool: 'discs' };
+  // #damage-sim: Tools' Damage sim (what each button does in numbers).
+  if (h === 'damage-sim') return { view: 'tools', tool: 'damage' };
   // #pull-calculator: Tools' Pull calculator.
   if (h === 'pull-calculator') return { view: 'tools', tool: 'pulls' };
   // #compare: Tools' Compare (two teams, Agents or builds).

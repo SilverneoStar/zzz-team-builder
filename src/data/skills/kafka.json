@@ -71,7 +71,7 @@
  "core": {
   "name": "Terminating Sonata",
   "values": {},
-  "text": "Anomaly Proficiency +84. Recitative and Aria each give 15 Improvised Performance (max 120).\nWhen an enemy with an Attribute Anomaly attacks, it triggers Lightning Surge: 3% of the Disorder DMG plus 460% of her Anomaly Proficiency (once per enemy every 10s), bouncing to up to 3 nearby enemies with 50% less DMG per bounce. All Lightning Surge DMG counts as Disorder DMG.\nThe squad's Disorder DMG on enemies that aren't Stunned gets an extra 40% Stun DMG Multiplier; on Stunned enemies whose Stun DMG Multiplier is 140% or less, it counts as 140%."
+  "text": "Anomaly Proficiency +90. Recitative and Aria each give 15 Improvised Performance (max 120).\nWhen an enemy with an Attribute Anomaly attacks, it triggers Lightning Surge: 3% of the Disorder DMG plus 460% of her Anomaly Proficiency (once per enemy every 10s), bouncing to up to 3 nearby enemies with 50% less DMG per bounce. All Lightning Surge DMG counts as Disorder DMG.\nThe squad's Disorder DMG on enemies that aren't Stunned gets an extra 35% Stun DMG Multiplier; on Stunned enemies whose Stun DMG Multiplier is 135% or less, it counts as 135%."
  },
  "ability": {
   "name": "Mercy Is Not Forgiveness",

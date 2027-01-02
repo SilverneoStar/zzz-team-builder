@@ -10,6 +10,7 @@ import CompareTool from './CompareTool.jsx';
 import Inventory from './Inventory.jsx';
 import ToolSwitch from './ToolSwitch.jsx';
 import AgentCollection from './AgentCollection.jsx';
+import DamageSim from './DamageSim.jsx';
 import DiscChecker from './DiscChecker.jsx';
 import PullCalculator, { PullSimulator } from './PullCalculator.jsx';
 import { allMyBuilds } from '../lib/myBuilds.js';
@@ -36,17 +37,19 @@ export default function ToolsPage({ agentId, tool }) {
               ? 'collection'
               : tool === 'discs'
                 ? 'disc-checker'
-                : tool === 'pulls'
-                  ? 'pull-calculator'
-                  : tool === 'sim'
-                    ? 'pull-simulator'
-                    : tool === 'inventory'
-                      ? 'inventory'
-                      : tool === 'worth'
-                        ? 'worth-pulling'
-                        : tool === 'compare'
-                          ? 'compare'
-                          : 'tools'
+                : tool === 'damage'
+                  ? 'damage-sim'
+                  : tool === 'pulls'
+                    ? 'pull-calculator'
+                    : tool === 'sim'
+                      ? 'pull-simulator'
+                      : tool === 'inventory'
+                        ? 'inventory'
+                        : tool === 'worth'
+                          ? 'worth-pulling'
+                          : tool === 'compare'
+                            ? 'compare'
+                            : 'tools'
           }
         />
       </header>
@@ -56,6 +59,8 @@ export default function ToolsPage({ agentId, tool }) {
         <PullCalculator />
       ) : tool === 'sim' ? (
         <PullSimulator />
+      ) : tool === 'damage' ? (
+        <DamageSim />
       ) : tool === 'discs' ? (
         <DiscChecker />
       ) : tool === 'inventory' ? (

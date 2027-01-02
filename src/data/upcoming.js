@@ -101,7 +101,7 @@ export const UPCOMING = {
         'Most of her damage comes from Disorder (mainly off Shock), not her own hits, so Anomaly Proficiency is her main stat.',
         'Her EX Special Attacks are the centre of her kit, so Energy Regen keeps them coming. Each 0.12 Energy Regen above 1.2 also gives +10 Anomaly Mastery, up to +140 at 2.88 Energy Regen, so there is no gain past that.',
         'Recitative (Basic Attack in Hunter’s Overture) and Aria (Special Attack) each give 15 Improvised Performance. At 90, hold Basic Attack for Discordant Echo and its Polarity Disorder.',
-        'Her Core Passive gives the whole squad’s Disorder DMG an extra 40% Stun DMG Multiplier on enemies that aren’t Stunned (and at least 140% on Stunned ones), so Disorder teams get the most from her.',
+        'Her Core Passive gives the whole squad’s Disorder DMG an extra 35% Stun DMG Multiplier on enemies that aren’t Stunned (and at least 135% on Stunned ones), so Disorder teams get the most from her.',
         'Without her signature, Freedom Blues 4-piece is the pick: it cuts the enemy’s Anomaly Buildup RES after her EX Special hits, with an Energy Regen 2-piece.',
         'With Requiem Araneae, her Energy Regen reaches 2.88 (signature, Energy Regen disc 6 and an Energy Regen 2-piece) for the full +140 Anomaly Mastery, so Chaos Jazz, Feathered Fate and Freedom Blues 4-piece are about equal: use the one with the best substats. Chaos Jazz is the most used in Deadly Assault. Thunder Metal 4-piece also works.',
         'Her signature, Requiem Araneae, is also in the Filmgoer Thank-You Gift’s W-Engine choice.',
